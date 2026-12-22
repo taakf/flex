@@ -22,7 +22,7 @@ final class FlexOnIPhone: XCTestCase {
   @discardableResult func tap(_ list: [XCUIElement], _ what: String, wait: TimeInterval = 6) -> Bool {
     let end = Date().addingTimeInterval(wait)
     repeat {
-      for e in list where e.exists && e.isHittable { e.tap(); return true }
+      for e in list where e.exists && e.isHittable && e.isEnabled { e.tap(); return true }
       usleep(300_000)
     } while Date() < end
     print("NOT FOUND: \(what)"); return false
@@ -62,7 +62,10 @@ final class FlexOnIPhone: XCTestCase {
       tap(add, "add to home screen, second try", wait: 10)
     }
     sleep(6); shot("add"); tree(safari, "add")
-    for app in [safari, home] where tap([app.navigationBars.buttons["Add"], app.buttons["Add"]], "add in \(app)", wait: 8) { break }
+    // the dialog can stay empty for a while (Add is grey then), and a tip about the keyboard may lie over it
+    let last = [safari.navigationBars.buttons["Add"], safari.buttons["Add"], home.buttons["Add"]]
+    tap(last, "add", wait: 45); sleep(4)
+    if last.contains(where: { $0.exists }) { tap([safari.buttons["Continue"]], "keyboard tip", wait: 2); tap(last, "add, second try", wait: 20) }
     sleep(6); shot("home")
   }
 
