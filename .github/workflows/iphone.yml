@@ -2,6 +2,9 @@ name: iPhone
 # Opens Flex on a simulated iPhone, adds it to the home screen, starts a session and keeps the screenshots.
 on:
   workflow_dispatch:
+    inputs:
+      part: { description: 'Only this part, for example testB_homeScreen', default: '' }
+      times: { description: 'How many times', default: '1' }
 jobs:
   iphone:
     strategy:
@@ -39,10 +42,13 @@ jobs:
           brew install xcodegen > /dev/null
           cd test/iphone && xcodegen generate
           set -o pipefail
-          xcodebuild test -project FlexTest.xcodeproj -scheme FlexTest -destination "platform=iOS Simulator,id=$(cut -d' ' -f1 ../../phone.txt)" -resultBundlePath out.xcresult 2>&1 | grep -E 'NOT FOUND|ICONS|error|Test Case|passed|failed|SUCCEEDED|FAILED' | tail -40
+          xcodebuild test -project FlexTest.xcodeproj -scheme FlexTest -destination "platform=iOS Simulator,id=$(cut -d' ' -f1 ../../phone.txt)" -resultBundlePath out.xcresult ${{ inputs.part && format('-only-testing:FlexUITests/FlexOnIPhone/{0}', inputs.part) || '' }} ${{ inputs.times != '' && inputs.times != '1' && format('-test-iterations {0}', inputs.times) || '' }} 2>&1 | grep -E 'NOT FOUND|ICON|error|Test Case|passed|failed|SUCCEEDED|FAILED' | tail -40
       - name: Screenshots
         if: always()
         run: cd test/iphone && xcrun xcresulttool export attachments --path out.xcresult --output-path shots && cp ../../phone.txt ../../serve.log shots/ && ls shots | head -60
+      - name: Did anything crash
+        if: always()
+        run: ls -la ~/Library/Logs/DiagnosticReports 2>/dev/null | tail -20; cp ~/Library/Logs/DiagnosticReports/*.ips test/iphone/shots/ 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'shots-${{ matrix.mac }}', path: test/iphone/shots }

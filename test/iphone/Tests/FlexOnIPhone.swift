@@ -69,6 +69,21 @@ final class FlexOnIPhone: XCTestCase {
     sleep(6); shot("home")
   }
 
+  /** Opens the newest Flex icon. A tap can get lost while the home screen still moves, so it is tapped again until the app is there.
+      The states tell a lost tap (never running) from an app that closes itself (running, then gone). */
+  @discardableResult func openIcon(_ what: String) -> Bool {
+    let icons = home.icons.matching(identifier: "Flex")
+    for i in 1...4 {
+      tap([icons.element(boundBy: max(icons.count - 1, 0))], what, wait: 20)
+      var seen: [UInt] = []
+      for _ in 0..<20 { let s = web.state.rawValue; if seen.last != s { seen.append(s) }; usleep(500_000) }
+      print("ICON \(what), tap \(i): states \(seen)")
+      if web.state == .runningForeground { return true }
+      shot("not-open-\(i)")
+    }
+    return false
+  }
+
   /** The app in Safari itself: the first day, one hold, a pause, the phone on its side, and coming back to it. */
   func testA_inSafari() throws {
     continueAfterFailure = true
@@ -100,11 +115,14 @@ final class FlexOnIPhone: XCTestCase {
     part = "b"; continueAfterFailure = true
     open("https://taakf.github.io/flex/"); sleep(8); shot("safari")
     addToHomeScreen()
-    tap([home.icons["Flex"]], "the icon", wait: 20); sleep(8); shot("today"); tree(web, "today")
+    XCTAssert(openIcon("first start"), "the icon opens the app"); shot("today"); tree(web, "today")
     tap([web.buttons["Start"]], "start", wait: 10); sleep(3); shot("first-time")
     tap([web.buttons.matching(identifier: "Start").element(boundBy: max(web.buttons.matching(identifier: "Start").count - 1, 0))], "start on the first page", wait: 8)
     sleep(8); shot("ready"); XCTAssert(web.buttons["I\u{2019}m ready"].exists, "a session runs from the home screen")
     sleep(25); shot("hold")
+    // closed and opened again, as on the next day
+    web.terminate(); sleep(2); XCUIDevice.shared.press(.home); sleep(3)
+    XCTAssert(openIcon("second start"), "the icon opens the app again"); shot("opened-again"); tree(web, "opened-again")
   }
 
   func testC_noInternet() throws {
