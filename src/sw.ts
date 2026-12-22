@@ -23,7 +23,9 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith('flex-app-') && k !== APP) await caches.delete(k)
+    // the version before this one stays: a page that was just opening still asks for its files, and without them the screen stays black
+    const before = (await caches.keys()).filter((k) => k.startsWith('flex-app-') && k !== APP)
+    for (const k of before.slice(0, -1)) await caches.delete(k)
     await self.clients.claim()
   })())
 })
@@ -53,6 +55,6 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const c = await caches.open(APP)
     const hit = await c.match(e.request.mode === 'navigate' ? new URL('index.html', root) : e.request, { ...SAME, ignoreSearch: e.request.mode === 'navigate' })
-    return hit ?? fetch(e.request)
+    return hit ?? (await caches.match(e.request, SAME)) ?? fetch(e.request)
   })())
 })

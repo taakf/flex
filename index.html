@@ -27,6 +27,8 @@
     <!-- /start -->
     <title>Flex</title>
     <style>html,body{background:#000000;margin:0}</style>
+    <!-- a file that did not arrive would leave the screen black: open the app once more by itself -->
+    <script>addEventListener('error',function(e){try{if(e.target.tagName==='SCRIPT'&&!sessionStorage.again){sessionStorage.again=1;setTimeout(function(){location.reload()},600)}}catch(x){}},true)</script>
   </head>
   <body>
     <div id="root"></div>

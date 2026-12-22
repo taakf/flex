@@ -14,3 +14,5 @@ createRoot(document.getElementById('root')!).render(
 )
 
 startOffline()
+// it started: the next time a file is missing, index.html may try again
+try { sessionStorage.removeItem('again') } catch { /* private mode */ }
