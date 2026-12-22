@@ -83,11 +83,13 @@ final class FlexOnIPhone: XCTestCase {
     XCUIDevice.shared.press(.home); sleep(3); safari.activate(); sleep(3); shot("came-back"); tree(safari, "came-back")
     XCTAssert(safari.buttons["Continue"].exists, "it waits when you come back")
     // a look at the next exercises: does every figure appear and move?
-    for i in 1...6 {
+    for i in 1...5 {
       tap([safari.buttons["Skip"]], "skip \(i)", wait: 8); sleep(3); shot("next-\(i)"); usleep(1_400_000); shot("next-\(i)-later")
       safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).tap(); sleep(1)
     }
     XCTAssert(safari.buttons["Skip"].exists, "still in the session")
+    tap([safari.buttons["Skip"]], "the last skip", wait: 8); sleep(3); shot("done")
+    XCTAssert(safari.buttons["Done"].exists, "the session ends with Done")
   }
 
   /** The way the user gets it: from the address to the icon on the home screen, then a session from there. */
@@ -111,6 +113,8 @@ final class FlexOnIPhone: XCTestCase {
     sleep(60); shot("online")                       // time to store the pictures
     open("http://localhost:4173/__stop"); sleep(3)   // the internet is gone
     web.terminate(); sleep(1); XCUIDevice.shared.press(.home); sleep(3)
+    let icon = icons.element(boundBy: max(icons.count - 1, 0))
+    for _ in 0..<3 where !(icon.exists && icon.isHittable) { home.swipeLeft(); sleep(2) }   // it may be on the next page
     tap([icons.element(boundBy: max(icons.count - 1, 0))], "the new icon, no internet", wait: 20)
     sleep(8); shot("no-internet"); tree(web, "no-internet")
     XCTAssert(web.buttons["Start"].exists, "Start is there without internet")
