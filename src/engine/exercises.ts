@@ -110,7 +110,7 @@ const list: Exercise[] = [
   { id: 'demipointe', name: 'Toe crouch', cue: 'Heels high and together, knees off the floor', risk: TOE, bed: 'toesit', works: { toes: 1 } },
 
   // ── backbends ──────────────────────────────────────────────────────────────
-  { id: 'chestpillow', name: 'Chest over a pillow', cue: 'Rolled pillow under your shoulder blades, get heavy', risk: 'Neck pinches? Lift your head with your hands.', works: { upback: 1, shoulder: 0.4, chest: 0.6, back: 0.2 } },
+  { id: 'chestpillow', name: 'Chest over a pillow', cue: 'Upper back on a rolled pillow, get heavy', risk: 'Neck pinches? Lift your head with your hands.', works: { upback: 1, shoulder: 0.4, chest: 0.6, back: 0.2 } },
   { id: 'camel', name: 'Camel', cue: 'Hips forward, chest up, then lean back', risk: LOWBACK, tempo: 9, stay: 4, bed: 'chestpillow', works: { back: 1, hipflex: 0.5, quad: 0.4 } },
   { id: 'halfbridge', name: 'Half bridge', cue: 'Push until your head feels light', risk: 'Your head only touches, it never carries you.', tempo: 15, stay: 7, bed: 'chestpillow', works: { back: 0.8, shoulder: 0.8, strong: 0.5 } },
   { id: 'bridgeup', name: 'Bridge, feet up', cue: 'Feet on bed or bench, straighten your arms', risk: LOWBACK, tempo: 15, stay: 8, bed: 'chestpillow', works: { back: 0.9, shoulder: 1, strong: 0.5 } },
@@ -137,16 +137,16 @@ const list: Exercise[] = [
   { id: 'squat', name: 'Deep squat', cue: 'Heels down, chest up', bed: '-', works: { ankle: 1, add: 0.5 } },
 
   // ── stands: left out in bed ────────────────────────────────────────────────
-  { id: 'forearmstand', name: 'Forearm stand', cue: 'Heels on the wall, head off the floor', still: true, bed: '-', works: { strong: 1, shoulder: 0.6 } },
+  { id: 'forearmstand', name: 'Forearm stand', cue: 'Heels on the wall, head off the floor', still: true, why: 'for the forearm scorpion', bed: '-', works: { strong: 1, shoulder: 0.6 } },
   { id: 'cheststandwall', name: 'Chest stand, wall', cue: 'Weight on your shoulders, not your neck', still: true, risk: NERVE, bed: '-', works: { upback: 1, back: 1, neck: 0.4 } },
   { id: 'cheststand', name: 'Chest stand', cue: 'Weight on your shoulders, breathe', still: true, risk: NERVE, bed: '-', works: { upback: 1, back: 1, neck: 0.5 } },
-  { id: 'forearmscorpion', name: 'Forearm scorpion', cue: 'Chest forward, toes to your head', still: true, risk: LOWBACK, bed: '-', works: { strong: 1, back: 0.8 } },
+  { id: 'forearmscorpion', name: 'Forearm scorpion', cue: 'Chest forward, toes to your head', still: true, why: 'for full-body contortion', risk: LOWBACK, bed: '-', works: { strong: 1, back: 0.8 } },
 
   // ── what the neck and the wrists need before they carry anything ───────────
-  { id: 'necklift', name: 'Head lift', cue: 'Chin in, lift your head a little', still: true, works: { neck: 1 } },
-  { id: 'neckhang', name: 'Chin to chest', cue: 'Hands rest on your head, never pull', still: true, risk: NERVE, works: { neck: 1 } },
-  { id: 'chinlift', name: 'Look up', cue: 'Long neck, lift your chin slowly', tempo: 4, works: { neck: 1 } },
-  { id: 'wrists', name: 'Wrist rock', cue: 'Hands flat, rock your shoulders forward', tempo: 5, works: { wrist: 1 } },
+  { id: 'necklift', name: 'Head lift', cue: 'Chin in, lift your head a little', still: true, why: 'gets your neck ready', works: { neck: 1 } },
+  { id: 'neckhang', name: 'Chin to chest', cue: 'Hands rest on your head, never pull', still: true, risk: NERVE, why: 'gets your neck ready', works: { neck: 1 } },
+  { id: 'chinlift', name: 'Look up', cue: 'Long neck, lift your chin slowly', tempo: 4, why: 'gets your neck ready', works: { neck: 1 } },
+  { id: 'wrists', name: 'Wrist rock', cue: 'Hands flat, rock your shoulders forward', tempo: 5, why: 'gets your wrists ready', works: { wrist: 1 } },
 ]
 
 export const EX: Record<string, Exercise> = Object.fromEntries(list.map((e) => [e.id, e]))

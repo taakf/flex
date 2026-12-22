@@ -21,6 +21,8 @@ export interface Exercise {
   press?: [press: string, release: string]
   /** what can go wrong, in one line: shown the first time, in a pause and in the exercise view */
   risk?: string
+  /** only for what is not a stretch: why it is here, shown in place of the goal */
+  why?: string
   /** goes straight into the hold: no slow in-and-out before it */
   still?: boolean
   /** what to do instead on a mattress; '-' = left out there */

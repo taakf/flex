@@ -113,6 +113,8 @@ export function Player({ start, hint, canEase, ease, save, onOver, onEnd }: Prop
   const side = item.side ? (items.find((i) => i.track === item.track && i.group === item.group && i.side)?.side === item.side ? 'First side' : 'Other side') : ''
   // "Hold 30 seconds", "Keep moving", or only the time when it is a bit of both
   const what = item.ex.tempo ? 'Keep moving' : `${item.move > 0 ? '' : 'Hold '}${clock(item.seconds)}`
+  // the first time: what to do when something hurts, or why something that is no stretch is here
+  const note = item.ex.risk ?? item.ex.why?.replace(/^./, (x) => x.toUpperCase()).concat('.')
   const seconds = left(view)
 
   return (
@@ -147,7 +149,7 @@ export function Player({ start, hint, canEase, ease, save, onOver, onEnd }: Prop
         <div className="pb-safe flex w-full flex-1 flex-col items-center justify-end">
           {paused ? (
             <>
-              <div className="mb-auto space-y-2 pt-3 text-[1.0625rem] leading-snug text-ash">
+              <div className="mb-auto space-y-2 pt-3 pb-2 text-[1.0625rem] leading-snug text-ash">
                 <p>{[side, working ? `${seconds} seconds left` : ''].filter(Boolean).join(', ')}</p>
                 {item.ex.risk && <p className="text-balance text-ivory"><Phrases text={item.ex.risk} /></p>}
               </div>
@@ -160,9 +162,9 @@ export function Player({ start, hint, canEase, ease, save, onOver, onEnd }: Prop
             </>
           ) : !working ? (
             <>
-              <div className="mb-auto space-y-2 pt-3 text-[1.0625rem] leading-snug text-ash">
+              <div className="mb-auto space-y-2 pt-3 pb-2 text-[1.0625rem] leading-snug text-ash">
                 <p>{side ? `${side}, ${what.toLowerCase()}` : what}</p>
-                {item.fresh && item.ex.risk && <p className="text-balance"><Phrases text={item.ex.risk} /></p>}
+                {item.fresh && note && <p className="text-balance"><Phrases text={note} /></p>}
               </div>
               <button className="press relative h-16 w-full shrink-0 overflow-hidden rounded-full bg-lamp-2 text-xl font-semibold text-ivory" onClick={(e) => { e.stopPropagation(); play('start'); set(go(run.current)) }}>
                 <span key={`${n}`} className="absolute inset-0 origin-left bg-ivory/16" style={{ transform: `scaleX(${Math.min(view.t / item.ready, 1)})`, transition: 'transform 1s linear' }} />

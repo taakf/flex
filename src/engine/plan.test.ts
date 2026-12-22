@@ -57,6 +57,11 @@ describe('the program holds together', () => {
     for (const e of ALL) if (![...ready, ...stand].includes(e.id)) {
       const range = Object.entries(e.works).filter(([m]) => !['strong', 'wrist', 'neck'].includes(m)).reduce((s, [, v]) => s + v, 0)
       expect(range, e.id).toBeGreaterThanOrEqual(0.9)
+      expect(e.why, e.id).toBeUndefined()
+    } else {
+      // whatever is no stretch says why it is there
+      expect(e.why, e.id).toBeTruthy()
+      expect(e.why!.split(/\s+/).length, e.why).toBeLessThanOrEqual(5)
     }
     // and nobody meets those before the ladders ask for them
     const { plans } = simulate({ count: 60, yes: stay })
