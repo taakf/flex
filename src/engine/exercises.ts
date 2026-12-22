@@ -10,7 +10,7 @@ const SPLIT = 'Pain at your sit bone? Come up a little.'
 const FOLD = 'Pain at your sit bone? Bend your knees.'
 const FROG = 'Knees hurt? Pillow under them, go less deep.'
 const PINCH = 'Pinch in your hip? Tip your belly forward.'
-const CALVES = 'Put it under your calves, not your heels.'
+const CALVES = 'Under your calves, not your heels.'
 const KNEE = 'Pain in your knee? Flex that foot, go less deep.'
 const LOWBACK = 'Pinch in your low back? Squeeze your glutes, go less deep.'
 const INSTEP = 'Front of your ankle hurts? More weight on your hands.'
@@ -19,6 +19,8 @@ const ARMS = 'Arms tingle? Hands wider, go less deep.'
 const NECK = 'Never turn your head. Tingling? Come out slowly.'
 const EDGE = 'Neck pinches or arms tingle? Slide back a little.'
 const NERVE = 'Neck or arm tingles? Come out slowly.'
+const CARRY = 'Risky for your neck. Tingling? Come out slowly.'
+const HEELS = 'Imagine your heels sliding apart'
 
 /* Only stretches: whatever does not add range is not in here. The exceptions prepare the wrists and the neck
    before they carry weight (head push, look up, wrist rock), and the forearm stand leads to the forearm scorpion. */
@@ -26,7 +28,7 @@ const list: Exercise[] = [
   // ── front of the hips ──────────────────────────────────────────────────────
   { id: 'lungereach', name: 'Lunge and reach', cue: 'Glutes tight, reach up, then lean sideways', risk: KNEEL, sides: true,
     press: ['Try to pull your back knee forward', 'Let go, hips forward'], works: { hipflex: 1, quad: 0.5, side: 0.7 } },
-  { id: 'couch', name: 'Shin up the wall', cue: 'Knee by the wall, grow tall', risk: 'Pain in your knee? Move it away from the wall.', sides: true, bed: 'sidequad',
+  { id: 'couch', name: 'Shin up the wall', cue: 'Knee by the wall, glutes tight, grow tall', risk: 'Pain in your knee? Move it away from the wall.', sides: true, bed: 'sidequad',
     press: ['Push your foot into the wall', 'Let go, grow taller'], works: { quad: 1, hipflex: 0.9 } },
   { id: 'reachback', name: 'Reach back', cue: 'Shin up the wall, reach back to it', risk: LOWBACK, sides: true, bed: 'sidequad',
     works: { quad: 1, hipflex: 0.8, shoulder: 0.8, upback: 0.6 } },
@@ -38,29 +40,29 @@ const list: Exercise[] = [
   // ── front split ────────────────────────────────────────────────────────────
   { id: 'halfsplit', name: 'Half split', cue: 'Front leg straight, flat back, chest forward', risk: SIT, sides: true,
     press: ['Press your heel into the floor', 'Let go, chest further'], works: { ham: 1, calf: 0.3 } },
-  { id: 'splithands', name: 'High front split', cue: 'Hands on two chairs, hips sink slowly', risk: SIT, sides: true, bed: 'lungereach',
+  { id: 'splithands', name: 'High front split', cue: 'Hands on two chairs, both hips face forward', mind: HEELS, risk: SIT, sides: true, bed: 'lungereach',
     press: ['Press both legs into the floor', 'Let go, sink deeper'], works: { ham: 1, hipflex: 0.9 } },
-  { id: 'splitlow', name: 'Low front split', cue: 'Pillow under your front thigh, sit tall', risk: SPLIT, sides: true, bed: 'lungereach',
+  { id: 'splitlow', name: 'Low front split', cue: 'Pillow under front thigh, both hips face forward', mind: HEELS, risk: SPLIT, sides: true, bed: 'lungereach',
     press: ['Press both legs down', 'Let go, sink deeper'], works: { ham: 1, hipflex: 1 } },
-  { id: 'split', name: 'Front split', cue: 'Both hips face forward, sit tall', risk: SPLIT, sides: true, bed: 'lungereach',
+  { id: 'split', name: 'Front split', cue: 'Both hips face forward, sit tall', mind: HEELS, risk: SPLIT, sides: true, bed: 'lungereach',
     press: ['Press both legs down', 'Let go, grow taller'], works: { ham: 1, hipflex: 1 } },
-  { id: 'oversplitback', name: 'Split, back leg up', cue: 'Back shin on a folded blanket, hips down', risk: SPLIT, sides: true, bed: 'lungereach',
+  { id: 'oversplitback', name: 'Split, back leg up', cue: 'Back shin on a folded blanket, hips down', mind: HEELS, risk: SPLIT, sides: true, bed: 'lungereach',
     works: { ham: 0.8, hipflex: 1 } },
-  { id: 'oversplit', name: 'Split, front leg up', cue: 'Calf on a folded blanket, that thigh tight', risk: 'Your calf lies on it, not your heel.', sides: true, bed: 'lungereach',
+  { id: 'oversplit', name: 'Split, front leg up', cue: 'Calf on a folded blanket, that thigh tight', mind: HEELS, risk: 'Your calf lies on it, not your heel.', sides: true, bed: 'lungereach',
     works: { ham: 1, hipflex: 1 } },
-  { id: 'oversplitboth', name: 'Front oversplit', cue: 'Hands take weight, thighs tight, sink slowly', risk: SPLIT, sides: true, bed: 'lungereach',
+  { id: 'oversplitboth', name: 'Front oversplit', cue: 'Hands take weight, thighs tight, sink slowly', mind: HEELS, risk: SPLIT, sides: true, bed: 'lungereach',
     works: { ham: 1, hipflex: 1 } },
 
   // ── middle split (the frog only in bed, where feet cannot slide) ───────────
   { id: 'frog', name: 'Frog', cue: 'On your forearms, knees wide, hips back', risk: FROG,
     press: ['Press your knees into the floor', 'Let go, sink back'], works: { add: 1 } },
-  { id: 'middlehands', name: 'High middle split', cue: 'Lean on your hands, slide your feet apart', risk: PINCH, bed: 'frog',
+  { id: 'middlehands', name: 'High middle split', cue: 'Lean on your hands, tailbone up, feet apart', risk: 'Pinch in your hip? Turn your knees up.', bed: 'frog',
     press: ['Press your feet into the floor', 'Let go, slide wider'], works: { add: 1 } },
-  { id: 'middlelow', name: 'Low middle split', cue: 'Pillow under your hips, legs go heavy', risk: PINCH, bed: 'frog',
+  { id: 'middlelow', name: 'Low middle split', cue: 'Pillow under your hips, legs in one line', risk: PINCH, bed: 'frog',
     press: ['Press your feet into the floor', 'Let go, sink deeper'], works: { add: 1 } },
   { id: 'middle', name: 'Middle split', cue: 'Hips down first, then slowly sit up', risk: PINCH, bed: 'frog',
     press: ['Press your legs down', 'Let go, get heavy'], works: { add: 1 } },
-  { id: 'middleover1', name: 'Middle split, leg up', cue: 'Folded blanket under one calf, hips down', risk: CALVES, sides: true, bed: 'frog', works: { add: 1 } },
+  { id: 'middleover1', name: 'Middle split, leg up', cue: 'Folded blanket under one calf, that thigh tight', risk: CALVES, sides: true, bed: 'frog', works: { add: 1 } },
   { id: 'middleover', name: 'Middle oversplit', cue: 'Folded blankets under both calves, hands take weight', risk: CALVES, bed: 'frog', works: { add: 1 } },
 
   // ── wide fold ──────────────────────────────────────────────────────────────
@@ -98,21 +100,20 @@ const list: Exercise[] = [
   { id: 'tortoise', name: 'Tortoise', cue: 'Arms under your knees, chest sinks, heels slide', risk: FOLD, am: 'cradle',
     press: ['Press your knees down on your arms', 'Let go, chest lower'], works: { hip: 0.7, ham: 1, round: 0.8 } },
   // never in bed: nobody should fall asleep with a leg behind the head
-  { id: 'lbhlying', name: 'Leg behind head', cue: 'Duck under your calf, press your head back', still: true, risk: NERVE, sides: true, bed: 'cradle', am: 'cradle', works: { hip: 1, ham: 0.7 } },
-  { id: 'lbh', name: 'Leg behind head, sitting', cue: 'Sit tall, press your head back', still: true, risk: NERVE, sides: true, bed: 'cradle', am: 'cradle', works: { hip: 1, ham: 0.7 } },
+  { id: 'lbhlying', name: 'Leg behind head', cue: 'Shin low on your neck, press head back', still: true, risk: NERVE, sides: true, bed: 'cradle', am: 'cradle', works: { hip: 1, ham: 0.7 } },
+  { id: 'lbh', name: 'Leg behind head, sitting', cue: 'Shin low, sit tall, press your head back', still: true, risk: NERVE, sides: true, bed: 'cradle', am: 'cradle', works: { hip: 1, ham: 0.7 } },
   { id: 'lbh2', name: 'Both legs behind head', cue: 'Press your head back, breathe, leave slowly', still: true, risk: NERVE, bed: 'cradle', am: 'cradle', works: { hip: 1, ham: 0.7, round: 0.5 } },
 
   // ── feet and ankles ────────────────────────────────────────────────────────
   { id: 'heelsit', name: 'Sit on your heels', cue: 'Feet straight back, hands on the floor', risk: INSTEP, works: { instep: 1 } },
   { id: 'insteplift', name: 'Knees up', cue: 'Hands behind you, lift your knees a little', risk: INSTEP, bed: 'heelsit', works: { instep: 1 } },
   { id: 'kneelpoint', name: 'Kneeling point', cue: 'Knee up, top of your foot presses down', risk: INSTEP, sides: true, bed: 'heelsit', works: { instep: 1 } },
-  { id: 'toesit', name: 'Sit on your toes', cue: 'Toes tucked under, hands on the floor', risk: TOE, works: { toes: 1 } },
+  { id: 'toesit', name: 'Sit on your toes', cue: 'All toes tucked, sit back on your heels', risk: TOE, works: { toes: 1 } },
 
   // ── backbends ──────────────────────────────────────────────────────────────
   { id: 'chestpillow', name: 'Chest over a roll', cue: 'Rolled blanket under your shoulder blades', risk: 'Neck pinches? Lift your head with your hands.', works: { upback: 1, shoulder: 0.4, chest: 0.6, back: 0.2 } },
   { id: 'chestedge', name: 'Back over the edge', cue: 'Bed edge under your upper back, arms hang', risk: EDGE, works: { upback: 1, shoulder: 0.8, chest: 0.6, back: 0.4 } },
-  { id: 'halfbridge', name: 'Half bridge', cue: 'Push until your head feels light', risk: 'Your head only touches, it never carries you.', tempo: 15, stay: 7, bed: 'chestpillow', works: { back: 0.8, shoulder: 0.8, strong: 0.5 } },
-  { id: 'bridgeup', name: 'Bridge, feet up', cue: 'Feet on bed or bench, straighten your arms', risk: LOWBACK, tempo: 15, stay: 8, bed: 'chestpillow', works: { back: 0.9, shoulder: 1, strong: 0.5 } },
+  { id: 'bridgeup', name: 'Bridge, feet up', cue: 'Start on the edge, push up, arms straight', risk: LOWBACK, tempo: 15, stay: 8, bed: 'chestpillow', works: { back: 0.9, shoulder: 1, strong: 0.5 } },
   { id: 'bridge', name: 'Bridge', cue: 'Push the floor away, chest over your hands', risk: LOWBACK, tempo: 15, stay: 8, bed: 'chestpillow', works: { back: 1, shoulder: 0.9, strong: 0.5 } },
   { id: 'bridgelong', name: 'Long bridge', cue: 'Legs straight, chest past your hands', risk: LOWBACK, tempo: 15, stay: 8, bed: 'chestpillow', works: { back: 1, shoulder: 1 } },
   { id: 'bridgeclose', name: 'Closed bridge', cue: 'Walk your hands in, chest stays open', risk: LOWBACK, tempo: 15, stay: 8, bed: 'chestpillow', works: { back: 1, shoulder: 0.6 } },
@@ -123,8 +124,8 @@ const list: Exercise[] = [
   // ── shoulders and chest ────────────────────────────────────────────────────
   { id: 'puppy', name: 'Puppy', cue: 'Hips over knees, let your chest sink', risk: ARMS,
     press: ['Press your arms into the floor', 'Let go, chest lower'], works: { shoulder: 1, upback: 1 } },
-  { id: 'puppybed', name: 'Chest hang', cue: 'Elbows on bed or bench, chest sinks', risk: ARMS, bed: 'puppy',
-    press: ['Press your elbows down', 'Let go, chest lower'], works: { shoulder: 1, upback: 0.8 } },
+  { id: 'puppybed', name: 'Chest hang', cue: 'Elbows on bed or bench, armpits sink', risk: ARMS, bed: 'puppy',
+    press: ['Press your elbows down', 'Let go, armpits lower'], works: { shoulder: 1, upback: 0.8 } },
   { id: 'puppychin', name: 'Chest to floor', cue: 'Hips over knees, chin light, chest down', risk: ARMS,
     press: ['Press your arms into the floor', 'Let go, chest lower'], works: { shoulder: 1, upback: 1 } },
 
@@ -133,10 +134,10 @@ const list: Exercise[] = [
   { id: 'straddleside', name: 'Wide side bend', cue: 'Chest open, reach for your foot', risk: FOLD, sides: true, works: { side: 1, add: 0.5 } },
 
   // ── stands: left out in bed ────────────────────────────────────────────────
-  { id: 'forearmstand', name: 'Forearm stand', cue: 'Heels on the wall, head off the floor', still: true, why: 'for the forearm scorpion', bed: '-', works: { strong: 1, shoulder: 0.6 } },
-  { id: 'cheststandwall', name: 'Chest stand, wall', cue: 'Weight on your shoulders, not your neck', still: true, risk: NERVE, bed: '-', works: { upback: 1, back: 1, neck: 0.4 } },
-  { id: 'cheststand', name: 'Chest stand', cue: 'Weight on your shoulders, breathe', still: true, risk: NERVE, bed: '-', works: { upback: 1, back: 1, neck: 0.5 } },
-  { id: 'forearmscorpion', name: 'Forearm scorpion', cue: 'Chest forward, toes to your head', still: true, why: 'for full-body contortion', risk: LOWBACK, bed: '-', works: { strong: 1, back: 0.8 } },
+  { id: 'forearmstand', name: 'Forearm stand', cue: 'Heels on the wall, head off the floor', risk: 'Arms shake? Bring one foot down first.', still: true, why: 'for the chest stand', bed: '-', works: { strong: 1, shoulder: 0.6 } },
+  { id: 'cheststandwall', name: 'Chest stand, wall', cue: 'Weight on your shoulders, not your neck', still: true, risk: CARRY, bed: '-', works: { upback: 1, back: 1, neck: 0.4 } },
+  { id: 'cheststand', name: 'Chest stand', cue: 'Weight on your shoulders, breathe', still: true, risk: CARRY, bed: '-', works: { upback: 1, back: 1, neck: 0.5 } },
+  { id: 'forearmscorpion', name: 'Forearm scorpion', cue: 'Toes walk down the wall, chest forward', still: true, why: 'for full-body contortion', risk: LOWBACK, bed: '-', works: { strong: 1, back: 0.8 } },
 
   // ── what the neck and the wrists need before they carry anything ───────────
   { id: 'headpress', name: 'Head push', cue: 'Push your head back into your hands', still: true, why: 'gets your neck ready', works: { neck: 1 } },

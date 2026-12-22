@@ -109,7 +109,10 @@ export function Player({ start, hint, canEase, ease, save, onOver, onEnd }: Prop
   const easing = working && !item.ex.tempo && item.move > 0
   const moving = easing && view.t < item.move
   const beat = beatNow(view)
-  const said = paused ? item.ex.cue : beat ? beat.text : moving ? 'Slowly in and out' : easing && view.t < item.move + 5 ? 'Now stay' : item.ex.cue
+  // the second time on the same side the position is known: then there is something to imagine instead, where that helps
+  const known = items.slice(0, n).some((x) => x.ex.id === item.ex.id && x.side === item.side)
+  const calm = working && !paused && known && item.ex.mind ? item.ex.mind : item.ex.cue
+  const said = paused ? calm : beat ? beat.text : moving ? 'Slowly in and out' : easing && view.t < item.move + 5 ? 'Now stay' : calm
   const side = item.side ? (items.find((i) => i.track === item.track && i.group === item.group && i.side)?.side === item.side ? 'First side' : 'Other side') : ''
   // "Hold 30 seconds", "Keep moving", or only the time when it is a bit of both
   const what = item.ex.tempo ? 'Keep moving' : `${item.move > 0 ? '' : 'Hold '}${clock(item.seconds)}`
@@ -144,7 +147,7 @@ export function Player({ start, hint, canEase, ease, save, onOver, onEnd }: Prop
 
       <section className="flex min-h-0 flex-1 flex-col items-center px-6 text-center side:col-start-2 side:overflow-y-auto side:px-0 side:pt-3">
         <h1 className="wide text-[1.75rem] side:text-2xl leading-tight font-semibold tracking-[-0.01em]">{item.ex.name}</h1>
-        <p className={`mt-1.5 min-h-[2.75em] text-[1.25rem] leading-snug text-balance transition-colors duration-300 side:min-h-0 ${said !== item.ex.cue || !working || paused ? 'text-ivory' : 'text-ash'}`} aria-live="polite"><Phrases text={said} /></p>
+        <p className={`mt-1.5 min-h-[2.75em] text-[1.25rem] leading-snug text-balance transition-colors duration-300 side:min-h-0 ${said !== calm || !working || paused ? 'text-ivory' : 'text-ash'}`} aria-live="polite"><Phrases text={said} /></p>
 
         <div className="pb-safe flex w-full flex-1 flex-col items-center justify-end">
           {paused ? (

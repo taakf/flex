@@ -9,7 +9,9 @@ OVER = {"couch": dict(melt=True), "reachback": dict(melt=True, cam=(68, 11), cam
         # the side where the hands can be seen
         "figure4": dict(cam=(68, 20), cam2=(25, 28), wide=True), "pigeon": dict(cam=(60, 30), cam2=(110, 28)), "ninety": dict(cam=(-162, 22), cam2=(20, 22), nospill=True),
         "twist": dict(cam=(-25, 42), cam2=(0, 58)), "chestroll": dict(cam=(-30, 45), cam2=(62, 28)), "seattwist": dict(cam=(60, 14), cam2=(110, 14)),
-        "cradle": dict(cam=(32, 15), cam2=(100, 14)), "foottoface": dict(cam=(-22, 16), cam2=(30, 14)), "lbh": dict(cam=(58, 12), cam2=(-30, 14)),
+        "cradle": dict(cam=(32, 15), cam2=(100, 14)), "foottoface": dict(cam=(-22, 16), cam2=(30, 14)),
+        # the shin lies low on the neck, never against the back of the head: seen from the side
+        "lbh": dict(cam=(78, 13), cam2=(160, 18), nospill=True),
         "lbhlying": dict(cam=(118, 17), cam2=(35, 25)), "lbh2": dict(cam=(82, 26), cam2=(0, 50)),
         # no arm that ends as a stump behind the body
         "pointhold": dict(cam=(100, 10), cam2=(40, 12)), "straddle": dict(cam=(48, 23), cam2=(112, 16)), "straddleside": dict(cam=(4, 18), cam2=(40, 16)),

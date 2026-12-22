@@ -105,12 +105,15 @@ final class FlexOnIPhone: XCTestCase {
     XCUIDevice.shared.press(.home); sleep(3); safari.activate(); sleep(3); shot("came-back"); tree(safari, "came-back")
     XCTAssert(safari.buttons["Continue"].exists, "it waits when you come back")
     // a look at the next exercises: does every figure appear and move?
-    for i in 1...5 {
-      tap([safari.buttons["Skip"]], "skip \(i)", wait: 8); sleep(3); shot("next-\(i)"); usleep(1_400_000); shot("next-\(i)-later")
+    // however many there are today: skip until the session is over
+    var seen = 0
+    for i in 1...14 {
+      tap([safari.buttons["Skip"]], "skip \(i)", wait: 8); sleep(3)
+      if safari.buttons["Done"].exists { break }
+      seen += 1; shot("next-\(i)"); usleep(1_400_000); shot("next-\(i)-later")
       safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).tap(); sleep(1)
     }
-    XCTAssert(safari.buttons["Skip"].exists, "still in the session")
-    tap([safari.buttons["Skip"]], "the last skip", wait: 8); sleep(3); shot("done")
+    sleep(2); shot("done"); XCTAssert(seen >= 5, "the other exercises came, \(seen) of them")
     XCTAssert(safari.buttons["Done"].exists, "the session ends with Done")
   }
 

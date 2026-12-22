@@ -53,7 +53,7 @@ For a later app or an assistant that should read or write the progress. It is on
   "v": 1,
   "program": 3,                                       // a new number starts the ladders again, the log stays
   "log": [{ "d": "2027-01-04", "s": "A", "m": 13 }], // day, session, minutes; "short": true for the 5 minute version
-  "tracks": { "front": { "lv": 1, "n": 6 } },         // per ladder: step, sessions done on that step (after "not yet": "ask" = when to ask again, "no" = how often)
+  "tracks": { "front": { "lv": 1, "n": 6 } },         // per ladder: step, sessions done on that step ("ask" = when to ask next, "no" = how often "not yet", "best" = a higher step reached before; past the last split picture every step is one more blanket)
   "bed": "2027-01-04",                                // the day "In bed" was chosen for
   "back": "2027-02-01",                               // first day after a longer break
   "seen": ["straddle"],                                 // exercises met before

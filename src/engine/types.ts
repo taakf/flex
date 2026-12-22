@@ -17,6 +17,8 @@ export interface Exercise {
   tempo?: number
   /** seconds it stays in the end position within each repetition */
   stay?: number
+  /** what to imagine while holding, from the second set on, at most 8 words */
+  mind?: string
   /** the two lines of a press inside a hold */
   press?: [press: string, release: string]
   /** what can go wrong, in one line: shown the first time, in a pause and in the exercise view */
@@ -48,6 +50,8 @@ export interface Level {
   sets?: number
   /** a deep picture comes only every second time, the other times this easier one; and one set of it opens the deep days */
   rest?: string
+  /** only on the last picture: it goes on past it, one blanket at a time. The question, and the cue with # for how many */
+  higher?: { ask: string; cue: string }
 }
 
 /** Seconds per set: at first, after 3 sessions on the rung, after 6. */
@@ -124,6 +128,7 @@ export type SoundMode = 'on' | 'music' | 'off'
 
 /** Where the user is on one ladder. */
 export interface TrackState {
+  /** may stand past the last picture: every rung there is one more blanket */
   lv: number
   /** full sessions done on this rung; a stand-in counts half */
   n: number
@@ -131,6 +136,8 @@ export interface TrackState {
   ask?: number
   /** how often the answer was "not yet" on this rung */
   no?: number
+  /** a higher rung that was reached before: up to there the question comes sooner */
+  best?: number
 }
 
 export interface LogEntry {
@@ -150,7 +157,7 @@ export interface State {
   program: number
   log: LogEntry[]
   tracks: Record<string, TrackState>
-  /** the first day after a break of a week or more: levels were lowered once, on that day */
+  /** the first day after a break of two weeks or more: levels were lowered once, on that day */
   back?: string
   /** exercises that came up before */
   seen: string[]

@@ -8,9 +8,8 @@ import { Install } from '@/screens/Install'
 import { List } from '@/components/List'
 import { Settings } from '@/components/Settings'
 import { Intro } from '@/components/Intro'
-import { EX } from '@/engine/exercises'
 import { TRACKS } from '@/engine/program'
-import { daysTrained, easier, exerciseOf, finish, levelOf, notYet, offer, placeOf, placesDiffer, plan, setLevel, settle } from '@/engine/plan'
+import { daysTrained, easier, exerciseOf, finish, levelOf, offer, placeOf, placesDiffer, plan, question, reply, setLevel, settle } from '@/engine/plan'
 import { begin, didOf, LEAD, share, type Run } from '@/engine/run'
 import { countLeft, readLive, saveLive, type Live } from '@/engine/live'
 import { keepData, update, useStore } from '@/engine/store'
@@ -92,12 +91,7 @@ export default function App() {
     const did = didOf(run)
     const before = finish(state, p, did, when, Math.max(1, Math.round(run.total / 60)))
     const track = offer(before, p, did)
-    let news: News | undefined
-    if (track) {
-      const { levels } = TRACKS[track]
-      const lv = levelOf(before, track)
-      news = { ex: EX[levels[lv + 1].ex], ready: levels[lv].ready }
-    }
+    const news = track ? question(before, track) : undefined
     update(() => before)
     const day = dayKey(when)
     setEnded({ days: daysTrained(before), week: week(day), today: day, trained: new Set(before.log.map((e) => e.d)), news, before, track })
@@ -116,7 +110,7 @@ export default function App() {
   const answer = (yes: boolean) => {
     if (!ended?.track) return
     const { before, track } = ended
-    update((s) => ({ ...s, tracks: (yes ? setLevel(before, track, levelOf(before, track) + 1) : notYet(before, track)).tracks }))
+    update((s) => ({ ...s, tracks: reply(before, track, yes).tracks }))
   }
 
   // the second half of a double tap would land on whatever the first half brought up

@@ -6,7 +6,7 @@ import { Pic } from '@/components/Pic'
 import { Drawer, DrawerContent } from '@/components/ui/drawer'
 import { EX } from '@/engine/exercises'
 import { GOALS, TRACKS } from '@/engine/program'
-import { levelOf, open, trains } from '@/engine/plan'
+import { exerciseOf, isTop, levelOf, open, rungOf, trains } from '@/engine/plan'
 import type { State, Track } from '@/engine/types'
 
 const slide = { initial: { x: '100%' }, animate: { x: 0 }, exit: { x: '100%' }, transition: { type: 'spring' as const, bounce: 0, duration: 0.35 } }
@@ -49,6 +49,7 @@ export function Progress({ state, onBack, onLevel }: { state: State; onBack: () 
   const t = track ? TRACKS[track] : null
   const lv = track ? (isIn(track) ? levelOf(state, track) : -1) : 0
   const seen = t && rung !== null ? t.levels[rung] : null
+  const more = track && lv >= 0 ? rungOf(state, track) - lv : 0
   const missing = track && rung !== null && !open(state, track, rung)
     ? (TRACKS[track].levels[rung].needs ?? []).filter(([k, min]) => levelOf(state, k) < min).map(([k, min]) => EX[TRACKS[k].levels[min].ex].name.toLowerCase())
     : []
@@ -75,7 +76,7 @@ export function Progress({ state, onBack, onLevel }: { state: State; onBack: () 
                     <Pic id={l.ex} lazy className={`size-24 shrink-0 rounded-3xl object-cover ${i === lv ? 'bg-lamp-2' : i < lv ? 'bg-lamp' : 'opacity-55 grayscale'}`} />
                     <span className="min-w-0">
                       <span className={`block text-xl font-semibold ${i > lv ? 'text-ash' : ''}`}>{EX[l.ex].name}</span>
-                      {i === lv && <span className="text-[1.0625rem] text-ash">You are here</span>}
+                      {i === lv && <span className="text-[1.0625rem] text-ash">You are here{more > 0 && `, ${more + 1} blankets`}</span>}
                     </span>
                   </button>
                 </li>
@@ -88,8 +89,8 @@ export function Progress({ state, onBack, onLevel }: { state: State; onBack: () 
       <Drawer open={rung !== null} onOpenChange={(o) => { if (!o) setRung(null) }}>
         <DrawerContent>
           {seen && track && rung !== null && (
-            <Look ex={EX[seen.ex]}>
-              {rung === lv && seen.ready && <p className="text-center text-[1.0625rem] leading-snug text-balance text-ash">Next step when<br />{seen.ready.charAt(0).toLowerCase() + seen.ready.slice(1)}</p>}
+            <Look ex={rung === lv ? exerciseOf(state, track) : EX[seen.ex]}>
+              {rung === lv && seen.ready && !isTop(state, track) && <p className="text-center text-[1.0625rem] leading-snug text-balance text-ash">Next step when<br />{seen.ready.charAt(0).toLowerCase() + seen.ready.slice(1)}</p>}
               {missing.length > 0 && <p className="text-center text-[1.0625rem] leading-snug text-balance text-ash">Better after {missing.join(' and ')}</p>}
               {lv < 0 && missing.length === 0 && <p className="text-center text-[1.0625rem] leading-snug text-ash">Joins after about 4 months</p>}
               {rung !== lv && <button className="press mt-4 h-16 w-full rounded-full bg-ivory text-xl font-semibold text-night" onClick={() => { onLevel(track, rung); setRung(null) }}>Train this one</button>}

@@ -77,9 +77,9 @@ describe('the clock', () => {
     expect(p.items[n]).toMatchObject({ track: 'back', prep: true })
     const start: Run = { ...begin(p.items), n }
     const after = skip(start)
-    expect(after.items[after.n].ex.id).toBe('halfbridge')
+    expect(after.items[after.n].ex.id).toBe('bridgeup')
     expect(didOf(through(after).run).has('back')).toBe(true)
-    // the other way round: wrists done, half bridge skipped
+    // the other way round: wrists done, bridge skipped
     let r = start
     while (r.n === n) r = advance(r, 0.5).run
     r = skip(r)

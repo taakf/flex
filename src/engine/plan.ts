@@ -23,18 +23,33 @@ const ASK_AGAIN = 4
 const STUCK = 3
 /** Minutes. No session gets longer: the small extra of the later months gives way first, then the extra set of a stretch that stalls. */
 const MOST = 20
+/** blankets that can still come on top of the first one when a split is past flat */
+const MORE = 5
 const stalls = (no = 0) => no % (STUCK + 5) >= STUCK
 
 const at = (s: State, track: string): TrackState => s.tracks[track] ?? { lv: 0, n: 0 }
-export const levelOf = (s: State, track: string) => Math.min(at(s, track).lv, TRACKS[track].levels.length - 1)
-export const exerciseOf = (s: State, track: string): Exercise => EX[TRACKS[track].levels[levelOf(s, track)].ex]
+const end = (track: string) => TRACKS[track].levels.length - 1
+const top = (track: string) => end(track) + (TRACKS[track].levels[end(track)].higher ? MORE : 0)
+/** The rung on a ladder. Every rung past the last picture is one more blanket. */
+export const rungOf = (s: State, track: string) => Math.min(at(s, track).lv, top(track))
+export const isTop = (s: State, track: string) => rungOf(s, track) === top(track)
+/** The picture on a ladder. */
+export const levelOf = (s: State, track: string) => Math.min(at(s, track).lv, end(track))
+/** What a ladder shows now. With more than one blanket the cue says how many. */
+export function exerciseOf(s: State, track: string): Exercise {
+  const { ex, higher } = TRACKS[track].levels[levelOf(s, track)]
+  const more = rungOf(s, track) - levelOf(s, track)
+  return higher && more ? { ...EX[ex], cue: higher.cue.replace('#', String(more + 1)) } : EX[ex]
+}
 /** In how many of the sessions a ladder comes: one that is trained every day needs as many days as the others, not half. */
 const often = (track: string) => Math.max(1, SESSIONS.filter((x) => x.slots.some((y) => y.tracks.includes(track))).length)
 /** which of its three hold times a ladder has reached */
 const step = (track: string, n: number) => Math.min(Math.floor(n / (STEP * often(track))), 2)
 /** Sessions until the next picture is offered. The deepest ones come only every second time and the turns between count
     half, so one and a half times the number means twice as many sessions. */
-const wait = (track: string, lv: number) => ASK * often(track) * (TRACKS[track].levels[lv].rest ? 1.5 : 1)
+const wait = (track: string, lv: number) => ASK * often(track) * (TRACKS[track].levels[Math.min(lv, end(track))].rest ? 1.5 : 1)
+/** A rung below one that was reached before: what was there already is offered after four sessions. */
+const again = (track: string, lv: number, n: number, best: number): TrackState => ({ lv, n, ask: n + ASK_AGAIN * often(track), best })
 
 /** The next session is the next one in the row. Days missed change nothing. */
 export function nextSession(s: State): Session {
@@ -54,32 +69,36 @@ function turn(s: State, session: Session, slot: Slot) {
 /** "In bed" holds for the day it was chosen. */
 export const placeOf = (s: State, today: string): Place => (s.bed === today ? 'bed' : 'floor')
 
-/** days without training between two dates; a week of them is a break */
+/** Days without training between two dates. After a week of them the first day is a light one, and that is all:
+    nothing was lost after 18 days. After two weeks the ladders start lower. */
 const missed = (from: string, to: string) => daysBetween(from, to) - 1
 const BREAK = 7
+const LONG = 14
 
-/** After a longer break every ladder starts a little lower. */
+/** After a long break every ladder starts a little lower. */
 export function settle(s: State, today: string): State {
   const last = s.log.at(-1)
   if (!last) return s
   const off = missed(s.back && s.back > last.d ? s.back : last.d, today)
-  if (off < BREAK) return s
+  if (off < LONG) return s
+  const month = off >= 2 * LONG
   const lower = (k: string, t: TrackState): TrackState => {
-    if (off < 14) return { lv: t.lv, n: Math.max(step(k, t.n) - 1, 0) * STEP * often(k) }
-    const down = off < 28 ? 1 : 2
-    return { lv: Math.max(t.lv - down, 0), n: off < 28 && t.lv > 0 ? STEP * often(k) : 0 }
+    const now = Math.min(t.lv, top(k))
+    const lv = Math.max(now - (month ? 2 : 1), 0)
+    const best = Math.max(t.best ?? 0, now)
+    const n = month ? 0 : lv < now ? STEP * often(k) : Math.min(t.n, STEP * often(k))
+    return lv < best ? again(k, lv, n, best) : { lv, n }
   }
-  const lowered = { ...s, back: today, tracks: Object.fromEntries(Object.entries(s.tracks).map(([k, t]) => [k, lower(k, t)])) }
-  return off < 14 ? lowered : grounded(lowered)
+  return grounded({ ...s, back: today, tracks: Object.fromEntries(Object.entries(s.tracks).map(([k, t]) => [k, lower(k, t)])) })
 }
 
 /** No ladder stands higher than what it needs from the others. One whose first picture needs more than there is waits again. */
 function grounded(s: State): State {
   const k = Object.keys(s.tracks).find((id) => !open(s, id, levelOf(s, id)))
   if (!k) return s
-  const { [k]: _, ...others } = s.tracks
+  const { [k]: t, ...others } = s.tracks
   const lv = levelOf(s, k) - 1
-  return grounded({ ...s, tracks: lv < 0 ? others : { ...others, [k]: { lv, n: STEP * often(k) } } })
+  return grounded({ ...s, tracks: lv < 0 ? others : { ...others, [k]: again(k, lv, STEP * often(k), Math.max(t.best ?? 0, lv + 1)) } })
 }
 
 const round = (seconds: number, ex: Exercise) =>
@@ -122,14 +141,16 @@ export function itemsFor(s: State, slot: Slot, group: number, c: Context): PlayI
   }
   if (isMorning(c.now) && ex.am) ex = EX[ex.am]
   const standIn = ex.id !== track.levels[now].ex
+  if (!standIn) ex = exerciseOf(s, id)
 
   const more = !c.plain && id === c.session.hero && stalls(at(s, id).no) ? 1 : 0
   let sets = c.short || c.easy ? 1 : ((standIn ? undefined : level.sets) ?? slot.sets) + more
   // a deep picture never comes cold: its first set is the easier one
   const opener = level.rest && !rests && !standIn && sets > 1 ? EX[level.rest] : undefined
   const grown = step(id, at(s, id).n)
-  // an easier picture in the place of one with short holds is an old friend: it gets the normal time of the ladder
-  const normal = track.grow[Math.min(grown + 1, 2)]
+  // an easier picture in the place of one with short holds is an old friend: it gets the normal time of the ladder,
+  // or the longest of its own
+  const normal = track.levels.find((x) => x.ex === level.rest)?.grow?.[2] ?? track.grow[Math.min(grown + 1, 2)]
   const usual = rests || (ex.id !== level.ex && level.grow) ? normal : (level.grow ?? track.grow)[grown]
   let seconds = c.short ? Math.min(slot.short!, usual * 1.5) : usual
   if (ex.sides && !EX[track.levels[0].ex].sides && !opener) {
@@ -233,23 +254,35 @@ export function offer(s: State, p: Plan, did: Set<string>): string | undefined {
   return [...new Set([p.session.hero, ...p.items.map((i) => i.track)])].filter((id) => {
     if (!did.has(id)) return false
     const t = at(s, id)
-    const lv = levelOf(s, id)
+    const lv = rungOf(s, id)
     // in bed or in the morning the real picture was not shown: ask a little later
     const later = p.items.some((i) => i.track === id && !i.standIn) ? 0 : ASK_AGAIN
-    return lv + 1 < TRACKS[id].levels.length && t.n >= due(id) + later && open(s, id, lv + 1)
+    return !isTop(s, id) && t.n >= due(id) + later && open(s, id, lv + 1)
   }).sort((a, b) => late(b) - late(a))[0]
 }
+
+/** What the question is about: the next picture, or one more blanket. */
+export function question(s: State, track: string): { ex: Exercise; name: string; ready: string } {
+  const { levels } = TRACKS[track]
+  const { ex, ready, higher } = levels[levelOf(s, track)]
+  const next = EX[levels[rungOf(s, track) + 1]?.ex]
+  return next ? { ex: next, name: next.name, ready } : { ex: EX[ex], name: higher?.ask ?? '', ready }
+}
+
+export const reply = (s: State, track: string, yes: boolean) => (yes ? setLevel(s, track, rungOf(s, track) + 1) : notYet(s, track))
 
 /** Move to another picture. It starts with a middle hold; what loads the neck or goes past flat starts with a short one. */
 export function setLevel(s: State, track: string, lv: number): State {
   const { levels } = TRACKS[track]
-  const to = Math.min(Math.max(lv, 0), levels.length - 1)
-  const now = levelOf(s, track)
+  const to = Math.min(Math.max(lv, 0), top(track))
+  const now = rungOf(s, track)
   // choosing the first picture of a ladder that has not joined yet brings it in
   if (to === now && s.tracks[track]) return s
-  const slow = (levels[to].rest && levels[to].grow) || EX[levels[to].ex].still
+  const picture = levels[Math.min(to, end(track))]
+  const slow = (picture.rest && picture.grow) || EX[picture.ex].still
   const n = to === now || (to > now && slow) ? 0 : STEP * often(track)
-  return { ...s, tracks: { ...s.tracks, [track]: { lv: to, n, ask: n + wait(track, to) } } }
+  const best = Math.max(at(s, track).best ?? 0, now)
+  return { ...s, tracks: { ...s.tracks, [track]: to < best ? again(track, to, n, best) : { lv: to, n, ask: n + wait(track, to) } } }
 }
 
 export function notYet(s: State, track: string): State {
@@ -261,7 +294,7 @@ export function notYet(s: State, track: string): State {
 export function easier(s: State, p: Plan, n: number, now: Date): { state: State; items: PlayItem[] } | null {
   const item = p.items[n]
   const slot = p.session.slots.find((x) => x.tracks.includes(item.track))
-  const lv = levelOf(s, item.track)
+  const lv = rungOf(s, item.track)
   if (!slot || lv === 0) return null
   const state = setLevel(s, item.track, lv - 1)
   const fresh = itemsFor(state, slot, item.group, { session: p.session, now, short: p.short, easy: !!p.easy })

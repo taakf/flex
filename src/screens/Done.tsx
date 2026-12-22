@@ -7,6 +7,7 @@ import type { Exercise } from '@/engine/types'
 
 export interface News {
   ex: Exercise
+  name: string
   /** what the user notices when it is time for it */
   ready: string
 }
@@ -36,7 +37,7 @@ export function Done({ days, week, today, trained, news, onAnswer, onClose }: Pr
             <Pic id={news.ex.id} className="size-24 shrink-0 rounded-3xl bg-lamp object-cover side:size-20" />
             <div className="min-w-0 flex-1">
               <p className="text-[1.0625rem] text-ash">Ready for this?</p>
-              <p className="text-xl font-semibold">{news.ex.name}</p>
+              <p className="text-xl font-semibold">{news.name}</p>
               <p className="mt-0.5 text-[1.0625rem] leading-snug text-pretty text-ash">Yes, if {news.ready.charAt(0).toLowerCase() + news.ready.slice(1)}</p>
             </div>
           </motion.div>
