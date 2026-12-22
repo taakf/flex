@@ -1,5 +1,5 @@
 import { EX } from '@/engine/exercises'
-import { levelOf, plan } from '@/engine/plan'
+import { levelOf, plan, trains } from '@/engine/plan'
 import { SESSIONS, TRACKS } from '@/engine/program'
 import type { State } from '@/engine/types'
 import { drawn, files } from '@/stage/figure'
@@ -13,7 +13,8 @@ function needed(s: State): string[] {
   for (const i of now.items) ids.add(i.ex.id)
   for (const x of SESSIONS) for (const slot of x.slots) for (const t of slot.tracks) {
     const lv = levelOf(s, t)
-    for (const l of [lv, lv - 1, lv + 1, Math.min(lv, TRACKS[t].cold ?? lv)]) {
+    // of a ladder that joins later only its first picture
+    for (const l of trains(s, t) ? [lv, lv - 1, lv + 1, Math.min(lv, TRACKS[t].cold ?? lv)] : [0]) {
       const level = TRACKS[t].levels[l]
       if (!level) continue
       // "-" means: left out in bed

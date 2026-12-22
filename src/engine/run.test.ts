@@ -72,14 +72,14 @@ describe('the clock', () => {
     expect(skip(last).over).toBe(true)
   })
   it('skipping the preparation goes on to the exercise itself, and only that one counts for the ladder', () => {
-    const p = plan(fresh(), evening('2027-01-04'))
-    const n = p.items.findIndex((i) => i.ex.id === 'hiplift')
+    const p = plan(setLevel(fresh(), 'back', 2), evening('2027-01-04'))
+    const n = p.items.findIndex((i) => i.ex.id === 'wrists')
     expect(p.items[n]).toMatchObject({ track: 'back', prep: true })
     const start: Run = { ...begin(p.items), n }
     const after = skip(start)
-    expect(after.items[after.n].ex.id).toBe('cobra')
+    expect(after.items[after.n].ex.id).toBe('halfbridge')
     expect(didOf(through(after).run).has('back')).toBe(true)
-    // the other way round: hip lift done, cobra skipped
+    // the other way round: wrists done, half bridge skipped
     let r = start
     while (r.n === n) r = advance(r, 0.5).run
     r = skip(r)
@@ -97,9 +97,9 @@ describe('the easier picture in the middle of a session', () => {
     expect(p.items[n]).toMatchObject({ track: 'front', set: 1 })
     const x = easier(state, p, n, now)!
     expect(x.state.tracks.front.lv).toBe(1)
-    expect(x.items[n].ex.id).toBe('longlunge')
+    expect(x.items[n].ex.id).toBe('splithands')
     expect(x.items[n].side).toBe(p.items[n].side)
-    expect(x.items.filter((i) => i.track === 'front' && i.set === 1 && i.ex.id === 'longlunge')).toHaveLength(1)
+    expect(x.items.filter((i) => i.track === 'front' && i.set === 1 && i.ex.id === 'splithands')).toHaveLength(1)
     expect(x.items.slice(0, n)).toEqual(p.items.slice(0, n))
     expect(x.items.at(-1)!.track).toBe(p.items.at(-1)!.track)
   })

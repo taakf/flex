@@ -17,7 +17,7 @@ export interface Exercise {
   tempo?: number
   /** seconds it stays in the end position within each repetition */
   stay?: number
-  /** the two lines of a press inside the last hold */
+  /** the two lines of a press inside a hold */
   press?: [press: string, release: string]
   /** what can go wrong, in one line: shown the first time, in a pause and in the exercise view */
   risk?: string
@@ -40,7 +40,7 @@ export interface Level {
   prep?: string
   /** the first set is this easier one */
   first?: string
-  /** rungs of other ladders that must be reached first (0 = the first picture) */
+  /** rungs of other ladders that must be reached first (0 = the first picture); on the first rung: when the ladder joins */
   needs?: [track: string, level: number][]
   /** seconds, when this rung differs from the rest of its ladder */
   grow?: Grow
@@ -50,13 +50,15 @@ export interface Level {
   rest?: string
 }
 
-/** Seconds per set: at first, after 5 sessions on the rung, after 10. */
+/** Seconds per set: at first, after 3 sessions on the rung, after 6. */
 export type Grow = [number, number, number]
 
 export interface Track {
   id: string
-  /** the goal, in everyday words */
+  /** the ladder, in everyday words */
   title: string
+  /** what it is for, as the end of a sentence: "for the front split" */
+  goal: string
   levels: Level[]
   grow: Grow
   /** highest picture in the 5-minute version, which is done cold */
@@ -70,7 +72,7 @@ export interface Slot {
   /** one ladder, or several that take turns */
   tracks: string[]
   sets: number
-  /** presses in the last set */
+  /** presses in every hold that is long enough for them */
   press?: boolean
   /** joins the session after it has been done this many times */
   from?: number
@@ -142,6 +144,8 @@ export interface LogEntry {
 
 export interface State {
   v: 1
+  /** version of the program the ladders belong to */
+  program: number
   log: LogEntry[]
   tracks: Record<string, TrackState>
   /** the first day after a break of a week or more: levels were lowered once, on that day */

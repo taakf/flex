@@ -7,9 +7,9 @@ One flexibility session a day, guided by a moving figure. From stiff to splits, 
 ## How it works
 
 - Two sessions take turns: *Front split* and *Middle split*. Miss a day and the next one is simply waiting.
-- A session takes 10 to 20 minutes. There is a 5 minute version for bad days.
+- Only stretches, chosen for the most range per minute. About 10 minutes in the first week, then about 15. There is a 5 minute version for bad days.
 - Holds grow from 30 to 60 seconds. Then the app asks if you are ready for a harder picture. It never moves on by itself.
-- Every sixth week is easier. After a longer break it starts a little lower.
+- After a longer break it starts a little lower.
 - Everything is stored on the phone. There is no account and no server.
 
 Why the program looks the way it does: [docs/PROGRAM.md](docs/PROGRAM.md).
@@ -49,11 +49,12 @@ For a later app or an assistant that should read or write the progress. It is on
 ```jsonc
 {
   "v": 1,
+  "program": 2,                                       // a new number starts the ladders again, the log stays
   "log": [{ "d": "2027-01-04", "s": "A", "m": 13 }], // day, session, minutes; "short": true for the 5 minute version
   "tracks": { "front": { "lv": 1, "n": 6 } },         // per ladder: step, sessions done on that step (after "not yet": "ask" = when to ask again, "no" = how often)
   "bed": "2027-01-04",                                // the day "In bed" was chosen for
   "back": "2027-02-01",                               // first day after a longer break
-  "seen": ["lunge"],                                  // exercises met before
+  "seen": ["frog"],                                   // exercises met before
   "sound": "on",                                      // on, music, off
   "voice": false
 }

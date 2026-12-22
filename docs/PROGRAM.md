@@ -2,43 +2,70 @@
 
 Made for an adult beginner who is stiff, healthy, and wants to go far: front and middle split and past them, legs behind the head, a deep front fold, pointed feet, backbends.
 
-No study has followed adults all the way to a split. The numbers below come from studies on ordinary stretching. The order of the exercises comes from coaches, dancers and contortionists.
+One rule decides what is in it: **the most range per minute.** So there are only stretches, every one is there for a goal, and wherever possible one stretch opens both legs or two areas at once.
+
+**Is it the best program possible?** Nobody can promise that. No study has followed adults all the way to a split. How much, how often and how hard comes from studies on ordinary stretching and is well supported. Which exercises, and in which order, comes from a few studies on single stretches and mostly from coaches, dancers and contortionists.
 
 ## The program in short
 
 | | |
 |---|---|
-| How often | One session a day. Two sessions take turns, so every area gets about 48 hours. |
-| How long | 10 to 13 minutes in the first week, about 20 when the holds are at full length. |
-| Sets | 2 per stretch and side, 3 for the middle split and the first lunge. |
-| Hold | 30 seconds for 5 sessions, then 45, then 60. After about 16 sessions a harder picture, if it feels ready. |
+| How often | One session a day. Two sessions take turns, so every area gets about 48 hours. Only the feet come every day. |
+| How long | About 10 minutes in the first week, 12 in the second, then about 15. From the fourth month up to 18. |
+| Sets | 2 per stretch. 1 for the feet, the first backbends and the legs behind the head. 3 for the middle split from its second picture on. |
+| Hold | 30 seconds for 3 sessions, then 45, then 60. |
+| Harder pictures | After 8 sessions the app asks if you are ready and says what to notice. After a "not yet" it asks again 4 sessions later. A new picture starts at 45 seconds. Past flat, with weight on the neck or a leg behind the head it starts short and moves up half as fast. |
 | How hard | 6 to 7 out of 10. Clearly uncomfortable, breathing stays calm, nothing sharp. |
-| Press | In the last set, from 45 seconds on: push against the stretch at half strength for 8 seconds, let go, sink. Twice. |
-| Easy week | Every sixth week: one set instead of two or three, no presses. |
+| Inside a long hold | Push against the stretch at half strength for 10 seconds, let go, go deeper. Twice. Where there is nothing to push against: a little deeper every 30 seconds. |
+| When a split stalls | After three "not yet" in a row it gets one more set for about six weeks. |
 | After missed days | 1 to 6: nothing changes. 7 to 13: shorter holds. 14 to 27: one picture easier. 28 or more: two pictures easier. |
 
-**Front split day:** leg up, strength for the legs, lunge, half split, shoulders and chest, backbend, forearm stand work, ankles, pointed feet, hips or twist.
+**Front split day:** lunge and reach, long lunge, sit on your toes, sit on your heels, puppy, chest over a pillow.
 
-**Middle split day:** leg up, neck, side bend, inner legs or belly, frog, top of the feet and toes, wide fold, hips for the leg behind the head, front fold.
+**Middle split day:** frog, sit on your toes, sit on your heels, wide sit, round fold, figure four, happy baby.
 
-Strength, neck, ankles, pointed feet and twists join after five sessions of each kind, so the start stays short.
+**Joins later:** the neck, weeks before it has to carry anything. The chest stand, after the bridge. Twist, chest, side bend and deep squat after about four months, one short turn per session.
+
+## From the first picture to the goal
+
+| Goal | Pictures |
+|---|---|
+| Front split | Long lunge → High split → Low split → Front split → Split, back leg up → Split, front leg up → Front oversplit |
+| Middle split | Frog → High middle split → Low middle split → Middle split → Middle split, leg up → Middle oversplit |
+| Legs behind head | Figure four → Pigeon → Rock the baby → Foot to face → Knee over shoulder → Leg behind head → Leg behind head, sitting → Both knees over → Both legs behind head |
+| Deep front fold | Round fold → Legs over → Flat fold → Hips over head → Plough → Knees to ears → Deep front fold |
+| Top of the feet | Sit on your heels → Knees up → Kneeling point |
+| Backbend | Chest over a pillow → Camel → Half bridge → Bridge, feet up → Bridge → Long bridge → Closed bridge → Feet to head → Scorpion → Needle |
+
+These help: front of the hips (lunge and reach → shin up the wall → reach back → foot to head), shoulders and chest (puppy → chest hang → chest to floor), wide fold, happy baby, toes.
+
+## What is not in it, and why
+
+| Left out | Why |
+|---|---|
+| Strength moves | Training with body weight alone gave no clear gain in range, only weights and machines did [17]. The one exception: about 30 seconds for the neck or the wrists right before they carry weight. |
+| A separate warm-up | It added nothing to the range, neither a day later [24] nor after six weeks [25]. Each area starts with 10 to 15 seconds of slow in-and-out instead. |
+| An easy week | Nobody has tested it for stretching. 24 weeks of daily stretching without one worked [26], and a week off in the middle of strength training did not help [27]. |
+| A second stretch for the same muscle | For the back of the thighs the position made no difference [28]. |
+| Longer sessions | Gains per muscle flatten, see below. By my own estimate each minute past 15 adds about 1 percent. |
 
 ## The reasons
 
 | Choice | Why | How sure |
 |---|---|---|
-| About 20 minutes a day | Gains per muscle flatten near 10 minutes a week and side [2], although more time gave a little more in some studies [3, 4]. With a session every day the back of the thighs and the inner thighs get 17 to 19 minutes, the front of the hips 9, the other areas mostly 3 to 8. So 20 minutes is the best value, not a ceiling. | Fair |
+| About 15 minutes a day | Gains per muscle flatten near 10 minutes a week and side [2], although more time gave a little more in some studies [3, 4]. With a session every day the muscles of the splits get 10 to 18 minutes a week, every other goal 5 to 12. | Fair |
 | Each area every other day | With the same weekly time it hardly matters how many days it is spread over [1, 5, 6], but all of it on one day did worse in one small trial [7]. | Good |
-| Short holds, more sets | 30 seconds did as well as 60 in tight hamstrings [6]. Longer holds only add minutes, and minutes are what counts [2]. | Good |
+| Short holds, more sets | 30 seconds did as well as 60 in tight hamstrings [6]. Three short holds beat one long one in young gymnasts [29]. | Good |
+| A little deeper every 30 seconds | It gave more range than 5 minutes at one depth [30]. One session, 14 people. | Low |
+| Presses, 10 seconds, half strength | After six weeks 10 second presses reached 133 degrees, 5 second presses 126, no stretching 103 [31]. Half to two thirds of full strength did best [10, 11]. Presses add about 3 degrees [12]. | Fair |
 | Not into pain | Milder and harder stretching gained about the same [1, 8, 9]. | Fair, small trials |
-| Presses at half strength | Half to two thirds of full strength did best, very light presses did worse [10, 11]. Presses add about 3 degrees [12]. | Fair |
-| Lunge with tight glutes | Tucking the pelvis is what makes it a hip stretch [13, 14]. | Fair |
-| Backbends as slow lifts and bridges | They open hips, upper back and shoulders. The low back itself hardly bends more with training [15, 16], so the program does not ask it to. | Fair |
-| Strength work | For control at the end of the range. It never replaces a stretch. The side lift came with 4 degrees more leg spread in one study [17]. | Fair |
+| Lunge with tight glutes and a reach | 5.9 degrees in six weeks against 2.6 without it [13]. Tucking the pelvis is what makes it a hip stretch [14]. | Fair |
+| Round fold with the chest on the thighs | 22 cm closer to the floor in four weeks, but only 8 people and no comparison group [32]. Folding forward 4 minutes a day also worked in 150 adults [33]. | Fair |
+| Backbends start with upper back, shoulders and hips | The low back itself hardly bends more with training [15, 16], so the program does not ask it to. | Fair |
+| Happy baby, chest over a pillow, the order of the pictures | Coaches, no studies. | Low |
 | Easier version of round folds in the first hours of the morning | The discs of the spine are fuller then [18]. A cheap precaution, not a proven danger. | Low |
 | After weights rather than before | A habit, not a rule: one trial found less muscle growth when stretching came first [19], another found no difference [20]. If before is the only time you will do it, do it before. | Low |
 | The 5 minute version counts | It keeps the range you have. It does not build much. One real session a week kept the gains in one study [21], three did in another [22]. | Fair |
-| Easy week | Borrowed from strength training. Nobody has tested it for stretching. | Low |
 
 ## How long things take
 
@@ -56,7 +83,7 @@ From public progress reports of adults who started stiff. These are ranges, not 
 | Chest stand | 18 to 36 months, with a coach |
 | Past the middle split | 24 to 42 months |
 
-Do not judge a stretch before it had about 70 minutes per side in total [12]. Here that takes 4 to 10 weeks, depending on the area.
+Do not judge a stretch before it had about 70 minutes per side in total [12]. Here that takes 5 to 10 weeks, depending on the area.
 
 ## What to watch for
 
@@ -84,10 +111,20 @@ Do not judge a stretch before it had about 70 minutes per side in total [12]. He
 14. González-de-la-Flor 2024. https://pmc.ncbi.nlm.nih.gov/articles/PMC11515218/
 15. Yaprak 2013. https://pmc.ncbi.nlm.nih.gov/articles/PMC3944566/
 16. Kujala 1997. https://pubmed.ncbi.nlm.nih.gov/11415691/
-17. Alonso-Fernández 2022. https://pmc.ncbi.nlm.nih.gov/articles/PMC9180184/
+17. Alizadeh 2023, 55 studies. https://pmc.ncbi.nlm.nih.gov/articles/PMC9935664/
 18. Adams 1987. https://pubmed.ncbi.nlm.nih.gov/3589804/
 19. Junior 2017. https://pubmed.ncbi.nlm.nih.gov/28251401/
 20. Ferreira-Júnior 2021. https://pubmed.ncbi.nlm.nih.gov/31567839/
 21. Wallin 1985. https://pubmed.ncbi.nlm.nih.gov/4025678/
 22. Reid and Kim 2014. https://nzjp.otago.ac.nz/nzjp/article/view/73
 23. Askling 2007. https://pubmed.ncbi.nlm.nih.gov/17567821/ and Askling 2008. https://pubmed.ncbi.nlm.nih.gov/18448581/
+24. de Weijer 2003. https://pubmed.ncbi.nlm.nih.gov/14743986/
+25. Knight 2001. https://pubmed.ncbi.nlm.nih.gov/11380276/
+26. Moltubakk 2021. https://pubmed.ncbi.nlm.nih.gov/34398062/
+27. Coleman 2024. https://pmc.ncbi.nlm.nih.gov/articles/PMC10809978/
+28. Demoulin 2016. https://pubmed.ncbi.nlm.nih.gov/26756214/
+29. Donti 2018. https://pubmed.ncbi.nlm.nih.gov/29086625/
+30. Fukaya 2025. https://pubmed.ncbi.nlm.nih.gov/40483156/
+31. Rowlands 2003, 43 women. https://pubmed.ncbi.nlm.nih.gov/12659475/
+32. Sairyo 2013. https://pubmed.ncbi.nlm.nih.gov/23412177/
+33. Thapa 2026. https://pubmed.ncbi.nlm.nih.gov/40864604/

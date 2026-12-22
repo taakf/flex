@@ -1,9 +1,12 @@
 import { useSyncExternalStore } from 'react'
+import { TRACKS } from './program'
 import type { State } from './types'
 
 const KEY = 'flex.v1'
+/** A new number starts every ladder at its first picture again. The days trained always stay. */
+const PROGRAM = 2
 
-export const fresh = (): State => ({ v: 1, log: [], tracks: {}, seen: [], sound: 'on' })
+export const fresh = (): State => ({ v: 1, program: PROGRAM, log: [], tracks: {}, seen: [], sound: 'on' })
 
 /** Accept only what looks like our own data; anything else becomes a fresh start instead of a crash. */
 export function parse(text: string | null): State | null {
@@ -13,8 +16,9 @@ export function parse(text: string | null): State | null {
     if ((x.v ?? 1) !== 1 || (!Array.isArray(x.log) && !x.tracks)) return null
     const log = (Array.isArray(x.log) ? x.log : []).filter((e) => e && /^\d{4}-\d\d-\d\d$/.test(e.d) && typeof e.s === 'string')
     const whole = (n: unknown) => Math.max(0, Math.floor(Number(n) || 0))
-    const tracks = Object.fromEntries(Object.entries(x.tracks ?? {}).filter(([, t]) => t && typeof t === 'object').map(([k, t]) => [k, { ...t, lv: whole(t.lv), n: Math.max(0, Number(t.n) || 0) }]))
-    return { ...fresh(), ...x, v: 1, log, tracks, seen: Array.isArray(x.seen) ? x.seen : [] } as State
+    const mine = x.program === PROGRAM ? x.tracks ?? {} : {}
+    const tracks = Object.fromEntries(Object.entries(mine).filter(([k, t]) => TRACKS[k] && t && typeof t === 'object').map(([k, t]) => [k, { ...t, lv: whole(t.lv), n: Math.max(0, Number(t.n) || 0) }]))
+    return { ...fresh(), ...x, v: 1, program: PROGRAM, log, tracks, seen: Array.isArray(x.seen) ? x.seen : [] } as State
   } catch { return null }
 }
 

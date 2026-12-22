@@ -35,7 +35,7 @@ export function Today({ plan, shortMinutes, hero, days, week, today, trained, pl
   const heat = useRef(0.35)
   const done = trained.has(today) && !open
   const list = [...new Map(plan.items.map((i) => [i.ex.id, i.ex])).values()]
-  const note = done ? 'Done for today. Next time:' : plan.easy === 'week' ? 'Easy week' : plan.easy === 'back' ? 'Welcome back' : ''
+  const note = done ? 'Done for today. Next time:' : plan.easy ? 'Welcome back' : ''
   return (
     <motion.div className="absolute inset-0 flex flex-col side:grid side:grid-cols-2 side:grid-rows-[auto_minmax(0,1fr)] side:gap-x-6 side:px-safe" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
       <header className="pt-safe z-10 flex items-center justify-between px-6 side:col-start-2 side:px-0">

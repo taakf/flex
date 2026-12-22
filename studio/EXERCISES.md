@@ -108,3 +108,11 @@ LEFT = the side being stretched. Angles are estimates for posing. Hip "open 15 d
 - **hollow** On the back: low back pressed down, shoulders and straight legs a little off the floor, arms beside the ears. Start: knees and hips bent 90 degrees, arms forward. abs 1.
 - **ball** Kneeling ball (rabbit pose): sitting back near the heels, hands holding the heels, chin tucked, forehead close to the knees; End: hips lifted until the thighs are vertical, crown of the head lightly on the floor, back in one round curve, arms straight and pulling. Start: hips on the heels, forehead on the floor. upback 1, lowback .8, neckback .5.
 - **arch** Close-up of the feet: sitting on a chair-high edge (box 45 cm) with the knee bent 90 degrees and the left foot flat. End: the ball of the foot drawn toward the heel so the arch lifts, toes long. If the rig cannot show the arch, say so and leave it out. sole L 1.
+
+# Added on 22 December, for more range per minute
+
+- **happybaby** Lying on the back, head down, low back on the floor. Knees bent about 90 degrees and wider than the ribs, shins vertical, soles to the ceiling, hands on the shins or feet from the outside. End: both knees pulled down beside the ribs. Works: both hips, inner thighs. Must be visible: the knees go down beside the chest, not onto it.
+- **chestpillow** Lying on the back over a rolled pillow that lies across, under the shoulder blades. Knees bent, feet standing, hips on the floor, hands behind the head, elbows wide. Start: chest still lifted from the pillow. End: upper back bent over the pillow, chest open, head resting in the hands close to the floor. Works: upper back, chest. Must be visible: the pillow is under the upper back, not under the low back or the neck.
+- **splithands** High split. Left leg forward with a straight knee, right knee and shin on the floor behind, left hand on a bed or bench beside the body, right hand on the hip, chest tall. End: hips lower, both hips still facing forward. Works: back of the front thigh, front of the back hip.
+
+Not in the app any more, the poses are still here: legup, lunge, lungefoot, halffrog, rolldown, ninety, anklerock, pointhold, heelraise, hiplift, cobra, forearmdog, leglifts, hollow, deadlift, copenhagen, leanback, leghold, legside, splitlift, splitup, sidebend, seattwist, neckside.

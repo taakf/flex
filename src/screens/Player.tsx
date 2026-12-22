@@ -172,7 +172,7 @@ export function Player({ start, hint, canEase, ease, save, onOver, onEnd }: Prop
             </>
           ) : (
             <div className="flex w-full flex-1 flex-col items-center justify-center">
-              <p className="h-7 text-[1.0625rem] text-ash">{beat?.sound === 'press' ? 'Half your strength, 8 seconds' : side}</p>
+              <p className="h-7 text-[1.0625rem] text-ash">{beat?.sound === 'press' ? 'Half your strength, 10 seconds' : side}</p>
               <div role="timer" aria-label={`${seconds} seconds left`} className={`timer leading-none font-semibold transition-opacity duration-300 ${view.lead > 0 ? 'opacity-35' : ''}`}>
                 <Digits value={view.lead > 0 ? Math.ceil(view.lead) : seconds} wide={view.t / item.seconds} />
               </div>

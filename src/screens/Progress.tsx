@@ -6,7 +6,7 @@ import { Pic } from '@/components/Pic'
 import { Drawer, DrawerContent } from '@/components/ui/drawer'
 import { EX } from '@/engine/exercises'
 import { GOALS, TRACKS } from '@/engine/program'
-import { levelOf, open } from '@/engine/plan'
+import { levelOf, open, trains } from '@/engine/plan'
 import type { State, Track } from '@/engine/types'
 
 const slide = { initial: { x: '100%' }, animate: { x: 0 }, exit: { x: '100%' }, transition: { type: 'spring' as const, bounce: 0, duration: 0.35 } }
@@ -20,18 +20,21 @@ function Bar({ title, onBack }: { title: string; onBack: () => void }) {
   )
 }
 
+/** `lv` -1: a ladder that joins later */
 function Row({ track, lv, onOpen, big }: { track: Track; lv: number; onOpen: () => void; big?: boolean }) {
-  const now = EX[track.levels[lv].ex]
+  const now = EX[track.levels[Math.max(lv, 0)].ex]
   const goal = EX[track.levels[track.levels.length - 1].ex]
   return (
-    <button className="press flex w-full items-center gap-3 py-3 text-left min-[390px]:gap-4" onClick={onOpen} aria-label={`${track.title}: ${now.name}, step ${lv + 1} of ${track.levels.length}`}>
-      <Pic id={now.id} lazy className={`${big ? 'size-[4.5rem] rounded-[1.25rem]' : 'size-14 rounded-2xl'} shrink-0 bg-lamp object-cover`} />
+    <button className="press flex w-full items-center gap-3 py-3 text-left min-[390px]:gap-4" onClick={onOpen} aria-label={lv < 0 ? `${track.title}, later` : `${track.title}: ${now.name}, step ${lv + 1} of ${track.levels.length}`}>
+      <Pic id={now.id} lazy className={`${big ? 'size-[4.5rem] rounded-[1.25rem]' : 'size-14 rounded-2xl'} shrink-0 object-cover ${lv < 0 ? 'opacity-55 grayscale' : 'bg-lamp'}`} />
       <span className="min-w-0 flex-1">
-        <span className={`block truncate ${big ? 'text-xl font-semibold' : 'text-[1.0625rem] font-medium'}`}>{track.title}</span>
+        <span className={`block truncate ${big ? 'text-xl font-semibold' : 'text-[1.0625rem] font-medium'} ${lv < 0 ? 'text-ash' : ''}`}>{track.title}</span>
         {big && <span className="block truncate text-[1.0625rem] text-ash">{now.name}</span>}
-        <span className="mt-2 flex gap-1">
-          {track.levels.map((l, i) => <span key={l.ex} className={`h-[3px] flex-1 rounded-full ${i <= lv ? 'bg-ivory' : 'bg-lamp-2'}`} />)}
-        </span>
+        {track.levels.length > 1 && lv >= 0 && (
+          <span className="mt-2 flex gap-1">
+            {track.levels.map((l, i) => <span key={l.ex} className={`h-[3px] flex-1 rounded-full ${i <= lv ? 'bg-ivory' : 'bg-lamp-2'}`} />)}
+          </span>
+        )}
       </span>
       {big && goal.id !== now.id && <Pic id={goal.id} lazy className="size-14 shrink-0 object-cover opacity-80 min-[390px]:size-16" />}
     </button>
@@ -41,9 +44,10 @@ function Row({ track, lv, onOpen, big }: { track: Track; lv: number; onOpen: () 
 export function Progress({ state, onBack, onLevel }: { state: State; onBack: () => void; onLevel: (track: string, lv: number) => void }) {
   const [track, setTrack] = useState<string | null>(null)
   const [rung, setRung] = useState<number | null>(null)
-  const others = Object.values(TRACKS).filter((t) => !GOALS.includes(t.id) && t.levels.length > 1)
+  const others = Object.values(TRACKS).filter((t) => !GOALS.includes(t.id))
+  const isIn = (id: string) => trains(state, id)
   const t = track ? TRACKS[track] : null
-  const lv = track ? levelOf(state, track) : 0
+  const lv = track ? (isIn(track) ? levelOf(state, track) : -1) : 0
   const seen = t && rung !== null ? t.levels[rung] : null
   const missing = track && rung !== null && !open(state, track, rung)
     ? (TRACKS[track].levels[rung].needs ?? []).filter(([k, min]) => levelOf(state, k) < min).map(([k, min]) => EX[TRACKS[k].levels[min].ex].name.toLowerCase())
@@ -55,7 +59,9 @@ export function Progress({ state, onBack, onLevel }: { state: State; onBack: () 
       <div className="px-safe min-h-0 flex-1 overflow-y-auto overscroll-contain pb-10 side:min-[760px]:grid side:min-[760px]:grid-cols-2 side:min-[760px]:content-start side:min-[760px]:gap-x-10">
         {GOALS.map((g) => <Row key={g} big track={TRACKS[g]} lv={levelOf(state, g)} onOpen={() => setTrack(g)} />)}
         <h2 className="mt-6 mb-1 text-[1.0625rem] text-ash side:col-span-2">These help</h2>
-        {others.map((o) => <Row key={o.id} track={o} lv={levelOf(state, o.id)} onOpen={() => setTrack(o.id)} />)}
+        {others.filter((o) => isIn(o.id) && o.levels.length > 1).map((o) => <Row key={o.id} track={o} lv={levelOf(state, o.id)} onOpen={() => setTrack(o.id)} />)}
+        {others.some((o) => !isIn(o.id)) && <h2 className="mt-6 mb-1 text-[1.0625rem] text-ash side:col-span-2">Joins later</h2>}
+        {others.filter((o) => !isIn(o.id)).map((o) => <Row key={o.id} track={o} lv={-1} onOpen={() => setTrack(o.id)} />)}
       </div>
 
       <AnimatePresence>
@@ -85,6 +91,7 @@ export function Progress({ state, onBack, onLevel }: { state: State; onBack: () 
             <Look ex={EX[seen.ex]}>
               {rung === lv && seen.ready && <p className="text-center text-[1.0625rem] leading-snug text-balance text-ash">Next step when<br />{seen.ready.charAt(0).toLowerCase() + seen.ready.slice(1)}</p>}
               {missing.length > 0 && <p className="text-center text-[1.0625rem] leading-snug text-balance text-ash">Better after {missing.join(' and ')}</p>}
+              {lv < 0 && missing.length === 0 && <p className="text-center text-[1.0625rem] leading-snug text-ash">Joins after about 4 months</p>}
               {rung !== lv && <button className="press mt-4 h-16 w-full rounded-full bg-ivory text-xl font-semibold text-night" onClick={() => { onLevel(track, rung); setRung(null) }}>Train this one</button>}
             </Look>
           )}

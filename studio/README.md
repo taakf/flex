@@ -7,12 +7,12 @@ Blender 5.2 (`$env:BLENDER` = path of `blender.exe`), PowerShell 7, Python with 
 
 ## Run and look
 ```powershell
-./r.ps1 -Poses ./poses_all.py -Ids lunge,frog -Out ./out/look -Size 330 -Samples 8
-python sheet.py ./out/look ./out/look.png 2 330 lunge,frog
+./r.ps1 -Poses ./poses_all.py -Ids longlunge,frog -Out ./out/look -Size 330 -Samples 8
+python sheet.py ./out/look ./out/look.png 2 330 longlunge,frog
 ```
 Then open the PNG. Columns: start, end, end from the second camera. `report.json` in the output folder gives joint positions and the lowest point of each body part at the start (`contactsA`) and at the end (`contacts`; z = 0 is the floor). `python floor.py ./out/look` lists whatever hovers above the floor or sinks into it.
 
-When it is right: `./final.ps1 -Ids lunge` renders the final frames and puts the files into `public/ex`. The frames lie the same distance apart along the way, and an elbow or knee that would snap from one side to the other turns over slowly (`FLIPS` in the output names them: look at those). `poses_all.py` collects all pose files, `poses_over.py` holds the final choice of camera. What each exercise should look like is written in `EXERCISES.md`.
+When it is right: `./final.ps1 -Ids longlunge` renders the final frames and puts the files into `public/ex`. The frames lie the same distance apart along the way, and an elbow or knee that would snap from one side to the other turns over slowly (`FLIPS` in the output names them: look at those). `poses_all.py` collects all pose files, `poses_over.py` holds the final choice of camera. What each exercise should look like is written in `EXERCISES.md`.
 
 ## Conventions
 - The figure faces -Y. +X is its LEFT. +Z is up. Metres.
