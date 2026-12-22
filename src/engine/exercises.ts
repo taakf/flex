@@ -102,14 +102,14 @@ const list: Exercise[] = [
   // never in bed: nobody should fall asleep with a leg behind the head
   { id: 'lbhlying', name: 'Leg behind head', cue: 'Duck under your calf, press your head back', still: true, risk: NERVE, sides: true, bed: 'cradle', am: 'cradle', works: { hip: 1, ham: 0.7 } },
   { id: 'lbh', name: 'Leg behind head, sitting', cue: 'Sit tall, press your head back', still: true, risk: NERVE, sides: true, bed: 'cradle', am: 'cradle', works: { hip: 1, ham: 0.7 } },
-  { id: 'bothshoulders', name: 'Both knees over', cue: 'Cross ankles overhead, swap which is on top', still: true, risk: NERVE, bed: 'cradle', am: 'cradle', works: { hip: 1, ham: 0.7, round: 0.5 } },
+  { id: 'bothshoulders', name: 'Both knees over', cue: 'Knees past shoulders, pull both feet overhead', still: true, risk: NERVE, bed: 'cradle', am: 'cradle', works: { hip: 1, ham: 0.7, round: 0.5 } },
   { id: 'lbh2', name: 'Both legs behind head', cue: 'Press your head back, breathe, leave slowly', still: true, risk: NERVE, bed: 'cradle', am: 'cradle', works: { hip: 1, ham: 0.7, round: 0.5 } },
   { id: 'ninety', name: 'Side sit', cue: 'Knees bent, let the back hip sink', risk: 'Pain in your knee? Lean away from it.', sides: true, works: { hip: 0.8 } },
 
   // ── feet and ankles ────────────────────────────────────────────────────────
   { id: 'heelsit', name: 'Sit on your heels', cue: 'Feet straight back, hands on the floor', risk: INSTEP, works: { instep: 1 } },
   { id: 'insteplift', name: 'Knees up', cue: 'Hands behind you, lift your knees a little', risk: INSTEP, bed: 'heelsit', works: { instep: 1 } },
-  { id: 'kneelpoint', name: 'Kneeling point', cue: 'Tops of your toes down, lean in lightly', risk: INSTEP, sides: true, bed: 'heelsit', works: { instep: 1 } },
+  { id: 'kneelpoint', name: 'Kneeling point', cue: 'Knee up, top of your foot presses down', risk: INSTEP, sides: true, bed: 'heelsit', works: { instep: 1 } },
   { id: 'toesit', name: 'Sit on your toes', cue: 'Toes tucked under, hands on the floor', risk: TOE, works: { toes: 1 } },
   { id: 'demipointe', name: 'Toe crouch', cue: 'Heels high and together', risk: TOE, bed: 'toesit', works: { toes: 1 } },
   { id: 'pointhold', name: 'Long point', cue: 'Point your ankles, keep your toes long', tempo: 8, stay: 4, works: { instep: 0.5, toes: 0.5, strong: 0.5 } },

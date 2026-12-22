@@ -26,6 +26,8 @@ When it is right: `./final.ps1 -Ids lunge` renders the final frames and puts the
 - Kneeling upright: pelvis z .525. Flat palm: wrist z .042 (`flat(x, y)`). Fingertips: `tips(x, y)`. Forearm on the floor: `forearm(x_elbow, y_elbow, "L")`.
 - A hand holding something: `grab("ankleL", dx, dy, dz, palm=..., fingers=...)`; offsets are in world metres from that joint. Joints: pelvis, chest, head, hip, knee, shinmid, ankle, toe, shoulder, elbow, wrist, plus L or R.
 - Do not use an absolute ankle target together with a leg that cannot reach it: check that hip-to-ankle is under .89.
+- Give a hand or a foot the same way in every pose of one exercise: always as a place (`ankle=`/`wrist=`) or always as angles (`thigh=`, `shin=`). The studio stops if you mix them, because the movement would then not end at the end pose. `via=` is an optional pose in between.
+- Options of `ex`: `near=("kneeL", .66)` close-up around a joint (radius in metres; the picture fades out at its edges), `melt=True` lets a wall fade away, `bright=True` more light from the camera side, `nospill=True` keeps the orange glow off an arm or a leg that stands next to the working muscle.
 - Props are boxes `(cx, cy, size_x, size_y, z_bottom, z_top, corner_radius)`: pillow about `(x, y, .5, .34, 0, .12, .05)`, wall `(0, .9, 1.6, .06, 0, 1.5, .02)`. Use a prop only if the exercise text names it.
 
 ## What a good picture shows

@@ -162,7 +162,8 @@ def materials(fig):
     hair = _step(at("hairmask").outputs["Fac"], .55, .33)
     hot = at("hot").outputs["Fac"]
     heat = N.new("ShaderNodeValue"); heat.name = "HEAT"; heat.outputs[0].default_value = 0
-    glow = math_("MULTIPLY", hot, heat.outputs[0], True)
+    lp = N.new("ShaderNodeLightPath"); spill = N.new("ShaderNodeValue"); spill.name = "SPILL"; spill.outputs[0].default_value = 1      # 0: the glow colours only the muscle itself, not the arm next to it
+    glow = math_("MULTIPLY", math_("MULTIPLY", hot, heat.outputs[0], True), math_("MAXIMUM", lp.outputs["Is Camera Ray"], spill.outputs[0]))
     base = mixc(math_("MULTIPLY", hair, .94), SKIN, HAIR)
     base = mixc(cloth, base, CLOTH)
     onskin = math_("SUBTRACT", 1, math_("MULTIPLY", cloth, .62))   # the glow shows through the shorts, dimmer
@@ -208,13 +209,13 @@ def floor(cx, cy, rx, ry):
     m = bpy.data.materials.get("Pool")
     if not m:
         m = bpy.data.materials.new("Pool"); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links
-        b = N["Principled BSDF"]; b.inputs["Base Color"].default_value = (*MATC, 1); b.inputs["Roughness"].default_value = .85; b.inputs["Specular IOR Level"].default_value = .15
+        b = N["Principled BSDF"]; b.inputs["Base Color"].default_value = (*[v * 2.1 for v in MATC], 1); b.inputs["Roughness"].default_value = .85; b.inputs["Specular IOR Level"].default_value = .15
         g = N.new("ShaderNodeNewGeometry"); mp = N.new("ShaderNodeMapping"); mp.name = "MAP"; mp.vector_type = "TEXTURE"
         ln = N.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"; rg = N.new("ShaderNodeMapRange"); rg.interpolation_type = "SMOOTHERSTEP"
-        rg.inputs["From Min"].default_value = .30; rg.inputs["From Max"].default_value = 1.0; rg.inputs["To Min"].default_value = 1; rg.inputs["To Max"].default_value = 0
+        rg.inputs["From Min"].default_value = .52; rg.inputs["From Max"].default_value = 1.0; rg.inputs["To Min"].default_value = 1; rg.inputs["To Max"].default_value = 0
         L.new(g.outputs["Position"], mp.inputs["Vector"]); L.new(mp.outputs[0], ln.inputs[0]); L.new(ln.outputs["Value"], rg.inputs["Value"])
         tc = N.new("ShaderNodeTexCoord"); sx = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Window"], sx.inputs[0]); al = rg.outputs["Result"]
-        for axis_, a0, a1 in (("Y", 0.0, .08),):      # fade out before the edge of the picture, so it never looks cut
+        for axis_, a0, a1 in (("Y", 0.0, .05), ("Y", 1.0, .95), ("X", 0.0, .05), ("X", 1.0, .95)):      # fade out before the edge of the picture, so it never looks cut
             q = N.new("ShaderNodeMapRange"); q.interpolation_type = "SMOOTHSTEP"; q.inputs["From Min"].default_value = a0; q.inputs["From Max"].default_value = a1; L.new(sx.outputs[axis_], q.inputs["Value"])
             mu = N.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; L.new(al, mu.inputs[0]); L.new(q.outputs["Result"], mu.inputs[1]); al = mu.outputs[0]
         L.new(al, b.inputs["Alpha"])
@@ -233,7 +234,7 @@ def direction(az, el):
     return Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
 
 
-def camera(points, az, el, margin=1.10, lens=75):
+def camera(points, az, el, margin=1.09, lens=75, ground=None):
     cam = bpy.data.objects.get("Cam")
     if not cam:
         cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); scene.collection.objects.link(cam); scene.camera = cam
@@ -245,20 +246,34 @@ def camera(points, az, el, margin=1.10, lens=75):
         pos = c + f * dist; rel = P - pos; depth = -(rel @ f); X, Y = (rel @ r) / depth, (rel @ u) / depth
         c = c + r * (X.max() + X.min()) / 2 * dist + u * (Y.max() + Y.min()) / 2 * dist
         dist *= max(X.max() - X.min(), Y.max() - Y.min()) / 2 * margin / tan
-    cam.location = Vector(c + f * dist); cam.rotation_euler = q.to_euler(); cam.data.clip_end = 100; cam.data.shift_y = -.022      # a little more room under the figure
-    pool = bpy.data.materials.get("Pool")                  # the light on the floor is a circle that ends exactly at the sides of the picture
+    cam.location = Vector(c + f * dist); cam.rotation_euler = q.to_euler(); cam.data.clip_end = 100; cam.data.shift_y = -.032      # a little more room under the figure
+    pool = bpy.data.materials.get("Pool")                  # the mat is a circle that ends at the sides of the picture; towards the viewer it ends before the lower edge
     if pool:
-        mp = pool.node_tree.nodes["MAP"]; mp.inputs["Location"].default_value = (c[0], c[1], 0); mp.inputs["Scale"].default_value = (dist * tan * .99, dist * tan * .99, 1)
+        half = dist * tan; R = half * 1.03; se, ce = max(math.sin(math.radians(el)), .05), math.cos(math.radians(el)); a = math.radians(az)
+        h = np.array([math.sin(a), -math.cos(a)]); tc = c[:2] @ h; T = np.array([p[:2] for p in ground]) @ h if ground else np.array([tc])      # h: along the floor towards the viewer
+        tm, r = (T.min() + T.max()) / 2, max((T.max() - T.min()) / 2 + .16, .92 * R)      # under everything that touches the floor
+        lo, hi = (tc + (k * half - c[2] * ce) / se for k in (-.985 + .064, .985 + .064))      # upper and lower edge of the picture, measured on the floor
+        t1, t0 = min(tm + r, hi), max(tm - r, lo); mid, r2 = (t0 + t1) / 2 - tc, max((t1 - t0) / 2, .2)
+        mp = pool.node_tree.nodes["MAP"]; mp.inputs["Location"].default_value = (c[0] + math.sin(a) * mid, c[1] - math.cos(a) * mid, 0)
+        mp.inputs["Rotation"].default_value = (0, 0, a); mp.inputs["Scale"].default_value = (R, r2, 1)
     return Vector(c), dist
 
 
-def lights(c, az, k=1.0):
+def soften(path, w=.13):
+    """close-ups: the picture fades out before its edges, so no limb ends in a straight cut"""
+    im = bpy.data.images.load(path, check_existing=False); n, m = im.size; px = np.empty(n * m * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(m, n, 4)
+    def f(k):
+        e = np.minimum(np.arange(k), np.arange(k)[::-1]) / k; e = np.clip(e / w, 0, 1); return e * e * (3 - 2 * e)
+    px[..., 3] *= np.minimum.outer(f(m), f(n)); im.pixels.foreach_set(px.ravel()); im.filepath_raw = path; im.file_format = "PNG"; im.save(); bpy.data.images.remove(im)
+
+
+def lights(c, az, k=1.0, cool=False):
     for n in ("Key", "Rim", "Fill", "Top"):
         o = bpy.data.objects.get(n)
         if o: bpy.data.objects.remove(o, do_unlink=True)
     c = Vector(c)
     area("Key", c + direction(az - 48, 46) * 2.9, c, 118 * k, 1.5, (1.0, .80, .62))
-    area("Rim", c + direction(az + 152, 38) * 2.9, c, 150 * k, 1.0, (1.0, .69, .47))
+    area("Rim", c + direction(az + 152, 38) * 2.9, c, 150 * k, 1.0, (.94, .81, .69) if cool else (1.0, .69, .47))      # cool: a far arm in warm light looks like a working muscle
     area("Fill", c + direction(az + 62, 14) * 3.4, c, 26 * k, 2.6, (.78, .80, 1.0))
     area("Top", c + Vector((0, 0, 3.0)), c, 34 * k, 2.4, (1.0, .86, .74))
 
@@ -291,6 +306,7 @@ def heat_for(ex, masks):
             if key not in masks: raise SystemExit(f"unknown muscle {k}; known: {sorted(masks)}")
             h = np.maximum(h, masks[key] * w)
     attr("hot", h); body.data.update()
+    bpy.data.materials["Figure"].node_tree.nodes["SPILL"].outputs[0].default_value = 0 if ex.get("nospill") else 1
 
 
 def prop_kind(name):
@@ -301,7 +317,7 @@ def prop_kind(name):
     b = next(n for n in N if n.type == "BSDF_PRINCIPLED")
     if name == "PropLight":
         for l in [l for l in L if l.to_socket == b.inputs["Base Color"]]: L.remove(l)
-        b.inputs["Base Color"].default_value = (.30, .185, .115, 1); return name
+        b.inputs["Base Color"].default_value = (.27, .195, .145, 1); return name
     tc = N.new("ShaderNodeTexCoord"); sx = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Window"], sx.inputs[0]); al = None
     for axis_, a0, a1 in (("X", .0, .20), ("X", 1.0, .80), ("Y", 1.0, .80), ("Y", .0, .08)):
         q = N.new("ShaderNodeMapRange"); q.interpolation_type = "SMOOTHERSTEP"; q.inputs["From Min"].default_value = a0; q.inputs["From Max"].default_value = a1; L.new(sx.outputs[axis_], q.inputs["Value"])
@@ -317,7 +333,7 @@ def props_for(ex, pts):
         x0, x1, y0, y1 = low[:, 0].min(), low[:, 0].max(), low[:, 1].min(), low[:, 1].max()
         floor((x0 + x1) / 2, (y0 + y1) / 2, max((x1 - x0) / 2, .34) + .34, max((y1 - y0) / 2, .34) + .34)
     for i, p in enumerate(ex.get("props", [])):            # boxes: (cx, cy, sx, sy, z0, z1[, corner radius])
-        slab(f"prop_{i}", *p[:6], p[6] if len(p) > 6 else .03, prop_kind("PropWall") if p[5] > 1 and ex.get("melt") else prop_kind("PropLight") if ex.get("bright") else "Prop")
+        slab(f"prop_{i}", *p[:6], p[6] if len(p) > 6 else .03, prop_kind("PropWall") if p[5] > 1 and ex.get("melt") else prop_kind("PropLight") if p[5] < .25 else "Prop")
 
 
 def fixed(poses, fig):
@@ -392,39 +408,47 @@ def main():
         heat_for(ex, masks); pts = []
         if ex.get("lock"):                                # keep the pelvis height continuous between poses that rest on the floor
             pass
-        zA = fig.set(A); vA = fig.verts(); jA = joints(fig); rA = fig.resolved(A)
+        zA = fig.set(A); vA = fig.verts(); jA = joints(fig); rA = fig.resolved(A); cA = contacts(fig)
         zB = fig.set(B); vB = fig.verts(); jB = joints(fig); rB = fig.resolved(B)
-        def pair(P, Q):                                   # blend named targets only if both ends name the same joint
+        def pair(P, Q):                                   # blend only what is described in the same way at both ends
             fig.set(P); rP = fig.resolved(P); fig.set(Q); rQ = fig.resolved(Q)
             for k, key in (("L", "ankle"), ("R", "ankle"), ("AL", "wrist"), ("AR", "wrist")):
                 a, b = (P.get(k) or {}).get(key), (Q.get(k) or {}).get(key)
-                na, nb = (x[0] if x and isinstance(x[0], str) else None for x in (a, b))
-                if na != nb and (a or b): P, Q = dict(P, **{k: rP[k]}), dict(Q, **{k: rQ[k]})
+                na, nb = ("angles" if not x else x[0] if isinstance(x[0], str) else "place" for x in (a, b))      # a limb given by angles in one pose and by a place in the other: place in both
+                if na != nb and "angles" in (na, nb): raise SystemExit(f"{eid} {k}: give this limb as angles in both poses or as a place in both")
+                if na != nb: P, Q = dict(P, **{k: rP[k]}), dict(Q, **{k: rQ[k]})
             return P, Q
         if mid is None: A, B = pair(A, B)
         else: (A, midA), (midB, B) = pair(A, mid), pair(mid, B)
         pts = [tuple(v) for v in vA[::7]] + [tuple(v) for v in vB[::7]]
         extra = [(p[0] + sx * p[2] / 2, p[1] + sy * p[3] / 2, z) for p in ex.get("props", []) for sx in (-1, 1) for sy in (-1, 1) for z in (p[4], p[5])]
         at = lambda t: (mix(A, midA, t * 2) if t < .5 else mix(midB, B, t * 2 - 1)) if mid is not None else mix(A, B, t)
+        near = ex.get("near")                             # ("ankleL", .5): a close-up, only what is this near to the joint; the rest runs out into the dark
+        def part(n):
+            if not near: return [tuple(v) for v in fig.verts()[::n]]
+            J = Vector(joints(fig)[near[0]]); return [tuple(v) for v in fig.verts()[::n] if (v - J).length < near[1]]
+        if near: fig.set(A); pts = part(3); fig.set(B); pts += part(3)
         way_pts = []                                      # arms and legs must stay in the picture on the way, too
-        for t in (.12, .25, .38, .5, .62, .75, .88): fig.set(at(t)); way_pts += [tuple(v) for v in fig.verts()[::11]]
-        fit = pts + way_pts + ([e for e in extra] if ex.get("fit_props") else [])
+        for t in (.12, .25, .38, .5, .62, .75, .88): fig.set(at(t)); way_pts += part(11)
+        fit = pts + way_pts + ([e for e in extra] if ex.get("fit_props") and not near else [])
+        ground = [p for p in pts if p[2] < .16] + [e for e in extra if e[2] < .16 and not near]
         scene.render.resolution_x = scene.render.resolution_y = SIZE
         props_for(ex, pts); az, el = ex.get("cam", (35, 14))
-        report[eid] = {"zA": round(zA, 3), "zB": round(zB, 3), "end": jB, "contacts": contacts(fig)}
+        report[eid] = {"zA": round(zA, 3), "zB": round(zB, 3), "start": jA, "contactsA": cA, "end": jB, "contacts": contacts(fig)}
         d = os.path.join(opt["out"], eid)
         if opt["mode"] == "sheet":
             shots = [("a", A, az, el, .25), ("b", B, az, el, 1.0)]
-            a2, e2 = ex.get("cam2", (az + 75, 22)); shots.append(("c", B, a2, e2, 1.0))
+            a2, e2 = ex.get("cam2", (az + 75, 22)); shots += [] if ex.get("only") == "ab" else [("c", B, a2, e2, 1.0)]
             for tag, P, a, e, h in shots:
                 fig.set(P); heat.outputs[0].default_value = h
                 if ex.get("zoom"):
                     j, rad = ex["zoom"]; J = Vector(joints(fig)[j]); near = [tuple(v) for v in fig.verts() if (v - J).length < rad]; c, _ = camera(near, a, e)
-                else: c, _ = camera(fit, a, e)
-                lights(c, a)
+                else: c, _ = camera(fit, a, e, ground=ground)
+                lights(c, a, cool=ex.get("nospill"))
                 scene.render.filepath = f"{d}_{tag}.png"; bpy.ops.render.render(write_still=True)
+                if near: soften(scene.render.filepath)
         else:
-            os.makedirs(d, exist_ok=True); c, dist = camera(fit, az, el, 1.06); lights(c, az)
+            os.makedirs(d, exist_ok=True); c, dist = camera(fit, az, el, 1.085, ground=ground); lights(c, az, cool=ex.get("nospill"))
             for old in os.listdir(d): os.remove(os.path.join(d, old))
             show, way = movement(fig, at)                      # how far the fastest point travels
             n = int(min(max(math.ceil(way * SIZE / (2 * dist * 18 / 75) / 4.4 / 6), 3), 14) * 6)     # 18 to 84 frames, about 4 pixels apart: further apart, the blend shows two bodies
@@ -432,9 +456,11 @@ def main():
                 t = i / (n - 1)
                 show(t); heat.outputs[0].default_value = .12 + .50 * max(0, (t - .25) / .75)
                 scene.render.filepath = os.path.join(d, f"f{i:03d}.png"); bpy.ops.render.render(write_still=True)
+                if near: soften(scene.render.filepath)
             scene.render.resolution_x = scene.render.resolution_y = int(opt.get("still", 1080)); fig.set(B)   # two sharp end pictures: warm and hot muscle
             for tag, h in (("hot", 1.0), ("warm", .42)):
                 heat.outputs[0].default_value = h; scene.render.filepath = os.path.join(d, f"{tag}.png"); bpy.ops.render.render(write_still=True)
+                if near: soften(scene.render.filepath)
             scene.render.resolution_x = scene.render.resolution_y = SIZE
         print("DONE", eid, flush=True)
     with open(os.path.join(opt["out"], "report.json"), "w") as f: json.dump(report, f, indent=1)
