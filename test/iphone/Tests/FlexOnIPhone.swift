@@ -63,20 +63,24 @@ final class FlexOnIPhone: XCTestCase {
     }
     sleep(6); shot("add"); tree(safari, "add")
     // the dialog can stay empty for a while (Add is grey then), and a tip about the keyboard may lie over it
-    let last = [safari.navigationBars.buttons["Add"], safari.buttons["Add"], home.buttons["Add"]]
+    let last = [safari.navigationBars.buttons["Add"], safari.buttons["Add"]]
     tap(last, "add", wait: 45); sleep(4)
-    if last.contains(where: { $0.exists }) { tap([safari.buttons["Continue"]], "keyboard tip", wait: 2); tap(last, "add, second try", wait: 20) }
+    if safari.state == .runningForeground, last.contains(where: { $0.exists }) { tap([safari.buttons["Continue"]], "keyboard tip", wait: 2); tap(last, "add, second try", wait: 20) }
     sleep(6); shot("home")
   }
 
-  /** Opens the newest Flex icon. A tap can get lost while the home screen still moves, so it is tapped again until the app is there.
-      The states tell a lost tap (never running) from an app that closes itself (running, then gone). */
+  /** Opens the newest Flex icon. The simulator can need more than ten seconds for it, and a tap can get lost while the home screen moves.
+      The states tell a lost tap (1, never running) from an app that closes itself (4, then 1). */
   @discardableResult func openIcon(_ what: String) -> Bool {
     let icons = home.icons.matching(identifier: "Flex")
     for i in 1...4 {
-      tap([icons.element(boundBy: max(icons.count - 1, 0))], what, wait: 20)
+      let icon = icons.element(boundBy: max(icons.count - 1, 0))
+      for _ in 0..<3 where !(icon.exists && icon.isHittable) { home.swipeLeft(); sleep(2) }   // it may be on the next page
+      tap([icon], what, wait: 20)
       var seen: [UInt] = []
-      for _ in 0..<20 { let s = web.state.rawValue; if seen.last != s { seen.append(s) }; usleep(500_000) }
+      func look() { let s = web.state.rawValue; if seen.last != s { seen.append(s) } }
+      for _ in 0..<60 where web.state != .runningForeground { look(); usleep(500_000) }
+      for _ in 0..<12 { look(); usleep(500_000) }   // and it stays open
       print("ICON \(what), tap \(i): states \(seen)")
       if web.state == .runningForeground { return true }
       shot("not-open-\(i)")
@@ -129,15 +133,11 @@ final class FlexOnIPhone: XCTestCase {
     part = "c"; continueAfterFailure = true
     open("http://localhost:4173/flex/"); sleep(5); shot("safari")
     addToHomeScreen()
-    let icons = home.icons.matching(identifier: "Flex"); print("ICONS: \(icons.count)")
-    tap([icons.element(boundBy: max(icons.count - 1, 0))], "the new icon", wait: 20)
+    XCTAssert(openIcon("new icon"), "the icon opens the app")
     sleep(60); shot("online")                       // time to store the pictures
     open("http://localhost:4173/__stop"); sleep(3)   // the internet is gone
     web.terminate(); sleep(1); XCUIDevice.shared.press(.home); sleep(3)
-    let icon = icons.element(boundBy: max(icons.count - 1, 0))
-    for _ in 0..<3 where !(icon.exists && icon.isHittable) { home.swipeLeft(); sleep(2) }   // it may be on the next page
-    tap([icons.element(boundBy: max(icons.count - 1, 0))], "the new icon, no internet", wait: 20)
-    sleep(8); shot("no-internet"); tree(web, "no-internet")
+    XCTAssert(openIcon("no internet"), "the icon opens the app without internet"); shot("no-internet"); tree(web, "no-internet")
     XCTAssert(web.buttons["Start"].exists, "Start is there without internet")
     tap([web.buttons["Start"]], "start", wait: 10); sleep(3)
     tap([web.buttons.matching(identifier: "Start").element(boundBy: max(web.buttons.matching(identifier: "Start").count - 1, 0))], "start on the first page", wait: 8)
