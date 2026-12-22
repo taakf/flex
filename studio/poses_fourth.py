@@ -83,3 +83,9 @@ K4 = EX["kneelpoint"]; EX["kneelpoint"] = dict(K4, start=dict(K4["start"], pelvi
 EX["copenhagen"] = dict(EX["copenhagen"], props=[(.82,.05,.80,.42,.31,.37,.03)] + [(x, y, .05, .05, 0, .33, .012) for x in (.47, 1.17) for y in (-.125, .225)])
 # a long pillow from the belly to behind the hips
 EX["middlelow"] = dict(HP["middlelow"], props=[(0,-.13,.34,.60,0,.14,.05)])
+
+# rock the baby: at the start the right forearm passes under and in front of the ankle, as it does at the end
+CR = HP["cradle"]; EX["cradle"] = dict(CR, start=dict(CR["start"], AL=dict(CR["start"]["AL"], wrist=(.18,-.508,.304)), AR=dict(CR["start"]["AR"], wrist=(-.041,-.535,.250), pole=(-.9,-.1,-.7))))
+
+# both legs behind the head: the hands rest side by side on the belly with straight wrists
+L2 = HP["lbh2"]; EX["lbh2"] = dict(L2, end=dict(L2["end"], AL=dict(wrist=(.182,.255,.243), pole=(.92,-.30,.07), palm=(-.10,.45,-.89), fingers=(-.97,-.20,-.05), curl=.18), AR=dict(wrist=(-.182,.250,.243), pole=(-.92,-.30,.07), palm=(.10,.45,-.89), fingers=(.97,-.24,-.05), curl=.18)))

@@ -10,7 +10,7 @@ Blender 5.2 (`$env:BLENDER` = path of `blender.exe`), PowerShell 7, Python with 
 ./r.ps1 -Poses ./poses_all.py -Ids lunge,frog -Out ./out/look -Size 330 -Samples 8
 python sheet.py ./out/look ./out/look.png 2 330 lunge,frog
 ```
-Then open the PNG. Columns: start, end, end from the second camera. `report.json` in the output folder gives joint positions of the end pose and `contacts`: the lowest point of each body part (z = 0 is the floor).
+Then open the PNG. Columns: start, end, end from the second camera. `report.json` in the output folder gives joint positions and the lowest point of each body part at the start (`contactsA`) and at the end (`contacts`; z = 0 is the floor). `python floor.py ./out/look` lists whatever hovers above the floor or sinks into it.
 
 When it is right: `./final.ps1 -Ids lunge` renders the final frames and puts the files into `public/ex`. The frames lie the same distance apart along the way, and an elbow or knee that would snap from one side to the other turns over slowly (`FLIPS` in the output names them: look at those). `poses_all.py` collects all pose files, `poses_over.py` holds the final choice of camera. What each exercise should look like is written in `EXERCISES.md`.
 
@@ -27,7 +27,7 @@ When it is right: `./final.ps1 -Ids lunge` renders the final frames and puts the
 - A hand holding something: `grab("ankleL", dx, dy, dz, palm=..., fingers=...)`; offsets are in world metres from that joint. Joints: pelvis, chest, head, hip, knee, shinmid, ankle, toe, shoulder, elbow, wrist, plus L or R.
 - Do not use an absolute ankle target together with a leg that cannot reach it: check that hip-to-ankle is under .89.
 - Give a hand or a foot the same way in every pose of one exercise: always as a place (`ankle=`/`wrist=`) or always as angles (`thigh=`, `shin=`). The studio stops if you mix them, because the movement would then not end at the end pose. `via=` is an optional pose in between.
-- Options of `ex`: `near=("kneeL", .66)` close-up around a joint (radius in metres; the picture fades out at its edges), `melt=True` lets a wall fade away, `bright=True` more light from the camera side, `nospill=True` keeps the orange glow off an arm or a leg that stands next to the working muscle.
+- Options of `ex`: `near=("kneeL", .66)` close-up around a joint (radius in metres; the picture fades out at its edges), `melt=True` lets a wall fade away, `bright=True` more light from the camera side, `nospill=True` keeps the orange glow off an arm or a leg that stands next to the working muscle and stops light from shining red through a thin hand, `wide=True` makes the round mat wider than the picture, for a body lying across it whose head would otherwise hang in the dark.
 - Props are boxes `(cx, cy, size_x, size_y, z_bottom, z_top, corner_radius)`: pillow about `(x, y, .5, .34, 0, .12, .05)`, wall `(0, .9, 1.6, .06, 0, 1.5, .02)`. Use a prop only if the exercise text names it.
 
 ## What a good picture shows
