@@ -1,0 +1,43 @@
+import { defineConfig } from 'vitest/config'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { VitePWA } from 'vite-plugin-pwa'
+import { fileURLToPath } from 'node:url'
+
+export default defineConfig({
+  base: '/flex/',
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      injectRegister: false,
+      injectManifest: {
+        // the exercise pictures are stored by the service worker as they are needed
+        globPatterns: ['**/*.{html,js,css,woff2,webmanifest}', 'icon-*.png'],
+        globIgnores: ['ex/**', 'start/**'],
+      },
+      manifest: {
+        name: 'Flex',
+        short_name: 'Flex',
+        description: 'One stretch at a time.',
+        id: '/flex/',
+        start_url: '/flex/',
+        scope: '/flex/',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#000000',
+        theme_color: '#000000',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+    }),
+  ],
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  build: { target: 'safari16', assetsInlineLimit: 0 },
+})

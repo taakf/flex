@@ -1,0 +1,86 @@
+/* Soft sounds made on the spot (no files): tones like a small singing bowl. */
+import type { SoundMode } from '@/engine/types'
+
+let ctx: AudioContext | null = null
+let out: GainNode | null = null
+let hum: AudioBufferSourceNode | null = null
+let mode: SoundMode = 'on'
+
+type AudioSessionNav = Navigator & { audioSession?: { type: string } }
+
+/** iPhone: "playback" is heard even when the phone is on silent but stops other music; "ambient" plays along with music but is mute on silent. */
+function kind() {
+  const nav = navigator as AudioSessionNav
+  try { if (nav.audioSession) nav.audioSession.type = mode === 'music' ? 'ambient' : 'playback' } catch { /* older iPhones */ }
+}
+
+export function setSound(m: SoundMode) {
+  mode = m
+  if (m === 'off') sleepSound()
+}
+
+/** Call from a tap: phones only allow sound after one. */
+export function wakeSound() {
+  if (mode === 'off') return
+  kind()
+  if (!ctx) {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!Ctx) return
+    ctx = new Ctx()
+    out = ctx.createGain()
+    out.gain.value = 0.55
+    const soft = ctx.createBiquadFilter()
+    soft.type = 'lowpass'
+    soft.frequency.value = 2400
+    out.connect(soft).connect(ctx.destination)
+  }
+  if (ctx.state !== 'running') void ctx.resume().catch(() => {})
+  if (!hum) {
+    // a silent loop: otherwise the phone puts the sound to sleep between two tones
+    hum = ctx.createBufferSource()
+    hum.buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
+    hum.loop = true
+    hum.connect(ctx.destination)
+    hum.start()
+  }
+}
+
+/** After a session: give the speaker back, so the user's music can go on. */
+export function sleepSound() {
+  hum?.stop()
+  hum = null
+  if (ctx) { const c = ctx; ctx = null; out = null; setTimeout(() => void c.close().catch(() => {}), 200) }
+}
+
+function tone(freq: number, at: number, length: number, level: number) {
+  if (!ctx || !out) return
+  const t = ctx.currentTime + at
+  const partials: [ratio: number, amp: number, life: number][] = [[1, 1, 1], [2, 0.28, 0.7], [2.74, 0.15, 0.42], [5.1, 0.04, 0.2]]
+  for (const [ratio, amp, life] of partials) {
+    const o = ctx.createOscillator()
+    const g = ctx.createGain()
+    o.frequency.value = freq * ratio
+    g.gain.setValueAtTime(0, t)
+    g.gain.linearRampToValueAtTime(level * amp, t + 0.02)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + length * life)
+    o.connect(g).connect(out)
+    o.start(t)
+    o.stop(t + length * life + 0.05)
+  }
+}
+
+/** start: hold it now. switch: other side, or once more. change: look, a new exercise. press / release: inside a hold. done: finished. */
+export type Cue = 'start' | 'switch' | 'change' | 'press' | 'release' | 'done'
+
+export function play(cue: Cue) {
+  if (mode === 'off' || !ctx) return
+  if (ctx.state !== 'running') void ctx.resume().catch(() => {})
+  switch (cue) {
+    case 'start': tone(392, 0, 2.6, 0.5); break
+    case 'switch': tone(523.25, 0, 1.5, 0.4); tone(392, 0.3, 2.2, 0.4); break
+    case 'change': tone(392, 0, 1.4, 0.36); tone(523.25, 0.26, 1.6, 0.38); tone(659.25, 0.52, 2.4, 0.38); break
+    case 'press': tone(329.63, 0, 1.2, 0.34); break
+    case 'release': tone(246.94, 0, 1.9, 0.36); break
+    case 'done': tone(261.63, 0, 4.4, 0.42); tone(392, 0.24, 4.2, 0.34); tone(523.25, 0.5, 4.4, 0.3); break
+  }
+}

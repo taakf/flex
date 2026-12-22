@@ -1,0 +1,25 @@
+/** Local calendar date as 2026-12-22. Before 04:00 it still counts as the day before, so a late session is not lost. */
+export function dayKey(t = new Date()): string {
+  const d = new Date(t.getTime())
+  if (d.getHours() < 4) d.setDate(d.getDate() - 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+const noon = (key: string) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, 12) }
+
+export const daysBetween = (a: string, b: string) => Math.round((noon(b).getTime() - noon(a).getTime()) / 86_400_000)
+
+export function addDays(key: string, n: number): string {
+  const d = noon(key)
+  d.setDate(d.getDate() + n)
+  return dayKey(d)
+}
+
+/** Monday to Sunday of the week this day is in. */
+export function week(key: string): string[] {
+  const back = (noon(key).getDay() + 6) % 7
+  return Array.from({ length: 7 }, (_, i) => addDays(key, i - back))
+}
+
+/** The back should not be rounded deeply in the first hours after sleep. */
+export const isMorning = (t = new Date()) => t.getHours() >= 4 && t.getHours() < 11

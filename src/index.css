@@ -1,0 +1,114 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Flex: a dark room with one warm lamp. The body is the light source of every screen; ember means "working muscle" and nothing else. */
+
+@font-face {
+  font-family: "Mona Sans Variable";
+  font-style: normal;
+  font-display: block;
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  src: url("@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2") format("woff2");
+}
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --night: #000000;
+  --lamp: #1b1512;
+  --lamp-2: #2b221c;
+  --line: rgb(243 230 215 / 0.1);
+  --ivory: #f4eade;
+  --ash: #ab9b8d;
+  --ember: #ff8a3d;
+  --ember-low: #a4532a;
+
+  --background: var(--night);
+  --foreground: var(--ivory);
+  --card: var(--lamp);
+  --card-foreground: var(--ivory);
+  --popover: var(--lamp);
+  --popover-foreground: var(--ivory);
+  --primary: var(--ivory);
+  --primary-foreground: var(--night);
+  --secondary: var(--lamp-2);
+  --secondary-foreground: var(--ivory);
+  --muted: var(--lamp);
+  --muted-foreground: var(--ash);
+  --accent: var(--lamp-2);
+  --accent-foreground: var(--ivory);
+  --destructive: #ff8a7a;
+  --border: var(--line);
+  --input: rgb(243 230 215 / 0.18);
+  --ring: var(--ember);
+  --radius: 1.25rem;
+}
+
+@theme inline {
+  --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-night: var(--night);
+  --color-lamp: var(--lamp);
+  --color-lamp-2: var(--lamp-2);
+  --color-line: var(--line);
+  --color-ivory: var(--ivory);
+  --color-ash: var(--ash);
+  --color-ember: var(--ember);
+  --color-ember-low: var(--ember-low);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --ease-out-soft: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { background: var(--night); -webkit-text-size-adjust: 100%; }
+  html, body, #root { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--night);
+    color: var(--ivory);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  button { touch-action: manipulation; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
+}
+
+@layer utilities {
+  /* width of the letters: 75 narrow to 125 wide */
+  .wide { font-stretch: 118%; }
+  .narrow { font-stretch: 88%; }
+  .press { transition: opacity 0.12s, background-color 0.18s; }
+  .press:active { opacity: 0.55; }
+  .pt-safe { padding-top: max(env(safe-area-inset-top), 14px); }
+  .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 18px); }
+}

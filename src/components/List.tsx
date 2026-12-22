@@ -1,0 +1,40 @@
+import { useState } from 'react'
+import { ChevronLeft } from 'lucide-react'
+import { Look } from '@/components/Look'
+import { Pic } from '@/components/Pic'
+import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer'
+import type { Plan } from '@/engine/plan'
+import type { Exercise } from '@/engine/types'
+
+/** The exercises of a session, in order. Tap one to see it move. */
+export function List({ plan, open, onOpenChange }: { plan: Plan; open: boolean; onOpenChange: (o: boolean) => void }) {
+  const [ex, setEx] = useState<Exercise | null>(null)
+  const rows = [...new Map(plan.items.map((i) => [i.ex.id, i])).values()].map((i) => {
+    const mine = plan.items.filter((x) => x.ex.id === i.ex.id)
+    const sets = i.side ? mine.length / 2 : mine.length
+    return { ex: i.ex, text: `${sets > 1 ? `${sets} × ` : ''}${i.seconds} s${i.side ? ' each side' : ''}` }
+  })
+  return (
+    <Drawer open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) setEx(null) }}>
+      <DrawerContent>
+        {ex ? (
+          <>
+            <button className="press absolute top-3 left-3 z-10 grid size-12 place-items-center" onClick={() => setEx(null)} aria-label="Back"><ChevronLeft size={26} /></button>
+            <Look ex={ex} />
+          </>
+        ) : (
+          <div className="overflow-y-auto overscroll-contain px-6 pt-6" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 24px)' }}>
+            <DrawerTitle className="mb-2 text-xl font-semibold">{plan.session.title}, {plan.minutes} min</DrawerTitle>
+            {rows.map((r) => (
+              <button key={r.ex.id} className="press flex w-full items-center gap-4 py-2 text-left" onClick={() => setEx(r.ex)}>
+                <Pic id={r.ex.id} className="size-16 shrink-0 rounded-2xl bg-night object-cover" />
+                <span className="min-w-0 flex-1 text-[1.0625rem] font-medium">{r.ex.name}</span>
+                <span className="shrink-0 text-[1.0625rem] text-ash">{r.text}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </DrawerContent>
+    </Drawer>
+  )
+}

@@ -1,0 +1,217 @@
+import { dayKey, daysBetween, isMorning } from '@/lib/day'
+import { EX } from './exercises'
+import { SESSIONS, TRACKS } from './program'
+import type { Beat, Exercise, Place, PlayItem, Session, Slot, State, TrackState } from './types'
+
+export interface Plan {
+  session: Session
+  items: PlayItem[]
+  minutes: number
+  short: boolean
+  /** an easier session: every sixth week, or after a break */
+  easy?: 'week' | 'back'
+}
+
+/** seconds to get into position */
+const READY = { fresh: 30, next: 12, change: 8 }
+/** sessions on a rung before the hold grows, and before the next picture is offered */
+const STEP = 5
+const ASK = 16
+const ASK_AGAIN = 4
+/** after this many "not yet" in a row the main stretch of the session gets one more set */
+const STUCK = 2
+
+const step = (n: number) => Math.min(Math.floor(n / STEP), 2)
+const at = (s: State, track: string): TrackState => s.tracks[track] ?? { lv: 0, n: 0 }
+export const levelOf = (s: State, track: string) => Math.min(at(s, track).lv, TRACKS[track].levels.length - 1)
+export const exerciseOf = (s: State, track: string): Exercise => EX[TRACKS[track].levels[levelOf(s, track)].ex]
+
+/** The next session is the next one in the row. Days missed change nothing. */
+export function nextSession(s: State): Session {
+  const last = s.log.at(-1)
+  return SESSIONS[last ? (SESSIONS.findIndex((x) => x.id === last.s) + 1) % SESSIONS.length : 0]
+}
+
+/** Which ladder a slot shows this time when several take turns, and how often that one has been here before. */
+function turn(s: State, session: Session, slot: Slot) {
+  const nth = s.log.filter((e) => e.s === session.id).length
+  const row = slot.tracks
+  const id = row[nth % row.length]
+  const count = (list: string[]) => list.filter((x) => x === id).length
+  return { id, times: Math.floor(nth / row.length) * count(row) + count(row.slice(0, nth % row.length)) }
+}
+
+/** "In bed" holds for the day it was chosen. */
+export const placeOf = (s: State, today: string): Place => (s.bed === today ? 'bed' : 'floor')
+
+/** After a longer break every ladder starts a little lower. */
+export function settle(s: State, today: string): State {
+  const last = s.log.at(-1)
+  if (!last) return s
+  const gap = daysBetween(s.back && s.back > last.d ? s.back : last.d, today)
+  if (gap < 7) return s
+  const lower = (t: TrackState): TrackState => {
+    if (gap < 14) return { lv: t.lv, n: Math.max(step(t.n) - 1, 0) * STEP }
+    const down = gap < 28 ? 1 : 2
+    return { lv: Math.max(t.lv - down, 0), n: gap < 28 && t.lv > 0 ? STEP : 0 }
+  }
+  return { ...s, back: today, tracks: Object.fromEntries(Object.entries(s.tracks).map(([k, t]) => [k, lower(t)])) }
+}
+
+/** Five weeks up, one week easy: counted in sessions since the last break of a week. */
+function easyWeek(s: State): boolean {
+  let run = 0
+  for (let i = s.log.length - 1; i >= 0; i--) {
+    run++
+    if (i > 0 && daysBetween(s.log[i - 1].d, s.log[i].d) >= 7) break
+  }
+  return run % 42 >= 35
+}
+
+const round = (seconds: number, ex: Exercise) =>
+  ex.tempo ? Math.max(1, Math.round(seconds / ex.tempo)) * ex.tempo : Math.round(seconds / 5) * 5
+
+/** Two presses of 8 seconds in the last 40 seconds of the hold, each followed by letting go. */
+function presses(ex: Exercise, seconds: number): Beat[] {
+  if (!ex.press || ex.tempo || seconds < 45) return []
+  const [press, release] = ex.press
+  const t = seconds - 40
+  return [
+    { at: t, text: press, sound: 'press' }, { at: t + 8, text: release, sound: 'release' },
+    { at: t + 20, text: press, sound: 'press' }, { at: t + 28, text: release, sound: 'release' },
+  ]
+}
+
+interface Context { session: Session; now: Date; short: boolean; easy: boolean }
+
+/** Everything one slot asks for. */
+export function itemsFor(s: State, slot: Slot, group: number, c: Context): PlayItem[] {
+  const { id, times } = turn(s, c.session, slot)
+  const track = TRACKS[id]
+  const now = levelOf(s, id)
+  // the short version is done cold, so it uses the picture before the current one, and never a deep one
+  const level = track.levels[c.short ? Math.min(Math.max(now - 1, 0), track.cold ?? now) : now]
+  // the deepest positions come only every second time
+  const rests = !c.short && !!level.rest && (times + (track.shift ?? 0)) % 2 === 1
+  let ex = EX[rests ? level.rest! : level.ex]
+  if (ex.bed && placeOf(s, dayKey(c.now)) === 'bed') {
+    if (ex.bed === '-') return []
+    ex = EX[ex.bed]
+  }
+  if (isMorning(c.now) && ex.am) ex = EX[ex.am]
+  const standIn = ex.id !== track.levels[now].ex
+
+  const more = id === c.session.hero && (at(s, id).no ?? 0) >= STUCK ? 1 : 0
+  let sets = c.short || c.easy ? 1 : (level.sets ?? slot.sets) + more
+  const grown = step(at(s, id).n)
+  // a stand-in for a rung with short holds is an old friend: it gets the normal time of the ladder
+  const usual = ex.id === level.ex || !level.grow ? (level.grow ?? track.grow)[grown] : track.grow[Math.min(grown + 1, 2)]
+  let seconds = c.short ? Math.min(slot.short!, usual * 1.5) : usual
+  if (ex.sides && !EX[track.levels[0].ex].sides) {
+    // one side at a time where the ladder usually works both: share the time between the sides
+    const total = sets * seconds
+    sets = Math.max(1, Math.floor((sets * 2) / 3))
+    seconds = Math.max(20, total / (2 * sets))
+  }
+  seconds = round(seconds, ex)
+
+  const items: PlayItem[] = []
+  const add = (e: Exercise, side: PlayItem['side'], time: number, beats: Beat[], set: number) => {
+    const again = items.at(-1)?.ex.id === e.id
+    const fresh = !again && !s.seen.includes(e.id)
+    const ready = again ? READY.change : fresh ? READY.fresh : READY.next
+    // every new area starts with slow in-and-out, so the first hold is never cold
+    const move = e.tempo ? time : set > 0 || e.still ? 0 : id === 'open' ? 25 : time >= 60 ? 15 : 10
+    items.push({ ex: e, track: id, side, ready, seconds: time, move, beats, group, set, fresh, standIn })
+  }
+  if (level.prep && !c.short && !standIn) add(EX[level.prep], undefined, round(30, EX[level.prep]), [], 0)
+  // the side that goes first gets the colder stretch, so it changes every time this exercise comes
+  const first = Math.floor(times / (level.rest ? 2 : 1)) % 2 ? 'right' : 'left'
+  const sides: PlayItem['side'][] = ex.sides ? [first, first === 'left' ? 'right' : 'left'] : [undefined]
+  for (let k = 0; k < sets; k++) {
+    const last = k === sets - 1
+    if (level.first && k === 0 && sets > 1 && !standIn) { add(EX[level.first], undefined, round(seconds, EX[level.first]), [], k); continue }
+    for (const side of sides) add(ex, side, seconds, slot.press && last && !c.short && !c.easy ? presses(ex, seconds) : [], k)
+  }
+  return items
+}
+
+export function plan(state: State, now = new Date(), short = false): Plan {
+  const today = dayKey(now)
+  const s = settle(state, today)
+  const session = nextSession(s)
+  const last = state.log.at(-1)
+  const easy = last && daysBetween(last.d, today) >= 7 ? 'back' : easyWeek(state) ? 'week' : undefined
+  const done = s.log.filter((e) => e.s === session.id && !e.short).length
+  const c: Context = { session, now, short, easy: !!easy }
+  const slots = session.slots.filter((x) => (short ? x.short : done >= (x.from ?? 0)))
+  const items: PlayItem[] = []
+  for (const slot of slots) {
+    const group = items.at(-1)?.group ?? -1
+    items.push(...itemsFor(s, slot, slot.joined ? Math.max(group, 0) : group + 1, c))
+  }
+  return { session, items, minutes: minutesOf(items), short, easy }
+}
+
+export const minutesOf = (items: PlayItem[]) => Math.max(1, Math.round(items.reduce((t, i) => t + i.ready + i.seconds, 0) / 60))
+
+/** Save a finished session. `did` are the ladders that were really worked on (not skipped). */
+export function finish(state: State, p: Plan, did: Set<string>, now = new Date(), minutes = p.minutes): State {
+  const today = dayKey(now)
+  const s = settle(state, today)
+  const tracks = { ...s.tracks }
+  for (const id of did) {
+    const t = at(s, id)
+    const real = p.items.some((i) => i.track === id && !i.standIn)
+    tracks[id] = p.short || p.easy ? t : { ...t, n: t.n + (real ? 1 : 0.5) }
+  }
+  const seen = [...new Set([...s.seen, ...p.items.filter((i) => did.has(i.track)).map((i) => i.ex.id)])]
+  return { ...s, tracks, seen, log: [...s.log, { d: today, s: p.session.id, m: minutes, ...(p.short ? { short: true } : {}) }] }
+}
+
+export const open = (s: State, track: string, lv: number) =>
+  (TRACKS[track].levels[lv]?.needs ?? []).every(([t, min]) => levelOf(s, t) >= min)
+
+/** One question at most after a session: ready for the next picture of this ladder? */
+export function offer(s: State, p: Plan, did: Set<string>): string | undefined {
+  if (p.short || p.easy) return undefined
+  // the main stretch of the session is asked about first
+  return [...new Set([p.session.hero, ...p.items.map((i) => i.track)])].find((id) => {
+    if (!did.has(id)) return false
+    const t = at(s, id)
+    const lv = levelOf(s, id)
+    // in bed or in the morning the real picture was not shown: ask a little later
+    const wait = p.items.some((i) => i.track === id && !i.standIn) ? 0 : ASK_AGAIN
+    return lv + 1 < TRACKS[id].levels.length && t.n >= (t.ask ?? ASK) + wait && open(s, id, lv + 1)
+  })
+}
+
+/** Move to another picture. Going down starts with a middle hold, going up with a short one. */
+export function setLevel(s: State, track: string, lv: number): State {
+  const now = levelOf(s, track)
+  const max = TRACKS[track].levels.length - 1
+  const to = Math.min(Math.max(lv, 0), max)
+  return to === now ? s : { ...s, tracks: { ...s.tracks, [track]: { lv: to, n: to < now ? STEP : 0 } } }
+}
+
+export function notYet(s: State, track: string): State {
+  const t = at(s, track)
+  return { ...s, tracks: { ...s.tracks, [track]: { ...t, ask: t.n + ASK_AGAIN, no: (t.no ?? 0) + 1 } } }
+}
+
+/** In the middle of a session: from here on, this ladder goes on with the easier picture. */
+export function easier(s: State, p: Plan, n: number, now: Date): { state: State; items: PlayItem[] } | null {
+  const item = p.items[n]
+  const slot = p.session.slots.find((x) => x.tracks.includes(item.track))
+  const lv = levelOf(s, item.track)
+  if (!slot || lv === 0) return null
+  const state = setLevel(s, item.track, lv - 1)
+  const fresh = itemsFor(state, slot, item.group, { session: p.session, now, short: p.short, easy: !!p.easy })
+  const second = item.side && p.items.some((i) => i.track === item.track && i.set === item.set && i.side !== item.side && p.items.indexOf(i) < n)
+  const rest = fresh.filter((i) => i.set > item.set || (i.set === item.set && (!second || !i.side || i.side === item.side)))
+  const after = p.items.slice(n + 1).filter((i) => i.track !== item.track)
+  return { state, items: [...p.items.slice(0, n), ...(rest.length ? rest : fresh.slice(-1)), ...after] }
+}
+
+/** Different days with training. */
+export const daysTrained = (s: State) => new Set(s.log.map((e) => e.d)).size
