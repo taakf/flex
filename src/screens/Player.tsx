@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { X } from 'lucide-react'
 import { Stage } from '@/stage/Stage'
 import { loadFigure } from '@/stage/figure'
-import { play, wakeSound } from '@/lib/sound'
+import { play, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, news, say } from '@/lib/voice'
 import { keepAwake } from '@/lib/wake'
 import { advance, again, beatNow, go, LEAD, left, skip, type Run } from '@/engine/run'
@@ -79,7 +79,8 @@ export function Player({ start, hint, canEase, ease, save, onOver, onEnd }: Prop
   useEffect(() => { keepAwake(!paused); return () => keepAwake(false) }, [paused])
   useEffect(() => { if (run.current.phase === 'ready') say(news(null, run.current)) }, [])
   useEffect(() => {
-    const hide = () => { if (document.visibilityState === 'hidden') pause() }
+    // leaving or locking the phone pauses. The sound is let go: iPhones can leave an interrupted one silent for good; "Continue" starts a new one.
+    const hide = () => { if (document.visibilityState === 'hidden') { pause(); sleepSound() } }
     document.addEventListener('visibilitychange', hide)
     addEventListener('pagehide', pause)
     return () => { document.removeEventListener('visibilitychange', hide); removeEventListener('pagehide', pause) }

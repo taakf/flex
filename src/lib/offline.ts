@@ -2,7 +2,7 @@ import { EX } from '@/engine/exercises'
 import { levelOf, plan } from '@/engine/plan'
 import { SESSIONS, TRACKS } from '@/engine/program'
 import type { State } from '@/engine/types'
-import { files } from '@/stage/figure'
+import { drawn, files } from '@/stage/figure'
 
 /* The gym may have no signal: fetch the pictures of the coming sessions ahead of time.
    The service worker also keeps every picture that was shown once. */
@@ -16,11 +16,12 @@ function needed(s: State): string[] {
     for (const l of [lv, lv - 1, lv + 1]) {
       const level = TRACKS[t].levels[l]
       if (!level) continue
-      for (const id of [level.ex, level.first, level.prep, EX[level.ex].bed, EX[level.ex].am]) if (id) ids.add(id)
+      // "-" means: left out in bed
+      for (const id of [level.ex, level.first, level.prep, level.rest, EX[level.ex].bed, EX[level.ex].am]) if (id && EX[id]) ids.add(id)
     }
   }
   ids.add('rest')
-  return [...ids]
+  return [...ids].filter(drawn)
 }
 
 let running = false

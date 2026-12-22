@@ -45,7 +45,7 @@ export function wakeSound() {
   }
 }
 
-/** After a session: give the speaker back, so the user's music can go on. */
+/** After a session, or when the app is left: give the speaker back, so the user's music can go on. */
 export function sleepSound() {
   hum?.stop()
   hum = null

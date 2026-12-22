@@ -24,7 +24,7 @@ function Row({ track, lv, onOpen, big }: { track: Track; lv: number; onOpen: () 
   const now = EX[track.levels[lv].ex]
   const goal = EX[track.levels[track.levels.length - 1].ex]
   return (
-    <button className="press flex w-full items-center gap-4 py-3 text-left" onClick={onOpen} aria-label={`${track.title}: ${now.name}, step ${lv + 1} of ${track.levels.length}`}>
+    <button className="press flex w-full items-center gap-3 py-3 text-left min-[390px]:gap-4" onClick={onOpen} aria-label={`${track.title}: ${now.name}, step ${lv + 1} of ${track.levels.length}`}>
       <Pic id={now.id} lazy className={`${big ? 'size-[4.5rem] rounded-[1.25rem]' : 'size-14 rounded-2xl'} shrink-0 bg-lamp object-cover`} />
       <span className="min-w-0 flex-1">
         <span className={`block truncate ${big ? 'text-xl font-semibold' : 'text-[1.0625rem] font-medium'}`}>{track.title}</span>
@@ -33,7 +33,7 @@ function Row({ track, lv, onOpen, big }: { track: Track; lv: number; onOpen: () 
           {track.levels.map((l, i) => <span key={l.ex} className={`h-[3px] flex-1 rounded-full ${i <= lv ? 'bg-ivory' : 'bg-lamp-2'}`} />)}
         </span>
       </span>
-      {big && goal.id !== now.id && <Pic id={goal.id} lazy className="size-16 shrink-0 object-cover opacity-45 grayscale" />}
+      {big && goal.id !== now.id && <Pic id={goal.id} lazy className="size-14 shrink-0 object-cover opacity-45 grayscale min-[390px]:size-16" />}
     </button>
   )
 }

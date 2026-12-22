@@ -9,6 +9,9 @@ const cache = new Map<string, Promise<Figure>>()
 const file = (id: string, kind: '' | '-warm' | '-hot' | '-s') =>
   `${import.meta.env.BASE_URL}ex/${id}${kind}.webp?v=${(versions as Record<string, string>)[id] ?? 0}`
 
+/** Is there a picture of it? */
+export const drawn = (id: string) => id in versions
+
 export const small = (id: string) => file(id, '-s')
 export const large = (id: string) => file(id, '-hot')
 export const files = (id: string) => [file(id, ''), file(id, '-warm'), file(id, '-hot'), file(id, '-s')]
