@@ -40,8 +40,6 @@ export interface Level {
   prep?: string
   /** the first set is this easier one */
   first?: string
-  /** comes only after a clear yes: the full position, past flat, upside down, or weight on the neck */
-  sure?: boolean
   /** rungs of other ladders that must be reached first (0 = the first picture) */
   needs?: [track: string, level: number][]
   /** seconds, when this rung differs from the rest of its ladder */
@@ -113,6 +111,8 @@ export interface PlayItem {
   fresh?: boolean
   /** stands in for the exercise of the ladder (bed, morning, easier turn, short version) */
   standIn?: boolean
+  /** prepares for the exercise of the ladder; doing only this does not count for the ladder */
+  prep?: boolean
 }
 
 export type Place = 'floor' | 'bed'

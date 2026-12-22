@@ -25,7 +25,8 @@ export function wakeVoice() {
 export function say(text: string) {
   const s = synth()
   if (!on || !s || !text) return
-  s.cancel()
+  // stopping right before speaking can swallow the new words on the iPhone: only when something is being said
+  if (s.speaking || s.pending) s.cancel()
   const u = new SpeechSynthesisUtterance(text)
   if (best) u.voice = best
   u.lang = best?.lang ?? 'en-US'

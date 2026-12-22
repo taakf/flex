@@ -9,6 +9,7 @@ import { keepAwake } from '@/lib/wake'
 import { advance, again, beatNow, go, LEAD, left, skip, type Run } from '@/engine/run'
 import { clock } from '@/lib/words'
 import { Digits } from '@/components/Digits'
+import { Phrases } from '@/components/Phrases'
 
 interface Props {
   start: Run
@@ -72,6 +73,7 @@ export function Player({ start, hint, canEase, ease, save, onOver, onEnd }: Prop
 
   const goOn = (r: Run) => {
     wakeSound()
+    if (r !== run.current && r.phase === 'ready' && !r.over) say(news(null, r))
     set(r)
     setPaused(false)
   }
@@ -107,16 +109,16 @@ export function Player({ start, hint, canEase, ease, save, onOver, onEnd }: Prop
   const easing = working && !item.ex.tempo && item.move > 0
   const moving = easing && view.t < item.move
   const beat = beatNow(view)
-  const said = beat ? beat.text : moving ? 'Slowly in and out' : easing && view.t < item.move + 5 ? 'Now stay' : item.ex.cue
+  const said = paused ? item.ex.cue : beat ? beat.text : moving ? 'Slowly in and out' : easing && view.t < item.move + 5 ? 'Now stay' : item.ex.cue
   const side = item.side ? (items.find((i) => i.track === item.track && i.group === item.group && i.side)?.side === item.side ? 'First side' : 'Other side') : ''
-  // "Hold 30 seconds", "Keep moving 45 seconds", or only the time when it is a bit of both
-  const what = item.ex.tempo ? 'Keep moving ' : item.move > 0 ? '' : 'Hold '
+  // "Hold 30 seconds", "Keep moving", or only the time when it is a bit of both
+  const what = item.ex.tempo ? 'Keep moving' : `${item.move > 0 ? '' : 'Hold '}${clock(item.seconds)}`
   const seconds = left(view)
 
   return (
-    <motion.div className="absolute inset-0 flex flex-col" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
+    <motion.div className="absolute inset-0 flex flex-col side:grid side:grid-cols-2 side:grid-rows-[auto_minmax(0,1fr)] side:gap-x-6 side:px-safe" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
       onClick={() => { if (!paused) pause() }}>
-      <header className="pt-safe relative z-10 px-6">
+      <header className="pt-safe relative z-10 px-6 side:static side:col-start-2 side:px-0">
         <div className="flex h-6 items-center gap-1.5" role="img" aria-label={`${item.group + 1} of ${bars.length}`}>
           {bars.map((b, i) => (
             <span key={i} className="h-[3px] flex-1 overflow-hidden rounded-full bg-lamp-2">
@@ -125,11 +127,11 @@ export function Player({ start, hint, canEase, ease, save, onOver, onEnd }: Prop
           ))}
         </div>
         {paused && (
-          <button className="press absolute top-full left-3 grid size-12 place-items-center text-ivory" onClick={(e) => { e.stopPropagation(); onEnd(run.current) }} aria-label="End session"><X size={26} /></button>
+          <button className="press absolute top-full left-3 z-10 grid size-12 place-items-center text-ivory side:top-3 side:left-[max(env(safe-area-inset-left),0.75rem)]" onClick={(e) => { e.stopPropagation(); onEnd(run.current) }} aria-label="End session"><X size={26} /></button>
         )}
       </header>
 
-      <div className="relative mx-auto aspect-square w-full max-w-[min(100vw,50vh)] shrink-0">
+      <div className="relative mx-auto aspect-square w-full figure-fit shrink-0 side:col-start-1 side:row-start-1 side:row-span-2 side:aspect-auto side:h-full side:max-w-none">
         <AnimatePresence initial={false}>
           <motion.div key={`${item.ex.id}${item.side ?? ''}`} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
             <Stage id={item.ex.id} mirror={item.side === 'right'} heat={heat} label={`${item.ex.name}. ${item.ex.cue}`} className="size-full"
@@ -138,40 +140,40 @@ export function Player({ start, hint, canEase, ease, save, onOver, onEnd }: Prop
         </AnimatePresence>
       </div>
 
-      <section className="flex min-h-0 flex-1 flex-col items-center px-6 text-center">
-        <h1 className="wide text-[1.75rem] leading-tight font-semibold tracking-[-0.01em]">{item.ex.name}</h1>
-        <p className={`mt-1.5 text-[1.25rem] leading-snug text-balance transition-colors duration-300 ${said !== item.ex.cue || !working ? 'text-ivory' : 'text-ash'}`} aria-live="polite">{said}</p>
+      <section className="flex min-h-0 flex-1 flex-col items-center px-6 text-center side:col-start-2 side:overflow-y-auto side:px-0 side:pt-3">
+        <h1 className="wide text-[1.75rem] side:text-2xl leading-tight font-semibold tracking-[-0.01em]">{item.ex.name}</h1>
+        <p className={`mt-1.5 min-h-[2.75em] text-[1.25rem] leading-snug text-balance transition-colors duration-300 side:min-h-0 ${said !== item.ex.cue || !working || paused ? 'text-ivory' : 'text-ash'}`} aria-live="polite"><Phrases text={said} /></p>
 
         <div className="pb-safe flex w-full flex-1 flex-col items-center justify-end">
           {paused ? (
             <>
               <div className="mb-auto space-y-2 pt-3 text-[1.0625rem] leading-snug text-ash">
                 <p>{[side, working ? `${seconds} seconds left` : ''].filter(Boolean).join(', ')}</p>
-                {item.ex.risk && <p className="text-balance text-ivory">{item.ex.risk}</p>}
+                {item.ex.risk && <p className="text-balance text-ivory"><Phrases text={item.ex.risk} /></p>}
               </div>
-              <button className="press h-16 w-full rounded-full bg-ivory text-xl font-semibold text-night" onClick={() => goOn(working ? { ...run.current, lead: LEAD } : run.current)}>Continue</button>
-              <div className="mt-2 grid w-full grid-cols-3 text-[1.0625rem] font-medium text-ivory">
+              <button className="press h-16 w-full shrink-0 rounded-full bg-ivory text-xl font-semibold text-night side:mt-2 side:h-14" onClick={() => goOn(working ? { ...run.current, lead: LEAD } : run.current)}>Continue</button>
+              <div className="mt-2 grid w-full shrink-0 auto-cols-fr grid-flow-col text-[1.0625rem] font-medium text-ivory side:mt-0">
                 <button className="press h-14" onClick={() => goOn(again(run.current))}>Again</button>
-                {canEase(view) ? <button className="press h-14" onClick={() => goOn(ease(run.current))}>Easier</button> : <span />}
+                {canEase(view) ? <button className="press h-14" onClick={() => goOn(ease(run.current))}>Easier</button> : null}
                 <button className="press h-14" onClick={() => goOn(skip(run.current))}>Skip</button>
               </div>
             </>
           ) : !working ? (
             <>
               <div className="mb-auto space-y-2 pt-3 text-[1.0625rem] leading-snug text-ash">
-                <p>{[side, `${side ? what.toLowerCase() : what}${clock(item.seconds)}`].filter(Boolean).join(', ')}</p>
-                {item.fresh && item.ex.risk && <p className="text-balance">{item.ex.risk}</p>}
+                <p>{side ? `${side}, ${what.toLowerCase()}` : what}</p>
+                {item.fresh && item.ex.risk && <p className="text-balance"><Phrases text={item.ex.risk} /></p>}
               </div>
-              <button className="press relative h-16 w-full overflow-hidden rounded-full bg-lamp-2 text-xl font-semibold text-ivory" onClick={(e) => { e.stopPropagation(); play('start'); set(go(run.current)) }}>
+              <button className="press relative h-16 w-full shrink-0 overflow-hidden rounded-full bg-lamp-2 text-xl font-semibold text-ivory" onClick={(e) => { e.stopPropagation(); play('start'); set(go(run.current)) }}>
                 <span key={`${n}`} className="absolute inset-0 origin-left bg-ivory/16" style={{ transform: `scaleX(${Math.min(view.t / item.ready, 1)})`, transition: 'transform 1s linear' }} />
                 <span className="relative">I’m ready</span>
               </button>
-              <div className="h-16" />
+              <div className="h-16 shrink-0 side:h-3" />
             </>
           ) : (
             <div className="flex w-full flex-1 flex-col items-center justify-center">
-              <p className="h-7 text-[1.0625rem] text-ash">{beat?.sound === 'press' ? 'Half your strength' : side}</p>
-              <div role="timer" aria-label={`${seconds} seconds left`} className={`leading-none font-semibold transition-opacity duration-300 ${view.lead > 0 ? 'opacity-35' : ''}`} style={{ fontSize: 'clamp(5.5rem, 17vh, 9.5rem)' }}>
+              <p className="h-7 text-[1.0625rem] text-ash">{beat?.sound === 'press' ? 'Half your strength, 8 seconds' : side}</p>
+              <div role="timer" aria-label={`${seconds} seconds left`} className={`timer leading-none font-semibold transition-opacity duration-300 ${view.lead > 0 ? 'opacity-35' : ''}`}>
                 <Digits value={view.lead > 0 ? Math.ceil(view.lead) : seconds} wide={view.t / item.seconds} />
               </div>
               <p className={`h-6 text-[1.0625rem] text-ash transition-opacity duration-500 ${hint ? '' : 'opacity-0'}`}>Tap to pause</p>

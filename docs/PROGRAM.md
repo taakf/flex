@@ -15,7 +15,7 @@ No study has followed adults all the way to a split. The numbers below come from
 | How hard | 6 to 7 out of 10. Clearly uncomfortable, breathing stays calm, nothing sharp. |
 | Press | In the last set, from 45 seconds on: push against the stretch at half strength for 8 seconds, let go, sink. Twice. |
 | Easy week | Every sixth week: one set instead of two or three, no presses. |
-| After a break | 1 to 6 days: nothing changes. 7 to 13: shorter holds. 14 to 27: one picture easier. 28 or more: two pictures easier. |
+| After missed days | 1 to 6: nothing changes. 7 to 13: shorter holds. 14 to 27: one picture easier. 28 or more: two pictures easier. |
 
 **Front split day:** leg up, strength for the legs, lunge, half split, shoulders and chest, backbend, forearm stand work, ankles, pointed feet, hips or twist.
 
@@ -63,7 +63,7 @@ Do not judge a stretch before it had about 70 minutes per side in total [12]. He
 - **Pain at the sit bone** when folding or in the front split: no straight-leg folds and no front split until it is gone, bent knees instead. This injury starts mild and can take a year [23].
 - **A pinch in the front of the hip or in the low back**: go less deep.
 - **Tingling** in a foot, an arm or the neck: come out slowly.
-- **Anything with weight on the neck** (plough, chest stand): blankets under the shoulders, never turn the head. The app only offers it after a clear yes.
+- **Anything with weight on the neck** (plough, chest stand): blankets under the shoulders, never turn the head. Like every harder picture it only comes after you say yes.
 - **Chest stand, forearm scorpion and both legs behind the head** are best learned with a coach in the room.
 
 ## Sources

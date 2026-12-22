@@ -15,6 +15,9 @@ self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(APP)
     await c.addAll(files.map((f) => new Request(new URL(f.url, root), { cache: 'reload' })))
+    // a page from before this version asks for scripts that are gone: give up now, the browser tries again at the next look
+    const page = await (await c.match(new URL('index.html', root), SAME))!.text()
+    if ((page.match(/assets\/[\w.-]+/g) ?? []).some((a) => !files.some((f) => f.url === a))) throw new Error('old page')
   })())
 })
 
@@ -32,12 +35,14 @@ async function picture(request: Request) {
   const c = await caches.open(PICS)
   const hit = await c.match(request, SAME)
   if (hit) return hit
-  const r = await fetch(request)
+  const r = await fetch(request).catch(() => null)
+  // no internet: on the screen an older drawing is better than none; the download ahead (not an image request) must still fail
+  if (!r) return (request.destination === 'image' && /-(warm|hot|s)\.webp$/.test(new URL(request.url).pathname) ? await c.match(request, { ...SAME, ignoreSearch: true }) : undefined) ?? Response.error()
   if (!r.ok) return r
   // the whole picture first, then two copies: a half-read answer would keep this worker busy and block the next version
   const body = await r.blob()
   const copy = () => new Response(body, { headers: { 'Content-Type': r.headers.get('Content-Type') ?? 'image/webp' } })
-  await c.put(request, copy())
+  await c.put(request, copy()).catch(() => { /* storage full: show it anyway */ })
   return copy()
 }
 

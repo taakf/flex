@@ -15,7 +15,6 @@ interface Props {
   /** seconds for one repetition, and how many of them it stays at the end */
   tempo?: number
   stay?: number
-  paused?: boolean
   /** begin in the end position (a picture that is only looked at) */
   settled?: boolean
   label: string
@@ -44,20 +43,19 @@ function repAt(s: number, tempo: number, stay: number) {
   return 1 - soft((x - way - stay) / way)
 }
 
-export function Stage({ id, mirror, mode, heat, tempo = 4, stay = 0, paused, settled, label, className }: Props) {
+export function Stage({ id, mirror, mode, heat, tempo = 4, stay = 0, settled, label, className }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const warm = useRef<HTMLImageElement>(null)
   const hot = useRef<HTMLImageElement>(null)
   const first = useRef<HTMLImageElement>(null)
-  const live = useRef({ mode, paused, tempo, stay, since: 0, clock: 0, pose: settled ? 1 : 0 })
+  const live = useRef({ mode, tempo, stay, since: 0, clock: 0, pose: settled ? 1 : 0 })
 
   useEffect(() => {
     const l = live.current
     if (l.mode !== mode) { l.mode = mode; l.since = l.clock }
-    l.paused = paused
     l.tempo = tempo
     l.stay = stay
-  }, [mode, paused, tempo, stay])
+  }, [mode, tempo, stay])
 
   useEffect(() => {
     let raf = 0
@@ -71,7 +69,7 @@ export function Stage({ id, mirror, mode, heat, tempo = 4, stay = 0, paused, set
     const w = warm.current!
     const m = hot.current!
     const f0 = first.current!
-    const g = c.getContext('2d')!
+    const g = c.getContext('2d', { alpha: false })!
     const size = 780
     c.width = c.height = size
     let fig: Figure | null = null
@@ -82,15 +80,15 @@ export function Stage({ id, mirror, mode, heat, tempo = 4, stay = 0, paused, set
       const dt = Math.min((now - last) / 1000, 0.1)
       last = now
       if (!fig) return
-      if (!l.paused) l.clock += dt
+      l.clock += dt
       const s = l.clock - l.since
       const want = calm || l.mode === 'hold' ? 1 : l.mode === 'show' ? showAt(s) : repAt(s, l.tempo, l.stay)
       // never jump: when the mode changes, the body moves there
-      const step = l.paused ? 0 : dt * (l.mode === 'hold' ? 0.75 : 1.9)
+      const step = dt * (l.mode === 'hold' ? 0.75 : 1.9)
       l.pose += Math.min(Math.max(want - l.pose, -step), step)
       const end = l.pose >= 0.998
       const key = end ? 'end' : l.pose.toFixed(4)
-      if (!end && key !== shown) drawFrame(g, fig.sheet, l.pose, size)
+      if (!end && key !== shown) drawFrame(g, fig.sheets, l.pose, size)
       if (end !== (shown === 'end') || shown === '') {
         c.style.opacity = end ? '0' : '1'
         w.style.opacity = end ? '1' : '0'
@@ -106,6 +104,8 @@ export function Stage({ id, mirror, mode, heat, tempo = 4, stay = 0, paused, set
     loadFigure(id).then((f) => {
       if (stop) return
       fig = f
+      // unpack every sheet now, not in the middle of the first movement
+      for (const s of f.sheets) g.drawImage(s, 0, 0, 1, 1, 0, 0, 1, 1)
       w.src = f.warm.src
       m.src = f.hot.src
       last = performance.now()
@@ -120,7 +120,7 @@ export function Stage({ id, mirror, mode, heat, tempo = 4, stay = 0, paused, set
         <img ref={first} src={small(id)} alt="" className="absolute inset-0 size-full object-contain" draggable={false} onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
         <img ref={warm} alt="" className="absolute inset-0 size-full object-contain opacity-0" draggable={false} />
         <img ref={hot} alt="" className="absolute inset-0 size-full object-contain opacity-0" draggable={false} />
-        <canvas ref={canvas} className="absolute inset-0 size-full opacity-0" />
+        <canvas ref={canvas} className="absolute inset-0 size-full object-contain opacity-0" />
       </div>
     </div>
   )

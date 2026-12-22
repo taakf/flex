@@ -41,13 +41,13 @@ export function Settings({ state, open, onOpenChange }: { state: State; open: bo
   return (
     <Drawer open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) setSaid('') }}>
       <DrawerContent>
-        <div className="px-6 pt-6" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 24px)' }}>
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-6 pt-6" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 24px)' }}>
           <DrawerTitle className="mb-3 text-xl font-semibold">Sound</DrawerTitle>
           <Segmented inSheet label="Sound" value={state.sound} onChange={sound} options={[['on', 'On'], ['music', 'With music'], ['off', 'Off']]} />
-          <p className="mt-2 min-h-[1.5em] text-[1.0625rem] text-ash">{state.sound === 'music' ? 'Your music keeps playing. Turn silent mode off.' : state.sound === 'on' ? 'Also heard in silent mode.' : ''}</p>
+          <p className="mt-2 min-h-[1.5em] text-[1.0625rem] text-ash">{state.sound === 'music' ? 'Needs silent mode off.' : state.sound === 'on' ? 'Also heard in silent mode.' : ''}</p>
 
           <h2 className="mt-4 mb-3 text-xl font-semibold">Voice</h2>
-          <Segmented inSheet label="Voice" value={state.voice ? 'on' : 'off'} onChange={voice} options={[['off', 'Off'], ['on', 'On']]} />
+          <Segmented inSheet label="Voice" value={state.voice ? 'on' : 'off'} onChange={voice} options={[['on', 'On'], ['off', 'Off']]} />
           <p className="mt-2 text-[1.0625rem] text-ash">Says the exercise and when to switch sides.</p>
 
           <h2 className="mt-6 mb-3 text-xl font-semibold">Your progress</h2>

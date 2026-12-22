@@ -13,7 +13,7 @@ const slide = { initial: { x: '100%' }, animate: { x: 0 }, exit: { x: '100%' }, 
 
 function Bar({ title, onBack }: { title: string; onBack: () => void }) {
   return (
-    <header className="pt-safe flex shrink-0 items-center gap-1 px-3">
+    <header className="pt-safe flex shrink-0 items-center gap-1 px-3 side:px-safe">
       <button className="press grid size-12 place-items-center" onClick={onBack} aria-label="Back"><ChevronLeft size={26} /></button>
       <h1 className="text-xl font-semibold">{title}</h1>
     </header>
@@ -33,7 +33,7 @@ function Row({ track, lv, onOpen, big }: { track: Track; lv: number; onOpen: () 
           {track.levels.map((l, i) => <span key={l.ex} className={`h-[3px] flex-1 rounded-full ${i <= lv ? 'bg-ivory' : 'bg-lamp-2'}`} />)}
         </span>
       </span>
-      {big && goal.id !== now.id && <Pic id={goal.id} lazy className="size-14 shrink-0 object-cover opacity-45 grayscale min-[390px]:size-16" />}
+      {big && goal.id !== now.id && <Pic id={goal.id} lazy className="size-14 shrink-0 object-cover opacity-80 min-[390px]:size-16" />}
     </button>
   )
 }
@@ -52,9 +52,9 @@ export function Progress({ state, onBack, onLevel }: { state: State; onBack: () 
   return (
     <motion.div className="absolute inset-0 z-20 flex flex-col bg-night" {...slide}>
       <Bar title="Progress" onBack={onBack} />
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-10">
+      <div className="px-safe min-h-0 flex-1 overflow-y-auto overscroll-contain pb-10 side:min-[760px]:grid side:min-[760px]:grid-cols-2 side:min-[760px]:content-start side:min-[760px]:gap-x-10">
         {GOALS.map((g) => <Row key={g} big track={TRACKS[g]} lv={levelOf(state, g)} onOpen={() => setTrack(g)} />)}
-        <h2 className="mt-6 mb-1 text-[1.0625rem] text-ash">These help</h2>
+        <h2 className="mt-6 mb-1 text-[1.0625rem] text-ash side:col-span-2">These help</h2>
         {others.map((o) => <Row key={o.id} track={o} lv={levelOf(state, o.id)} onOpen={() => setTrack(o.id)} />)}
       </div>
 
@@ -62,7 +62,7 @@ export function Progress({ state, onBack, onLevel }: { state: State; onBack: () 
         {t && track && (
           <motion.div key={track} className="absolute inset-0 z-10 flex flex-col bg-night" {...slide}>
             <Bar title={t.title} onBack={() => setTrack(null)} />
-            <ol className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-10">
+            <ol className="px-safe min-h-0 flex-1 overflow-y-auto overscroll-contain pb-10">
               {t.levels.map((l, i) => (
                 <li key={l.ex}>
                   <button className="press flex w-full items-center gap-5 py-2.5 text-left" onClick={() => setRung(i)} aria-current={i === lv ? 'step' : undefined}>
@@ -83,8 +83,8 @@ export function Progress({ state, onBack, onLevel }: { state: State; onBack: () 
         <DrawerContent>
           {seen && track && rung !== null && (
             <Look ex={EX[seen.ex]}>
-              {rung === lv && seen.ready && <p className="text-center text-[1.0625rem] text-ash">Next step when: {seen.ready.charAt(0).toLowerCase() + seen.ready.slice(1)}</p>}
-              {missing.length > 0 && <p className="text-center text-[1.0625rem] text-ash">Better after: {missing.join(' and ')}</p>}
+              {rung === lv && seen.ready && <p className="text-center text-[1.0625rem] leading-snug text-balance text-ash">Next step when<br />{seen.ready.charAt(0).toLowerCase() + seen.ready.slice(1)}</p>}
+              {missing.length > 0 && <p className="text-center text-[1.0625rem] leading-snug text-balance text-ash">Better after {missing.join(' and ')}</p>}
               {rung !== lv && <button className="press mt-4 h-16 w-full rounded-full bg-ivory text-xl font-semibold text-night" onClick={() => { onLevel(track, rung); setRung(null) }}>Train this one</button>}
             </Look>
           )}

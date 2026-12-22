@@ -46,11 +46,13 @@ export function wakeSound() {
 }
 
 /** After a session, or when the app is left: give the speaker back, so the user's music can go on. */
-export function sleepSound() {
+export function sleepSound(after = 200) {
   hum?.stop()
   hum = null
-  if (ctx) { const c = ctx; ctx = null; out = null; setTimeout(() => void c.close().catch(() => {}), 200) }
+  if (ctx) { const c = ctx; ctx = null; out = null; setTimeout(() => void c.close().catch(() => {}), after) }
 }
+
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sleepSound() })
 
 function tone(freq: number, at: number, length: number, level: number) {
   if (!ctx || !out) return

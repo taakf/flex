@@ -27,7 +27,7 @@ export default defineConfig({
         start_url: '/flex/',
         scope: '/flex/',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         background_color: '#000000',
         theme_color: '#000000',
         icons: [

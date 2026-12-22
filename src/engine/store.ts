@@ -10,13 +10,19 @@ export function parse(text: string | null): State | null {
   if (!text) return null
   try {
     const x = JSON.parse(text) as Partial<State>
-    if (x.v !== 1 || !Array.isArray(x.log) || !x.tracks || typeof x.tracks !== 'object') return null
-    const log = x.log.filter((e) => e && /^\d{4}-\d\d-\d\d$/.test(e.d) && typeof e.s === 'string')
-    return { ...fresh(), ...x, log } as State
+    if ((x.v ?? 1) !== 1 || (!Array.isArray(x.log) && !x.tracks)) return null
+    const log = (Array.isArray(x.log) ? x.log : []).filter((e) => e && /^\d{4}-\d\d-\d\d$/.test(e.d) && typeof e.s === 'string')
+    const whole = (n: unknown) => Math.max(0, Math.floor(Number(n) || 0))
+    const tracks = Object.fromEntries(Object.entries(x.tracks ?? {}).filter(([, t]) => t && typeof t === 'object').map(([k, t]) => [k, { ...t, lv: whole(t.lv), n: Math.max(0, Number(t.n) || 0) }]))
+    return { ...fresh(), ...x, v: 1, log, tracks, seen: Array.isArray(x.seen) ? x.seen : [] } as State
   } catch { return null }
 }
 
-let state: State = parse(typeof localStorage === 'undefined' ? null : localStorage.getItem(KEY)) ?? fresh()
+const stored = (() => { try { return localStorage.getItem(KEY) } catch { return null } })()
+const read = parse(stored)
+// never write over something that could not be read
+if (stored && !read) try { localStorage.setItem(`${KEY}.unread`, stored) } catch { /* full */ }
+let state: State = read ?? fresh()
 const listeners = new Set<() => void>()
 
 export const getState = () => state
@@ -30,6 +36,12 @@ export function update(change: (s: State) => State) {
 export function useStore(): State {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, getState)
 }
+
+// another tab of the app saved something: go on from there
+if (typeof window !== 'undefined') window.addEventListener('storage', (e) => {
+  const s = e.key === KEY ? parse(e.newValue) : null
+  if (s) { state = s; listeners.forEach((l) => l()) }
+})
 
 /** Ask the phone not to clear our data. Works best after a tap, on the home screen. */
 export function keepData() {

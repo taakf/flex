@@ -1,5 +1,5 @@
 import { addDays } from '@/lib/day'
-import { finish, offer, plan, setLevel, type Plan } from './plan'
+import { finish, notYet, offer, plan, setLevel, type Plan } from './plan'
 import { fresh } from './store'
 import type { Muscle, State } from './types'
 
@@ -22,7 +22,7 @@ export function simulate(o: {
     const did = new Set(p.items.map((x) => x.track))
     s = finish(s, p, did, now)
     const q = offer(s, p, did)
-    if (q && (o.yes?.(q, i) ?? true)) s = setLevel(s, q, (s.tracks[q]?.lv ?? 0) + 1)
+    if (q) s = o.yes?.(q, i) ?? true ? setLevel(s, q, (s.tracks[q]?.lv ?? 0) + 1) : notYet(s, q)
     plans.push({ day: i, plan: p, state: s, offered: q })
   }
   return { state: s, plans }

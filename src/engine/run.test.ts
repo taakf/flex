@@ -71,6 +71,21 @@ describe('the clock', () => {
     const last: Run = { ...begin(p.items), n: p.items.length - 1 }
     expect(skip(last).over).toBe(true)
   })
+  it('skipping the preparation goes on to the exercise itself, and only that one counts for the ladder', () => {
+    const p = plan(fresh(), evening('2027-01-04'))
+    const n = p.items.findIndex((i) => i.ex.id === 'hiplift')
+    expect(p.items[n]).toMatchObject({ track: 'back', prep: true })
+    const start: Run = { ...begin(p.items), n }
+    const after = skip(start)
+    expect(after.items[after.n].ex.id).toBe('cobra')
+    expect(didOf(through(after).run).has('back')).toBe(true)
+    // the other way round: hip lift done, cobra skipped
+    let r = start
+    while (r.n === n) r = advance(r, 0.5).run
+    r = skip(r)
+    expect(didOf(r).has('back')).toBe(false)
+    expect(share(r)).toBeGreaterThan(0)
+  })
 })
 
 describe('the easier picture in the middle of a session', () => {

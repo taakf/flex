@@ -1,0 +1,22 @@
+name: FlexTest
+options:
+  bundleIdPrefix: test.flex
+  deploymentTarget: { iOS: "18.0" }
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings: { GENERATE_INFOPLIST_FILE: YES, INFOPLIST_KEY_UILaunchScreen_Generation: YES }
+  FlexUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{ target: Host }]
+    settings: { GENERATE_INFOPLIST_FILE: YES }
+schemes:
+  FlexTest:
+    build: { targets: { Host: all, FlexUITests: [test] } }
+    test:
+      targets: [FlexUITests]
+      captureScreenshotsAutomatically: false

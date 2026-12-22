@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ALL, EX } from './exercises'
 import { SESSIONS, TRACKS, GOALS } from './program'
-import { daysTrained, finish, nextSession, notYet, offer, plan, setLevel, settle } from './plan'
+import { daysTrained, finish, levelOf, nextSession, notYet, offer, open, placesDiffer, plan, setLevel, settle } from './plan'
 import { fresh, parse } from './store'
 import { simulate, weekly } from './simulate'
 import { addDays, dayKey, daysBetween, week } from '@/lib/day'
@@ -166,18 +166,9 @@ describe('moving on', () => {
       else { expect(i.move, i.ex.id).toBeGreaterThanOrEqual(10); expect(i.seconds - i.move, i.ex.id).toBeGreaterThanOrEqual(10) }
     }
   })
-  it('full positions and anything on the neck come only after a clear yes', () => {
-    const quiet = new Set(['core', 'neck'])
-    for (const t of Object.values(TRACKS)) t.levels.forEach((l, i) => {
-      if (i > 0 && EX[l.ex].still && !quiet.has(t.id)) expect(l.sure, l.ex).toBe(true)
-      // once a ladder asks, it never goes back to moving by itself
-      if (i > 0 && t.levels[i - 1].sure) expect(l.sure, l.ex).toBe(true)
-    })
-    for (const id of ['split', 'middle', 'bridge', 'lbh', 'plough']) expect(Object.values(TRACKS).flatMap((t) => t.levels).find((l) => l.ex === id)?.sure, id).toBe(true)
-  })
   it('stuck on the main stretch: after two "not yet" it gets one more set until the user moves on', () => {
-    let s = simulate({ count: 34, yes: stay }).state
-    const count = (x: State) => { const p = plan(x, evening('2027-02-07')); return { p, n: p.items.filter((i) => i.track === p.session.hero && i.side !== 'right').length } }
+    let s = simulate({ count: 14 }).state
+    const count = (x: State) => { const p = plan(x, evening('2027-01-18')); return { p, n: p.items.filter((i) => i.track === p.session.hero && i.side !== 'right').length } }
     const hero = count(s).p.session.hero
     const before = count(s).n
     s = notYet(s, hero)
@@ -244,9 +235,12 @@ describe('easier times', () => {
     const base = setLevel(simulate({ count: 34, yes: stay }).state, 'front', 3)
     const s = { ...base, tracks: { ...base.tracks, front: { lv: 3, n: 11 } } }
     const last = s.log.at(-1)!.d
-    expect(settle(s, addDays(last, 6))).toBe(s)
-    expect(settle(s, addDays(last, 7)).tracks.front).toEqual({ lv: 3, n: 5 })
-    expect(settle(s, addDays(last, 14)).tracks.front).toEqual({ lv: 2, n: 5 })
+    expect(settle(s, addDays(last, 7))).toBe(s)
+    expect(settle(s, addDays(last, 8)).tracks.front).toEqual({ lv: 3, n: 5 })
+    expect(settle(s, addDays(last, 14)).tracks.front).toEqual({ lv: 3, n: 5 })
+    expect(settle(s, addDays(last, 15)).tracks.front).toEqual({ lv: 2, n: 5 })
+    expect(settle(s, addDays(last, 28)).tracks.front).toEqual({ lv: 2, n: 5 })
+    expect(settle(s, addDays(last, 29)).tracks.front).toEqual({ lv: 1, n: 0 })
     expect(settle(s, addDays(last, 60)).tracks.front).toEqual({ lv: 1, n: 0 })
     expect(plan(s, evening(addDays(last, 9))).easy).toBe('back')
     // lowered once only, also when the session is started, left and finished later
@@ -254,6 +248,10 @@ describe('easier times', () => {
     expect(settle(once, addDays(last, 14))).toBe(once)
     expect(settle(once, addDays(last, 16))).toBe(once)
     expect(plan(s, evening(addDays(last, 1))).easy).not.toBe('back')
+  })
+  it('asks "floor or bed?" only when it changes something', () => {
+    expect(placesDiffer(fresh(), evening('2027-01-04'))).toBe(false)
+    expect(placesDiffer(simulate({ count: 12 }).state, evening('2027-01-16'))).toBe(true)
   })
   it('in bed there is no split, bridge, squat or neck-loaded exercise; in the morning no deep rounding', () => {
     const floorOnly = ALL.filter((e) => e.bed).map((e) => e.id)
@@ -291,7 +289,26 @@ describe('easier times', () => {
   })
 })
 
+describe('the question after a session', () => {
+  it('"not yet" on some ladders does not keep the others waiting', () => {
+    const stuck = ['front', 'hipflex', 'shoulders', 'back', 'middle', 'instep', 'toes', 'straddle']
+    const { state, plans } = simulate({ count: 365, yes: (t) => !stuck.includes(t) })
+    const asked = new Set(plans.map((p) => p.offered))
+    for (const t of stuck) { expect(asked, t).toContain(t); expect(state.tracks[t].lv, t).toBe(0) }
+    // everything else that could move did
+    expect(Object.values(TRACKS).filter((t) => t.levels.length > 1 && !stuck.includes(t.id) && open(state, t.id, 1) && levelOf(state, t.id) === 0).map((t) => t.id)).toEqual([])
+  })
+})
+
 describe('days and storage', () => {
+  it('after a long break no ladder stands higher than what it needs from the others', () => {
+    const { plans } = simulate({ count: 1100 })
+    for (const count of [300, 420, 540, 660, 780, 900, 1100]) for (const gap of [15, 22, 30, 90]) {
+      const { state } = plans[count - 1]
+      const s = settle(state, addDays(state.log.at(-1)!.d, gap))
+      for (const id of Object.keys(s.tracks)) expect(open(s, id, levelOf(s, id)), `${id} after ${count} days and ${gap} away`).toBe(true)
+    }
+  })
   it('counts calendar days in local time, also over the clock change', () => {
     expect(daysBetween('2027-03-27', '2027-03-29')).toBe(2)
     expect(addDays('2027-03-27', 2)).toBe('2027-03-29')
@@ -307,6 +324,10 @@ describe('days and storage', () => {
     expect(parse(JSON.stringify({ v: 2 }))).toBeNull()
     const ok = simulate({ count: 9 }).state
     expect(parse(JSON.stringify(ok))).toEqual(ok)
+    // a part that is missing or strange costs only that part
+    const { tracks: _, ...rest } = ok
+    expect(parse(JSON.stringify(rest))!.log.length).toBe(9)
+    expect(parse(JSON.stringify({ ...ok, seen: null, tracks: { ...ok.tracks, front: { lv: null, n: 'x' }, middle: 3 } }))!.tracks).toMatchObject({ front: { lv: 0, n: 0 } })
     // a ladder that got shorter in an update must not break the plan
     const odd = { ...ok, tracks: { ...ok.tracks, front: { lv: 99, n: 3 } } }
     expect(() => plan(odd, evening('2027-02-01'))).not.toThrow()

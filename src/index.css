@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@source not "../studio";
+@source not "../test";
+@source not "../docs";
 
 /* Flex: a dark room with one warm lamp. The body is the light source of every screen; ember means "working muscle" and nothing else. */
 
@@ -14,6 +17,8 @@
 }
 
 @custom-variant dark (&:is(.dark *));
+/* the phone on its side, leaning on something on the floor: figure left, words right */
+@custom-variant side (@media (orientation: landscape) and (max-height: 500px));
 
 :root {
   --night: #000000;
@@ -44,6 +49,11 @@
   --input: rgb(243 230 215 / 0.18);
   --ring: var(--ember);
   --radius: 1.25rem;
+}
+
+@utility px-safe {
+  padding-left: max(env(safe-area-inset-left), 24px);
+  padding-right: max(env(safe-area-inset-right), 24px);
 }
 
 @theme inline {
@@ -111,4 +121,9 @@
   .press:active { opacity: 0.55; }
   .pt-safe { padding-top: max(env(safe-area-inset-top), 14px); }
   .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 18px); }
+  /* the figure during a session: as large as possible while everything below it still fits, also in a pause */
+  .figure-fit { max-width: min(100vw, 50vh, calc(100dvh - 353px - max(env(safe-area-inset-top), 14px) - max(env(safe-area-inset-bottom), 18px))); }
+  /* the big seconds */
+  .timer { font-size: clamp(5.5rem, 17vh, 9.5rem); }
+  @media (orientation: landscape) and (max-height: 500px) { .timer { font-size: 36vh; } .figure-fit { max-width: none; } }
 }

@@ -12,7 +12,7 @@ export function List({ plan, open, onOpenChange }: { plan: Plan; open: boolean; 
   const rows = [...new Map(plan.items.map((i) => [i.ex.id, i])).values()].map((i) => {
     const mine = plan.items.filter((x) => x.ex.id === i.ex.id)
     const sets = i.side ? mine.length / 2 : mine.length
-    return { ex: i.ex, text: `${sets > 1 ? `${sets} × ` : ''}${i.seconds} s${i.side ? ' each side' : ''}` }
+    return { ex: i.ex, text: `${sets > 1 ? `${sets} × ` : ''}${i.seconds} s` }
   })
   return (
     <Drawer open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) setEx(null) }}>

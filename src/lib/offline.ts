@@ -13,7 +13,7 @@ function needed(s: State): string[] {
   for (const i of now.items) ids.add(i.ex.id)
   for (const x of SESSIONS) for (const slot of x.slots) for (const t of slot.tracks) {
     const lv = levelOf(s, t)
-    for (const l of [lv, lv - 1, lv + 1]) {
+    for (const l of [lv, lv - 1, lv + 1, Math.min(lv, TRACKS[t].cold ?? lv)]) {
       const level = TRACKS[t].levels[l]
       if (!level) continue
       // "-" means: left out in bed
@@ -36,7 +36,6 @@ export function warmUp(s: State) {
     const have = new Set((await store.keys()).map((r) => r.url))
     // pictures that were redrawn since: the old ones are not needed any more
     const current = new Set([...Object.keys(EX), 'rest'].flatMap(files).map(full))
-    for (const url of have) if (!current.has(url)) await store.delete(url)
     // only what is missing: asking for everything again after each session would cost battery
     for (const id of needed(s)) for (const url of files(id)) {
       if (have.has(full(url))) continue
@@ -48,5 +47,6 @@ export function warmUp(s: State) {
         else await r.arrayBuffer()
       } catch { return }
     }
+    for (const url of have) if (!current.has(url)) await store.delete(url)
   })().catch(() => { /* no storage in private mode */ }).finally(() => { running = false })
 }

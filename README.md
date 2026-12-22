@@ -8,7 +8,7 @@ One flexibility session a day, guided by a moving figure. From stiff to splits, 
 
 - Two sessions take turns: *Front split* and *Middle split*. Miss a day and the next one is simply waiting.
 - A session takes 10 to 20 minutes. There is a 5 minute version for bad days.
-- Holds grow from 30 to 60 seconds. Then the app asks if the stretch feels ready, and moves on to a harder picture.
+- Holds grow from 30 to 60 seconds. Then the app asks if you are ready for a harder picture. It never moves on by itself.
 - Every sixth week is easier. After a longer break it starts a little lower.
 - Everything is stored on the phone. There is no account and no server.
 
@@ -34,7 +34,9 @@ Every push to `main` is tested and published by GitHub Actions.
 | `src/screens` | Today, Player, Done, Progress |
 | `src/stage` | draws the figure |
 | `src/sw.ts` | keeps the app and its pictures on the phone |
-| `public/ex` | four pictures per exercise: movement, end position, end position with the working muscle, small |
+| `public/ex` | per exercise: the movement (one to three sheets of frames), the end position, the same with the working muscle lit, and a small one |
+| `test/iphone` | opens the app on a simulated iPhone, adds it to the home screen and trains, also without internet: Actions → iPhone → Run workflow |
+| `studio` | makes the pictures: poses as text, rendered in Blender ([how](studio/README.md)) |
 
 After changing pictures run `npm run pictures`, so phones load the new ones.
 
@@ -48,7 +50,8 @@ For a later app or an assistant that should read or write the progress. It is on
 {
   "v": 1,
   "log": [{ "d": "2027-01-04", "s": "A", "m": 13 }], // day, session, minutes; "short": true for the 5 minute version
-  "tracks": { "front": { "lv": 1, "n": 6 } },         // per ladder: step, sessions done on that step
+  "tracks": { "front": { "lv": 1, "n": 6 } },         // per ladder: step, sessions done on that step (after "not yet": "ask" = when to ask again, "no" = how often)
+  "bed": "2027-01-04",                                // the day "In bed" was chosen for
   "back": "2027-02-01",                               // first day after a longer break
   "seen": ["lunge"],                                  // exercises met before
   "sound": "on",                                      // on, music, off

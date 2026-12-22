@@ -26,9 +26,9 @@ const list: Exercise[] = [
 
   // ── front of the hips ──────────────────────────────────────────────────────
   { id: 'lunge', name: 'Kneeling lunge', cue: 'Stay tall, squeeze your glutes, hips forward', risk: KNEEL, sides: true,
-    press: ['Pull your back knee forward', 'Let go, hips forward'], works: { hipflex: 1, quad: 0.5 } },
+    press: ['Try to pull your back knee forward', 'Let go, hips forward'], works: { hipflex: 1, quad: 0.5 } },
   { id: 'lungereach', name: 'Lunge and reach', cue: 'Glutes tight, reach up, then lean sideways', risk: KNEEL, sides: true,
-    press: ['Pull your back knee forward', 'Let go, hips forward'], works: { hipflex: 1, quad: 0.5, side: 0.7 } },
+    press: ['Try to pull your back knee forward', 'Let go, hips forward'], works: { hipflex: 1, quad: 0.5, side: 0.7 } },
   { id: 'lungefoot', name: 'Lunge, foot held', cue: 'Glutes tight, pull your heel in', risk: THIGH, sides: true, bed: 'sidequad',
     press: ['Push your foot into your hand', 'Let go, pull it closer'], works: { quad: 1, hipflex: 0.9 } },
   { id: 'couch', name: 'Shin up the wall', cue: 'Knee by the wall, grow tall', risk: 'Pain in your knee? Move it away from the wall.', sides: true, bed: 'sidequad',
@@ -61,9 +61,9 @@ const list: Exercise[] = [
     works: { ham: 1, hipflex: 1 } },
 
   // ── middle split ───────────────────────────────────────────────────────────
-  { id: 'frog', name: 'Frog', cue: 'Knees wide, push your hips back', risk: FROG,
+  { id: 'frog', name: 'Frog', cue: 'On your forearms, knees wide, hips back', risk: FROG,
     press: ['Press your knees into the floor', 'Let go, sink back'], works: { add: 1 } },
-  { id: 'halffrog', name: 'Half frog', cue: 'One leg straight out, hips back', risk: FROG, sides: true,
+  { id: 'halffrog', name: 'Half frog', cue: 'On your forearms, one leg out, hips back', risk: FROG, sides: true,
     press: ['Press both legs into the floor', 'Let go, sink back'], works: { add: 1 } },
   { id: 'middlehands', name: 'High middle split', cue: 'Lean on your hands, slide your feet apart', risk: PINCH, bed: 'frog',
     press: ['Press your feet into the floor', 'Let go, slide wider'], works: { add: 1 } },
@@ -107,10 +107,10 @@ const list: Exercise[] = [
   { id: 'ninety', name: 'Side sit', cue: 'Knees bent, let the back hip sink', risk: 'Pain in your knee? Lean away from it.', sides: true, works: { hip: 0.8 } },
 
   // ── feet and ankles ────────────────────────────────────────────────────────
-  { id: 'heelsit', name: 'Sit on your heels', cue: 'Feet straight back, hands take some weight', risk: INSTEP, works: { instep: 1 } },
+  { id: 'heelsit', name: 'Sit on your heels', cue: 'Feet straight back, hands on the floor', risk: INSTEP, works: { instep: 1 } },
   { id: 'insteplift', name: 'Knees up', cue: 'Hands behind you, lift your knees a little', risk: INSTEP, bed: 'heelsit', works: { instep: 1 } },
   { id: 'kneelpoint', name: 'Kneeling point', cue: 'Tops of your toes down, lean in lightly', risk: INSTEP, sides: true, bed: 'heelsit', works: { instep: 1 } },
-  { id: 'toesit', name: 'Sit on your toes', cue: 'Toes tucked under, hands take some weight', risk: TOE, works: { toes: 1 } },
+  { id: 'toesit', name: 'Sit on your toes', cue: 'Toes tucked under, hands on the floor', risk: TOE, works: { toes: 1 } },
   { id: 'demipointe', name: 'Toe crouch', cue: 'Heels high and together', risk: TOE, bed: 'toesit', works: { toes: 1 } },
   { id: 'pointhold', name: 'Long point', cue: 'Point your ankles, keep your toes long', tempo: 8, stay: 4, works: { instep: 0.5, toes: 0.5, strong: 0.5 } },
   { id: 'heelraise', name: 'Heel raises', cue: 'Up over your big toes, down slowly', tempo: 4, bed: 'toesit', works: { toes: 0.6, strong: 1 } },
@@ -132,7 +132,7 @@ const list: Exercise[] = [
   { id: 'needle', name: 'Needle', cue: 'Near a wall, straighten your leg up', risk: LOWBACK, sides: true, tempo: 14, stay: 6, bed: 'cobra', works: { back: 1, hipflex: 1, ham: 0.8, shoulder: 0.6 } },
 
   // ── shoulders and chest ────────────────────────────────────────────────────
-  { id: 'puppy', name: 'Puppy', cue: 'Hips over knees, armpits sink', risk: ARMS, works: { shoulder: 1, upback: 1 } },
+  { id: 'puppy', name: 'Puppy', cue: 'Hips over knees, let your chest sink', risk: ARMS, works: { shoulder: 1, upback: 1 } },
   { id: 'puppybed', name: 'Chest hang', cue: 'Elbows on bed or bench, chest sinks', risk: ARMS, bed: 'puppy', works: { shoulder: 1, upback: 0.8 } },
   { id: 'puppychin', name: 'Chest to floor', cue: 'Hips over knees, chin light, chest down', risk: ARMS, works: { shoulder: 1, upback: 1 } },
 
@@ -145,17 +145,17 @@ const list: Exercise[] = [
 
   // ── strength that adds range ───────────────────────────────────────────────
   { id: 'leglifts', name: 'Leg lifts', cue: 'Hands by your knees, lift both heels', tempo: 5, stay: 2, am: 'hollow', works: { strong: 1 } },
-  { id: 'hollow', name: 'Hollow', cue: 'Low back pressed into the floor', still: true, works: { strong: 1 } },
+  { id: 'hollow', name: 'Hollow', cue: 'Low back down, lift arms and legs', still: true, works: { strong: 1 } },
   { id: 'deadlift', name: 'One-leg bow', cue: 'Flat back, go down slowly', sides: true, tempo: 6, bed: 'leglifts', works: { strong: 1, ham: 0.4 } },
   { id: 'copenhagen', name: 'Side lift', cue: 'Knee on bed or bench, lift your hips', sides: true, tempo: 5, bed: 'leglifts', works: { strong: 1, add: 0.4 } },
   { id: 'leanback', name: 'Lean back', cue: 'One straight line, knees to shoulders', risk: KNEEL, tempo: 6, works: { strong: 1, quad: 0.6 } },
-  { id: 'leghold', name: 'Leg hold, front', cue: 'Stand tall, lift your straight leg', sides: true, tempo: 8, stay: 4, bed: 'leglifts', works: { strong: 1 } },
-  { id: 'legside', name: 'Leg hold, side', cue: 'Stand tall, lift your leg sideways', sides: true, tempo: 8, stay: 4, bed: 'leglifts', works: { strong: 1 } },
+  { id: 'leghold', name: 'Front leg raise', cue: 'Stand tall, lift your straight leg', sides: true, tempo: 8, stay: 4, bed: 'leglifts', works: { strong: 1 } },
+  { id: 'legside', name: 'Side leg raise', cue: 'Stand tall, lift your leg sideways', sides: true, tempo: 8, stay: 4, bed: 'leglifts', works: { strong: 1 } },
   { id: 'splitlift', name: 'Split lift', cue: 'Sit in the split, lift your heel', risk: SPLIT, sides: true, tempo: 8, stay: 4, bed: 'leglifts', works: { strong: 1, ham: 0.6, hipflex: 0.6 } },
 
   // ── neck, sides, wrists ────────────────────────────────────────────────────
   { id: 'necklift', name: 'Head lift', cue: 'Chin in, lift your head a little', still: true, works: { neck: 1 } },
-  { id: 'neckhang', name: 'Chin to chest', cue: 'Let your arms hang, never pull', still: true, risk: NERVE, works: { neck: 1 } },
+  { id: 'neckhang', name: 'Chin to chest', cue: 'Hands rest on your head, never pull', still: true, risk: NERVE, works: { neck: 1 } },
   { id: 'neckside', name: 'Ear to shoulder', cue: 'Hand only rests, other shoulder stays low', still: true, risk: NERVE, sides: true, works: { neck: 1 } },
   { id: 'chinlift', name: 'Look up', cue: 'Long neck, lift your chin slowly', tempo: 4, works: { neck: 1 } },
   { id: 'sidebend', name: 'Side bend', cue: 'Reach up, then over', sides: true, bed: 'twist', works: { side: 1 } },

@@ -1,0 +1,48 @@
+name: iPhone
+# Opens Flex on a simulated iPhone, adds it to the home screen, starts a session and keeps the screenshots.
+on:
+  workflow_dispatch:
+jobs:
+  iphone:
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-15] }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: What is here
+        run: |
+          sw_vers; xcodebuild -version; ls -d /Applications/Xcode*.app
+          xcrun simctl list runtimes; xcrun simctl list devices available | head -80
+      - name: Boot a phone
+        run: |
+          python3 - <<'PY' > phone.txt
+          import json, subprocess, re
+          d = json.loads(subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '-j']))['devices']
+          rows = [(tuple(map(int, re.findall(r'\d+', k.split('.')[-1]))), x['name'], x['udid']) for k, v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
+          top = max(r[0] for r in rows)
+          want = [r for r in rows if r[0] == top]
+          want.sort(key=lambda r: ('Pro' not in r[1], 'Max' in r[1], r[1]))
+          print(want[0][2], want[0][1], '.'.join(map(str, top)))
+          PY
+          cat phone.txt
+          xcrun simctl boot "$(cut -d' ' -f1 phone.txt)" && xcrun simctl bootstatus "$(cut -d' ' -f1 phone.txt)" -b
+          xcrun simctl ui booted appearance dark
+      - name: Build the app and serve it for the test without internet
+        run: |
+          npm ci --no-audit --no-fund > /dev/null && npm run build | tail -3
+          nohup node test/iphone/serve.mjs dist > serve.log 2>&1 &
+          sleep 2; curl -sI http://localhost:4173/flex/ | head -1
+      - name: Run
+        run: |
+          brew install xcodegen > /dev/null
+          cd test/iphone && xcodegen generate
+          set -o pipefail
+          xcodebuild test -project FlexTest.xcodeproj -scheme FlexTest -destination "platform=iOS Simulator,id=$(cut -d' ' -f1 ../../phone.txt)" -resultBundlePath out.xcresult 2>&1 | grep -E 'NOT FOUND|ICONS|error|Test Case|passed|failed|SUCCEEDED|FAILED' | tail -40
+      - name: Screenshots
+        if: always()
+        run: cd test/iphone && xcrun xcresulttool export attachments --path out.xcresult --output-path shots && cp ../../phone.txt ../../serve.log shots/ && ls shots | head -60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'shots-${{ matrix.mac }}', path: test/iphone/shots }

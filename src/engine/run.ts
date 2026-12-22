@@ -10,7 +10,7 @@ export interface Run {
   t: number
   /** short count-in after a pause */
   lead: number
-  /** seconds really worked on each ladder */
+  /** seconds really worked on each ladder; its preparation apart, with a + after the name */
   work: Record<string, number>
   /** seconds since the start; pauses do not count */
   total: number
@@ -25,8 +25,9 @@ export const LEAD = 3
 export const begin = (items: PlayItem[]): Run => ({ items, n: 0, phase: 'ready', t: 0, lead: 0, work: {}, total: 0, over: items.length === 0 })
 
 const credit = (r: Run, seconds: number): Run['work'] => {
-  const track = r.items[r.n].track
-  return { ...r.work, [track]: (r.work[track] ?? 0) + seconds }
+  const { track, prep } = r.items[r.n]
+  const key = prep ? `${track}+` : track
+  return { ...r.work, [key]: (r.work[key] ?? 0) + seconds }
 }
 
 function next(r: Run): Run {
@@ -68,19 +69,19 @@ export const go = (r: Run): Run => (r.phase === 'ready' ? { ...r, phase: 'work',
 /** This hold once more. */
 export const again = (r: Run): Run => ({ ...r, phase: 'ready', t: 0, lead: 0 })
 
-/** Leave out what is left of this exercise. */
+/** Leave out what is left of the exercise on the screen. */
 export function skip(r: Run): Run {
-  const track = r.items[r.n].track
+  const { track, ex } = r.items[r.n]
   const kept = r.phase === 'work' ? { ...r, work: credit(r, r.t) } : r
   let n = r.n
-  while (n + 1 < r.items.length && r.items[n + 1].track === track) n++
+  while (n + 1 < r.items.length && r.items[n + 1].track === track && r.items[n + 1].ex.id === ex.id) n++
   return next({ ...kept, n })
 }
 
 /** Ladders that were worked on for at least half of the planned time. */
 export function didOf(r: Run): Set<string> {
   const planned: Record<string, number> = {}
-  for (const i of r.items) planned[i.track] = (planned[i.track] ?? 0) + i.seconds
+  for (const i of r.items) if (!i.prep) planned[i.track] = (planned[i.track] ?? 0) + i.seconds
   return new Set(Object.keys(planned).filter((k) => (r.work[k] ?? 0) >= planned[k] / 2 - 0.5))
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { Today } from '@/screens/Today'
 import { Player } from '@/screens/Player'
@@ -10,9 +10,9 @@ import { Settings } from '@/components/Settings'
 import { Intro } from '@/components/Intro'
 import { EX } from '@/engine/exercises'
 import { TRACKS } from '@/engine/program'
-import { daysTrained, easier, exerciseOf, finish, levelOf, notYet, offer, placeOf, plan, setLevel, settle } from '@/engine/plan'
-import { begin, didOf, share, type Run } from '@/engine/run'
-import { readLive, saveLive, type Live } from '@/engine/live'
+import { daysTrained, easier, exerciseOf, finish, levelOf, notYet, offer, placeOf, placesDiffer, plan, setLevel, settle } from '@/engine/plan'
+import { begin, didOf, LEAD, share, type Run } from '@/engine/run'
+import { countLeft, readLive, saveLive, type Live } from '@/engine/live'
 import { keepData, update, useStore } from '@/engine/store'
 import type { State } from '@/engine/types'
 import { dayKey, week } from '@/lib/day'
@@ -25,22 +25,11 @@ type Nav = Navigator & { standalone?: boolean }
 /** Safari on the iPhone, not opened from the home screen. */
 const inTab = (navigator as Nav).standalone === false && /iPhone|iPod/.test(navigator.userAgent)
 
-function useNow() {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const look = () => { if (document.visibilityState === 'visible') setNow(new Date()) }
-    document.addEventListener('visibilitychange', look)
-    const id = setInterval(look, 60_000)
-    return () => { document.removeEventListener('visibilitychange', look); clearInterval(id) }
-  }, [])
-  return now
-}
-
 interface Ended { days: number; week: string[]; today: string; trained: Set<string>; news?: News; before: State; track?: string }
 
 export default function App() {
   const state = useStore()
-  const now = useNow()
+  const [now, setNow] = useState(() => new Date())
   const [here, setHere] = useState(!inTab)
   const [screen, setScreen] = useState<'today' | 'play' | 'done'>('today')
   const [sheet, setSheet] = useState<'' | 'list' | 'settings' | 'intro'>('')
@@ -53,11 +42,24 @@ export default function App() {
   const full = useMemo(() => plan(state, now), [state, now])
   const short = useMemo(() => plan(state, now, true), [state, now])
   const trained = useMemo(() => new Set(state.log.map((e) => e.d)), [state.log])
+  const places = useMemo(() => placesDiffer(state, now), [state, now])
 
   useEffect(() => { setSound(state.sound) }, [state.sound])
   useEffect(() => { setVoice(!!state.voice) }, [state.voice])
   useEffect(() => { mayUpdate(screen === 'today' && !sheet && !progress) }, [screen, sheet, progress])
-  useEffect(() => { if (here && screen === 'today') warmUp(state) }, [here, screen, state])
+  useEffect(() => { if (here && screen === 'today') warmUp(state) }, [here, screen, state, now])
+
+  // every minute, and whenever the app comes back to the front
+  useEffect(() => {
+    const look = () => {
+      if (document.visibilityState !== 'visible') return
+      if (countLeft()) { setLive(null); setScreen('today') }
+      setNow(new Date())
+    }
+    document.addEventListener('visibilitychange', look)
+    const id = setInterval(look, 60_000)
+    return () => { document.removeEventListener('visibilitychange', look); clearInterval(id) }
+  }, [])
 
   const start = (isShort: boolean, asked = false) => {
     wakeSound()
@@ -74,14 +76,15 @@ export default function App() {
   }
 
   const keep = (run: Run) => {
-    if (!live) return
+    if (!live || !readLive()) return // already counted: the player that fades out must not write it back
     const l = { ...live, plan: { ...live.plan, items: run.items }, run, at: Date.now() }
     saveLive(l)
   }
 
   const save = (run: Run) => {
     if (!live) return
-    sleepSound()
+    if (share(run) === 0) { end(run); return }
+    sleepSound(run.over ? 5500 : 200)
     saveLive(null)
     setLive(null)
     const when = new Date(live.start)
@@ -90,17 +93,14 @@ export default function App() {
     const before = finish(state, p, did, when, Math.max(1, Math.round(run.total / 60)))
     const track = offer(before, p, did)
     let news: News | undefined
-    let after = before
     if (track) {
+      const { levels } = TRACKS[track]
       const lv = levelOf(before, track)
-      const next = TRACKS[track].levels[lv + 1]
-      const sure = !!next.sure
-      news = { ex: EX[next.ex], ready: TRACKS[track].levels[lv].ready, sure }
-      if (!sure) after = setLevel(before, track, lv + 1)
+      news = { ex: EX[levels[lv + 1].ex], ready: levels[lv].ready }
     }
-    update(() => after)
+    update(() => before)
     const day = dayKey(when)
-    setEnded({ days: daysTrained(after), week: week(day), today: day, trained: new Set(after.log.map((e) => e.d)), news, before, track })
+    setEnded({ days: daysTrained(before), week: week(day), today: day, trained: new Set(before.log.map((e) => e.d)), news, before, track })
     setScreen('done')
   }
 
@@ -108,7 +108,8 @@ export default function App() {
     if (share(run) >= 0.5) { save(run); return }
     sleepSound()
     hush()
-    if (live) setLive({ ...live, plan: { ...live.plan, items: run.items }, run, at: Date.now() })
+    if (share(run) === 0) { saveLive(null); setLive(null) }
+    else if (live) setLive({ ...live, plan: { ...live.plan, items: run.items }, run, at: Date.now() })
     setScreen('today')
   }
 
@@ -118,13 +119,24 @@ export default function App() {
     update((s) => ({ ...s, tracks: (yes ? setLevel(before, track, levelOf(before, track) + 1) : notYet(before, track)).tracks }))
   }
 
+  // the second half of a double tap would land on whatever the first half brought up
+  const last = useRef({ t: 0, x: -100, y: 0 })
+  const shown = useRef(0)
+  useLayoutEffect(() => { shown.current = performance.now() }, [screen])
+  const oneTap = (e: MouseEvent) => {
+    const l = last.current
+    // detail 0: a key, not a finger
+    if (e.detail > 0 && Math.abs(e.timeStamp - Math.max(l.t, shown.current)) < 400 && Math.hypot(e.clientX - l.x, e.clientY - l.y) < 40) e.stopPropagation()
+    else last.current = { t: e.timeStamp, x: e.clientX, y: e.clientY }
+  }
+
   return (
-    <main className="fixed inset-0 mx-auto max-w-[30rem] overflow-hidden bg-night">
+    <main className="fixed inset-0 mx-auto max-w-[30rem] overflow-hidden bg-night side:max-w-none" onClickCapture={oneTap}>
       <AnimatePresence initial={false}>
         {!here ? <Install key="install" onHere={() => setHere(true)} />
           : screen === 'play' && live ? (
             <Player key={`play${live.start}`} start={live.run} hint={state.log.length < 4}
-              canEase={(r) => levelOf(state, r.items[r.n].track) > 0 && !live.plan.short}
+              canEase={(r) => { const i = r.items[r.n], lv = levelOf(state, i.track); return lv > 0 && !live.plan.short && i.ex.id === TRACKS[i.track].levels[lv].ex }}
               ease={(r) => {
                 const x = easier(state, { ...live.plan, items: r.items }, r.n, new Date(live.start))
                 if (!x) return r
@@ -135,15 +147,15 @@ export default function App() {
           ) : screen === 'done' && ended ? (
             <Done key="done" {...ended} onAnswer={answer} onClose={() => setScreen('today')} />
           ) : (
-            <Today key="today" plan={full} shortMinutes={short.minutes} hero={exerciseOf(state, full.session.hero)}
-              days={trained.size + (trained.has(today) ? 0 : 1)} week={week(today)} today={today} trained={trained} place={placeOf(state, today)} open={!!live}
-              onPlace={(place) => update((s) => ({ ...s, bed: place === 'bed' ? today : undefined }))}
-              onStart={(isShort) => start(isShort)} onContinue={() => { wakeSound(); wakeVoice(); setScreen('play') }}
+            <Today key="today" plan={full} shortMinutes={short.minutes} hero={full.items.find((i) => i.track === full.session.hero)?.ex ?? exerciseOf(state, full.session.hero)}
+              days={trained.size + (trained.has(today) ? 0 : 1)} week={week(today)} today={today} trained={trained} place={placeOf(state, today)} places={places} open={!!live}
+              onPlace={(p) => update((s) => ({ ...s, bed: p === 'bed' ? today : undefined }))}
+              onStart={(isShort) => start(live ? live.plan.short : isShort)} onContinue={() => { wakeSound(); wakeVoice(); setLive((l) => l && { ...l, run: { ...l.run, lead: l.run.phase === 'work' ? LEAD : 0 } }); setScreen('play') }}
               onProgress={() => setProgress(true)} onSettings={() => setSheet('settings')} onList={() => setSheet('list')} />
           )}
       </AnimatePresence>
       <AnimatePresence>
-        {progress && <Progress key="progress" state={state} onBack={() => setProgress(false)} onLevel={(t, lv) => update((s) => setLevel(s, t, lv))} />}
+        {progress && <Progress key="progress" state={state} onBack={() => setProgress(false)} onLevel={(t, lv) => update((s) => setLevel(settle(s, today), t, lv))} />}
       </AnimatePresence>
       <List plan={full} open={sheet === 'list'} onOpenChange={(o) => setSheet(o ? 'list' : '')} />
       <Settings state={state} open={sheet === 'settings'} onOpenChange={(o) => setSheet(o ? 'settings' : '')} />
