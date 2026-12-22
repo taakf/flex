@@ -3,7 +3,9 @@ The second block came from the blind test: the angle from which a first-time vie
 OVER = {"couch": dict(melt=True), "reachback": dict(melt=True, cam=(68, 11), cam2=(100, 12)), "legside": dict(melt=True), "wallstraddle": dict(melt=True),
         "splitlow": dict(bright=True, nospill=True), "splithands": dict(nospill=True), "longlunge": dict(nospill=True), "splitlift": dict(bright=True), "middlelow": dict(bright=True, cam=(150, 32), cam2=(0, 30)),
         # from straight behind and above: only there both knees, both shins and the inner thighs can be seen at once
-        "frog": dict(cam=(180, 40), cam2=(0, 38)), "halffrog": dict(cam=(180, 42), cam2=(0, 45)), "middlehands": dict(cam=(150, 24), cam2=(12, 14)),
+        "frog": dict(cam=(180, 40), cam2=(0, 38)), "halffrog": dict(cam=(180, 42), cam2=(0, 45)), "middlehands": dict(cam=(141, 27), cam2=(24, 14)),
+        # the same side as the split it leads into
+        "halfsplit": dict(cam=(-77, 9), cam2=(-40, 14)),
         # the side where the hands can be seen
         "figure4": dict(cam=(68, 20), cam2=(25, 28), wide=True), "pigeon": dict(cam=(60, 30), cam2=(110, 28)), "ninety": dict(cam=(-162, 22), cam2=(20, 22), nospill=True),
         "twist": dict(cam=(-25, 42), cam2=(0, 58)), "chestroll": dict(cam=(-30, 45), cam2=(62, 28)), "seattwist": dict(cam=(60, 14), cam2=(110, 14)),

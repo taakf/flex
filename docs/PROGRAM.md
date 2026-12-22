@@ -4,40 +4,55 @@ Made for an adult beginner who is stiff, healthy, and wants to go far: front and
 
 One rule decides what is in it: **the most range per minute.** So there are only stretches, every one is there for a goal, and wherever possible one stretch opens both legs or two areas at once.
 
-**Is it the best program possible?** Nobody can promise that. No study has followed adults all the way to a split. How much, how often and how hard comes from studies on ordinary stretching and is well supported. Which exercises, and in which order, comes from a few studies on single stretches and mostly from coaches, dancers and contortionists.
+**Is it the best program possible?** Nobody can promise that. No study has followed adults all the way to a split. How much, how often and how hard comes from studies on ordinary stretching and is well supported. Which exercises, and in which order, comes from a few studies on single stretches and mostly from coaches, dancers and contortionists. Every exercise was checked against its sources: [the list](#what-stands-behind-every-exercise).
 
 ## The program in short
 
 | | |
 |---|---|
 | How often | One session a day. Two sessions take turns, so every area gets about 48 hours. Only the feet come every day. |
-| How long | About 10 minutes in the first week, 12 in the second, then about 15. From the fourth month 15 to 19, never more than 20. |
-| Sets | 2 per stretch. 1 for the feet, the first backbends and the legs behind the head. 3 for the middle split from its second picture on. |
+| How long | About 11 minutes in the first week, 12 in the second, then 15. Later 13 to 19, never more than 20. |
+| Sets | 2 per stretch, 3 for the middle split. 1 for the front of the hips, the half split, the feet and the first two backbends. |
 | Hold | 30 seconds for 3 sessions, then 45, then 60. |
-| Harder pictures | After 8 sessions the app asks if you are ready and says what to notice. After a "not yet" it asks again 4 sessions later. A new picture starts at 45 seconds. Past flat, with weight on the neck or a leg behind the head it starts short and moves up half as fast. |
+| Harder pictures | After 8 sessions the app asks if you are ready and says what to notice. After a "not yet" it asks again 4 sessions later. A new picture starts at 45 seconds. Past flat, with weight on the neck or a leg behind the head it starts short, comes every second time after one set of the easier picture, and moves up half as fast. |
 | How hard | 6 to 7 out of 10. Clearly uncomfortable, breathing stays calm, nothing sharp. |
 | Inside a long hold | Push against the stretch at half strength for 10 seconds, let go, go deeper. Twice. Where there is nothing to push against: a little deeper every 30 seconds. |
 | When a split stalls | After three "not yet" in a row it gets one more set for about six weeks. |
 | After missed days | 1 to 6: nothing changes. 7 to 13: shorter holds. 14 to 27: one picture easier. 28 or more: two pictures easier. |
 
-**Front split day:** lunge and reach, long lunge, sit on your toes, sit on your heels, puppy, chest over a pillow.
+<!-- days -->
+**Front split day:** lunge and reach, half split, high front split, sit on your toes, sit on your heels, chest hang, chest over a roll.
 
-**Middle split day:** frog, sit on your toes, sit on your heels, wide sit, round fold, figure four, happy baby.
+**Middle split day:** wide sit, high middle split, sit on your toes, sit on your heels, jackknife, figure four.
+<!-- /days -->
 
-**Joins later:** the neck, weeks before it has to carry anything. The chest stand, after the bridge. Twist, chest, side bend and deep squat after about four months, one short turn per session.
+**Joins later:** the chest stand, after the long bridge. Twist and side bend after about four months, one short set per session. Once the front split is flat the half split leaves: from then on the flat split opens the deeper one.
 
 ## From the first picture to the goal
 
+<!-- ladders -->
 | Goal | Pictures |
 |---|---|
-| Front split | Long lunge → High split → Low split → Front split → Split, back leg up → Split, front leg up → Front oversplit |
-| Middle split | Frog → High middle split → Low middle split → Middle split → Middle split, leg up → Middle oversplit |
-| Legs behind head | Figure four → Pigeon → Rock the baby → Foot to face → Knee over shoulder → Leg behind head → Leg behind head, sitting → Both knees over → Both legs behind head |
-| Deep front fold | Round fold → Legs over → Flat fold → Hips over head → Plough → Knees to ears → Deep front fold |
+| Front split | High front split → Low front split → Front split → Split, back leg up → Split, front leg up → Front oversplit |
+| Middle split | High middle split → Low middle split → Middle split → Middle split, leg up → Middle oversplit |
+| Legs behind head | Figure four → Pigeon → Rock the baby → Foot to face → Knee over shoulder → Tortoise → Leg behind head → Leg behind head, sitting → Both legs behind head |
+| Deep front fold | Jackknife → Flat fold → Legs over → Hips over head → Plough → Knees to ears → Deep front fold |
 | Top of the feet | Sit on your heels → Knees up → Kneeling point |
-| Backbend | Chest over a pillow → Camel → Half bridge → Bridge, feet up → Bridge → Long bridge → Closed bridge → Feet to head → Scorpion → Needle |
+| Backbend | Chest over a roll → Back over the edge → Half bridge → Bridge, feet up → Bridge → Long bridge → Closed bridge → Feet to head → Scorpion → Needle |
 
-These help: front of the hips (lunge and reach → shin up the wall → reach back → foot to head), shoulders and chest (puppy → chest hang → chest to floor), wide fold, happy baby, toes.
+| Helps with | Pictures |
+|---|---|
+| The front split | Lunge and reach → Shin up the wall → Reach back → Foot to head |
+| The front split | Half split |
+| Backbends | Chest hang → Puppy → Chest to floor |
+| The chest stand | Chest stand, wall → Chest stand → Forearm stand → Forearm scorpion |
+| The middle split | Wide sit → Wide fold → Flat wide fold |
+| Flexible feet | Sit on your toes |
+| Full-body contortion | Lying twist |
+| Full-body contortion | Wide side bend |
+<!-- /ladders -->
+
+In bed, and with deep rounding in the first hours of the morning, an easier exercise stands in.
 
 ## What is not in it, and why
 
@@ -46,23 +61,29 @@ These help: front of the hips (lunge and reach → shin up the wall → reach ba
 | Strength moves | Training with body weight alone gave no clear gain in range, only weights and machines did [17]. The one exception: about 30 seconds for the neck or the wrists right before they carry weight. |
 | A separate warm-up | It added nothing to the range, neither a day later [24] nor after six weeks [25]. Each area starts with 10 to 15 seconds of slow in-and-out instead. |
 | An easy week | Nobody has tested it for stretching. 24 weeks of daily stretching without one worked [26], and a week off in the middle of strength training did not help [27]. |
-| A second stretch for the same muscle | For the back of the thighs the position made no difference [28]. |
+| More stretches for the same muscle | For the back of the thighs the position made no difference [28]. Only the splits have a stretch that opens them first. |
+| Long lunge, happy baby, camel, toe crouch, chest opener, deep squat, two neck stretches | They were in earlier versions. Something simpler or better supported does the same job, or no two independent coaches could be found who use it for these goals. |
+| Rollers and vibration plates | Rolling did no better than stretching, and worse in the first four weeks [39]. A vibration plate added a little in small studies [40], but it takes a machine. |
 | Longer sessions | Gains per muscle flatten, see below. By my own estimate each minute past 15 adds about 1 percent. |
 
 ## The reasons
 
 | Choice | Why | How sure |
 |---|---|---|
-| About 15 minutes a day | Gains per muscle flatten near 10 minutes a week and side [2], although more time gave a little more in some studies [3, 4]. With a session every day the muscles of the splits get 10 to 22 minutes a week, every other goal mostly 5 to 12. | Fair |
+| About 15 minutes a day | Gains per muscle flatten near 10 minutes a week and side [2], although more time gave a little more in some studies [3, 4]. With a session every day the muscles of the splits get about 10 to 25 minutes a week, every other goal mostly 5 to 13. | Fair |
 | Each area every other day | With the same weekly time it hardly matters how many days it is spread over [1, 5, 6], but all of it on one day did worse in one small trial [7]. | Good |
 | Short holds, more sets | 30 seconds did as well as 60 in tight hamstrings [6]. Three short holds beat one long one in young gymnasts [29]. | Good |
 | A little deeper every 30 seconds | It gave more range than 5 minutes at one depth [30]. One session, 14 people. | Low |
 | Presses, 10 seconds, half strength | After six weeks 10 second presses reached 133 degrees, 5 second presses 126, no stretching 103 [31]. Half to two thirds of full strength did best [10, 11]. Presses add about 3 degrees [12]. | Fair |
 | Not into pain | Milder and harder stretching gained about the same [1, 8, 9]. | Fair, small trials |
+| The real split from the first day, held up high, right after the stretches that open it | 11 of the 17 front split coaches who say when to start do it this way, and 8 of 14 for the middle split. Nobody trains the split alone. No study compared the two ways, and in a small one lunges and a hamstring stretch with a rubber band moved the front split without any split practice [41]. | Coaches agree, no study |
+| Later the flat fold | Folding forward 4 minutes a day worked in 150 adults [33]. | Fair |
+| The order inside a day | 6 of 7 coaches stretch the parts first and do the whole shape right after them. In one session with 108 people only the muscle stretched last kept its gain [37]. Over 12 weeks the order of strength exercises made no difference [38], so it matters little. | Low |
+| Straight knees in the middle split | The long inner thigh muscle only reaches its full length with a straight knee, measured in 11 people [36]. So the frog is only the version for the bed. | Fair |
 | Lunge with tight glutes and a reach | 5.9 degrees in six weeks against 2.6 without it [13]. Tucking the pelvis is what makes it a hip stretch [14]. | Fair |
-| Round fold with the chest on the thighs | 22 cm closer to the floor in four weeks, but only 8 people and no comparison group [32]. Folding forward 4 minutes a day also worked in 150 adults [33]. | Fair |
-| Backbends start with upper back, shoulders and hips | The low back itself hardly bends more with training [15, 16], so the program does not ask it to. | Fair |
-| Happy baby, chest over a pillow, the order of the pictures | Coaches, no studies. | Low |
+| Jackknife: chest on the thighs, then the knees get straight | 9 cm closer to the floor in four weeks, against 7 with an ordinary standing fold, 22 people [34]. 50 seconds of it did as much as 150 seconds of sitting fold, 50 people [35]. 8 adults once gained 22 cm, without a comparison group [32]. | Fair, small studies |
+| Backbends start with upper back, shoulders and hips | That is where the coaches start. What the low back itself can gain is unclear: 10 weeks of back lifts gave about 5 degrees more in two places [15], three years of sport gave nothing measurable [16]. | Low |
+| The order of the pictures from easy to hard | Coaches, no studies. | Low |
 | Easier version of round folds in the first hours of the morning | The discs of the spine are fuller then [18]. A cheap precaution, not a proven danger. | Low |
 | After weights rather than before | A habit, not a rule: one trial found less muscle growth when stretching came first [19], another found no difference [20]. If before is the only time you will do it, do it before. | Low |
 | The 5 minute version counts | It keeps the range you have. It does not build much. One real session a week kept the gains in one study [21], three did in another [22]. | Fair |
@@ -83,7 +104,7 @@ From public progress reports of adults who started stiff. These are ranges, not 
 | Chest stand | 18 to 36 months, with a coach |
 | Past the middle split | 24 to 42 months |
 
-Do not judge a stretch before it had about 70 minutes per side in total [12]. Here that takes 5 to 10 weeks, depending on the area.
+Do not judge a stretch before it had about 70 minutes per side in total [12]. Here that takes 4 to 12 weeks, depending on the area.
 
 ## What to watch for
 
@@ -92,6 +113,82 @@ Do not judge a stretch before it had about 70 minutes per side in total [12]. He
 - **Tingling** in a foot, an arm or the neck: come out slowly.
 - **Anything with weight on the neck** (plough, chest stand): blankets under the shoulders, never turn the head. Like every harder picture it only comes after you say yes.
 - **Chest stand, forearm scorpion and both legs behind the head** are best learned with a coach in the room.
+
+## What stands behind every exercise
+
+<!-- proof -->
+65 exercises: 3 were tested in a study of weeks, 7 in a study of almost the same exercise, 5 were measured in the muscle, 50 rest on at least two coaches who work independently of each other.
+
+| Exercise | What stands behind it | Who |
+|---|---|---|
+| Lunge and reach | Study of this exercise | [Ehresman 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12129636/), [González-de-la-Flor 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11515218/) |
+| Shin up the wall | Study of almost the same exercise | [Ebihara 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11608070/), [Donti 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8670820/), [Kit Laughlin](https://stretchtherapy.net/wall-quad-hip-flexor-if-you-do-only-one-stretch-today-this-is-the-one/), [Antranik](https://antranik.org/splits/) |
+| Reach back | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/working-towards-king-pigeon-pose-eka-pada-rajakapotasanaa), [Kathryn Budig](https://www.yogajournal.com/poses/eka-pada-rajakapotasana-ii/), [Patricia Walden](https://www.yogajournal.com/practice/king-pigeon-pose-explainer/) |
+| Foot to head | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/working-towards-king-pigeon-pose-eka-pada-rajakapotasanaa), [Kathryn Budig](https://www.yogajournal.com/poses/eka-pada-rajakapotasana-ii/), [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Backbends.htm) |
+| Lying thigh stretch | Study of almost the same exercise | [Ebihara 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11608070/), [Donti 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8670820/) |
+| Half split | Study of almost the same exercise | [Decoster 2004](https://pubmed.ncbi.nlm.nih.gov/15592605/), [Sullivan 1992](https://pubmed.ncbi.nlm.nih.gov/1470022/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-front-splits-routine), [Yoga With Kassandra](https://www.yogajournal.com/practice/stretching-exercises-for-splits) |
+| High front split | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-front-splits-routine), [Antranik](https://antranik.org/splits/), [Flash Mavi](https://www.flashmavi.com/learn/front-split-workout-plan), [Yoga With Kassandra](https://www.yogajournal.com/practice/stretching-exercises-for-splits) |
+| Low front split | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-front-splits-routine), [Yoga With Kassandra](https://www.yogajournal.com/practice/stretching-exercises-for-splits), [Allison Ray Jeraci](https://yogainternational.com/article/view/think-youre-not-flexible-enough-for-hanumanasana-try-these-tips-and-variati/) |
+| Front split | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-front-splits-routine), [Antranik](https://antranik.org/splits/), [Flash Mavi](https://www.flashmavi.com/learn/front-split-workout-plan) |
+| Split, back leg up | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/when-and-how-to-start-working-on-oversplits), [Zohar](https://www.zoharyogaflex.com/post/front-splits-training-and-progress-injury-free-approach) |
+| Split, front leg up | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/when-and-how-to-start-working-on-oversplits), [Kristina Canizares](https://www.fitandbendy.com/p/how-to-get-a-flat-split), [Zohar](https://www.zoharyogaflex.com/post/front-splits-training-and-progress-injury-free-approach) |
+| Front oversplit | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/when-and-how-to-start-working-on-oversplits), [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Splits.htm) |
+| Frog | Coaches | [Antranik](https://antranik.org/splits/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [StretchingPro](https://www.stretchingpro.com/guide-etirements-apprendre-grand-ecarts/) |
+| High middle split | Measured in the muscle | [Persad 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8443864/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [David Thurin](https://ganbarumethod.com/blogs/flexibility-mobility/how-to-get-your-middle-splits-a-complete-guide-by-movementbydavid), [Taekwondo Techniques](https://tkdtech.wordpress.com/2015/02/11/middle-split-tips/) |
+| Low middle split | Coaches | [Kit Laughlin](https://kitlaughlin.com/forums/index.php?/topic/543-master-the-pancake-live-today/), [Antranik](https://antranik.org/splits/) |
+| Middle split | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [David Thurin](https://ganbarumethod.com/blogs/flexibility-mobility/how-to-get-your-middle-splits-a-complete-guide-by-movementbydavid), [StretchingPro](https://www.stretchingpro.com/guide-etirements-apprendre-grand-ecarts/), [Antranik](https://antranik.org/splits/) |
+| Middle split, leg up | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/middle-split-oversplits-a-primer-on-technique), [a dance programme, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7297002/), [a Tai Chi programme, 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12725596/) |
+| Middle oversplit | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/middle-split-oversplits-a-primer-on-technique), [Kit Laughlin](https://kitlaughlin.com/forums/index.php?/topic/543-master-the-pancake-live-today/) |
+| Wide sit | Coaches | [Judith Lasater](https://www.yogajournal.com/practice/upavistha-konasana-how-to/), [Natasha Rizopoulos](https://www.yogajournal.com/practice/beginners/how-to/upavistha-konasana), [Taekwondo Techniques](https://tkdtech.wordpress.com/2015/02/11/middle-split-tips/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine) |
+| Wide fold | Coaches | [David Thurin](https://ganbarumethod.com/blogs/flexibility-mobility/how-to-get-your-middle-splits-a-complete-guide-by-movementbydavid), [Taekwondo Techniques](https://tkdtech.wordpress.com/2015/02/11/middle-split-tips/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine) |
+| Flat wide fold | Coaches | [David Thurin](https://ganbarumethod.com/blogs/flexibility-mobility/how-to-get-your-middle-splits-a-complete-guide-by-movementbydavid), [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Splits.htm) |
+| Legs open, wall | Coaches | [Brad Appleton](https://homepages.physik.uni-muenchen.de/~klaus.steinberger/budo/sfaq/stretching_7.html), [StretchingPro](https://www.stretchingpro.com/guide-etirements-apprendre-grand-ecarts/), [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Splits.htm) |
+| Jackknife | Study of this exercise | [Ishihara 2015](https://www.jstage.jst.go.jp/article/cjpt/2014/0/2014_1168/_article/-char/ja/), [Kumari 2025](https://ijshr.com/IJSHR_Vol.10_Issue.2_April2025/IJSHR16.pdf), [Sairyo 2013](https://pubmed.ncbi.nlm.nih.gov/23412177/) |
+| Round fold | Study of almost the same exercise | [Ishihara 2015](https://www.jstage.jst.go.jp/article/cjpt/2014/0/2014_1168/_article/-char/ja/), [Kumari 2025](https://ijshr.com/IJSHR_Vol.10_Issue.2_April2025/IJSHR16.pdf) |
+| Legs over | Study of almost the same exercise | [Decoster 2004](https://pubmed.ncbi.nlm.nih.gov/15592605/), [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Frontbends.htm), [Iyengar Yoga UK](https://iyengaryoga.org.uk/wp-content/uploads/2022/09/I8-Teaching-syllabi.pdf), [Practicing Ashtanga](https://practicingashtanga.com/halasana/) |
+| Flat fold | Study of this exercise | [Rosenfeldt 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11212372/), [Kumari 2025](https://ijshr.com/IJSHR_Vol.10_Issue.2_April2025/IJSHR16.pdf), [Thapa 2026](https://pubmed.ncbi.nlm.nih.gov/40864604/) |
+| Hips over head | Coaches | [Yoga Journal 1993](https://www.yogajournal.com/practice/inversion-yoga-pose-karnapidasana/), [David Coulter](https://doctorlib.org/anatomy/anatomy-hatha-yoga/10.html), [Roger Cole](https://www.yogajournal.com/poses/protect-the-neck-in-shoulderstand/) |
+| Plough | Coaches | [Iyengar Yoga UK](https://iyengaryoga.org.uk/wp-content/uploads/2022/09/I8-Teaching-syllabi.pdf), [David Coulter](https://doctorlib.org/anatomy/anatomy-hatha-yoga/10.html), [Brad Priddy](http://www.bradpriddy.com/yoga/sequen.htm), [Practicing Ashtanga](https://practicingashtanga.com/halasana/) |
+| Knees to ears | Coaches | [Iyengar Yoga UK](https://iyengaryoga.org.uk/wp-content/uploads/2022/09/I8-Teaching-syllabi.pdf), [Yoga Journal 1993](https://www.yogajournal.com/practice/inversion-yoga-pose-karnapidasana/), [Brad Priddy](http://www.bradpriddy.com/yoga/sequen.htm), [David Coulter](https://doctorlib.org/anatomy/anatomy-hatha-yoga/10.html) |
+| Deep front fold | Coaches | [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Frontbends.htm), [David Coulter](https://doctorlib.org/anatomy/anatomy-hatha-yoga/10.html) |
+| Figure four | Measured in the muscle | [Gulledge 2014](https://pubmed.ncbi.nlm.nih.gov/24262799/), [Itsuda 2024](https://pubmed.ncbi.nlm.nih.gov/38593993/), [Kathryn Budig](https://www.yogajournal.com/poses/eka-pada-sirsasana/) |
+| Pigeon | Measured in the muscle | [Itsuda 2024](https://pubmed.ncbi.nlm.nih.gov/38593993/), [Gregor Maehle](https://chintamaniyoga.com/leg-behind-head-postures-importance-warm-ups/), [Kino MacGregor](https://omstars.com/blog/pose-tutorials/weekly-pose-tutorial-eka-pada-sirsasana-leg-behind-the-head-pose/), [Harmony Slater](https://harmonyslater.com/blog-reflections/2020/4/10/tips-for-helping-to-work-into-eka-pada-sirsasana), [Kathryn Budig](https://www.yogajournal.com/poses/eka-pada-sirsasana/) |
+| Rock the baby | Coaches | [Kino MacGregor](https://omstars.com/blog/pose-tutorials/weekly-pose-tutorial-eka-pada-sirsasana-leg-behind-the-head-pose/), [Kathryn Budig](https://www.yogajournal.com/poses/eka-pada-sirsasana/), [Jamie Henderson](https://www.jamiehendersonyoga.com/writings/lbh), [Bheemashakti Yoga School](https://www.bheemashakti.yoga/legbehindthehead) |
+| Foot to face | Coaches | [John Schumacher](https://www.yogajournal.com/practice/yoga-sequences/eka-pada-sirsasana-foot-behind-the-head-pose/), [Kino MacGregor](https://omstars.com/blog/pose-tutorials/weekly-pose-tutorial-eka-pada-sirsasana-leg-behind-the-head-pose/), [Gregor Maehle](https://chintamaniyoga.com/leg-behind-head-postures-importance-warm-ups/), [Bheemashakti Yoga School](https://www.bheemashakti.yoga/legbehindthehead) |
+| Knee over shoulder | Coaches | [John Schumacher](https://www.yogajournal.com/practice/yoga-sequences/eka-pada-sirsasana-foot-behind-the-head-pose/), [Kino MacGregor](https://omstars.com/blog/pose-tutorials/weekly-pose-tutorial-eka-pada-sirsasana-leg-behind-the-head-pose/), [Harmony Slater](https://harmonyslater.com/blog-reflections/2020/4/10/tips-for-helping-to-work-into-eka-pada-sirsasana), [Kathryn Budig](https://www.yogajournal.com/poses/eka-pada-sirsasana/), [Bheemashakti Yoga School](https://www.bheemashakti.yoga/legbehindthehead) |
+| Tortoise | Coaches | [John Schumacher](https://www.yogajournal.com/practice/yoga-sequences/eka-pada-sirsasana-foot-behind-the-head-pose/), [Iyengar Yoga UK](https://iyengaryoga.org.uk/wp-content/uploads/2022/09/I8-Teaching-syllabi.pdf) |
+| Leg behind head | Coaches | [John Schumacher](https://www.yogajournal.com/practice/yoga-sequences/eka-pada-sirsasana-foot-behind-the-head-pose/), [Harmony Slater](https://harmonyslater.com/blog-reflections/2020/4/10/tips-for-helping-to-work-into-eka-pada-sirsasana), [Gregor Maehle](https://chintamaniyoga.com/leg-behind-head-postures-importance-warm-ups/) |
+| Leg behind head, sitting | Coaches | [John Schumacher](https://www.yogajournal.com/practice/yoga-sequences/eka-pada-sirsasana-foot-behind-the-head-pose/), [Harmony Slater](https://harmonyslater.com/blog-reflections/2020/4/10/tips-for-helping-to-work-into-eka-pada-sirsasana), [Gregor Maehle](https://chintamaniyoga.com/leg-behind-head-postures-importance-warm-ups/), [Kathryn Budig](https://www.yogajournal.com/poses/eka-pada-sirsasana/) |
+| Both legs behind head | Coaches | [Harmony Slater](https://harmonyslater.com/blog-reflections/2020/5/12/are-there-two-legs-behind-your-head), [Gregor Maehle](https://chintamaniyoga.com/leg-behind-head-postures-importance-warm-ups/) |
+| Sit on your heels | Measured in the muscle | [Koo 2014](https://pubmed.ncbi.nlm.nih.gov/24295566/), [Bernie Clark](https://yinyoga.com/yinsights/ankle-stretch/), [Chloe Wilson](https://www.foot-pain-explored.com/ankle-stretches.html) |
+| Knees up | Coaches | [Bernie Clark](https://yinyoga.com/yinsights/ankle-stretch/), [Christopher Sommer](https://www.gymnasticbodies.com/forum/topic/63-pointing-your-toes/) |
+| Kneeling point | Coaches | [Nancy Kadel](https://pointemagazine.com/?p=5033), [Athletico](https://www.athletico.com/?p=32344) |
+| Sit on your toes | Measured in the muscle | [Flanigan 2007](https://pubmed.ncbi.nlm.nih.gov/17666175/), [Bernie Clark](https://yinyoga.com/yinsights/toe-squat/), [Rachel Townsend](https://yogachicago.com/?p=12282) |
+| Chest over a roll | Study of almost the same exercise | [Bayram 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13094134/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/why-your-upper-back-sucks-at-backbending-and-how-to-make-it-suck-less), [Roger Cole](https://www.yogajournal.com/practice/yoga-sequences/bend-like-backbends/) |
+| Back over the edge | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/why-your-upper-back-sucks-at-backbending-and-how-to-make-it-suck-less), [Roger Cole](https://www.yogajournal.com/practice/yoga-sequences/bend-like-backbends/), [GymnasticBodies](https://www.gymnasticbodies.com/forum/topic/6991-gymnastic-bridge-progressions/) |
+| Half bridge | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/the-ultimate-bridge-pose-progression-guide), [Hampton Liu](https://www.hybridcalisthenics.com/bridges) |
+| Bridge, feet up | Coaches | [Christopher Sommer](https://www.gymnasticbodies.com/building-a-bridge-the-right-way/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/the-ultimate-bridge-pose-progression-guide) |
+| Bridge | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/the-ultimate-bridge-pose-progression-guide), [Flash Mavi](https://www.flashmavi.com/stretching_how_to_learn_the_bridge), [Hampton Liu](https://www.hybridcalisthenics.com/bridges) |
+| Long bridge | Coaches | [Flash Mavi](https://www.flashmavi.com/stretching_how_to_learn_the_bridge), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/the-ultimate-bridge-pose-progression-guide) |
+| Closed bridge | Coaches | [Flash Mavi](https://www.flashmavi.com/stretching_how_to_learn_the_bridge), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/the-ultimate-bridge-pose-progression-guide) |
+| Feet to head | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/how-to-touch-your-toes-to-your-head-in-a-cobra-pose), [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Backbends.htm) |
+| Scorpion | Coaches | [Zohar](https://www.youtube.com/watch?v=rO5IJ2zo0nI), [Rosie Burr](https://www.youtube.com/watch?v=g7fUtcrpwk4), [Felicity Logan](https://www.youtube.com/watch?v=MEJ3sAPCd68) |
+| Needle | Coaches | [Zohar](https://www.youtube.com/watch?v=rO5IJ2zo0nI), [Rosie Burr](https://www.youtube.com/watch?v=g7fUtcrpwk4), [Felicity Logan](https://www.youtube.com/watch?v=MEJ3sAPCd68) |
+| Puppy | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/5-puppy-pose-variations-for-open-shoulders), [Christopher Sommer](https://www.gymnasticbodies.com/building-a-bridge-the-right-way/) |
+| Chest hang | Coaches | [Roger Cole](https://www.yogajournal.com/practice/shoulder-to-shoulder/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/why-your-upper-back-sucks-at-backbending-and-how-to-make-it-suck-less), [Dave Tilley](https://shiftmovementscience.com/7shouldertips/) |
+| Chest to floor | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/example-chest-stand-training-progression), [Ekhart Yoga](https://www.ekhartyoga.com/resources/yoga-poses/melting-heart-pose), [Bernie Clark](https://yinyoga.com/yinsights/anahatasana/) |
+| Lying twist | Study of almost the same exercise | [Bayram 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13094134/), [Yoga International](https://yogainternational.com/article/view/reclining-abdominal-twist), [Queensland Health](https://www.hw.qld.gov.au/physical-activity/reclined-twist/) |
+| Wide side bend | Coaches | [Julie Gudmestad](https://www.yogajournal.com/poses/anatomy/side-stretch-satisfaction/), [American Council on Exercise](https://www.acefitness.org/resources/everyone/exercise-library/212/seated-side-straddle-stretch/) |
+| Forearm stand | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/forearmstands-for-beginners), [Yoga Selection](https://www.yogaselection.com/vrschikasana-scorpion-pose-iyengar-yoga/) |
+| Chest stand, wall | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/example-chest-stand-training-progression), [Zohar](https://www.youtube.com/watch?v=XItq6iIg1p4) |
+| Chest stand | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/example-chest-stand-training-progression), [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Backbends.htm) |
+| Forearm scorpion | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/how-to-wall-supported-scorpion-pose), [Yoga Selection](https://www.yogaselection.com/vrschikasana-scorpion-pose-iyengar-yoga/) |
+| Head push | Coaches | [David Coulter](https://doctorlib.org/anatomy/anatomy-hatha-yoga/10.html), [Neil Keleher](https://www.sensational-yoga-poses.com/plough-pose.html), [John Schumacher](https://www.yogajournal.com/practice/yoga-sequences/eka-pada-sirsasana-foot-behind-the-head-pose/) |
+| Look up | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/5-puppy-pose-variations-for-open-shoulders), [The Pole Physio](https://www.thepolephysio.com/post/anatomy-of-a-backbend-part-1) |
+| Wrist rock | Coaches | [LYT Yoga](https://lytyoga.com/pre-yoga-wrist-warm-up), [The Prehab Guys](https://library.theprehabguys.com/vimeo-video/quadruped-wrist-flexion-extension-prom/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/the-ultimate-bridge-pose-progression-guide) |
+<!-- /proof -->
+
+"Coaches" also means physiotherapists, yoga teachers, contortionists and training programmes that were used in studies. "Almost the same" means the same muscles in nearly the same position.
 
 ## Sources
 
@@ -128,3 +225,11 @@ Do not judge a stretch before it had about 70 minutes per side in total [12]. He
 31. Rowlands 2003, 43 women. https://pubmed.ncbi.nlm.nih.gov/12659475/
 32. Sairyo 2013. https://pubmed.ncbi.nlm.nih.gov/23412177/
 33. Thapa 2026. https://pubmed.ncbi.nlm.nih.gov/40864604/
+34. Ishihara 2015. https://www.jstage.jst.go.jp/article/cjpt/2014/0/2014_1168/_article/-char/ja/
+35. Kumari 2025. https://ijshr.com/IJSHR_Vol.10_Issue.2_April2025/IJSHR16.pdf
+36. Persad 2021. https://pmc.ncbi.nlm.nih.gov/articles/PMC8443864/
+37. Thomas 2024. https://pubmed.ncbi.nlm.nih.gov/37902800/
+38. Saraiva 2014. https://pmc.ncbi.nlm.nih.gov/articles/PMC4096095/
+39. Konrad 2024, 85 studies. https://pmc.ncbi.nlm.nih.gov/articles/PMC11393112/
+40. Osawa 2013, 13 studies. https://pubmed.ncbi.nlm.nih.gov/24292614/ and Feland 2010. https://pubmed.ncbi.nlm.nih.gov/20535662/
+41. Guillot 2019. https://pmc.ncbi.nlm.nih.gov/articles/PMC6370967/

@@ -21,7 +21,7 @@ const ASK = 8
 const ASK_AGAIN = 4
 /** A main stretch that stalls (three "not yet" in a row) gets one more set for five more questions, about six weeks. Then a normal month. */
 const STUCK = 3
-/** Minutes. No session gets longer: the small extra of the later months gives way first. */
+/** Minutes. No session gets longer: the small extra of the later months gives way first, then the extra set of a stretch that stalls. */
 const MOST = 20
 const stalls = (no = 0) => no % (STUCK + 5) >= STUCK
 
@@ -104,7 +104,7 @@ function presses(ex: Exercise, seconds: number, move: number): Beat[] {
   ]
 }
 
-interface Context { session: Session; now: Date; short: boolean; easy: boolean }
+interface Context { session: Session; now: Date; short: boolean; easy: boolean; /** no extra set today */ plain?: boolean }
 
 /** Everything one slot asks for. */
 export function itemsFor(s: State, slot: Slot, group: number, c: Context): PlayItem[] {
@@ -123,13 +123,16 @@ export function itemsFor(s: State, slot: Slot, group: number, c: Context): PlayI
   if (isMorning(c.now) && ex.am) ex = EX[ex.am]
   const standIn = ex.id !== track.levels[now].ex
 
-  const more = id === c.session.hero && stalls(at(s, id).no) ? 1 : 0
-  let sets = c.short || c.easy ? 1 : (level.sets ?? slot.sets) + more
+  const more = !c.plain && id === c.session.hero && stalls(at(s, id).no) ? 1 : 0
+  let sets = c.short || c.easy ? 1 : ((standIn ? undefined : level.sets) ?? slot.sets) + more
+  // a deep picture never comes cold: its first set is the easier one
+  const opener = level.rest && !rests && !standIn && sets > 1 ? EX[level.rest] : undefined
   const grown = step(id, at(s, id).n)
-  // a stand-in for a rung with short holds is an old friend: it gets the normal time of the ladder
-  const usual = ex.id === level.ex || !level.grow ? (level.grow ?? track.grow)[grown] : track.grow[Math.min(grown + 1, 2)]
+  // an easier picture in the place of one with short holds is an old friend: it gets the normal time of the ladder
+  const normal = track.grow[Math.min(grown + 1, 2)]
+  const usual = rests || (ex.id !== level.ex && level.grow) ? normal : (level.grow ?? track.grow)[grown]
   let seconds = c.short ? Math.min(slot.short!, usual * 1.5) : usual
-  if (ex.sides && !EX[track.levels[0].ex].sides) {
+  if (ex.sides && !EX[track.levels[0].ex].sides && !opener) {
     // one side at a time where the ladder usually works both: share the time between the sides
     const total = sets * seconds
     sets = Math.max(1, Math.floor((sets * 2) / 3))
@@ -148,13 +151,14 @@ export function itemsFor(s: State, slot: Slot, group: number, c: Context): PlayI
     const beats = slot.press && !c.short && !c.easy ? presses(e, time, move) : deeper(e, time)
     items.push({ ex: e, track: id, side, ready, seconds: time, move, beats, group, set, fresh, standIn, prep })
   }
-  if (level.prep && !c.short && !standIn) add(EX[level.prep], undefined, round(30, EX[level.prep]), 0, true)
   // the side that goes first gets the colder stretch, so it changes every time this exercise comes
   const first = Math.floor(times / (level.rest ? 2 : 1)) % 2 ? 'right' : 'left'
-  const sides: PlayItem['side'][] = ex.sides ? [first, first === 'left' ? 'right' : 'left'] : [undefined]
+  const sidesOf = (e: Exercise): PlayItem['side'][] => (e.sides ? [first, first === 'left' ? 'right' : 'left'] : [undefined])
   for (let k = 0; k < sets; k++) {
-    if (level.first && k === 0 && sets > 1 && !standIn) { add(EX[level.first], undefined, round(seconds, EX[level.first]), k, true); continue }
-    for (const side of sides) add(ex, side, seconds, k)
+    if (opener && k === 0) { for (const side of sidesOf(opener)) add(opener, side, round(normal, opener), k, true); continue }
+    // neck and wrists get ready right before they carry something
+    if (level.prep && !c.short && !standIn && k === (opener ? 1 : 0)) add(EX[level.prep], undefined, round(30, EX[level.prep]), 0, true)
+    for (const side of sidesOf(ex)) add(ex, side, seconds, k)
   }
   return items
 }
@@ -169,16 +173,20 @@ export function plan(state: State, now = new Date(), short = false): Plan {
   const c: Context = { session, now, short, easy }
   const slots = session.slots.filter((x) => {
     const { id } = turn(s, session, x)
+    // in bed there is no flat split to open the deeper one, so there it stays
+    if (x.until && levelOf(s, x.until[0]) >= x.until[1] && placeOf(s, today) !== 'bed') return false
     return joins(s, id) && (short ? x.short : done >= (x.from ?? 0) || s.tracks[id])
   })
-  const build = (list: Slot[]) => list.reduce<PlayItem[]>((items, slot, i) => {
+  const build = (list: Slot[], plain = false) => list.reduce<PlayItem[]>((items, slot, i) => {
     const group = items.at(-1)?.group ?? -1
     // the slot it belongs to may be missing in the short version
     const same = slot.joined && list[i - 1] === session.slots[session.slots.indexOf(slot) - 1]
-    return [...items, ...itemsFor(s, slot, same ? Math.max(group, 0) : group + 1, c)]
+    // one preparation is enough for two stretches that need the same one
+    const had = (x: PlayItem) => EX[x.ex.id].why && items.some((y) => y.prep && y.ex === x.ex)
+    return [...items, ...itemsFor(s, slot, same ? Math.max(group, 0) : group + 1, { ...c, plain }).filter((x) => !(x.prep && had(x)))]
   }, [])
-  const all = build(slots)
-  const items = minutesOf(all) > MOST ? build(slots.filter((x) => !x.from)) : all
+  let items = build(slots)
+  for (const plain of [false, true]) if (minutesOf(items) > MOST) items = build(slots.filter((x) => !x.from), plain)
   return { session, items, minutes: minutesOf(items), short, easy }
 }
 
@@ -239,7 +247,7 @@ export function setLevel(s: State, track: string, lv: number): State {
   const now = levelOf(s, track)
   // choosing the first picture of a ladder that has not joined yet brings it in
   if (to === now && s.tracks[track]) return s
-  const slow = levels[to].rest || EX[levels[to].ex].still
+  const slow = (levels[to].rest && levels[to].grow) || EX[levels[to].ex].still
   const n = to === now || (to > now && slow) ? 0 : STEP * often(track)
   return { ...s, tracks: { ...s.tracks, [track]: { lv: to, n, ask: n + wait(track, to) } } }
 }

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "pictures": "node scripts/versions.mjs",
+    "proof": "node scripts/proof.mjs",
     "dev": "vite",
     "test": "vitest run",
     "build": "node scripts/versions.mjs && tsc -b && vite build",

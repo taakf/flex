@@ -1,4 +1,4 @@
-import { addDays } from '@/lib/day'
+import { addDays, dayKey } from '@/lib/day'
 import { finish, notYet, offer, plan, setLevel, type Plan } from './plan'
 import { fresh } from './store'
 import type { Muscle, State } from './types'
@@ -10,6 +10,8 @@ export function simulate(o: {
   short?: (i: number) => boolean
   yes?: (track: string, i: number) => boolean
   hour?: number
+  /** every session in bed */
+  bed?: boolean
   start?: State
 }) {
   let s = o.start ?? fresh()
@@ -18,6 +20,7 @@ export function simulate(o: {
     if (o.days && !o.days(i)) continue
     const [y, m, d] = addDays('2027-01-04', i).split('-').map(Number)
     const now = new Date(y, m - 1, d, o.hour ?? 20)
+    if (o.bed) s = { ...s, bed: dayKey(now) }
     const p = plan(s, now, o.short?.(i) ?? false)
     const did = new Set(p.items.map((x) => x.track))
     s = finish(s, p, did, now)

@@ -90,13 +90,13 @@ describe('the clock', () => {
 
 describe('the easier picture in the middle of a session', () => {
   it('goes on with the picture before, same set, same side', () => {
-    const state = setLevel(simulate({ count: 24, yes: () => false }).state, 'front', 2)
+    const state = setLevel(simulate({ count: 24, yes: () => false }).state, 'front', 1)
     const now = evening('2027-01-28')
     const p = plan(state, now)
     const n = p.items.findIndex((i) => i.track === 'front' && i.set === 1) + 1
     expect(p.items[n]).toMatchObject({ track: 'front', set: 1 })
     const x = easier(state, p, n, now)!
-    expect(x.state.tracks.front.lv).toBe(1)
+    expect(x.state.tracks.front.lv).toBe(0)
     expect(x.items[n].ex.id).toBe('splithands')
     expect(x.items[n].side).toBe(p.items[n].side)
     expect(x.items.filter((i) => i.track === 'front' && i.set === 1 && i.ex.id === 'splithands')).toHaveLength(1)

@@ -2,7 +2,7 @@
 import os, runpy
 H = os.path.dirname(os.path.abspath(__file__))
 EX = {}
-for f in ("poses_a.py", "poses_split.py", "poses_hips.py", "poses_back.py", "poses_back2.py", "poses_fold.py", "poses_own.py", "poses_third.py", "poses_fourth.py", "poses_fifth.py"):
+for f in ("poses_a.py", "poses_split.py", "poses_hips.py", "poses_back.py", "poses_back2.py", "poses_fold.py", "poses_own.py", "poses_third.py", "poses_fourth.py", "poses_fifth.py", "poses_sixth.py"):
     p = os.path.join(H, f)
     if os.path.exists(p):
         for k, v in runpy.run_path(p)["EX"].items(): EX[k] = v

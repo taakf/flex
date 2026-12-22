@@ -113,6 +113,14 @@ LEFT = the side being stretched. Angles are estimates for posing. Hip "open 15 d
 
 - **happybaby** Lying on the back, head down, low back on the floor. Knees bent about 90 degrees and wider than the ribs, shins vertical, soles to the ceiling, hands on the shins or feet from the outside. End: both knees pulled down beside the ribs. Works: both hips, inner thighs. Must be visible: the knees go down beside the chest, not onto it.
 - **chestpillow** Lying on the back over a rolled pillow that lies across, under the shoulder blades. Knees bent, feet standing, hips on the floor, hands behind the head, elbows wide. Start: chest still lifted from the pillow. End: upper back bent over the pillow, chest open, head resting in the hands close to the floor. Works: upper back, chest. Must be visible: the pillow is under the upper back, not under the low back or the neck.
-- **splithands** High split. Left leg forward with a straight knee, right knee and shin on the floor behind, left hand on a bed or bench beside the body, right hand on the hip, chest tall. End: hips lower, both hips still facing forward. Works: back of the front thigh, front of the back hip.
+- **splithands** High split. Left leg forward with a straight knee, right knee and shin on the floor behind, a chair on each side, one hand on each seat, chest tall. End: hips lower, both hips still facing forward. Works: back of the front thigh, front of the back hip.
 
-Not in the app any more, the poses are still here: legup, lunge, lungefoot, halffrog, rolldown, ninety, anklerock, pointhold, heelraise, hiplift, cobra, forearmdog, leglifts, hollow, deadlift, copenhagen, leanback, leghold, legside, splitlift, splitup, sidebend, seattwist, neckside.
+- **jackknife** Standing, feet hip-width, hands around the ankles from behind, chest on the thighs. Start: knees deeply bent, heels down. End: knees as straight as possible, chest still on the thighs. Works: backs of the thighs, low back. Must be visible: the chest never leaves the legs.
+- **chestedge** Lying across a bed, the edge under the shoulder blades, legs and hips on the bed. Start: arms up to the ceiling. End: chest open over the edge, head and arms hang towards the floor. Works: upper back, shoulders, chest.
+- **tortoise** Sitting, legs wide, knees bent and over the shoulders, arms flat out to the sides under the knees. End: chest near the floor, heels further away. Works: both hips, low back.
+- **headpress** Sitting cross-legged, both hands behind the head, elbows wide, seen from behind. The head pushes back into the hands and does not move. Works: back of the neck.
+- **middlehands**, filmed again: middle split held up on straight arms, knees straight, seen from behind.
+
+These six are in `poses_sixth.py`.
+
+Not in the app any more, the poses are still here: longlunge, happybaby, bothshoulders, camel, necklift, neckhang, demipointe, chestroll, squathold, squat, legup, lunge, lungefoot, halffrog, rolldown, ninety, anklerock, pointhold, heelraise, hiplift, cobra, forearmdog, leglifts, hollow, deadlift, copenhagen, leanback, leghold, legside, splitlift, splitup, sidebend, seattwist, neckside.

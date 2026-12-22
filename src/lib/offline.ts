@@ -18,7 +18,7 @@ function needed(s: State): string[] {
       const level = TRACKS[t].levels[l]
       if (!level) continue
       // "-" means: left out in bed
-      for (const id of [level.ex, level.first, level.prep, level.rest, EX[level.ex].bed, EX[level.ex].am]) if (id && EX[id]) ids.add(id)
+      for (const id of [level.ex, level.prep, level.rest, EX[level.ex].bed, EX[level.ex].am]) if (id && EX[id]) ids.add(id)
     }
   }
   ids.add('rest')

@@ -1,7 +1,7 @@
 /* The words of the program. Everything the app shows or counts is built from these. */
 
 export type Muscle =
-  | 'ham' | 'hipflex' | 'quad' | 'add' | 'hip' | 'round' | 'instep' | 'toes' | 'ankle' | 'calf'
+  | 'ham' | 'hipflex' | 'quad' | 'add' | 'hip' | 'round' | 'instep' | 'toes' | 'calf'
   | 'back' | 'upback' | 'shoulder' | 'chest' | 'neck' | 'side' | 'twist' | 'wrist' | 'strong'
 
 /** One exercise with its moving picture. `name` and `cue` are the only words the user reads. */
@@ -38,17 +38,15 @@ export interface Level {
   ex: string
   /** what the user notices when it is time to move on */
   ready: string
-  /** a short preparation in the same slot, one set, before the exercise */
+  /** a short preparation in the same slot, one set, right before the exercise */
   prep?: string
-  /** the first set is this easier one */
-  first?: string
   /** rungs of other ladders that must be reached first (0 = the first picture); on the first rung: when the ladder joins */
   needs?: [track: string, level: number][]
   /** seconds, when this rung differs from the rest of its ladder */
   grow?: Grow
   /** sets, when this rung differs from its slot */
   sets?: number
-  /** every second time this easier picture instead */
+  /** a deep picture comes only every second time, the other times this easier one; and one set of it opens the deep days */
   rest?: string
 }
 
@@ -78,6 +76,8 @@ export interface Slot {
   press?: boolean
   /** joins the session after it has been done this many times */
   from?: number
+  /** leaves the session on the floor when this ladder has reached this rung */
+  until?: [track: string, level: number]
   /** seconds in the 5-minute version; without it the slot is left out there */
   short?: number
   /** belongs to the same part of the top bar as the slot before */
@@ -115,7 +115,7 @@ export interface PlayItem {
   fresh?: boolean
   /** stands in for the exercise of the ladder (bed, morning, easier turn, short version) */
   standIn?: boolean
-  /** prepares for the exercise of the ladder; doing only this does not count for the ladder */
+  /** prepares for the exercise of the ladder, or opens it; doing only this does not count for the ladder */
   prep?: boolean
 }
 

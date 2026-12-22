@@ -4,7 +4,7 @@ import type { State } from './types'
 
 const KEY = 'flex.v1'
 /** A new number starts every ladder at its first picture again. The days trained always stay. */
-const PROGRAM = 2
+const PROGRAM = 3
 
 export const fresh = (): State => ({ v: 1, program: PROGRAM, log: [], tracks: {}, seen: [], sound: 'on' })
 

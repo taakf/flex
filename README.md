@@ -7,7 +7,7 @@ One flexibility session a day, guided by a moving figure. From stiff to splits, 
 ## How it works
 
 - Two sessions take turns: *Front split* and *Middle split*. Miss a day and the next one is simply waiting.
-- Only stretches, chosen for the most range per minute. About 10 minutes in the first week, then about 15. There is a 5 minute version for bad days.
+- Only stretches, chosen for the most range per minute, the real splits from the first day. About 11 minutes in the first week, then about 15. There is a 5 minute version for bad days.
 - Holds grow from 30 to 60 seconds. Then the app asks if you are ready for a harder picture. It never moves on by itself.
 - After a longer break it starts a little lower.
 - Everything is stored on the phone. There is no account and no server.
@@ -21,6 +21,7 @@ npm install
 npm run dev      # http://localhost:5173/flex/
 npm test         # plays through months of training and checks every session
 npm run build
+npm run proof    # writes the lists in docs/PROGRAM.md: the days, the ladders and what stands behind every exercise
 ```
 
 Every push to `main` is tested and published by GitHub Actions.
@@ -29,6 +30,7 @@ Every push to `main` is tested and published by GitHub Actions.
 |---|---|
 | `src/engine/exercises.ts` | every exercise: name, one line of guidance, one line of risk |
 | `src/engine/program.ts` | the ladders (easy to hard) and the two sessions |
+| `src/engine/proof.ts` | for every exercise: the studies, measurements or coaches behind it |
 | `src/engine/plan.ts` | what to do today |
 | `src/engine/run.ts` | the clock of a running session |
 | `src/screens` | Today, Player, Done, Progress |
@@ -49,12 +51,12 @@ For a later app or an assistant that should read or write the progress. It is on
 ```jsonc
 {
   "v": 1,
-  "program": 2,                                       // a new number starts the ladders again, the log stays
+  "program": 3,                                       // a new number starts the ladders again, the log stays
   "log": [{ "d": "2027-01-04", "s": "A", "m": 13 }], // day, session, minutes; "short": true for the 5 minute version
   "tracks": { "front": { "lv": 1, "n": 6 } },         // per ladder: step, sessions done on that step (after "not yet": "ask" = when to ask again, "no" = how often)
   "bed": "2027-01-04",                                // the day "In bed" was chosen for
   "back": "2027-02-01",                               // first day after a longer break
-  "seen": ["frog"],                                   // exercises met before
+  "seen": ["straddle"],                                 // exercises met before
   "sound": "on",                                      // on, music, off
   "voice": false
 }
