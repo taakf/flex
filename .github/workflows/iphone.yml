@@ -5,11 +5,12 @@ on:
     inputs:
       part: { description: 'Only this part, for example testB_homeScreen', default: '' }
       times: { description: 'How many times', default: '1' }
+      mac: { description: 'Which Mac, when none of the usual ones is free (macos-26, macos-15-intel)', default: 'macos-15' }
 jobs:
   iphone:
     strategy:
       fail-fast: false
-      matrix: { mac: [macos-15] }
+      matrix: { mac: ["${{ inputs.mac }}"] }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 50
     steps:
