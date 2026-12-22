@@ -234,7 +234,7 @@ def direction(az, el):
     return Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
 
 
-def camera(points, az, el, margin=1.09, lens=75, ground=None):
+def camera(points, az, el, margin=1.09, lens=75, ground=None, wide=False):
     cam = bpy.data.objects.get("Cam")
     if not cam:
         cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); scene.collection.objects.link(cam); scene.camera = cam
@@ -249,7 +249,7 @@ def camera(points, az, el, margin=1.09, lens=75, ground=None):
     cam.location = Vector(c + f * dist); cam.rotation_euler = q.to_euler(); cam.data.clip_end = 100; cam.data.shift_y = -.032      # a little more room under the figure
     pool = bpy.data.materials.get("Pool")                  # the mat is a circle that ends at the sides of the picture; towards the viewer it ends before the lower edge
     if pool:
-        half = dist * tan; R = half * 1.03; se, ce = max(math.sin(math.radians(el)), .05), math.cos(math.radians(el)); a = math.radians(az)
+        half = dist * tan; R = half * (1.24 if wide else 1.03); se, ce = max(math.sin(math.radians(el)), .05), math.cos(math.radians(el)); a = math.radians(az)
         h = np.array([math.sin(a), -math.cos(a)]); tc = c[:2] @ h; T = np.array([p[:2] for p in ground]) @ h if ground else np.array([tc])      # h: along the floor towards the viewer
         tm, r = (T.min() + T.max()) / 2, max((T.max() - T.min()) / 2 + .16, .92 * R)      # under everything that touches the floor
         lo, hi = (tc + (k * half - c[2] * ce) / se for k in (-.985 + .064, .985 + .064))      # upper and lower edge of the picture, measured on the floor
@@ -307,6 +307,7 @@ def heat_for(ex, masks):
             h = np.maximum(h, masks[key] * w)
     attr("hot", h); body.data.update()
     bpy.data.materials["Figure"].node_tree.nodes["SPILL"].outputs[0].default_value = 0 if ex.get("nospill") else 1
+    bpy.data.materials["Figure"].node_tree.nodes["Principled BSDF"].inputs["Subsurface Weight"].default_value = 0 if ex.get("nospill") else .12      # light through a thin hand is red, too
 
 
 def prop_kind(name):
@@ -409,7 +410,7 @@ def main():
         if ex.get("lock"):                                # keep the pelvis height continuous between poses that rest on the floor
             pass
         zA = fig.set(A); vA = fig.verts(); jA = joints(fig); rA = fig.resolved(A); cA = contacts(fig)
-        zB = fig.set(B); vB = fig.verts(); jB = joints(fig); rB = fig.resolved(B)
+        zB = fig.set(B); vB = fig.verts(); jB = joints(fig); rB = fig.resolved(B); cB = contacts(fig)
         def pair(P, Q):                                   # blend only what is described in the same way at both ends
             fig.set(P); rP = fig.resolved(P); fig.set(Q); rQ = fig.resolved(Q)
             for k, key in (("L", "ankle"), ("R", "ankle"), ("AL", "wrist"), ("AR", "wrist")):
@@ -434,7 +435,7 @@ def main():
         ground = [p for p in pts if p[2] < .16] + [e for e in extra if e[2] < .16 and not near]
         scene.render.resolution_x = scene.render.resolution_y = SIZE
         props_for(ex, pts); az, el = ex.get("cam", (35, 14))
-        report[eid] = {"zA": round(zA, 3), "zB": round(zB, 3), "start": jA, "contactsA": cA, "end": jB, "contacts": contacts(fig)}
+        report[eid] = {"zA": round(zA, 3), "zB": round(zB, 3), "start": jA, "contactsA": cA, "end": jB, "contacts": cB}
         d = os.path.join(opt["out"], eid)
         if opt["mode"] == "sheet":
             shots = [("a", A, az, el, .25), ("b", B, az, el, 1.0)]
@@ -443,12 +444,12 @@ def main():
                 fig.set(P); heat.outputs[0].default_value = h
                 if ex.get("zoom"):
                     j, rad = ex["zoom"]; J = Vector(joints(fig)[j]); near = [tuple(v) for v in fig.verts() if (v - J).length < rad]; c, _ = camera(near, a, e)
-                else: c, _ = camera(fit, a, e, ground=ground)
+                else: c, _ = camera(fit, a, e, ground=ground, wide=ex.get("wide"))
                 lights(c, a, cool=ex.get("nospill"))
                 scene.render.filepath = f"{d}_{tag}.png"; bpy.ops.render.render(write_still=True)
                 if near: soften(scene.render.filepath)
         else:
-            os.makedirs(d, exist_ok=True); c, dist = camera(fit, az, el, 1.085, ground=ground); lights(c, az, cool=ex.get("nospill"))
+            os.makedirs(d, exist_ok=True); c, dist = camera(fit, az, el, 1.085, ground=ground, wide=ex.get("wide")); lights(c, az, cool=ex.get("nospill"))
             for old in os.listdir(d): os.remove(os.path.join(d, old))
             show, way = movement(fig, at)                      # how far the fastest point travels
             n = int(min(max(math.ceil(way * SIZE / (2 * dist * 18 / 75) / 4.4 / 6), 3), 14) * 6)     # 18 to 84 frames, about 4 pixels apart: further apart, the blend shows two bodies

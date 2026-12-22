@@ -111,7 +111,7 @@ const list: Exercise[] = [
   { id: 'insteplift', name: 'Knees up', cue: 'Hands behind you, lift your knees a little', risk: INSTEP, bed: 'heelsit', works: { instep: 1 } },
   { id: 'kneelpoint', name: 'Kneeling point', cue: 'Knee up, top of your foot presses down', risk: INSTEP, sides: true, bed: 'heelsit', works: { instep: 1 } },
   { id: 'toesit', name: 'Sit on your toes', cue: 'Toes tucked under, hands on the floor', risk: TOE, works: { toes: 1 } },
-  { id: 'demipointe', name: 'Toe crouch', cue: 'Heels high and together', risk: TOE, bed: 'toesit', works: { toes: 1 } },
+  { id: 'demipointe', name: 'Toe crouch', cue: 'Heels high and together, knees off the floor', risk: TOE, bed: 'toesit', works: { toes: 1 } },
   { id: 'pointhold', name: 'Long point', cue: 'Point your ankles, keep your toes long', tempo: 8, stay: 4, works: { instep: 0.5, toes: 0.5, strong: 0.5 } },
   { id: 'heelraise', name: 'Heel raises', cue: 'Up over your big toes, down slowly', tempo: 4, bed: 'toesit', works: { toes: 0.6, strong: 1 } },
   { id: 'anklerock', name: 'Knee past toes', cue: 'Heel stays down, knee goes forward', sides: true, works: { ankle: 1 } },

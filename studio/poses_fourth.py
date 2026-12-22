@@ -69,3 +69,17 @@ def own(x, y, z, pole, off, palm, fingers, apole):
 EX["bothshoulders"] = dict({k: v for k, v in B_.items() if k != "via"},
   start=dict(B_["start"], **own(.132,.512,.617,(.26,-.53,-.81),(-.010,-.018,.041),(-.55,.65,-.53),(.58,.77,.26),(-.11,-.63,-.77))),
   end=dict(B_["end"], **own(.062,.640,.458,(.83,.53,-.17),(-.006,-.030,.052),(-.38,.42,-.82),(.52,.83,.19),(-.10,-.85,-.52))), cam=(84,17), cam2=(120,20))
+
+# ---- After the third blind test: whatever should lie on the floor lies on it, and nothing hangs in the air without a reason ----
+from poses_own import EX as OW
+def head(P, f): return dict(P, neck=dict(flex=f, side=0, twist=0))
+F4 = EX["figure4"]; EX["figure4"] = dict(F4, start=head(F4["start"], -15), via=head(F4["via"], -15), end=head(F4["end"], -15))       # the back of the head on the floor
+T4 = HP["twist"]; EX["twist"] = dict(T4, start=head(T4["start"], -12), via=dict(T4["via"], neck=dict(twist=27.5, side=0, flex=-4)))
+def palmsup(P): return dict(P, AL=dict(wrist=(.45,.02,.022), pole=(1,.2,-.1), palm=U, fingers=(.30,-1,.02), curl=.45), AR=dict(wrist=(-.45,.02,.022), pole=(-1,.2,-.1), palm=U, fingers=(-.30,-1,.02), curl=.45))
+R4 = OW["rest"]; EX["rest"] = dict(R4, start=palmsup(R4["start"]), end=palmsup(R4["end"]))
+K4 = EX["kneelpoint"]; EX["kneelpoint"] = dict(K4, start=dict(K4["start"], pelvis=dict(tilt=2, at=(0,.06,.490))),
+  end=dict(K4["end"], pelvis=dict(tilt=9, at=(0,.026,.640)), L=dict(thigh=(0,.12,-1), shin=(0,.943,-.333), point=80, toes=6)))
+# the bench stands on four legs, wide enough for the lower leg to pass between them
+EX["copenhagen"] = dict(EX["copenhagen"], props=[(.82,.05,.80,.42,.31,.37,.03)] + [(x, y, .05, .05, 0, .33, .012) for x in (.47, 1.17) for y in (-.125, .225)])
+# a long pillow from the belly to behind the hips
+EX["middlelow"] = dict(HP["middlelow"], props=[(0,-.13,.34,.60,0,.14,.05)])
