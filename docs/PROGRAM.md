@@ -11,7 +11,7 @@ One rule decides what is in it: **the most range per minute.** So there are only
 | | |
 |---|---|
 | How often | One session a day. Two sessions take turns, so every area gets about 48 hours. Only the feet come every day. |
-| How long | About 10 minutes in the first week, 12 in the second, then about 15. From the fourth month up to 18. |
+| How long | About 10 minutes in the first week, 12 in the second, then about 15. From the fourth month 15 to 19, never more than 20. |
 | Sets | 2 per stretch. 1 for the feet, the first backbends and the legs behind the head. 3 for the middle split from its second picture on. |
 | Hold | 30 seconds for 3 sessions, then 45, then 60. |
 | Harder pictures | After 8 sessions the app asks if you are ready and says what to notice. After a "not yet" it asks again 4 sessions later. A new picture starts at 45 seconds. Past flat, with weight on the neck or a leg behind the head it starts short and moves up half as fast. |
@@ -53,7 +53,7 @@ These help: front of the hips (lunge and reach → shin up the wall → reach ba
 
 | Choice | Why | How sure |
 |---|---|---|
-| About 15 minutes a day | Gains per muscle flatten near 10 minutes a week and side [2], although more time gave a little more in some studies [3, 4]. With a session every day the muscles of the splits get 10 to 18 minutes a week, every other goal 5 to 12. | Fair |
+| About 15 minutes a day | Gains per muscle flatten near 10 minutes a week and side [2], although more time gave a little more in some studies [3, 4]. With a session every day the muscles of the splits get 10 to 22 minutes a week, every other goal mostly 5 to 12. | Fair |
 | Each area every other day | With the same weekly time it hardly matters how many days it is spread over [1, 5, 6], but all of it on one day did worse in one small trial [7]. | Good |
 | Short holds, more sets | 30 seconds did as well as 60 in tight hamstrings [6]. Three short holds beat one long one in young gymnasts [29]. | Good |
 | A little deeper every 30 seconds | It gave more range than 5 minutes at one depth [30]. One session, 14 people. | Low |

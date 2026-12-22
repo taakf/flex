@@ -82,6 +82,16 @@ describe('session length', () => {
     for (const p of plans) expect(p.plan.minutes, `day ${p.day} ${p.plan.session.id}`).toBeLessThanOrEqual(20)
     for (const p of plans) expect(p.plan.minutes).toBeGreaterThanOrEqual(8)
   })
+  it('never more than 20 minutes, whoever trains: always yes, never, now and then, or only the splits stall', () => {
+    const answers: ((t: string, i: number) => boolean)[] = [stay, (_, i) => i % 2 === 0, (_, i) => i % 3 === 0, (_, i) => i % 5 === 0, (t) => t !== 'front' && t !== 'middle', (t) => t === 'front' || t === 'middle']
+    for (const yes of answers) {
+      const { plans } = simulate({ count: 1000, yes })
+      expect(Math.max(...plans.map((p) => p.plan.minutes))).toBeLessThanOrEqual(20)
+      // and the small extras are still there most of the time
+      const late = plans.slice(150).map((p) => p.plan)
+      expect(late.filter((p) => p.items.some((i) => ['twist', 'chest', 'side', 'squat'].includes(i.track))).length / late.length).toBeGreaterThan(0.95)
+    }
+  })
   it('the short version takes about 5 minutes on every rung', () => {
     const { plans } = simulate({ count: 400 })
     for (const { state, day } of plans) {

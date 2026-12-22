@@ -21,6 +21,8 @@ const ASK = 8
 const ASK_AGAIN = 4
 /** A main stretch that stalls (three "not yet" in a row) gets one more set for five more questions, about six weeks. Then a normal month. */
 const STUCK = 3
+/** Minutes. No session gets longer: the small extra of the later months gives way first. */
+const MOST = 20
 const stalls = (no = 0) => no % (STUCK + 5) >= STUCK
 
 const at = (s: State, track: string): TrackState => s.tracks[track] ?? { lv: 0, n: 0 }
@@ -169,13 +171,14 @@ export function plan(state: State, now = new Date(), short = false): Plan {
     const { id } = turn(s, session, x)
     return joins(s, id) && (short ? x.short : done >= (x.from ?? 0) || s.tracks[id])
   })
-  const items: PlayItem[] = []
-  slots.forEach((slot, i) => {
+  const build = (list: Slot[]) => list.reduce<PlayItem[]>((items, slot, i) => {
     const group = items.at(-1)?.group ?? -1
     // the slot it belongs to may be missing in the short version
-    const same = slot.joined && slots[i - 1] === session.slots[session.slots.indexOf(slot) - 1]
-    items.push(...itemsFor(s, slot, same ? Math.max(group, 0) : group + 1, c))
-  })
+    const same = slot.joined && list[i - 1] === session.slots[session.slots.indexOf(slot) - 1]
+    return [...items, ...itemsFor(s, slot, same ? Math.max(group, 0) : group + 1, c)]
+  }, [])
+  const all = build(slots)
+  const items = minutesOf(all) > MOST ? build(slots.filter((x) => !x.from)) : all
   return { session, items, minutes: minutesOf(items), short, easy }
 }
 
