@@ -123,7 +123,10 @@
   .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 18px); }
   /* the figure during a session: as large as possible while everything below it still fits, also in a pause */
   .figure-fit { max-width: min(100vw, 50vh, calc(100dvh - 353px - max(env(safe-area-inset-top), 14px) - max(env(safe-area-inset-bottom), 18px))); }
-  /* the big seconds */
+  /* the big seconds. On the side they take what the lines around them leave: dvh, because the bar of Safari makes the page lower than the screen */
   .timer { font-size: clamp(5.5rem, 17vh, 9.5rem); }
-  @media (orientation: landscape) and (max-height: 500px) { .timer { font-size: 36vh; } .figure-fit { max-width: none; } }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .timer { font-size: clamp(3.5rem, calc(100dvh - 188px - max(env(safe-area-inset-top), 14px) - max(env(safe-area-inset-bottom), 18px)), 36vh); }
+    .figure-fit { max-width: none; }
+  }
 }

@@ -146,8 +146,8 @@ export function Player({ start, hint, canEase, ease, save, onOver, onEnd }: Prop
       </div>
 
       <section className="flex min-h-0 flex-1 flex-col items-center px-6 text-center side:col-start-2 side:overflow-y-auto side:px-0 side:pt-3">
-        <h1 className="wide text-[1.75rem] side:text-2xl leading-tight font-semibold tracking-[-0.01em]">{item.ex.name}</h1>
-        <p className={`mt-1.5 min-h-[2.75em] text-[1.25rem] leading-snug text-balance transition-colors duration-300 side:min-h-0 ${said !== calm || !working || paused ? 'text-ivory' : 'text-ash'}`} aria-live="polite"><Phrases text={said} /></p>
+        <h1 className="wide shrink-0 text-[1.75rem] side:text-2xl leading-tight font-semibold tracking-[-0.01em]">{item.ex.name}</h1>
+        <p className={`mt-1.5 min-h-[2.75em] shrink-0 text-[1.25rem] leading-snug text-balance transition-colors duration-300 side:min-h-0 ${said !== calm || !working || paused ? 'text-ivory' : 'text-ash'}`} aria-live="polite"><Phrases text={said} /></p>
 
         <div className="pb-safe flex w-full flex-1 flex-col items-center justify-end">
           {paused ? (

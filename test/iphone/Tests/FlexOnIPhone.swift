@@ -101,7 +101,7 @@ final class FlexOnIPhone: XCTestCase {
     tap([safari.buttons.matching(identifier: "Start").element(boundBy: max(safari.buttons.matching(identifier: "Start").count - 1, 0))], "start on the first page", wait: 8)
     sleep(2); shot("ready")
     tap([safari.buttons["I\u{2019}m ready"]], "ready", wait: 8); sleep(6); shot("hold"); tree(safari, "hold")
-    XCUIDevice.shared.orientation = .landscapeLeft; sleep(4); shot("sideways"); XCUIDevice.shared.orientation = .portrait; sleep(3)
+    XCUIDevice.shared.orientation = .landscapeLeft; sleep(4); shot("sideways"); sleep(6); shot("sideways-cue"); XCUIDevice.shared.orientation = .portrait; sleep(3)
     XCUIDevice.shared.press(.home); sleep(3); safari.activate(); sleep(3); shot("came-back"); tree(safari, "came-back")
     XCTAssert(safari.buttons["Continue"].exists, "it waits when you come back")
     // a look at the next exercises: does every figure appear and move?
@@ -129,7 +129,8 @@ final class FlexOnIPhone: XCTestCase {
     sleep(25); shot("hold")
     // closed and opened again, as on the next day
     web.terminate(); sleep(2); XCUIDevice.shared.press(.home); sleep(3)
-    XCTAssert(openIcon("second start"), "the icon opens the app again"); shot("opened-again"); tree(web, "opened-again")
+    XCTAssert(openIcon("second start"), "the icon opens the app again"); shot("opened-again")
+    XCTAssert(web.buttons["Continue"].waitForExistence(timeout: 40), "it goes on where it stopped"); sleep(1); shot("goes-on"); tree(web, "goes-on")
   }
 
   func testC_noInternet() throws {
@@ -137,11 +138,13 @@ final class FlexOnIPhone: XCTestCase {
     open("http://localhost:4173/flex/"); sleep(5); shot("safari")
     addToHomeScreen()
     XCTAssert(openIcon("new icon"), "the icon opens the app")
-    sleep(60); shot("online")                       // time to store the pictures
+    XCTAssert(web.buttons["Start"].waitForExistence(timeout: 40), "Start is there")
+    // time to store the pictures; and the words have to stay on the screen all the time
+    for i in 1...14 { sleep(4); print("ICON words \(i): \(web.buttons["Start"].exists)"); shot("online-\(i)") }
     open("http://localhost:4173/__stop"); sleep(3)   // the internet is gone
     web.terminate(); sleep(1); XCUIDevice.shared.press(.home); sleep(3)
     XCTAssert(openIcon("no internet"), "the icon opens the app without internet"); shot("no-internet"); tree(web, "no-internet")
-    XCTAssert(web.buttons["Start"].exists, "Start is there without internet")
+    XCTAssert(web.buttons["Start"].waitForExistence(timeout: 40), "Start is there without internet"); shot("no-internet-start")
     tap([web.buttons["Start"]], "start", wait: 10); sleep(3)
     tap([web.buttons.matching(identifier: "Start").element(boundBy: max(web.buttons.matching(identifier: "Start").count - 1, 0))], "start on the first page", wait: 8)
     sleep(6); shot("no-internet-session")

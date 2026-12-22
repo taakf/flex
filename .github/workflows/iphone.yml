@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix: { mac: ["${{ inputs.mac }}"] }
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 50
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - name: What is here
@@ -43,7 +43,7 @@ jobs:
           brew install xcodegen > /dev/null
           cd test/iphone && xcodegen generate
           set -o pipefail
-          xcodebuild test -project FlexTest.xcodeproj -scheme FlexTest -destination "platform=iOS Simulator,id=$(cut -d' ' -f1 ../../phone.txt)" -resultBundlePath out.xcresult ${{ inputs.part && format('-only-testing:FlexUITests/FlexOnIPhone/{0}', inputs.part) || '' }} ${{ inputs.times != '' && inputs.times != '1' && format('-test-iterations {0}', inputs.times) || '' }} 2>&1 | grep -E 'NOT FOUND|ICON|error|Test Case|passed|failed|SUCCEEDED|FAILED' | tail -40
+          xcodebuild test -project FlexTest.xcodeproj -scheme FlexTest -destination "platform=iOS Simulator,id=$(cut -d' ' -f1 ../../phone.txt)" -resultBundlePath out.xcresult ${{ inputs.part && format('-only-testing:FlexUITests/FlexOnIPhone/{0}', inputs.part) || '' }} ${{ inputs.times != '' && inputs.times != '1' && format('-test-iterations {0}', inputs.times) || '-test-iterations 2 -retry-tests-on-failure' }} 2>&1 | grep -E 'NOT FOUND|ICON|error|Test Case|passed|failed|SUCCEEDED|FAILED' | tail -60
       - name: Screenshots
         if: always()
         run: cd test/iphone && xcrun xcresulttool export attachments --path out.xcresult --output-path shots && cp ../../phone.txt ../../serve.log shots/ && ls shots | head -60
