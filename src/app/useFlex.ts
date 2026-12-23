@@ -1,0 +1,209 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { found, hurts, missingOf, notHurt, placeOf, plan, quiet, setLevel, settle, stalled, takeOut, without, type Plan } from '@/engine/plan'
+import { LEAD } from '@/engine/run'
+import { readLive, saveLive, type Live } from '@/engine/live'
+import { bedLine, copied, countLeft, end, smallQuestion, start, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
+import { exportText, keepData, parse, update, useStore } from '@/engine/store'
+import type { Kit, Need, Place, SoundMode, Spot, State } from '@/engine/types'
+import { dayKey } from '@/lib/day'
+import { setSound, sleepSound, wakeSound } from '@/lib/sound'
+import { hush, setVoice, wakeVoice } from '@/lib/voice'
+import { warmUp } from '@/lib/offline'
+import { mayUpdate } from '@/lib/update'
+
+/* Everything the app knows and everything one can do in it, without a word about how it looks. */
+
+export type Screen = 'today' | 'play' | 'done'
+
+export interface Flex {
+  state: State
+  now: Date
+  today: string
+  plan: Plan
+  short: Plan
+  place: Place
+  /** trained today already */
+  done: boolean
+  /** what has to be there today when nothing is missing, and what of it is missing */
+  needs: Need[]
+  missing: Need[]
+  screen: Screen
+  /** the session on the screen, or one that was left in the middle and can go on */
+  live: Live | null
+  ended: Ended | null
+  /** one small question on the first screen, if there is one */
+  small?: Small
+  /** the few lines before the very first session are due */
+  intro: boolean
+  start: (short: boolean) => void
+  /** "Shall I speak?" was answered: now the first session begins */
+  introduced: (speak: boolean) => void
+  leaveIntro: () => void
+  goOn: () => void
+  drop: () => void
+  setPlace: (p: Place) => void
+  /** it is not here today, or it is after all */
+  notHere: (n: Need, gone?: boolean) => void
+  sore: (yes: boolean) => void
+  hurts: (spot: Spot, sudden: boolean) => void
+  notHurt: () => void
+  quiet: (yes: boolean) => void
+  stalled: (what: NonNullable<State['stall']>['what']) => void
+  copied: () => void
+  /** in the player: keep where we are */
+  keep: (n: Now) => void
+  /** in the player: over, or left with the cross */
+  finish: (n: Now) => void
+  leave: (n: Now) => void
+  /** the yes of today becomes a "not yet" */
+  takeBack: () => void
+  close: () => void
+  choose: (track: string, lv: number) => void
+  takeOut: (track: string) => void
+  setSound: (m: SoundMode) => void
+  setVoice: (on: boolean) => void
+  setKit: (k: Kit, on: boolean) => void
+  load: (text: string) => boolean
+}
+
+export function useFlex(ready: boolean, calm: boolean): Flex {
+  const state = useStore()
+  const [now, setNow] = useState(() => new Date())
+  const [screen, setScreen] = useState<Screen>('today')
+  const [live, setLive] = useState<Live | null>(() => readLive())
+  const [ended, setEnded] = useState<Ended | null>(null)
+  const [intro, setIntro] = useState<null | { short: boolean }>(null)
+
+  const today = dayKey(now)
+  const full = useMemo(() => plan(state, now), [state, now])
+  const short = useMemo(() => plan(state, now, true), [state, now])
+  const small = useMemo(() => smallQuestion(state, today), [state, today])
+  const missing = missingOf(state, today)
+  const needs = useMemo(() => (missingOf(state, today).length ? plan({ ...state, missing: undefined }, now).needs : full.needs), [state, now, today, full])
+  const place = placeOf(state, today)
+
+  // in bed the sounds follow the silent switch of the phone
+  useEffect(() => { setSound(state.sound, place === 'bed') }, [state.sound, place])
+  useEffect(() => { setVoice(!!state.voice) }, [state.voice])
+  useEffect(() => { mayUpdate(screen === 'today' && calm && !intro) }, [screen, calm, intro])
+  useEffect(() => { if (ready && screen === 'today') warmUp(state) }, [ready, screen, state, now])
+
+  // every minute, and whenever the app comes back to the front
+  useEffect(() => {
+    const look = () => {
+      if (document.visibilityState !== 'visible') return
+      if (countLeft()) { setLive(null); setScreen('today') }
+      setNow(new Date())
+    }
+    document.addEventListener('visibilitychange', look)
+    const id = setInterval(look, 60_000)
+    return () => { document.removeEventListener('visibilitychange', look); clearInterval(id) }
+  }, [])
+
+  const latest = useRef(state)
+  useEffect(() => { latest.current = state })
+
+  const begin = useCallback((isShort: boolean, from: State) => {
+    const x = start(from, new Date(), isShort)
+    update(() => x.state)
+    setLive(x.live)
+    saveLive(x.live)
+    setScreen('play')
+  }, [])
+
+  return {
+    state, now, today, plan: full, short, place, needs, missing, screen, live, ended, small, intro: !!intro,
+    done: state.log.some((e) => e.d === today) && !live,
+    start: (isShort) => {
+      wakeSound()
+      wakeVoice()
+      keepData()
+      if (!state.told.includes('intro')) { setIntro({ short: isShort }); return }
+      begin(isShort, state)
+    },
+    introduced: (speak) => {
+      const s = { ...tell(state, 'intro'), voice: speak }
+      setVoice(speak)
+      wakeSound()
+      wakeVoice()
+      setIntro(null)
+      begin(intro?.short ?? false, s)
+    },
+    leaveIntro: () => setIntro(null),
+    goOn: () => {
+      wakeSound()
+      wakeVoice()
+      setLive((l) => l && { ...l, run: { ...l.run, lead: l.run.phase === 'work' ? LEAD : 0 } })
+      setScreen('play')
+    },
+    // what was done before it counts, like after a long break
+    drop: () => {
+      if (!live) return
+      const e = end({ state, live })
+      saveLive(null)
+      setLive(null)
+      update(() => e.state)
+    },
+    setPlace: (p) => update((s) => ({ ...s, bed: p === 'bed' ? today : undefined, place: p === 'bed' ? s.place : p })),
+    notHere: (n, gone = true) => update((s) => (gone ? without(s, n, today) : found(s, n, today))),
+    sore: (yes) => update((s) => ({ ...s, sore: yes ? today : undefined })),
+    hurts: (spot, sudden) => update((s) => hurts(s, spot, today, sudden)),
+    notHurt: () => update(notHurt),
+    quiet: (yes) => update((s) => quiet(s, yes, today)),
+    stalled: (what) => { if (small?.kind === 'stall') update((s) => stalled(s, small.track, what, today)) },
+    copied: () => update((s) => copied(s, today)),
+    keep: (n) => {
+      if (!readLive()) return // already counted: the player that fades out must not write it back
+      if (n.state !== latest.current) { latest.current = n.state; update(() => n.state) }
+      saveLive({ ...n.live, at: Date.now() })
+    },
+    finish: (n) => {
+      const e = end(n)
+      sleepSound(n.live.run.over ? 5500 : 200)
+      saveLive(null)
+      setLive(null)
+      update(() => e.state)
+      if (!e.saved) { setScreen('today'); return }
+      setEnded(e)
+      setScreen('done')
+    },
+    // the way back stays open for a while
+    leave: (n) => {
+      sleepSound()
+      hush()
+      const l = { ...n.live, at: Date.now() }
+      const begun = Object.keys(l.run.work).length > 0 || l.run.t > 5 || l.run.n > 0
+      update(() => n.state)
+      saveLive(begun ? l : null)
+      setLive(begun ? l : null)
+      setScreen('today')
+    },
+    takeBack: () => {
+      if (!ended?.answer) return
+      const s = takeBack(ended, today)
+      update(() => s)
+      setEnded({ ...ended, state: s, answer: { ...ended.answer, yes: false } })
+    },
+    close: () => { update((s) => (bedLine(s) ? tell(s, 'bedline') : s)); setNow(new Date()); setScreen('today') },
+    choose: (track, lv) => update((s) => setLevel(settle(s, today), track, lv, today)),
+    takeOut: (track) => update((s) => takeOut(s, track)),
+    setSound: (m) => { update((s) => ({ ...s, sound: m })); setSound(m, place === 'bed'); if (m !== 'off') wakeSound() },
+    setVoice: (on) => { update((s) => ({ ...s, voice: on })); setVoice(on); if (on) wakeVoice() },
+    setKit: (k, on) => update((s) => ({ ...s, kit: on ? [...new Set([...s.kit, k])] : s.kit.filter((x) => x !== k), place: !on && s.kit.length === 1 && s.kit[0] === k ? 'anywhere' : s.place })),
+    load: (text) => { const s = parse(text); if (s) update(() => s); return !!s },
+  }
+}
+
+/** The progress as a file: into the Files app, a mail, wherever. */
+export async function shareCopy(): Promise<boolean> {
+  const file = new File([exportText()], 'flex.json', { type: 'application/json' })
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return true } catch { return false }
+  }
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(file)
+  a.download = file.name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  return true
+}

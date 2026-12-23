@@ -1,21 +1,26 @@
 /* Soft sounds made on the spot (no files): tones like a small singing bowl. */
+import type { Sound } from '@/engine/run'
 import type { SoundMode } from '@/engine/types'
 
 let ctx: AudioContext | null = null
 let out: GainNode | null = null
 let hum: AudioBufferSourceNode | null = null
 let mode: SoundMode = 'on'
+let bed = false
 
 type AudioSessionNav = Navigator & { audioSession?: { type: string } }
 
-/** iPhone: "playback" is heard even when the phone is on silent but stops other music; "ambient" plays along with music but is mute on silent. */
+/** iPhone: "playback" is heard even when the phone is on silent but stops other music; "ambient" plays along with music but is mute on silent.
+    In bed somebody may be asleep next to you: there the silent switch counts. */
 function kind() {
   const nav = navigator as AudioSessionNav
-  try { if (nav.audioSession) nav.audioSession.type = mode === 'music' ? 'ambient' : 'playback' } catch { /* older iPhones */ }
+  try { if (nav.audioSession) nav.audioSession.type = mode === 'music' || bed ? 'ambient' : 'playback' } catch { /* older iPhones */ }
 }
 
-export function setSound(m: SoundMode) {
+export function setSound(m: SoundMode, inBed = false) {
   mode = m
+  bed = inBed
+  if (ctx) kind()
   if (m === 'off') sleepSound()
 }
 
@@ -28,7 +33,7 @@ export function wakeSound() {
     if (!Ctx) return
     ctx = new Ctx()
     out = ctx.createGain()
-    out.gain.value = 0.55
+    out.gain.value = bed ? 0.3 : 0.55
     const soft = ctx.createBiquadFilter()
     soft.type = 'lowpass'
     soft.frequency.value = 2400
@@ -71,18 +76,20 @@ function tone(freq: number, at: number, length: number, level: number) {
   }
 }
 
-/** start: hold it now. switch: other side, or once more. change: look, a new exercise. press / release: inside a hold. done: finished. */
-export type Cue = 'start' | 'switch' | 'change' | 'press' | 'release' | 'done'
-
-export function play(cue: Cue) {
+/** start: hold it now. side: other side, or once more. change: look, a new exercise. press, release, deeper: inside a hold.
+    ask: a question on the screen. done: finished. */
+export function play(cue: Sound) {
   if (mode === 'off' || !ctx) return
   if (ctx.state !== 'running') void ctx.resume().catch(() => {})
   switch (cue) {
     case 'start': tone(392, 0, 2.6, 0.5); break
-    case 'switch': tone(523.25, 0, 1.5, 0.4); tone(392, 0.3, 2.2, 0.4); break
+    case 'side': tone(523.25, 0, 1.5, 0.4); tone(392, 0.3, 2.2, 0.4); break
     case 'change': tone(392, 0, 1.4, 0.36); tone(523.25, 0.26, 1.6, 0.38); tone(659.25, 0.52, 2.4, 0.38); break
-    case 'press': tone(329.63, 0, 1.2, 0.34); break
-    case 'release': tone(246.94, 0, 1.9, 0.36); break
+    // up for press, down for let go: told apart with closed eyes
+    case 'press': tone(329.63, 0, 0.9, 0.34); tone(493.88, 0.2, 1.3, 0.36); break
+    case 'release': tone(493.88, 0, 0.9, 0.3); tone(246.94, 0.2, 2.2, 0.4); break
+    case 'deeper': tone(293.66, 0, 1.8, 0.24); break
+    case 'ask': tone(440, 0, 1.6, 0.3); tone(587.33, 0.32, 2.2, 0.3); break
     case 'done': tone(261.63, 0, 4.4, 0.42); tone(392, 0.24, 4.2, 0.34); tone(523.25, 0.5, 4.4, 0.3); break
   }
 }

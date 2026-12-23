@@ -1,580 +1,846 @@
 import { describe, expect, it } from 'vitest'
-import { ALL, EX } from './exercises'
-import { SESSIONS, TRACKS, GOALS } from './program'
-import { PROOF, SOURCES } from './proof'
-import { daysTrained, easier, exerciseOf, finish, joins, levelOf, nextSession, notYet, offer, open, placesDiffer, plan, question, reply, rungOf, setLevel, settle, trains } from './plan'
-import { fresh, parse } from './store'
-import { simulate, weekly } from './simulate'
 import { addDays, dayKey, daysBetween, week } from '@/lib/day'
-import type { State } from './types'
+import { EX } from './exercises'
+import { OUT, SPOTS } from './hurt'
+import {
+  asksQuiet, daysTrained, DEEPER, easier, exerciseOf, finish, hurts, joins, levelOf, minutesOf, nextRung, nextSession, notHurt, open, plan, practice, question, quiet, rebuilt,
+  reply, rungOf, setLevel, settle, stalled, stalls, takeOut, trains, wayOf, without, type Plan, type Question,
+} from './plan'
+import { GOALS, SESSIONS, TRACKS } from './program'
+import { simulate, weekly, type Did } from './simulate'
+import { fresh, parse } from './store'
+import type { Kit, Need, PlayItem, State } from './types'
 
-const evening = (key: string, hour = 20) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, hour) }
-const stay = () => false
-/** past flat, weight on the neck, a leg behind the head: short holds, and only every second time */
-const isDeep = (track: string, ex: string) => { const l = TRACKS[track].levels.find((x) => x.ex === ex); return !!l?.rest && !!l.grow }
+const at = (key: string, hour = 20) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, hour) }
+const START = '2027-01-04'
+const day = (n: number) => addDays(START, n)
+const never = () => false
+const ids = (p: { items: PlayItem[] }) => [...new Set(p.items.map((i) => i.ex.id))]
+const of = (p: { items: PlayItem[] }, track: string) => p.items.filter((i) => i.track === track)
+/** the main sets of a ladder, one side: nothing that prepares */
+const sets = (p: { items: PlayItem[] }, track: string) => of(p, track).filter((i) => !i.prep && i.side !== 1).map((i) => i.seconds)
+const presses = (i: PlayItem) => i.beats.filter((b) => b.sound === 'press')
+const mine = (x: Did[], id: string) => x.filter((p) => p.plan.session.id === id)
+const picture = (track: string, ex: string) => TRACKS[track].levels.findIndex((l) => l.ex === ex)
 
-describe('the words', () => {
-  it('every name has at most 4 words and every cue at most 8', () => {
-    for (const e of ALL) {
-      expect(e.name.split(/\s+/).length, e.name).toBeLessThanOrEqual(4)
-      expect(e.cue.split(/\s+/).length, e.cue).toBeLessThanOrEqual(8)
-      expect((e.mind ?? '').split(/\s+/).length, e.mind).toBeLessThanOrEqual(8)
-      if (e.risk) expect(e.risk.split(/\s+/).length, e.risk).toBeLessThanOrEqual(12)
-      for (const p of e.press ?? []) expect(p.split(/\s+/).length, p).toBeLessThanOrEqual(8)
-    }
-  })
-  it('names are different from each other', () => {
-    expect(new Set(ALL.map((e) => e.name)).size).toBe(ALL.length)
-  })
-  it('every rung but the last says when to move on, in one short sentence', () => {
-    for (const t of Object.values(TRACKS)) t.levels.slice(0, -1).forEach((l) => {
-      expect(l.ready, `${t.id} ${l.ex}`).not.toBe('')
-      expect(l.ready.split(/\s+/).length, l.ready).toBeLessThanOrEqual(12)
-      // the app says "Yes, if ..." and "Next step when ...": a whole sentence has to follow
-      expect(l.ready, l.ex).toMatch(/^(You|Your|The|A|It) .+\.$/)
-    })
-  })
-})
+// people who use the app in different ways; the slow part is done once
+const beginner = simulate({ count: 120, yes: never })
+const climber = simulate({ count: 1100 })
+const mixed = simulate({ count: 900, yes: (_, i) => i % 3 === 0 })
 
-describe('the program holds together', () => {
-  it('all pictures, stand-ins, preparations and gates exist', () => {
-    for (const e of ALL) for (const x of [e.bed, e.am]) if (x && x !== '-') expect(EX[x], x).toBeDefined()
-    for (const t of Object.values(TRACKS)) for (const l of t.levels) {
-      expect(EX[l.ex], l.ex).toBeDefined()
-      for (const x of [l.prep, l.rest]) if (x) expect(EX[x], x).toBeDefined()
-      for (const [tr, n] of l.needs ?? []) expect(TRACKS[tr].levels[n], `${tr} ${n}`).toBeDefined()
-    }
-    for (const s of SESSIONS) for (const x of s.slots) for (const t of x.tracks) expect(TRACKS[t], t).toBeDefined()
-    for (const g of GOALS) expect(TRACKS[g]).toBeDefined()
+describe('the first days', () => {
+  const [a, b] = beginner.plans.map((p) => p.plan)
+  it('day 1: what opens the front split, the front split itself, then the rest of the body', () => {
+    expect(a.session.title).toBe('Front split')
+    expect(ids(a)).toEqual(['jackknife', 'lungereach', 'splitfloor', 'toesit', 'heelsit', 'puppy', 'chestpillow'])
+    expect([sets(a, 'fold'), sets(a, 'hipflex'), sets(a, 'front')]).toEqual([[60], [60], [60, 60]])
+    expect(a.minutes).toBeLessThanOrEqual(16)
   })
-  it('stand-ins never need another stand-in', () => {
-    for (const e of ALL) if (e.bed && e.bed !== '-') expect(EX[e.bed].bed, e.id).toBeUndefined()
-    for (const e of ALL) if (e.am) expect(EX[e.am].am, e.id).toBeUndefined()
+  it('day 2: what opens the middle split, the middle split itself, then the rest', () => {
+    expect(b.session.title).toBe('Middle split')
+    expect(ids(b)).toEqual(['squathold', 'frog', 'middlefloor', 'straddle', 'toesit', 'heelsit', 'figure4'])
+    expect([sets(b, 'frog'), sets(b, 'middle'), sets(b, 'straddle')]).toEqual([[60], [60, 60], [60]])
+    expect(b.minutes).toBeLessThanOrEqual(14)
   })
-  it('no exercise is left without a place', () => {
-    const used = new Set<string>()
-    for (const t of Object.values(TRACKS)) for (const l of t.levels) for (const x of [l.ex, l.prep, l.rest]) if (x) used.add(x)
-    for (const e of ALL) for (const x of [e.bed, e.am]) if (x) used.add(x)
-    expect(ALL.map((e) => e.id).filter((id) => !used.has(id))).toEqual([])
+  it('no exercise needs anything that is not everywhere', () => {
+    // a rolled towel, and something to hold on to
+    for (const { plan: p } of beginner.plans) for (const n of p.needs) expect(['roll', 'hold']).toContain(n)
   })
-  it('there are only stretches: every exercise adds range somewhere', () => {
-    // the only exceptions: what makes neck and wrists ready before they carry weight, and the forearm stand, a goal itself
-    const ready = ['headpress', 'chinlift', 'wrists'], stand = ['forearmstand', 'forearmscorpion']
-    for (const e of ALL) if (![...ready, ...stand].includes(e.id)) {
-      const range = Object.entries(e.works).filter(([m]) => !['strong', 'wrist', 'neck'].includes(m)).reduce((s, [, v]) => s + v, 0)
-      expect(range, e.id).toBeGreaterThanOrEqual(0.9)
-      expect(e.why, e.id).toBeUndefined()
-    } else {
-      // whatever is no stretch says why it is there
-      expect(e.why, e.id).toBeTruthy()
-      expect(e.why!.split(/\s+/).length, e.why).toBeLessThanOrEqual(5)
-    }
-    // and nobody meets those before the ladders ask for them
-    const { plans } = simulate({ count: 60, yes: stay })
-    for (const { plan: p } of plans) for (const i of p.items) expect([...ready, ...stand]).not.toContain(i.ex.id)
-  })
-  it('nothing is in here because somebody thought it up: a study, or at least two coaches who work independently', () => {
-    expect(Object.keys(PROOF).sort()).toEqual(ALL.map((e) => e.id).sort())
-    const used = new Set<string>()
-    for (const e of ALL) {
-      const { by, from } = PROOF[e.id]
-      for (const s of from) { expect(SOURCES[s], `${e.id} ${s}`).toBeDefined(); used.add(s) }
-      const studies = from.filter((s) => SOURCES[s][2]), people = new Set(from.filter((s) => !SOURCES[s][2]).map((s) => SOURCES[s][0]))
-      if (by === 'coaches') expect(people.size, e.id).toBeGreaterThanOrEqual(2)
-      else expect(studies.length, e.id).toBeGreaterThanOrEqual(1)
-    }
-    expect(Object.keys(SOURCES).filter((s) => !used.has(s))).toEqual([])
-  })
-  it('every ladder says what it is for, and has its place in a session', () => {
-    for (const t of Object.values(TRACKS)) {
-      expect(t.goal, t.id).not.toBe('')
-      expect(SESSIONS.some((x) => x.slots.some((y) => y.tracks.includes(t.id))), t.id).toBe(true)
-    }
-  })
-  it('gates can all be reached: someone who always says yes gets to the end of every ladder', () => {
-    const { state } = simulate({ count: 900 })
-    for (const t of Object.values(TRACKS)) expect(levelOf(state, t.id), t.id).toBe(t.levels.length - 1)
+  it('nothing is on the neck or the wrists, and nothing is done for strength, before the ladders ask for it', () => {
+    for (const { plan: p } of beginner.plans) for (const i of p.items) { expect(i.ex.why, i.ex.id).toBeUndefined(); expect(i.ex.care, i.ex.id).toBeFalsy() }
   })
 })
 
 describe('the order inside a session', () => {
-  const all = [simulate({ count: 70, yes: stay }).plans, simulate({ count: 700 }).plans].flat().map((p) => p.plan)
-  const at = (p: (typeof all)[number], track: string) => p.items.findIndex((i) => i.track === track)
-  const end = (p: (typeof all)[number], track: string) => p.items.findLastIndex((i) => i.track === track)
-  const at0 = (p: (typeof all)[number], track: string) => at(p, track) >= 0
-  it('the split itself comes from the first day on, right after the stretches that open it', () => {
-    const [a, b] = all
-    expect(a.items.some((i) => i.ex.id === 'splithands') && b.items.some((i) => i.ex.id === 'middlehands')).toBe(true)
-    for (const p of all) {
-      const before = [...new Set(p.items.slice(0, at(p, p.session.hero)).map((i) => i.track))]
-      // close to the floor the split opens itself
-      const flat = p.items.some((i) => i.track === 'front') && !at0(p, 'hams')
-      expect(before, p.session.id).toEqual(p.session.id === 'B' ? ['straddle'] : flat ? ['hipflex'] : ['hipflex', 'hams'])
-    }
-    // the half split stays until then
-    for (const { plan: p, state } of simulate({ count: 300 }).plans) if (p.session.id === 'A' && levelOf(state, 'front') < 3) expect(at0(p, 'hams')).toBe(true)
-  })
-  it('the main goal is done in the first two thirds of the session, also with one more set', () => {
-    for (const p of all) {
-      const time = (n: number) => p.items.slice(0, n).reduce((s, i) => s + i.ready + i.seconds, 0)
-      expect(time(end(p, p.session.hero) + 1) / time(p.items.length), `${p.session.id} ${p.items.map((i) => i.ex.id)}`).toBeLessThanOrEqual(0.67)
-    }
-  })
-  it('what no goal waits for comes last, so stopping early costs nothing that matters', () => {
-    const small = ['twist', 'side']
-    expect(all.filter((p) => p.items.some((i) => small.includes(i.track))).length).toBeGreaterThan(400)
-    for (const p of all) for (const t of small) if (at(p, t) >= 0) expect(end(p, t)).toBe(p.items.length - 1)
-  })
-  it('neck and wrists get ready before anything loads them: right before it, or earlier in the same session', () => {
-    let met = 0
-    for (const p of all) p.items.forEach((i, n) => {
-      const need = TRACKS[i.track].levels.find((l) => l.ex === i.ex.id)?.prep
-      if (!need || i.standIn || i.prep || i.set > 1) return
-      met++
-      expect(p.items.slice(0, n).some((x) => x.ex.id === need), `${i.ex.id} needs ${need}`).toBe(true)
-    })
-    expect(met).toBeGreaterThan(300)
-    // and never the same preparation twice
-    for (const p of all) for (const x of ['headpress', 'chinlift', 'wrists']) expect(p.items.filter((i) => i.ex.id === x).length).toBeLessThanOrEqual(1)
-  })
-  it('a deep picture never comes cold: one normal set of the easier one first', () => {
-    let met = 0
-    for (const p of all) for (const t of ['hipflex', 'front', 'middle', 'fold', 'hips']) {
-      const deep = p.items.findIndex((i) => isDeep(t, i.ex.id))
-      if (deep < 0) continue
-      met++
-      const easier = TRACKS[t].levels.find((l) => l.ex === p.items[deep].ex.id)!.rest
-      const before = p.items.slice(0, deep).filter((i) => i.track === t && i.ex.id === easier)
-      expect(before.length, `${p.items[deep].ex.id} after ${easier}`).toBeGreaterThan(0)
-      expect(before[0].seconds).toBeGreaterThanOrEqual(45)
-    }
-    expect(met).toBeGreaterThan(300)
-  })
-  it('feet to head stay in the program: they open the standing scorpion, with their own short hold', () => {
-    const later = all.filter((p) => p.items.some((i) => i.ex.id === 'standscorpion' || i.ex.id === 'needle'))
-    expect(later.length).toBeGreaterThan(20)
-    for (const p of later) expect(p.items.find((i) => i.track === 'back')).toMatchObject({ ex: { id: 'scorpion' }, seconds: 30 })
-  })
-  it('shoulders and upper back open before the back bends, and the back bends before it carries', () => {
-    for (const p of all) {
-      if (at(p, 'back') >= 0) expect(end(p, 'shoulders')).toBeLessThan(at(p, 'back'))
-      if (at(p, 'stand') >= 0) expect(end(p, 'back')).toBeLessThan(at(p, 'stand'))
-    }
-  })
-})
-
-describe('session length', () => {
-  it('about 10 minutes in the first week, then about 15, later 15 to 18, and never more than 20', () => {
-    const { plans } = simulate({ count: 1100 })
-    for (const p of plans.slice(0, 6)) expect(p.plan.minutes, `day ${p.day}`).toBeLessThanOrEqual(12)
-    for (const p of plans.slice(0, 35)) expect(p.plan.minutes, `day ${p.day} ${p.plan.session.id}`).toBeLessThanOrEqual(16)
-    for (const p of plans) expect(p.plan.minutes, `day ${p.day} ${p.plan.session.id}`).toBeLessThanOrEqual(20)
-    for (const p of plans) expect(p.plan.minutes).toBeGreaterThanOrEqual(8)
-  })
-  it('never more than 20 minutes, whoever trains: always yes, never, now and then, or only the splits stall', () => {
-    const answers: ((t: string, i: number) => boolean)[] = [stay, (_, i) => i % 2 === 0, (_, i) => i % 3 === 0, (_, i) => i % 5 === 0, (t) => t !== 'front' && t !== 'middle', (t) => t === 'front' || t === 'middle']
-    for (const yes of answers) {
-      const { plans } = simulate({ count: 1000, yes })
-      expect(Math.max(...plans.map((p) => p.plan.minutes))).toBeLessThanOrEqual(20)
-      // and the small extras are still there most of the time: they give way first when a session gets too long
-      const late = plans.slice(150).map((p) => p.plan)
-      expect(late.filter((p) => p.items.some((i) => ['twist', 'side'].includes(i.track))).length / late.length).toBeGreaterThan(0.65)
-    }
-  })
-  it('the short version takes about 5 minutes on every rung', () => {
-    const { plans } = simulate({ count: 400 })
-    for (const { state, day } of plans) {
-      const p = plan(state, evening(addDays('2027-01-04', day + 1)), true)
-      const s = p.items.reduce((t, i) => t + i.ready + i.seconds, 0)
-      expect(s, `${p.session.id} ${p.items.map((i) => i.ex.id)}`).toBeLessThanOrEqual(6 * 60)
-      expect(s).toBeGreaterThanOrEqual(3.5 * 60)
-    }
-  })
-})
-
-describe('dose per part of the body', () => {
-  // minutes a week, per side: more than 10 for the splits, more than 5 for every other goal
-  const enough = (w: ReturnType<typeof weekly>, when: string) => {
-    for (const m of ['ham', 'add', 'hipflex'] as const) expect(w[m], `${m} ${when}`).toBeGreaterThanOrEqual(9.5)
-    for (const m of ['hip', 'round', 'shoulder', 'upback', 'instep', 'toes'] as const) expect(w[m], `${m} ${when}`).toBeGreaterThanOrEqual(5)
+  const all = [beginner, climber, mixed].flatMap((x) => x.plans.map((p) => p.plan))
+  const order: Record<string, string[]> = {
+    A: ['fold', 'hipflex', 'front', 'toes', 'instep', 'shoulders', 'back', 'stand'],
+    B: ['squat', 'frog', 'middle', 'straddle', 'side', 'toes', 'instep', 'lying', 'hips'],
   }
-  it('reaches the minutes the research asks for in the third week, and keeps them', () => {
-    const first = simulate({ count: 70, yes: stay }).plans
-    enough(weekly(first.filter((p) => p.day >= 14 && p.day < 28).map((p) => p.plan), 2), 'weeks 3-4')
-    const all = simulate({ count: 1100 }).plans
-    for (const from of [42, 84, 126, 182, 273, 364, 546, 728, 910]) {
-      const w = weekly(all.filter((p) => p.day >= from && p.day < from + 42).map((p) => p.plan), 6)
-      enough(w, `from day ${from}`)
-      // the backbend itself, once hips, shoulders and upper back let it happen
-      if (from > 90) expect(w.back, `back from day ${from}`).toBeGreaterThanOrEqual(3)
-      // the rest of full-body contortion joins in the fourth month
-      if (from > 120) for (const m of ['neck', 'side', 'twist'] as const) expect(w[m], `${m} from day ${from}`).toBeGreaterThanOrEqual(1)
+  it('is always the same', () => {
+    for (const p of all) {
+      const tracks = [...new Set(p.items.map((i) => i.track))]
+      expect(tracks, p.session.id).toEqual(order[p.session.id].filter((t) => tracks.includes(t)))
+      // and nobody jumps back and forth between two ladders
+      expect(p.items.every((i, n) => !n || i.slot >= p.items[n - 1].slot)).toBe(true)
     }
   })
-  it('also when every session is in bed, or every one early in the morning', () => {
-    for (const o of [{ bed: true }, { hour: 7 }]) {
-      const w = (count: number, from: number, yes?: typeof stay) => weekly(simulate({ count, yes, ...o }).plans.filter((p) => p.day >= from).map((p) => p.plan), (count - from) / 7)
-      for (const [m, x] of [[w(28, 14, stay), 'weeks 3-4'], [w(100, 58), 'month 3'], [w(364, 322), 'the end of the first year']] as const) {
-        for (const k of ['ham', 'add', 'hipflex'] as const) expect(m[k], `${k} ${x} ${JSON.stringify(o)}`).toBeGreaterThanOrEqual(8)
-        for (const k of ['hip', 'shoulder', 'upback', 'instep', 'toes'] as const) expect(m[k], `${k} ${x} ${JSON.stringify(o)}`).toBeGreaterThanOrEqual(5)
+  it('the split comes right after what opens it, in the first half of the session', () => {
+    for (const p of all) {
+      const first = p.items.findIndex((i) => i.track === p.session.hero)
+      expect(first, p.session.id).toBeGreaterThanOrEqual(0)
+      const before = p.items.slice(0, first).reduce((s, i) => s + i.ready + i.seconds, 0)
+      expect(before / 60, `${p.session.id} ${ids(p)}`).toBeLessThanOrEqual(p.minutes / 2)
+    }
+  })
+  it('neck and wrists get ready right before anything loads them, once', () => {
+    let met = 0
+    for (const p of all) {
+      p.items.forEach((i, n) => {
+        const need = TRACKS[i.track].levels.find((l) => l.ex === i.ex.id)?.prep
+        if (!need || i.standIn || i.prep) return
+        met++
+        expect(p.items.slice(0, n).some((x) => x.ex.id === need), `${i.ex.id} needs ${need}`).toBe(true)
+      })
+      for (const x of ['headpress', 'chinlift', 'wrists']) expect(p.items.filter((i) => i.ex.id === x).length).toBeLessThanOrEqual(1)
+    }
+    expect(met).toBeGreaterThan(500)
+  })
+  it('a raised split never comes cold: a flat one first, and one to end with', () => {
+    let met = 0
+    for (const p of all) for (const [t, flat] of [['front', 'split'], ['middle', 'middle']] as const) {
+      const x = of(p, t)
+      const raised = x.filter((i) => TRACKS[t].levels[picture(t, i.ex.id)]?.rest)
+      if (!raised.length) continue
+      met++
+      expect(x[0].ex.id).toBe(flat)
+      expect(x[0].seconds).toBeGreaterThanOrEqual(60)
+      expect([flat, 'standsplit']).toContain(x.at(-1)!.ex.id)
+      expect(x.at(-1)!.seconds).toBe(30)
+    }
+    expect(met).toBeGreaterThan(100)
+  })
+  it('shoulders and upper back open before the back bends, and the back bends before anything stands on it', () => {
+    for (const p of all) {
+      const pos = (t: string) => p.items.findIndex((i) => i.track === t)
+      if (pos('stand') >= 0) expect(pos('back')).toBeLessThan(pos('stand'))
+      if (p.session.id === 'A' && !of(p, 'shoulders').length) throw new Error('shoulders are missing')
+    }
+  })
+})
+
+describe('the dose', () => {
+  const A = mine(beginner.plans, 'A').map((p) => p.plan), B = mine(beginner.plans, 'B').map((p) => p.plan)
+  it('sessions 1-7 of a kind: two minutes of the split, one of everything else', () => {
+    for (const p of A.slice(0, 7)) expect([sets(p, 'fold'), sets(p, 'hipflex'), sets(p, 'front'), sets(p, 'shoulders'), sets(p, 'back')]).toEqual([[60], [60], [60, 60], [60], [60]])
+    for (const p of B.slice(0, 7)) expect([sets(p, 'squat'), sets(p, 'frog'), sets(p, 'middle'), sets(p, 'straddle'), sets(p, 'hips')]).toEqual([[60], [60], [60, 60], [60], [60]])
+  })
+  it('sessions 8-14: longer splits, two sets of what helps them', () => {
+    for (const p of A.slice(7, 14)) expect([sets(p, 'fold'), sets(p, 'hipflex'), sets(p, 'front'), sets(p, 'shoulders')]).toEqual([[60, 60], [60, 60], [90, 90], [60, 60]])
+    for (const p of B.slice(7, 14)) expect([sets(p, 'squat'), sets(p, 'frog'), sets(p, 'middle'), sets(p, 'straddle'), sets(p, 'hips')]).toEqual([[60, 60], [60, 60], [90, 90], [60], [60, 60]])
+  })
+  it('from 15 on three middle splits, from 22 on three front splits', () => {
+    for (const p of A.slice(14, 21)) expect(sets(p, 'front')).toEqual([90, 90])
+    for (const p of B.slice(14)) { expect(sets(p, 'middle')).toEqual([90, 90, 90]); expect(sets(p, 'straddle')).toEqual([60, 60]) }
+    for (const p of A.slice(21)) expect(sets(p, 'front')).toEqual([90, 90, 90])
+  })
+  it('the third set waits while the four sessions before it were not good ones', () => {
+    // the fifteenth middle split day would bring it; one of the four before was too much
+    const bad = simulate({ count: 60, yes: never, sore: (i) => i === 25 })
+    const days = mine(bad.plans, 'B').map((p) => sets(p.plan, 'middle').length)
+    expect(days.slice(14, 18)).toEqual([2, 2, 2, 2])
+    expect(days.slice(18)).toEqual(days.slice(18).map(() => 3))
+    const eased = simulate({ count: 60, yes: never, eased: (i) => (i === 27 ? ['frog'] : []) })
+    expect(mine(eased.plans, 'B').map((p) => sets(p.plan, 'middle').length).slice(14, 19)).toEqual([2, 2, 2, 2, 3])
+  })
+  it('feet get one minute of each on every single day', () => {
+    for (const { plan: p } of [...beginner.plans, ...climber.plans]) for (const t of ['toes', 'instep']) expect(sets(p, t).length, `${t} ${ids(p)}`).toBe(1)
+    // the arms and the twist join in the third week, without a question
+    expect(ids(A[3])).toContain('toesit')
+    expect(ids(A[4])).toContain('toesitarms')
+    expect(ids(B[3])).toContain('toesit')
+    expect(ids(B[4])).toContain('toesittwist')
+  })
+  it('minutes a week: far above what the studies ask for in the splits, and enough for every other goal', () => {
+    // more than 10 minutes a week and side for the splits from the third week on, more than 4 for the other goals
+    const enough = (w: ReturnType<typeof weekly>, when: string) => {
+      for (const m of ['ham', 'add', 'hipflex'] as const) expect(w[m], `${m} ${when}`).toBeGreaterThanOrEqual(10)
+      for (const m of ['hip', 'shoulder', 'upback', 'instep', 'toes'] as const) expect(w[m], `${m} ${when}`).toBeGreaterThanOrEqual(m === 'hip' ? 4 : 5)
+    }
+    enough(weekly(beginner.plans.filter((p) => p.day >= 21 && p.day < 35).map((p) => p.plan), 2), 'weeks 4-5')
+    for (const from of [42, 84, 126, 182, 273, 364, 546, 728, 910]) {
+      const w = weekly(climber.plans.filter((p) => p.day >= from && p.day < from + 42).map((p) => p.plan), 6)
+      enough(w, `from day ${from}`)
+      expect(w.back, `back from day ${from}`).toBeGreaterThanOrEqual(3)
+      expect(w.round, `round from day ${from}`).toBeGreaterThanOrEqual(5)
+      if (from > 60) for (const m of ['neck', 'side', 'twist'] as const) expect(w[m], `${m} from day ${from}`).toBeGreaterThanOrEqual(1)
+    }
+  })
+  it('still works with five days a week', () => {
+    const { plans } = simulate({ count: 84, yes: never, days: (i) => i % 7 < 5 })
+    const w = weekly(plans.filter((p) => p.day >= 63).map((p) => p.plan), 3)
+    for (const m of ['ham', 'add', 'hipflex'] as const) expect(w[m], m).toBeGreaterThanOrEqual(9)
+  })
+})
+
+describe('the length', () => {
+  it('about a quarter of an hour in the first weeks, and never more than 26 minutes', () => {
+    for (const p of beginner.plans.slice(0, 14)) expect(p.plan.minutes, `day ${p.day}`).toBeLessThanOrEqual(16)
+    for (const p of beginner.plans.slice(14, 28)) expect(p.plan.minutes, `day ${p.day}`).toBeLessThanOrEqual(21)
+  })
+  it('whoever trains, however the questions are answered', () => {
+    const answers: ((q: Question, i: number) => boolean)[] = [(_, i) => i % 2 === 0, (_, i) => i % 5 === 0, (q) => !['front', 'middle'].includes(q.track), (q) => ['front', 'middle'].includes(q.track), (q) => q.kind !== 'choice']
+    const all = [beginner, climber, mixed, ...answers.map((yes) => simulate({ count: 700, yes }))]
+    for (const { plans } of all) {
+      expect(Math.max(...plans.map((p) => p.plan.minutes))).toBeLessThanOrEqual(26)
+      expect(Math.min(...plans.map((p) => p.plan.minutes))).toBeGreaterThanOrEqual(12)
+    }
+  })
+  it('the short version takes about 5 minutes on every step, needs nothing, and is never deeper than the floor', () => {
+    for (const { state, day: d } of climber.plans.filter((_, i) => i % 3 === 0)) {
+      const p = plan(state, at(day(d + 1)), true)
+      const s = p.items.reduce((t, i) => t + i.ready + i.seconds, 0)
+      expect(s, `${p.session.id} ${ids(p)}`).toBeLessThanOrEqual(6 * 60)
+      expect(s).toBeGreaterThanOrEqual(3.5 * 60)
+      expect(p.needs).toEqual([])
+      for (const i of p.items) {
+        expect(['lungereach', 'splitfloor', 'splitmid', 'splithalf', 'splitlow', 'split', 'frog', 'middlefloor', 'middlemid', 'middlehalf', 'middlelow', 'middle']).toContain(i.ex.id)
+        expect(presses(i)).toEqual([])
+        if (i.set === 0) expect(i.move).toBe(20)
       }
     }
   })
-  it('keeps the splits above 5 minutes with only 5 days a week', () => {
-    const { plans } = simulate({ count: 70, yes: stay, days: (i) => i % 7 < 5 })
-    const w = weekly(plans.filter((p) => p.day >= 28 && p.day < 49).map((p) => p.plan), 3)
-    for (const m of ['ham', 'add', 'hipflex'] as const) expect(w[m], m).toBeGreaterThanOrEqual(5)
+  it('the short version shows the step before the current one, for as long as the full session holds it', () => {
+    const s = setLevel(beginner.plans[40].state, 'front', 2)
+    const p = plan({ ...s, log: s.log.slice(0, -1) }, at(day(41)), true)
+    expect(p.session.id).toBe('A')
+    expect(ids(p)).toEqual(['lungereach', 'splitmid'])
+    expect(sets(p, 'front')).toEqual([90])
+    expect(sets(plan(beginner.plans[1].state, at(day(2)), true), 'front')).toEqual([60])
   })
 })
 
-describe('taking turns', () => {
-  it('goes A, B, A, B whatever days are missed', () => {
-    const { plans } = simulate({ count: 30, days: (i) => i % 3 !== 1 })
-    expect(plans.map((p) => p.plan.session.id).join('')).toMatch(/^(AB)+A?$/)
-  })
-  it('the short version counts as the session', () => {
-    const a = simulate({ count: 1, short: () => true })
-    expect(nextSession(a.state).id).toBe('B')
-    expect(a.state.log[0].short).toBe(true)
-    expect(a.state.tracks.front?.n ?? 0).toBe(0)
-  })
-  it('both sides always get the same time, and the first side changes', () => {
-    const { plans } = simulate({ count: 300 })
-    for (const { plan: p } of plans) {
-      const sum = { left: 0, right: 0 }
-      for (const i of p.items) if (i.side) sum[i.side] += i.seconds
-      expect(sum.left).toBe(sum.right)
+describe('inside a hold', () => {
+  it('no presses in the first two weeks of a session; then only from the second set on, and never on the first day of a new picture', () => {
+    for (const p of [...beginner.plans, ...climber.plans]) {
+      const early = p.plan.items.some((i) => presses(i).length) && mine(beginner.plans.includes(p) ? beginner.plans : climber.plans, p.plan.session.id).indexOf(p) < 14
+      expect(early, `day ${p.day}`).toBe(false)
+      for (const i of p.plan.items) if (presses(i).length) {
+        expect(i.set, i.ex.id).toBeGreaterThan(0)
+        // what stands in for a deep picture on the other day is an ordinary one, with the ordinary dose
+        if (i.standIn) expect(TRACKS[i.track].levels.some((l) => l.rest === i.ex.id), i.ex.id).toBe(true)
+      }
     }
-    // the first side gets the colder stretch: it changes every time an exercise comes back
-    const firsts: Record<string, string[]> = {}
-    for (const { plan: p } of plans) for (const t of new Set(p.items.filter((i) => i.side).map((i) => i.track))) {
-      const i = p.items.find((x) => x.track === t && x.side)!
-      ;(firsts[i.ex.id] ??= []).push(i.side!)
-    }
-    for (const [id, x] of Object.entries(firsts)) {
-      expect(Math.abs(x.filter((s) => s === 'left').length - x.length / 2), `${id} ${x.join(' ')}`).toBeLessThanOrEqual(1.5)
+    const s = setLevel(beginner.state, 'front', 1)
+    const first = plan({ ...s, log: s.log.filter((_, n) => n < s.log.length - (nextSession(s).id === 'A' ? 0 : 1)) }, at(day(121)))
+    expect(first.items.filter((i) => i.ex.id === 'splitmid').length).toBeGreaterThan(0)
+    expect(first.items.filter((i) => i.ex.id === 'splitmid').every((i) => !presses(i).length)).toBe(true)
+  })
+  it('never in feet, neck, spine, knees or a raised position', () => {
+    const no = new Set(['toes', 'instep', 'back', 'stand', 'lying', 'squat', 'side'])
+    for (const { plan: p } of [...climber.plans, ...mixed.plans]) for (const i of p.items) if (presses(i).length) {
+      expect(no.has(i.track), i.ex.id).toBe(false)
+      // reach back takes turns with the plain one, but there the thigh pushes and no joint is under more weight
+      if (i.ex.id !== 'reachback') expect(TRACKS[i.track].levels.find((l) => l.ex === i.ex.id)?.rest, i.ex.id).toBeUndefined()
+      expect(i.ex.care || i.ex.still || i.ex.tempo, i.ex.id).toBeFalsy()
     }
   })
-})
-
-describe('moving on', () => {
-  it('holds grow from 30 to 45 to 60 seconds, also where a ladder comes every day', () => {
-    const { plans } = simulate({ count: 30, yes: stay })
-    const times = plans.filter((p) => p.plan.session.id === 'A').map((p) => p.plan.items.find((i) => i.track === 'front')!.seconds)
-    expect(times.slice(0, 3)).toEqual([30, 30, 30])
-    expect(times.slice(3, 6)).toEqual([45, 45, 45])
-    expect(times.slice(6)).toEqual(times.slice(6).map(() => 60))
-    const feet = plans.map((p) => p.plan.items.find((i) => i.track === 'instep')!.seconds)
-    expect([feet[0], feet[5], feet[6], feet[11], feet[12]]).toEqual([30, 30, 45, 45, 60])
+  it('shin up the wall: the foot pushes into the wall, and not when the foot hurts', () => {
+    const met = climber.plans.filter(({ plan: p }) => p.items.some((i) => ['couch', 'reachback'].includes(i.ex.id) && presses(i).length))
+    expect(met.length).toBeGreaterThan(50)
+    for (const { plan: p } of met) for (const i of p.items) if (['couch', 'reachback'].includes(i.ex.id) && presses(i).length) expect(presses(i)[0].text).toBe('Push foot into the wall')
+    const { state } = climber.plans[met[0].day - 1], key = day(met[0].day)
+    const p = plan(hurts(state, 'foot', key), at(key))
+    expect(ids(p)).toContain('couch')
+    expect(p.items.filter((i) => i.ex.id === 'couch').every((i) => !presses(i).length)).toBe(true)
   })
-  it('asks one question at most, never in the first two weeks, and "not yet" keeps quiet for a while', () => {
-    const { plans } = simulate({ count: 60, yes: stay })
-    expect(plans.slice(0, 14).every((p) => !p.offered)).toBe(true)
-    expect(plans[14].offered).toBe('front')
-    expect(plans[15].offered).toBe('middle')
-    let s: State = plans.find((p) => p.offered)!.state
-    const id = plans.find((p) => p.offered)!.offered!
-    s = notYet(s, id)
-    const p = plan(s, evening('2027-03-10'))
-    expect(offer(s, p, new Set(p.items.map((i) => i.track)))).not.toBe(id)
-  })
-  it('a new picture starts with the middle hold, one that is past flat or loads the neck with the short one', () => {
-    let s = simulate({ count: 30, yes: stay }).state
-    s = setLevel(s, 'front', 1)
-    expect(s.tracks.front).toEqual({ lv: 1, n: 3, ask: 11 })
-    s = setLevel(s, 'front', 0)
-    // it was there before: the question comes back after 4 sessions, not 8
-    expect(s.tracks.front).toEqual({ lv: 0, n: 3, ask: 7, best: 1 })
-    expect(setLevel(s, 'front', -1)).toBe(s)
-    for (const [t, lv] of [['front', 3], ['middle', 3], ['fold', 3], ['hips', 6], ['stand', 1]] as const) expect(setLevel(s, t, lv).tracks[t].n, t).toBe(0)
-    expect(setLevel(s, 'instep', 1).tracks.instep).toEqual({ lv: 1, n: 6, ask: 22 })
-  })
-  it('in long holds: two presses of 10 seconds, or a little deeper every 30 seconds; the short version has no presses', () => {
-    const { plans, state } = simulate({ count: 30, yes: stay })
-    for (const { plan: p } of plans) for (const i of p.items) {
-      const at = (sound: string) => i.beats.filter((b) => b.sound === sound).map((b) => b.at)
-      if (at('press').length) {
-        expect(at('press')).toEqual([i.seconds - 40, i.seconds - 20])
-        expect(at('release')).toEqual([i.seconds - 30, i.seconds - 10])
-        expect(at('press')[0], i.ex.id).toBeGreaterThanOrEqual(i.move)
-      } else expect(i.beats.map((b) => b.at)).toEqual(i.seconds >= 45 && !i.ex.tempo && !i.ex.still ? [30] : [])
+  it('60 seconds: one press after 20. 90 seconds: two, and always half a minute to sink at the end', () => {
+    let met = 0
+    for (const { plan: p } of [...beginner.plans, ...climber.plans]) for (const i of p.items) if (presses(i).length) {
+      met++
+      const times = i.beats.map((b) => [b.sound, b.at])
+      expect(times).toEqual(i.seconds >= 90 ? [['press', 20], ['release', 30], ['press', 50], ['release', 60]] : [['press', 20], ['release', 30]])
+      expect(i.seconds - i.beats.at(-1)!.at).toBeGreaterThanOrEqual(30)
+      expect(i.beats[0].text).toBe(i.ex.press![0])
+      expect(i.beats[1].text).toBe(i.ex.press![1])
     }
-    const full = plans.at(-2)!.plan
-    for (const t of ['front', 'hipflex', 'shoulders']) for (const i of full.items.filter((x) => x.track === t)) expect(i.beats, `${t} ${i.set}`).toHaveLength(4)
-    expect(plan(state, evening('2027-02-04'), true).items.every((i) => i.beats.every((b) => b.sound !== 'press'))).toBe(true)
+    expect(met).toBeGreaterThan(300)
   })
-  it('the first hold of every new area starts with slow in-and-out, and leaves time to stay', () => {
-    const { plans } = simulate({ count: 200 })
-    for (const { plan: p } of plans) for (const i of p.items) {
-      if (i.ex.tempo) expect(i.move).toBe(i.seconds)
+  it('a plain hold goes a little deeper every half minute, but never where one has to be still', () => {
+    for (const { plan: p } of [...beginner.plans, ...climber.plans]) for (const i of p.items) if (!presses(i).length) {
+      // while the feet move nothing else does
+      const all = i.ex.still || i.ex.tempo ? [] : i.seconds >= 80 ? [30, 60] : i.seconds >= 50 ? [30] : []
+      expect(i.beats.map((b) => b.at), i.ex.id).toEqual(i.feet ? all.filter((t) => t > i.move) : all)
+      for (const b of i.beats) expect(b.text).toBe(i.ex.deeper ?? DEEPER)
+    }
+  })
+  it('the first hold of everything starts with slow in-and-out and leaves time to stay', () => {
+    for (const { plan: p } of climber.plans) for (const i of p.items) {
+      if (i.ex.tempo) { expect(i.move).toBe(i.seconds); expect(i.seconds % i.ex.tempo, i.ex.id).toBe(0) }
+      else if (i.feet) { expect(i.move % i.feet.tempo, i.ex.id).toBe(0); expect(i.seconds - i.move, i.ex.id).toBeGreaterThanOrEqual(28) }
       else if (i.set > 0 || i.ex.still) expect(i.move, i.ex.id).toBe(0)
       else { expect(i.move, i.ex.id).toBeGreaterThanOrEqual(10); expect(i.seconds - i.move, i.ex.id).toBeGreaterThanOrEqual(10) }
     }
   })
-  it('stuck on the main stretch: after three "not yet" it gets one more set, for about six weeks or until the user moves on', () => {
-    let s = simulate({ count: 14, yes: stay }).state
-    const count = (x: State) => { const p = plan(x, evening('2027-01-18')); return { p, n: p.items.filter((i) => i.track === p.session.hero && i.side !== 'right').length } }
-    const hero = count(s).p.session.hero
-    const before = count(s).n
-    for (const more of [0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1]) {
-      s = notYet(s, hero)
-      expect(count(s).n).toBe(before + more)
+  it('the first hold of a wide sit begins with point and flex: slow with a stop for two months, then quick, and no second longer', () => {
+    const wide = (p: Plan) => p.items.filter((i) => i.ex.feet)
+    const pace = new Set<string>()
+    for (const p of [...beginner.plans, ...climber.plans]) for (const i of wide(p.plan)) {
+      expect(!!i.feet, `${i.ex.id} set ${i.set}`).toBe(i.set === 0)
+      if (!i.feet) continue
+      expect(i.feet).toEqual(p.day < 60 ? { tempo: 8, stay: 3 } : { tempo: 4, stay: 0 })
+      expect(i.move).toBe(32)
+      expect(i.seconds).toBe(60)
+      pace.add(`${p.day < 60}`)
     }
-    expect(count(s).p.minutes).toBeLessThanOrEqual(20)
-    expect(count(setLevel(s, hero, 1)).n).toBe(before)
+    expect(pace.size).toBe(2)
+    // at home on blocks or in the machine, and in the evening in bed
+    const base = beginner.plans[40].state, kit: Kit[] = ['blocks', 'machine']
+    const on = (s: State) => wide(plan(s, at(day(41))))
+    expect(on({ ...base, kit, place: 'home' })).toMatchObject([{ ex: { id: 'machine' }, seconds: 120, move: 32, feet: { tempo: 8 } }])
+    expect(on({ ...base, kit: ['blocks'], place: 'home' })).toMatchObject([{ ex: { id: 'straddleblocks' }, move: 32, feet: { tempo: 8 } }, { ex: { id: 'straddleblocks' }, move: 0 }])
+    expect(on({ ...base, bed: day(41) })).toMatchObject([{ ex: { id: 'straddle' }, move: 32, feet: { tempo: 8 } }])
   })
-  it('skipped exercises do not move up', () => {
-    let s = fresh()
-    const p = plan(s, evening('2027-01-04'))
-    s = finish(s, p, new Set(['front']), evening('2027-01-04'))
+  it('not when a foot hurts: then it starts like everything else', () => {
+    const s = hurts(beginner.plans[40].state, 'foot', day(40))
+    const wide = plan(s, at(day(41))).items.filter((i) => i.ex.id === 'straddle')
+    expect(wide).toMatchObject([{ move: 15 }, { move: 0 }])
+    expect(wide.every((i) => !i.feet)).toBe(true)
+    expect(plan({ ...s, kit: ['machine'], place: 'home' }, at(day(41))).items.filter((i) => i.ex.id === 'machine')).toMatchObject([{ move: 0, seconds: 120 }])
+  })
+  it('made easier in the middle: softer keeps the feet, another picture has none', () => {
+    const s = beginner.plans[1].state, now = at(day(3))
+    const b = { ...s, log: s.log.slice(0, -1) }, p = plan(b, now), n = p.items.findIndex((i) => i.ex.id === 'straddle')
+    expect(easier(b, p, n, now)[n]).toMatchObject({ soft: true, move: 32, feet: { tempo: 8, stay: 3 } })
+    const flat = setLevel(b, 'straddle', 1), q = plan(flat, now), k = q.items.findIndex((i) => i.ex.id === 'pancake')
+    const eased = easier(flat, q, k, now)[k]
+    expect(eased.ex.id).toBe('straddle')
+    expect(eased.feet).toBeUndefined()
+  })
+  it('time to get ready: long for something new, short for the next set', () => {
+    const met = new Set<string>()
+    for (const { plan: p } of climber.plans) p.items.forEach((i, n) => {
+      const before = p.items[n - 1]
+      // five seconds more after a position one has to get out of
+      const out = before && before.ex.id !== i.ex.id && before.ex.out && i.ex.from !== before.ex.id ? 5 : 0
+      if (!met.has(i.ex.id)) { expect(i.fresh, i.ex.id).toBe(true); expect(i.ready).toBe(30 + out) }
+      else if (before?.ex.id === i.ex.id) expect(i.ready).toBeLessThanOrEqual(15)
+      else expect(i.ready).toBeGreaterThanOrEqual(12 + out)
+      met.add(i.ex.id)
+    })
+  })
+  it('the clock waits for a tap before everything risky, and the first time something has to be fetched', () => {
+    let met = 0
+    for (const { plan: p } of climber.plans) p.items.forEach((i, n) => {
+      const first = p.items[n - 1]?.ex.id !== i.ex.id
+      expect(!!i.wait, `${i.ex.id} ${n}`).toBe(first && (!!i.ex.care || (!!i.fresh && !!i.ex.need && i.ex.need !== 'wall')))
+      if (i.wait) met++
+    })
+    expect(met).toBeGreaterThan(100)
+  })
+  it('both sides get the same time, the same one first', () => {
+    for (const { plan: p } of climber.plans) p.items.forEach((i, n) => {
+      if (i.side === 0) expect(p.items[n + 1], i.ex.id).toMatchObject({ ex: { id: i.ex.id }, side: 1, seconds: i.seconds, set: i.set })
+      if (i.side === 1) expect(p.items[n - 1].side).toBe(0)
+      expect(i.side === undefined, i.ex.id).toBe(!i.ex.sides)
+    })
+  })
+})
+
+describe('taking turns', () => {
+  it('A, B, A, B, whatever days are missed', () => {
+    const { plans } = simulate({ count: 30, days: (i) => i % 3 !== 1 })
+    expect(plans.map((p) => p.plan.session.id).join('')).toMatch(/^(AB)+A?$/)
+  })
+  it('the short version is the session of that day, but no step on a ladder', () => {
+    const { state } = simulate({ count: 1, short: () => true })
+    expect(nextSession(state).id).toBe('B')
+    expect(state.log[0]).toMatchObject({ s: 'A', short: true })
+    expect(Object.values(state.tracks).every((t) => t.n === 0)).toBe(true)
+  })
+  it('a session that was left before the split was done comes again', () => {
+    const p = plan(fresh(), at(START))
+    const s = finish(fresh(), p, new Set(['fold']), at(START), { part: true })
+    expect(s.log).toHaveLength(1)
+    expect(nextSession(s).id).toBe('A')
+    expect(nextSession(finish(s, plan(s, at(day(1))), new Set(['front']), at(day(1)))).id).toBe('B')
+  })
+  it('what was skipped does not move', () => {
+    const p = plan(fresh(), at(START))
+    const s = finish(fresh(), p, new Set(['front']), at(START))
     expect(s.tracks.front.n).toBe(1)
     expect(s.tracks.hipflex).toBeUndefined()
   })
-  it('a chest stand never comes by itself: it takes a yes, and the chest on the floor', () => {
-    const { plans } = simulate({ count: 500, yes: (t) => t !== 'stand' })
-    const met = new Set(plans.flatMap((p) => p.plan.items.map((i) => i.ex.id)))
-    expect(met).toContain('forearmstand')
-    expect(met).not.toContain('cheststandwall')
-    const picture = (t: string, id: string) => TRACKS[t].levels.findIndex((l) => l.ex === id)
-    expect(TRACKS.stand.levels[picture('stand', 'cheststandwall')].needs).toEqual([['shoulders', picture('shoulders', 'puppychin')]])
-    expect(TRACKS.stand.levels[0].needs).toEqual([['back', picture('back', 'bridgelong')]])
+})
+
+describe('the question', () => {
+  it('one at most, right after an exercise of that day, never on a quiet day', () => {
+    for (const { plan: p } of [...climber.plans, ...mixed.plans]) if (p.ask) {
+      expect(p.items.some((i) => i.track === p.ask!.track && !i.standIn && !i.prep), p.ask.track).toBe(true)
+      expect(p.ask.ready).toMatch(/\.$/)
+      expect(p.short || p.light || p.sore || p.hurt || p.place === 'bed').toBeFalsy()
+    }
+    const s = climber.plans[40].state, d = day(41)
+    for (const x of [plan(s, at(d), true), plan({ ...s, bed: d }, at(d)), plan({ ...s, sore: d }, at(d)), plan(hurts(s, 'wrist', d), at(d)), plan(s, at(day(49)))]) expect(x.ask).toBeUndefined()
   })
-  it('a ladder joins when it can, or when the user picks it', () => {
-    const s = simulate({ count: 10, yes: stay }).state
-    for (const t of ['stand', 'twist', 'side']) expect(trains(s, t), t).toBe(false)
-    for (const t of GOALS) expect(trains(s, t), t).toBe(true)
+  it('the split is asked about after its third session and then every second one; two yes in a row move it on', () => {
+    const asked = mine(beginner.plans, 'A').map((p, n) => (p.asked?.track === 'front' ? n + 1 : 0)).filter(Boolean)
+    expect(asked.slice(0, 5)).toEqual([3, 5, 7, 9, 11])
+    let s = beginner.plans[3].state
+    const p = plan(s, at(day(4)))
+    expect(p.ask).toMatchObject({ kind: 'next', track: 'front', now: 'splitfloor', next: 'splitmid' })
+    s = finish(s, p, new Set(['front']), at(day(4)), { answers: [{ q: p.ask!, yes: true }] })
+    expect(s.tracks.front).toMatchObject({ lv: 0, n: 3, yes: 1, ask: 4 })
+    s = finish(s, plan(s, at(day(5))), new Set(['middle']), at(day(5)))
+    const again = plan(s, at(day(6)))
+    expect(again.ask?.track).toBe('front')
+    const up = finish(s, again, new Set(['front']), at(day(6)), { answers: [{ q: again.ask!, yes: true }] })
+    expect(up.tracks.front).toMatchObject({ lv: 1, n: 0, since: day(6) })
+    // a "not yet" in between starts over
+    const no = finish(s, again, new Set(['front']), at(day(6)), { answers: [{ q: again.ask!, yes: false }] })
+    expect(no.tracks.front).toMatchObject({ lv: 0, yes: 0, no: 1, ask: 6 })
+  })
+  it('the other ladders are asked about from the fourth time on, the one that has waited longest first, and one yes is enough', () => {
+    const s = beginner.plans[13].state
+    const q: Question = { kind: 'next', track: 'hipflex', now: 'lungereach', next: 'couch', ready: '' }
+    expect(reply(s, q, true, day(14)).tracks.hipflex.lv).toBe(1)
+    const first = (t: string) => beginner.plans.find((p) => p.asked?.track === t)
+    for (const t of ['fold', 'hipflex', 'shoulders', 'straddle', 'hips']) expect(first(t)!.state.tracks[t].n, t).toBeGreaterThanOrEqual(4)
+    expect(first('back')!.state.tracks.back.n).toBeGreaterThanOrEqual(4)
+    expect(first('instep')!.state.tracks.instep.n).toBeGreaterThanOrEqual(12)
+  })
+  it('"not yet" on some ladders does not keep the others waiting', () => {
+    const stuck = ['front', 'hipflex', 'shoulders', 'middle', 'instep', 'straddle']
+    const { state, plans } = simulate({ count: 365, yes: (q) => !stuck.includes(q.track) })
+    const asked = new Set(plans.map((p) => p.asked?.track))
+    for (const t of stuck) { expect(asked, t).toContain(t); expect(state.tracks[t].lv, t).toBe(0) }
+    expect(Object.values(TRACKS).filter((t) => t.levels.length > 1 && !stuck.includes(t.id) && joins(state, t.id) && open(state, t.id, 1) && levelOf(state, t.id) === 0).map((t) => t.id)).toEqual([])
+  })
+  it('someone who always says yes gets to the end of every ladder', () => {
+    for (const t of Object.values(TRACKS)) expect(levelOf(climber.state, t.id), t.id).toBe(t.levels.length - 1)
+  })
+  it('drop-backs come only for somebody who says yes to them; the way to the head stays open', () => {
+    const { plans, state } = simulate({ count: 500, yes: (q) => q.kind !== 'choice' })
+    const met = new Set(plans.flatMap((p) => ids(p.plan)))
+    expect(met.has('dropback') || met.has('standup')).toBe(false)
+    expect(met).toContain('scorpion')
+    expect(state.told).toContain('no:back')
+    // asked once, not every week
+    expect(plans.filter((p) => p.asked?.kind === 'choice')).toHaveLength(1)
+    expect(EX[TRACKS.back.levels[nextRung(setLevel(state, 'back', picture('back', 'wallwalk')), 'back')!].ex].id).toBe('standscorpion')
+  })
+  it('feet to head, a stretch, comes right after the closed bridge and before everything that stands', () => {
+    const order = TRACKS.back.levels.map((l) => l.ex)
+    expect(order.slice(order.indexOf('bridgeclose'))).toEqual(['bridgeclose', 'scorpion', 'wallwalk', 'dropback', 'standup', 'standscorpion', 'needle'])
+    for (const id of order.slice(order.indexOf('wallwalk'))) expect(TRACKS.back.levels.find((l) => l.ex === id)!.rest, id).toBe('scorpion')
+  })
+  it('the squat leaves when it is done: twice yes to one free minute', () => {
+    const last = climber.plans.findLastIndex((p) => of(p.plan, 'squat').length)
+    expect(last).toBeGreaterThan(10)
+    expect(last).toBeLessThan(120)
+    expect(climber.state.tracks.squat.over).toBe(true)
+    expect(trains(climber.state, 'squat')).toBe(false)
+    expect(question(climber.state, 'squat')).toBeUndefined()
+    expect(climber.plans.filter((p) => p.asked?.kind === 'enough').length).toBeGreaterThanOrEqual(2)
+  })
+  it('three times made easier: stay with the picture before?', () => {
+    const base = setLevel(beginner.plans[27].state, 'hipflex', 1)
+    const { plans } = simulate({ count: 6, start: { ...base, log: base.log.map((e, n) => ({ ...e, d: addDays(START, n - base.log.length) })) }, eased: () => ['hipflex'], yes: () => true })
+    const asked = plans.filter((p) => p.asked?.kind === 'back')
+    expect(asked).toHaveLength(0)
+    const now = plans.at(-1)!.state
+    const p = plan(now, at(day(6)))
+    const x = p.session.id === 'A' ? p : plan(finish(now, p, new Set(['middle']), at(day(6))), at(day(7)))
+    expect(x.ask).toMatchObject({ kind: 'back', track: 'hipflex', now: 'couch', next: 'lungereach' })
+    expect(reply(now, x.ask!, true, day(7)).tracks.hipflex.lv).toBe(0)
+    // who stays is left alone until it was made easier three times more
+    const stay = reply(now, x.ask!, false, day(7))
+    expect(stay.tracks.hipflex).toMatchObject({ lv: 1, kept: day(7) })
+    expect(plan(stay, at(day(8))).ask?.kind).not.toBe('back')
+  })
+})
+
+describe('ladders', () => {
+  it('a new picture starts from zero; one that was there before is asked about sooner', () => {
+    const s = setLevel(beginner.state, 'front', 1, day(200))
+    expect(s.tracks.front).toEqual({ lv: 1, n: 0, since: day(200) })
+    expect(setLevel(s, 'front', 0, day(201)).tracks.front).toEqual({ lv: 0, n: 0, ask: 2, best: 1, since: day(201) })
+    expect(setLevel(s, 'front', 1)).toBe(s)
+    expect(levelOf(setLevel(s, 'front', -5), 'front')).toBe(0)
+  })
+  it('one joins when it can, or when it is chosen by hand, and can be taken out again', () => {
+    const s = beginner.plans[9].state
+    for (const t of ['stand', 'side', 'lying']) expect(trains(s, t), t).toBe(false)
+    for (const g of GOALS) expect(g.way.some((t) => trains(s, t)), g.id).toBe(true)
     const picked = setLevel(s, 'side', 0)
     expect(trains(picked, 'side')).toBe(true)
-    expect(plan(finish(picked, plan(picked, evening('2027-01-14')), new Set(['front']), evening('2027-01-14')), evening('2027-01-15')).items.some((i) => i.track === 'side')).toBe(true)
-    // by itself: the chest stand once the long bridge is there, twists and side bends after about four months
-    const { plans } = simulate({ count: 200 })
-    const first = (t: string) => plans.findIndex((p) => p.plan.items.some((i) => i.track === t))
-    expect(first('stand')).toBeGreaterThan(60)
-    expect(first('twist')).toBeGreaterThan(100)
-    expect(first('twist')).toBeLessThan(130)
+    expect(trains(takeOut(picked, 'side'), 'side')).toBe(false)
+    // one that is in by itself stays in
+    expect(takeOut(s, 'front')).toBe(s)
+    const first = (t: string) => climber.plans.findIndex((p) => of(p.plan, t).length)
+    // the chest stand comes after a bridge on straight arms, the side bend with the elbows on the floor
+    expect(first('stand')).toBeGreaterThan(40)
+    expect(first('side')).toBeGreaterThan(10)
+    expect(first('lying')).toBeGreaterThan(5)
+  })
+  it('the chest stand never comes by itself: it takes a yes, and the chest on the floor', () => {
+    const { plans } = simulate({ count: 400, yes: (q) => q.track !== 'stand' })
+    const met = new Set(plans.flatMap((p) => ids(p.plan)))
+    expect(met).toContain('forearmstand')
+    expect(met).not.toContain('cheststandwall')
+    expect(TRACKS.stand.levels[1].needs).toEqual([['shoulders', picture('shoulders', 'puppychin')]])
+    expect(TRACKS.stand.levels[0].needs).toEqual([['back', picture('back', 'bridgelong')]])
+  })
+  it('how far a goal is: pictures reached of all pictures', () => {
+    expect(wayOf(fresh(), 'front')).toEqual([0, TRACKS.front.levels.length])
+    expect(wayOf(beginner.plans[0].state, 'front')).toEqual([1, TRACKS.front.levels.length])
+    expect(wayOf(climber.state, 'middle')).toEqual([TRACKS.middle.levels.length, TRACKS.middle.levels.length])
+    for (const g of GOALS) { const [a, b] = wayOf(climber.state, g.id); expect(a, g.id).toBe(b) }
   })
 })
 
 describe('the deep end', () => {
-  const all = simulate({ count: 1100 }).plans
-  const has = (p: (typeof all)[number], ids: string[]) => p.plan.items.some((i) => ids.includes(i.ex.id))
+  const has = (p: Did, list: string[]) => p.plan.items.some((i) => list.includes(i.ex.id))
+  const all = climber.plans
   it('a leg behind the head and the plough never meet in one session', () => {
-    const legs = ['lbhlying', 'lbh', 'lbh2'], folds = ['ploughbed', 'plough', 'kneesears', 'frontbend']
+    const legs = ['lbhlying', 'lbh', 'lbh2', 'lbback'], folds = ['ploughbed', 'plough', 'kneesears', 'frontbend']
     expect(all.filter((p) => has(p, legs)).length).toBeGreaterThan(50)
     expect(all.filter((p) => has(p, folds)).length).toBeGreaterThan(50)
-    expect(all.filter((p) => has(p, legs) && has(p, folds))).toEqual([])
+    for (const x of [climber, mixed]) expect(x.plans.filter((p) => has(p, legs) && has(p, folds))).toEqual([])
   })
-  it('oversplits come every second time, with short holds', () => {
-    for (const [id, ids, normal] of [['A', ['oversplitback', 'oversplit', 'oversplitboth'], 'split'], ['B', ['middleover1', 'middleover'], 'middle']] as const) {
-      const mine = all.filter((p) => p.plan.session.id === id)
-      const from = mine.findIndex((p) => has(p, [...ids]))
+  it('foot to head and a raised split never meet either', () => {
+    const raised = ['oversplitback', 'oversplit', 'oversplitboth'], heads = ['reachback', 'lungehead']
+    expect(all.filter((p) => has(p, heads)).length).toBeGreaterThan(50)
+    for (const x of [climber, mixed]) expect(x.plans.filter((p) => has(p, raised) && has(p, heads))).toEqual([])
+  })
+  it('raised splits come every second time at most, in short holds; the other day the flat one gets the whole dose', () => {
+    for (const [id, list, normal] of [['A', ['oversplitback', 'oversplit', 'oversplitboth'], 'split'], ['B', ['middleoverhalf', 'middleover1', 'middleover'], 'middle']] as const) {
+      const m = mine(all, id), from = m.findIndex((p) => has(p, [...list]))
       expect(from).toBeGreaterThan(0)
-      const late = mine.slice(from)
-      late.forEach((p, i) => { if (i && has(p, [...ids])) {
-        expect(has(late[i - 1], [...ids]), `${id} ${p.day}`).toBe(false)
-        expect(has(late[i - 1], [normal]), `${id} ${p.day}`).toBe(true)
-      } })
-      for (const p of late) for (const i of p.plan.items) if ((ids as readonly string[]).includes(i.ex.id)) expect(i.seconds).toBeLessThanOrEqual(30)
+      m.slice(from).forEach((p, i, x) => {
+        if (!has(p, [...list])) { if (p.plan.items.some((k) => k.ex.id === normal)) expect(sets(p.plan, p.plan.session.hero).every((s) => s === 90)).toBe(true); return }
+        if (i) expect(has(x[i - 1], [...list]), `${id} ${p.day}`).toBe(false)
+        for (const k of p.plan.items) if ((list as readonly string[]).includes(k.ex.id)) expect(k.seconds).toBeLessThanOrEqual(30)
+      })
     }
   })
-  it('past the last picture both oversplits go on one blanket at a time', () => {
+  it('a bridge stays in the program to the end', () => {
+    const late = mine(all, 'A').filter((p) => p.day > 250)
+    for (const p of late) expect(ids(p.plan).some((x) => ['bridgelong', 'bridgeclose', 'bridge', 'elbowbridge', 'wallwalk'].includes(x)), `day ${p.day}`).toBe(true)
+  })
+  it('past the last picture both raised splits go on, one layer at a time', () => {
     for (const id of ['front', 'middle'] as const) {
       const end = TRACKS[id].levels.length - 1
-      let s = setLevel(simulate({ count: 34, yes: stay }).state, id, end)
-      expect(TRACKS[id].levels[end].ready).toBeTruthy()
-      expect(question(s, id).name).toBe('One more blanket')
+      let s = setLevel(beginner.state, id, end)
+      expect(question(s, id)).toMatchObject({ kind: 'higher', track: id })
       for (let k = 1; k <= 5; k++) {
-        s = reply(s, id, true)
+        s = reply(s, question(s, id)!, true, day(130))
         expect([levelOf(s, id), rungOf(s, id)]).toEqual([end, end + k])
-        expect(exerciseOf(s, id).cue).toBe(`${k + 1} blankets under each leg, hands take weight`)
-        expect(exerciseOf(s, id).cue.split(' ').length).toBeLessThanOrEqual(8)
-        // short holds again, and about a month until the next question
-        expect(s.tracks[id].n).toBe(0)
-        expect(s.tracks[id].ask).toBe(12)
+        expect(exerciseOf(s, id).how).toBe(`${k + 1} layers under each leg, sink slowly`)
+        // short holds again, and a while until the next question
+        expect(s.tracks[id]).toMatchObject({ n: 0 })
       }
-      // not without end, and a picture chosen by hand is the plain one again
-      expect(rungOf(reply(s, id, true), id)).toBe(end + 5)
-      expect(offer({ ...s, tracks: { ...s.tracks, [id]: { ...s.tracks[id], n: 99 } } }, plan(s, evening('2027-03-01')), new Set([id]))).toBeUndefined()
       expect(exerciseOf(setLevel(s, id, end), id)).toBe(EX[TRACKS[id].levels[end].ex])
-      // two weeks away: one blanket less
+      // two weeks away: one layer less
       expect(rungOf(settle(s, addDays(s.log.at(-1)!.d, 20)), id)).toBe(end + 4)
-      // "Easier" in the middle of a session: one blanket less, not another picture
-      let today = addDays(s.log.at(-1)!.d, 1)
-      let p = plan(s, evening(today))
-      const deep = () => p.items.findIndex((i) => i.ex.id === TRACKS[id].levels[end].ex)
-      for (let k = 0; deep() < 0 && k < 8; k++) {
-        s = finish(s, p, new Set(p.items.map((i) => i.track)), evening(today))
-        today = addDays(today, 1)
-        p = plan(s, evening(today))
-      }
-      const at = deep()
-      expect(p.items[at].ex.cue).toBe('6 blankets under each leg, hands take weight')
-      const less = easier(s, p, at, evening(today))!
-      expect(rungOf(less.state, id)).toBe(end + 4)
-      expect(less.items.slice(at).some((i) => i.ex.cue === '5 blankets under each leg, hands take weight')).toBe(true)
-    }
-  })
-  it('the 5-minute version is cold: no plough, no oversplit, no stand, no leg behind the head, and never much longer holds than usual', () => {
-    const deep = ['ploughbed', 'plough', 'kneesears', 'frontbend', 'split', 'oversplitback', 'oversplit', 'oversplitboth', 'middle', 'middleover1', 'middleover', 'foottoface', 'legtoshoulder', 'tortoise', 'lbhlying', 'lbh', 'lbh2', 'reachback', 'lungehead', 'cheststand', 'cheststandwall', 'bridge']
-    for (const { state, day } of all.filter((_, i) => i % 3 === 0)) {
-      for (const i of plan(state, evening(addDays('2027-01-04', day + 1)), true).items) expect(deep).not.toContain(i.ex.id)
-    }
-    const p = plan(simulate({ count: 1 }).state, evening('2027-01-05'), true)
-    expect(p.items.find((i) => i.ex.id === 'middlehands')!.seconds).toBe(45)
-  })
-  it('the first meeting with every exercise leaves time to read, and says what can go wrong', () => {
-    const met = new Set<string>()
-    for (const { plan: p } of all) for (const i of p.items) {
-      if (!met.has(i.ex.id)) { expect(i.fresh, i.ex.id).toBe(true); expect(i.ready).toBeGreaterThanOrEqual(30) }
-      met.add(i.ex.id)
+      // and the session says how many
+      const said = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => { const x = { ...s, log: [...s.log, ...Array.from({ length: n }, (_, k) => ({ d: day(120 + k), s: k % 2 ? 'B' : 'A', m: 15 }))] }; return plan(x, at(day(121 + n))) })
+        .flatMap((p) => p.items).find((i) => i.ex.id === TRACKS[id].levels[end].ex)
+      expect(said?.ex.how).toBe('6 layers under each leg, sink slowly')
     }
   })
 })
 
-describe('easier times', () => {
-  it('the first session after a week away is easy: one set, no presses, no question', () => {
-    const { state, plans } = simulate({ count: 42, yes: stay })
-    const back = evening(addDays(state.log.at(-1)!.d, 9))
-    const p = plan(state, back)
-    expect(p.easy).toBe(true)
-    expect(p.minutes).toBeLessThan(plans[40].plan.minutes)
-    expect(p.items.every((i) => i.set === 0 && i.beats.every((b) => b.sound !== 'press'))).toBe(true)
-    expect(offer(state, p, new Set(p.items.map((i) => i.track)))).toBeUndefined()
-    expect(plans.some((x) => x.plan.easy)).toBe(false)
-    // nothing past flat, no weight on the neck and no leg behind the head on that day
-    for (const x of simulate({ count: 1100 }).plans.filter((_, i) => i % 7 === 0)) for (const off of [8, 9]) {
-      for (const i of plan(x.state, evening(addDays(x.state.log.at(-1)!.d, off))).items) expect(isDeep(i.track, i.ex.id), i.ex.id).toBe(false)
-    }
-  })
-  it('after a break it starts lower, and says so', () => {
-    const base = setLevel(simulate({ count: 34, yes: stay }).state, 'front', 3)
-    const s = { ...base, tracks: { ...base.tracks, front: { lv: 3, n: 7 } } }
-    const last = s.log.at(-1)!.d
-    expect(settle(s, addDays(last, 7))).toBe(s)
-    // up to two weeks: a light first day, and nothing else changes
+describe('after a break', () => {
+  const s = setLevel(setLevel(beginner.plans[40].state, 'front', 3, day(40)), 'back', 1, day(40))
+  const last = s.log.at(-1)!.d
+  it('a week or more: one light day, one set of everything, no question, nothing lost', () => {
+    const p = plan(s, at(addDays(last, 8)))
+    expect(p.light).toBe(true)
+    expect(p.items.every((i) => i.set === 0 && !presses(i).length)).toBe(true)
+    expect(plan(s, at(addDays(last, 7))).light).toBeUndefined()
     expect(settle(s, addDays(last, 14))).toBe(s)
-    expect(plan(s, evening(addDays(last, 9))).easy).toBe(true)
-    expect(settle(s, addDays(last, 15)).tracks.front).toEqual({ lv: 2, n: 3, ask: 7, best: 3 })
-    expect(settle(s, addDays(last, 28)).tracks.front).toEqual({ lv: 2, n: 3, ask: 7, best: 3 })
-    expect(settle(s, addDays(last, 29)).tracks.front).toEqual({ lv: 1, n: 0, ask: 4, best: 3 })
-    expect(settle(s, addDays(last, 60)).tracks.front).toEqual({ lv: 1, n: 0, ask: 4, best: 3 })
-    // on the first picture the holds start again in the middle, or short after a month
-    const first = { ...base, tracks: { ...base.tracks, front: { lv: 0, n: 7 } } }
-    expect(settle(first, addDays(last, 20)).tracks.front).toEqual({ lv: 0, n: 3 })
-    expect(settle(first, addDays(last, 40)).tracks.front).toEqual({ lv: 0, n: 0 })
-    // lowered once only, also when the session is started, left and finished later
+    const back = finish(s, p, new Set(p.items.map((i) => i.track)), at(addDays(last, 8)))
+    expect(back.tracks.front.n).toBe(s.tracks.front.n)
+    expect(plan(back, at(addDays(last, 9))).light).toBeUndefined()
+  })
+  it('two weeks: one picture easier. Four weeks: two. And the way back is short', () => {
+    expect(settle(s, addDays(last, 15)).tracks.front).toEqual({ lv: 2, n: 0, ask: 2, best: 3, since: addDays(last, 15) })
+    expect(settle(s, addDays(last, 29)).tracks.front).toEqual({ lv: 1, n: 0, ask: 2, best: 3, since: addDays(last, 29) })
+    expect(settle(s, addDays(last, 90)).tracks.front.lv).toBe(1)
+    // lowered once, also when that day is opened again and again
     const once = settle(s, addDays(last, 15))
     expect(settle(once, addDays(last, 15))).toBe(once)
     expect(settle(once, addDays(last, 17))).toBe(once)
-    expect(plan(s, evening(addDays(last, 1))).easy).toBe(false)
+    expect(once.tracks.shoulders.lv).toBe(0)
   })
-  it('what was there before a break comes back in half the time', () => {
-    const base = setLevel(simulate({ count: 34, yes: stay }).state, 'middle', 2)
-    const last = base.log.at(-1)!.d
-    const back = (gap: number) => {
-      const { plans } = simulate({ count: 90, start: { ...base, log: [...base.log.slice(0, -1), { ...base.log.at(-1)!, d: addDays('2027-01-04', -gap) }] } })
-      return plans.filter((p) => p.plan.session.id === 'B').findIndex((p) => (p.state.tracks.middle?.lv ?? 0) >= 2) + 1
-    }
-    expect(last).toBeTruthy()
-    // the light first day does not count, then 4 sessions for one picture, 8 for two
-    expect(back(20)).toBeLessThanOrEqual(6)
-    expect(back(40)).toBeLessThanOrEqual(10)
+  it('four weeks: the dose climbs again as well, from its second stage, and the splits are back at three sets after three weeks', () => {
+    const from = 121, away = 30, days = 60
+    const { plans } = simulate({ count: from + away + days, yes: never, days: (i) => i < from || i >= from + away })
+    const after = plans.filter((p) => p.day >= from + away)
+    expect(after[0].plan.light).toBe(true)
+    const A = mine(after, 'A').map((p) => sets(p.plan, 'front')), B = mine(after, 'B').map((p) => sets(p.plan, 'middle'))
+    expect(plans.filter((p) => p.day < from).slice(-2).map((p) => sets(p.plan, p.plan.session.hero).length)).toEqual([3, 3])
+    expect(A.slice(0, 14)).toEqual(A.slice(0, 14).map(() => [90, 90]))
+    expect(A.slice(14)).toEqual(A.slice(14).map(() => [90, 90, 90]))
+    // the light day, one set, counts too
+    expect(B[0]).toEqual([90])
+    expect(B.slice(1, 7)).toEqual(B.slice(1, 7).map(() => [90, 90]))
+    expect(B.slice(7)).toEqual(B.slice(7).map(() => [90, 90, 90]))
+    // and no presses in the first week of each
+    for (const p of mine(after, 'A').slice(0, 7)) expect(p.plan.items.some((i) => presses(i).length), `day ${p.day}`).toBe(false)
+    expect(mine(after, 'A')[7].plan.items.some((i) => presses(i).length)).toBe(true)
+    // the pull starts at medium again, too: "strong" comes back after fourteen sessions
+    const s = plans.filter((p) => p.day < from).at(-1)!.state
+    expect(practice(s, day(from))).toBe(from)
+    expect(practice(s, day(from + away))).toBe(14)
+    expect([0, 5, 12, 13].map((k) => practice(after[k].state, day(from + away + k + 1)))).toEqual([15, 20, 27, from + 14])
+    // three weeks away change nothing here
+    const less = simulate({ count: from + 21 + 4, yes: never, days: (i) => i < from || i >= from + 21 }).plans.filter((p) => p.day > from + 21)
+    for (const p of less) expect(sets(p.plan, p.plan.session.hero)).toEqual([90, 90, 90])
   })
-  it('asks "floor or bed?" only when it changes something', () => {
-    // both splits need a floor, from the first day on
-    expect(placesDiffer(fresh(), evening('2027-01-04'))).toBe(true)
-    expect(placesDiffer(simulate({ count: 1 }).state, evening('2027-01-05'))).toBe(true)
-  })
-  it('in bed there is no split, bridge or neck-loaded exercise; in the morning no deep rounding', () => {
-    const floorOnly = ALL.filter((e) => e.bed).map((e) => e.id)
-    for (const id of ['split', 'bridge', 'plough', 'lbh', 'cheststand', 'forearmstand']) expect(floorOnly).toContain(id)
-    const rounding = ALL.filter((e) => e.am).map((e) => e.id)
-    const { plans } = simulate({ count: 400 })
-    for (const { state, day } of plans) for (const add of [1, 2]) {
-      const key = addDays('2027-01-04', day + add)
-      for (const short of [false, true]) {
-        const bed = plan({ ...state, bed: key }, evening(key), short)
-        for (const i of bed.items) expect(floorOnly).not.toContain(i.ex.id)
-        // no holes in the bar at the top when something is left out
-        expect([...new Set(bed.items.map((i) => i.group))]).toEqual(Array.from({ length: bed.items.at(-1)!.group + 1 }, (_, g) => g))
-        for (const i of plan(state, evening(key, 7), short).items) expect(rounding).not.toContain(i.ex.id)
-        for (const i of plan({ ...state, bed: key }, evening(key, 7), short).items) expect([...floorOnly, ...rounding]).not.toContain(i.ex.id)
-      }
+  it('no ladder then stands higher than what it needs from the others', () => {
+    for (const count of [100, 200, 300, 420, 540, 780, 1100]) for (const gap of [15, 22, 30, 90]) {
+      const { state } = climber.plans[count - 1]
+      const x = settle(state, addDays(state.log.at(-1)!.d, gap))
+      for (const id of Object.keys(x.tracks)) expect(open(x, id, levelOf(x, id)), `${id} after ${count} days and ${gap} away`).toBe(true)
     }
   })
-  it('"in bed" is only for the day it was chosen', () => {
-    const s = { ...setLevel(simulate({ count: 30, yes: stay }).state, 'middle', 4), bed: '2027-02-04' }
-    const picture = (key: string) => plan(s, evening(key)).items.find((i) => i.track === 'middle')?.ex.id ?? plan(s, evening(key)).items.find((i) => i.track === 'front')!.ex.id
-    expect(picture('2027-02-04')).toBe('lungereach')
-    const b = finish(s, plan(s, evening('2027-02-04')), new Set(['front']), evening('2027-02-04'))
-    const at = (key: string) => plan(b, evening(key)).items.find((i) => i.track === 'middle')!.ex.id
-    expect(at('2027-02-04')).toBe('frog')
-    expect(at('2027-02-05')).toBe('middle')
-  })
-  it('stand-ins count half', () => {
-    const s0: State = { ...fresh(), log: [{ d: '2027-01-04', s: 'A', m: 11 }] }
-    const p = plan(s0, evening('2027-01-05', 7))
-    expect(p.items.some((i) => i.track === 'fold' && i.ex.id === 'halfsplit' && i.standIn)).toBe(true)
-    const s = finish(s0, p, new Set(p.items.map((i) => i.track)), evening('2027-01-05', 7))
-    expect(s.tracks.fold.n).toBe(0.5)
-    expect(s.tracks.middle.n).toBe(1)
+  it('nothing deep on the first day back', () => {
+    for (const x of climber.plans.filter((_, i) => i % 7 === 0)) for (const off of [9, 10]) {
+      for (const i of plan(x.state, at(addDays(x.state.log.at(-1)!.d, off))).items) expect(TRACKS[i.track].levels.find((l) => l.ex === i.ex.id)?.rest, i.ex.id).toBeUndefined()
+    }
   })
 })
 
-describe('the question after a session', () => {
-  it('"not yet" on some ladders does not keep the others waiting', () => {
-    const stuck = ['front', 'hipflex', 'shoulders', 'back', 'middle', 'instep', 'straddle']
-    const { state, plans } = simulate({ count: 365, yes: (t) => !stuck.includes(t) })
-    const asked = new Set(plans.map((p) => p.offered))
-    for (const t of stuck) { expect(asked, t).toContain(t); expect(state.tracks[t].lv, t).toBe(0) }
-    // everything else that could move did
-    expect(Object.values(TRACKS).filter((t) => t.levels.length > 1 && !stuck.includes(t.id) && joins(state, t.id) && open(state, t.id, 1) && levelOf(state, t.id) === 0).map((t) => t.id)).toEqual([])
+describe('sore', () => {
+  it('half the sets, no presses, no question, and no step', () => {
+    const s = beginner.plans[45].state, d = day(46)
+    const usual = plan(s, at(d)), p = plan({ ...s, sore: d }, at(d))
+    expect(p.sore).toBe(true)
+    expect(p.minutes).toBeLessThan(usual.minutes * 0.7)
+    expect(p.items.every((i) => !presses(i).length)).toBe(true)
+    // the same places in the session, with the plain toe sit
+    expect([...new Set(p.items.map((i) => i.track))]).toEqual([...new Set(usual.items.map((i) => i.track))])
+    expect(ids(p)).toContain('toesit')
+    const after = finish({ ...s, sore: d }, p, new Set(p.items.map((i) => i.track)), at(d))
+    expect(after.log.at(-1)).toMatchObject({ sore: true })
+    for (const t of Object.keys(after.tracks)) expect(after.tracks[t].n, t).toBe(s.tracks[t]?.n ?? 0)
+    // only that day
+    expect(plan({ ...s, sore: d }, at(addDays(d, 1))).sore).toBeUndefined()
+  })
+})
+
+describe('something hurts', () => {
+  it('nothing that pulls there comes, on any step, in any version, and there is still a session', () => {
+    for (const { state, day: d } of climber.plans.filter((_, i) => i % 11 === 0 || i < 4)) for (const { id } of SPOTS) for (const add of [1, 2]) {
+      const key = day(d + add)
+      const s = hurts({ ...state, log: add === 1 ? state.log : state.log.slice(0, -1) }, id, key)
+      for (const p of [plan(s, at(key)), plan(s, at(key), true), plan({ ...s, bed: key }, at(key)), plan(s, at(key, 7))]) {
+        for (const i of p.items) expect(OUT[id], `${id}: ${i.ex.id}`).not.toContain(i.ex.id)
+        if (!p.short) expect(p.items.length, `${id} ${p.session.id} ${p.place}`).toBeGreaterThan(0)
+        expect(p.items.every((i) => !TRACKS[i.track].levels.find((l) => l.ex === i.ex.id)?.rest)).toBe(true)
+      }
+    }
+  })
+  it('is asked about after a week; quiet again means one picture lower and a week without presses', () => {
+    const s = hurts(setLevel(beginner.plans[60].state, 'middle', 2), 'groin', day(61))
+    expect([asksQuiet(s, day(67)), asksQuiet(s, day(68))]).toEqual([false, true])
+    const more = quiet(s, false, day(68))
+    expect(more.hurt).toMatchObject({ spot: 'groin', until: day(75) })
+    const well = quiet(s, true, day(68))
+    expect(well.hurt).toBeUndefined()
+    expect(well.tracks.middle.lv).toBe(1)
+    expect(well.tracks.front.lv).toBe(s.tracks.front.lv)
+    expect(well.calm).toMatchObject({ until: day(75) })
+    expect(well.calm!.tracks).toContain('frog')
+    for (const n of [68, 69]) expect(plan(well, at(day(n))).items.filter((i) => ['frog', 'middle', 'straddle'].includes(i.track)).every((i) => !presses(i).length)).toBe(true)
+  })
+  it('a sit bone needs two quiet weeks, starts two lower and has two weeks without presses', () => {
+    const s = hurts(setLevel(beginner.plans[60].state, 'front', 3), 'sitbone', day(61))
+    const once = quiet(s, true, day(68))
+    expect(once.hurt).toMatchObject({ until: day(75), yes: 1 })
+    const twice = quiet(once, true, day(75))
+    expect(twice.hurt).toBeUndefined()
+    expect(twice.tracks.front.lv).toBe(1)
+    expect(twice.calm!.until).toBe(day(89))
+    // one bad week in between and it starts over
+    expect(quiet(once, false, day(75)).hurt).toMatchObject({ yes: 0 })
+    // a pop or something sudden: four weeks before the first question
+    expect(hurts(s, 'sitbone', day(61), true).hurt!.until).toBe(day(89))
+  })
+  it('a wrong tap changes nothing', () => {
+    const s = beginner.plans[20].state
+    expect(notHurt(hurts(s, 'knee', day(21)))).toEqual(s)
+  })
+})
+
+describe('not here today', () => {
+  const NEEDS: Need[] = ['roll', 'hold', 'bed', 'lift']
+  it('what needs it is swapped or left out, only for today', () => {
+    for (const { state, day: d } of climber.plans.filter((_, i) => i % 7 === 0 || i < 3)) for (const add of [1, 2]) {
+      const key = day(d + add), s0 = add === 1 ? state : { ...state, log: state.log.slice(0, -1) }
+      const usual = plan(s0, at(key))
+      for (const need of NEEDS) {
+        const s = without(s0, need, key), p = plan(s, at(key))
+        expect(p.needs).not.toContain(need)
+        expect(p.items.some((i) => i.ex.need === need)).toBe(false)
+        expect(p.minutes).toBeLessThanOrEqual(26)
+        // the split stays
+        expect(of(p, p.session.hero).length).toBeGreaterThan(0)
+        if (!usual.needs.includes(need)) expect(ids(p)).toEqual(ids(usual))
+        expect(plan(s, at(addDays(key, 1))).needs).toEqual(plan(s0, at(addDays(key, 1))).needs)
+      }
+      // nothing at all is here
+      const bare = NEEDS.reduce((x, n) => without(x, n, key), s0)
+      expect(plan(bare, at(key)).needs).toEqual([])
+    }
+  })
+  it('in the middle of a session: from here on', () => {
+    const s = beginner.plans[1].state, now = at(day(2)), p = plan(s, now)
+    const n = p.items.findIndex((i) => i.ex.id === 'chestpillow')
+    const items = rebuilt(without(s, 'roll', day(2)), p, n, now)
+    expect(items.slice(0, n)).toEqual(p.items.slice(0, n))
+    expect(items[n].ex.id).toBe('cobra')
+    // what stands in does not move the ladder
+    const after = finish(s, { ...p, items }, new Set(items.map((i) => i.track)), now)
+    expect(after.tracks.back.n).toBe(s.tracks.back.n)
+  })
+})
+
+describe('places', () => {
+  it('in bed: only what can be done lying or sitting on a mattress, and no ladder moves', () => {
+    const fine = new Set(['roundfold', 'lungereach', 'sidequad', 'heelsit', 'puppy', 'chestpillow', 'frog', 'straddle', 'twist', 'figure4', 'pigeon', 'cradle', 'foottoface', 'legtoshoulder'])
+    for (const { state, day: d } of climber.plans.filter((_, i) => i % 5 === 0)) for (const add of [1, 2]) for (const short of [false, true]) {
+      const key = day(d + add), s = { ...state, bed: key, log: add === 1 ? state.log : state.log.slice(0, -1) }
+      const p = plan(s, at(key), short)
+      expect(p.place).toBe('bed')
+      for (const i of p.items) { expect(fine.has(i.ex.id), i.ex.id).toBe(true); expect(presses(i)).toEqual([]) }
+      expect(p.items.length).toBeGreaterThan(0)
+      expect(p.minutes).toBeLessThanOrEqual(short ? 6 : 20)
+      const after = finish(s, p, new Set(p.items.map((i) => i.track)), at(key))
+      expect(after.log.at(-1)).toMatchObject({ bed: true })
+      for (const t of Object.keys(s.tracks)) expect(after.tracks[t], t).toEqual(s.tracks[t])
+    }
+  })
+  it('"in bed" is only for the day it was chosen', () => {
+    const s = { ...beginner.plans[20].state, bed: day(21) }
+    expect(plan(s, at(day(21))).place).toBe('bed')
+    expect(plan(s, at(day(22))).place).toBe('anywhere')
+  })
+  it('early in the morning the back never rounds deeply and nobody squats, and the ladders still move', () => {
+    const { plans, state } = simulate({ count: 200, hour: 7 })
+    const deep = ['jackknife', 'roundfold', 'pikefold', 'foldthrough', 'lyingpike', 'ploughbed', 'plough', 'kneesears', 'frontbend', 'squathold', 'squat', 'tortoise', 'lbh2']
+    for (const { plan: p } of plans) for (const i of p.items) expect(deep).not.toContain(i.ex.id)
+    for (const t of ['front', 'middle', 'fold', 'hipflex', 'back']) expect(state.tracks[t].lv, t).toBeGreaterThan(0)
+  })
+  it('blocks and the machine come only at home, only for somebody who has them, and can be put away', () => {
+    const own = ['splitblocks', 'straddleblocks', 'machine']
+    const kit: Kit[] = ['blocks', 'machine']
+    const base = beginner.plans[20].state
+    for (const d of [21, 22]) {
+      const s = d === 21 ? base : { ...base, log: base.log.slice(0, -1) }
+      expect(ids(plan({ ...s, kit }, at(day(d)))).some((x) => own.includes(x))).toBe(false)
+      expect(ids(plan({ ...s, place: 'home' }, at(day(d)))).some((x) => own.includes(x))).toBe(false)
+      const p = plan({ ...s, kit, place: 'home' }, at(day(d)))
+      expect(ids(p).filter((x) => own.includes(x))).toEqual([p.session.id === 'A' ? 'splitblocks' : 'machine'])
+      if (p.session.id === 'B') {
+        // two minutes, once, and it does not count for the wide fold
+        expect(p.items.filter((i) => i.ex.id === 'machine')).toMatchObject([{ seconds: 120, standIn: true }])
+        expect(ids(plan({ ...s, kit, place: 'home', way: { straddle: 'blocks' } }, at(day(d))))).toContain('straddleblocks')
+        expect(ids(plan({ ...s, kit, place: 'home', way: { straddle: 'none' } }, at(day(d))))).toContain('straddle')
+      } else {
+        // blocks are the same step of the split: it counts
+        expect(p.items.filter((i) => i.ex.id === 'splitblocks').every((i) => !i.standIn)).toBe(true)
+        expect(sets(p, 'front')).toEqual(sets(plan(s, at(day(d))), 'front'))
+      }
+    }
+  })
+})
+
+describe('easier, in the middle of a session', () => {
+  const try_ = (state: State, p: Plan, now: Date) => p.items.forEach((here, n) => {
+    const items = easier(state, p, n, now)
+    expect(items.slice(0, n)).toEqual(p.items.slice(0, n))
+    expect(items.length, here.ex.id).toBeGreaterThan(n)
+    // the other exercises are untouched
+    expect(items.filter((i) => i.slot !== here.slot)).toEqual(p.items.filter((i) => i.slot !== here.slot))
+    const changed = items.slice(n).filter((i) => i.slot === here.slot)
+    for (const i of changed) { expect(presses(i)).toEqual([]); expect(i.seconds).toBeGreaterThan(0); if (i.ex.tempo) expect(i.seconds % i.ex.tempo).toBe(0) }
+    // really something else: another picture, or the same one softer
+    expect(changed[0].ex.id !== here.ex.id || !!changed[0].soft, here.ex.id).toBe(true)
+    // the time stays about the same
+    const time = (x: PlayItem[]) => x.reduce((s, i) => s + i.seconds, 0)
+    expect(time(changed), here.ex.id).toBeGreaterThanOrEqual(time(p.items.slice(n).filter((i) => i.slot === here.slot)) * 0.6)
+    // and it does not count as a step
+    const after = finish(state, { ...p, items }, new Set(items.map((i) => i.track)), now, { eased: [here.track] })
+    expect(after.tracks[here.track].n, here.ex.id).toBe(state.tracks[here.track]?.n ?? 0)
+  })
+  it('works at every exercise of every step, in every version', () => {
+    for (const { state, day: d } of climber.plans.filter((_, i) => i % 13 === 0 || i < 3)) {
+      const key = day(d + 1), now = at(key)
+      try_(state, plan(state, now), now)
+      try_(state, plan(state, now, true), now)
+      try_({ ...state, bed: key }, plan({ ...state, bed: key }, now), now)
+    }
+  })
+  it('shows the picture before; on the first one it stays and gets softer', () => {
+    const s = setLevel(beginner.plans[41].state, 'hipflex', 1), now = at(day(42)), p = plan(s, now)
+    const n = p.items.findIndex((i) => i.ex.id === 'couch')
+    expect(easier(s, p, n, now)[n].ex.id).toBe('lungereach')
+    const first = plan(fresh(), at(START))
+    const soft = easier(fresh(), first, 0, at(START))[0]
+    expect(soft).toMatchObject({ ex: { id: 'jackknife', how: 'Come higher, softer' }, soft: true })
+    // only for today: nothing is written down until the session is saved
+    expect(plan(s, now)).toEqual(p)
+  })
+  it('the arms and the twist go back to the plain toe sit', () => {
+    const s = beginner.plans[41].state
+    for (const [d, id] of [[42, 'toesitarms'], [43, 'toesittwist']] as const) {
+      const x = d === 42 ? s : { ...s, log: s.log.slice(0, -1) }, p = plan(x, at(day(d)))
+      const n = p.items.findIndex((i) => i.ex.id === id)
+      expect(easier(x, p, n, at(day(d)))[n].ex.id).toBe('toesit')
+    }
+  })
+})
+
+describe('a split that does not move', () => {
+  it('asks what stops it after six weeks of "not yet", and gives that part one more set for four weeks', () => {
+    const when = beginner.plans.findIndex((p) => stalls(p.state, day(p.day)))
+    expect(when).toBeGreaterThanOrEqual(41)
+    expect(when).toBeLessThan(50)
+    const { state } = beginner.plans[when]
+    const id = stalls(state, day(when))!
+    expect(['front', 'middle']).toContain(id)
+    const base = { ...beginner.plans[49].state }
+    const A = plan(base, at(day(50)))
+    expect(A.session.id).toBe('A')
+    const count = (p: Plan, t: string) => sets(p, t).length
+    const front = plan(stalled(base, 'front', 'front', day(50)), at(day(50)))
+    expect(count(front, 'hipflex')).toBe(count(A, 'hipflex') + 1)
+    expect(count(front, 'front')).toBe(2)
+    const back = plan(stalled(base, 'front', 'back', day(50)), at(day(50)))
+    expect(ids(back)).toContain('halfsplit')
+    expect(count(back, 'front')).toBe(2)
+    expect(back.minutes).toBeLessThanOrEqual(26)
+    const B = { ...base, log: base.log.slice(0, -1) }
+    const inner = plan(stalled(B, 'middle', 'inner', day(50)), at(day(50)))
+    expect(count(inner, 'frog')).toBe(count(plan(B, at(day(50))), 'frog') + 1)
+    // after four weeks it is as before, and the question does not come again for eight
+    expect(plan(stalled(base, 'front', 'front', day(10)), at(day(50))).items).toEqual(A.items)
+    expect(stalls(stalled(base, 'front', 'front', day(50)), day(100))).toBeUndefined()
+    // a pinch is no muscle: nothing is added
+    expect(plan(stalled(base, 'front', 'pinch', day(50)), at(day(50))).items).toEqual(A.items)
   })
 })
 
 describe('days and storage', () => {
-  it('after a long break no ladder stands higher than what it needs from the others', () => {
-    const { plans } = simulate({ count: 1100 })
-    for (const count of [300, 420, 540, 660, 780, 900, 1100]) for (const gap of [15, 22, 30, 90]) {
-      const { state } = plans[count - 1]
-      const s = settle(state, addDays(state.log.at(-1)!.d, gap))
-      for (const id of Object.keys(s.tracks)) expect(open(s, id, levelOf(s, id)), `${id} after ${count} days and ${gap} away`).toBe(true)
-    }
-  })
-  it('the chest stand waits again when the bridge it needs went down', () => {
-    const start = simulate({ count: 60, yes: stay }).state
-    const s = ([['back', 4], ['shoulders', 2], ['stand', 0]] as const).reduce((x, [t, lv]) => setLevel(x, t, lv), start)
-    const items = (x: State, off: number) => plan(x, evening(addDays(x.log.at(-1)!.d, off))).items.map((i) => i.track)
-    expect(items(s, 1)).toContain('stand')
-    expect(items(s, 20)).not.toContain('stand')
-    expect(items(s, 20)).toContain('back')
-  })
   it('counts calendar days in local time, also over the clock change', () => {
     expect(daysBetween('2027-03-27', '2027-03-29')).toBe(2)
     expect(addDays('2027-03-27', 2)).toBe('2027-03-29')
     expect(dayKey(new Date(2027, 0, 5, 1, 30))).toBe('2027-01-04')
-    expect(week('2027-01-06')).toEqual(['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09', '2027-01-10'])
-    const twice = { ...fresh(), log: [{ d: '2027-01-04', s: 'A', m: 11 }, { d: '2027-01-04', s: 'B', m: 11 }] }
-    expect(daysTrained(twice)).toBe(1)
+    expect(week('2027-01-06')).toEqual([0, 1, 2, 3, 4, 5, 6].map((n) => addDays('2027-01-04', n)))
+    expect(daysTrained({ ...fresh(), log: [{ d: START, s: 'A', m: 11 }, { d: START, s: 'B', m: 11 }] })).toBe(1)
   })
-  it('survives broken or strange saved data', () => {
-    expect(parse(null)).toBeNull()
-    expect(parse('{')).toBeNull()
-    expect(parse('[]')).toBeNull()
-    expect(parse(JSON.stringify({ v: 2 }))).toBeNull()
+  it('what is saved is what comes back', () => {
+    for (const s of [fresh(), beginner.state, climber.state, hurts(stalled({ ...climber.state, kit: ['blocks'], place: 'home', way: { straddle: 'none' } }, 'front', 'back', day(3)), 'knee', day(4))]) expect(parse(JSON.stringify(s))).toEqual(s)
+  })
+  it('survives broken or strange data: a part that cannot be read costs only that part', () => {
+    for (const x of [null, '', '{', '[]', 'null', '5', JSON.stringify({ v: 2 })]) expect(parse(x)).toBeNull()
     const ok = simulate({ count: 9 }).state
-    expect(parse(JSON.stringify(ok))).toEqual(ok)
-    // a part that is missing or strange costs only that part
     const { tracks: _, ...rest } = ok
-    expect(parse(JSON.stringify(rest))!.log.length).toBe(9)
-    expect(parse(JSON.stringify({ ...ok, seen: null, tracks: { ...ok.tracks, front: { lv: null, n: 'x' }, middle: 3 } }))!.tracks).toMatchObject({ front: { lv: 0, n: 0 } })
-    // the first program: the days stay, the ladders of the new one start at their first picture
-    const { program: _p, ...old } = ok
-    const moved = parse(JSON.stringify(old))!
-    expect(moved.log).toEqual(ok.log)
-    expect(moved.tracks).toEqual({})
-    // a ladder that got shorter in an update must not break the plan
-    const odd = { ...ok, tracks: { ...ok.tracks, front: { lv: 99, n: 3 } } }
-    expect(() => plan(odd, evening('2027-02-01'))).not.toThrow()
+    expect(parse(JSON.stringify(rest))!.log).toHaveLength(9)
+    const odd = parse(JSON.stringify({ ...ok, seen: null, kit: 'x', way: 4, place: 'moon', sound: 7, hurt: { spot: 'hair' }, missing: { d: 1 }, calm: {}, stall: { track: 'x' }, tracks: { ...ok.tracks, front: { lv: null, n: 'x' }, middle: 3, ghost: { lv: 1 } } }))!
+    expect(odd).toMatchObject({ tracks: { front: { lv: 0, n: 0 } }, kit: [], way: {}, place: 'anywhere', sound: 'on' })
+    expect([odd.tracks.middle, odd.tracks.ghost, odd.hurt, odd.missing, odd.calm, odd.stall]).toEqual([undefined, undefined, undefined, undefined, undefined, undefined])
+    // a ladder that got shorter in an update
+    expect(() => plan({ ...ok, tracks: { ...ok.tracks, front: { lv: 99, n: 3 } } }, at(day(20)))).not.toThrow()
+    for (const s of [odd, ok]) for (const short of [true, false]) expect(minutesOf(plan(s, at(day(20)), short).items)).toBeGreaterThan(3)
+  })
+  it('somebody who trained with an older program keeps the days and starts the new ladders at their first picture', () => {
+    const old = parse(JSON.stringify({ v: 1, program: 3, log: [{ d: START, s: 'A', m: 12 }], tracks: { front: { lv: 2, n: 5 } }, seen: ['splithands'], sound: 'off', voice: true }))!
+    expect(old).toMatchObject({ log: [{ d: START, s: 'A', m: 12 }], tracks: {}, seen: [], sound: 'off', voice: true })
+    expect(nextSession(old).id).toBe('B')
+    expect(SESSIONS.map((s) => s.id)).toContain(old.log[0].s)
   })
 })

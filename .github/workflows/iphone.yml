@@ -5,6 +5,7 @@ on:
     inputs:
       part: { description: 'Only this part, for example testB_homeScreen', default: '' }
       times: { description: 'How many times', default: '1' }
+      before: { description: 'The version that is on the phone when the new one comes', default: '8055bb1' }
       mac: { description: 'Which Mac, when none of the usual ones is free (macos-26, macos-15-intel)', default: 'macos-15' }
 jobs:
   iphone:
@@ -12,9 +13,10 @@ jobs:
       fail-fast: false
       matrix: { mac: ["${{ inputs.mac }}"] }
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
       - name: What is here
         run: |
           sw_vers; xcodebuild -version; ls -d /Applications/Xcode*.app
@@ -36,8 +38,9 @@ jobs:
       - name: Build the app and serve it for the test without internet
         run: |
           npm ci --no-audit --no-fund > /dev/null && npm run build | tail -3
-          nohup node test/iphone/serve.mjs dist > serve.log 2>&1 &
-          sleep 2; curl -sI http://localhost:4173/flex/ | head -1
+          git worktree add -q ../before "${{ inputs.before }}" && (cd ../before && npm ci --no-audit --no-fund > /dev/null && npm run build | tail -1)
+          nohup node test/iphone/serve.mjs dist ../before/dist > serve.log 2>&1 &
+          sleep 2; curl -sI http://localhost:4173/flex/ | head -1; curl -sI http://localhost:4174/flex/ | head -1
       - name: Run
         run: |
           brew install xcodegen > /dev/null

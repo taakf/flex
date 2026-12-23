@@ -4,58 +4,100 @@ export type Muscle =
   | 'ham' | 'hipflex' | 'quad' | 'add' | 'hip' | 'round' | 'instep' | 'toes' | 'calf'
   | 'back' | 'upback' | 'shoulder' | 'chest' | 'neck' | 'side' | 'twist' | 'wrist' | 'strong'
 
-/** One exercise with its moving picture. `name` and `cue` are the only words the user reads. */
+/** Something that has to be there. Most exercises need nothing. */
+export type Need = 'roll' | 'hold' | 'wall' | 'bed' | 'lift'
+/** What the person has at home. Only ever a second way of doing something. */
+export type Kit = 'blocks' | 'machine'
+
+/** One exercise with its moving picture. The texts are all the user reads or hears. */
 export interface Exercise {
   id: string
   /** at most 4 words */
   name: string
-  /** one thing to do, at most 8 words */
-  cue: string
-  /** one side, then the other */
-  sides?: boolean
-  /** done as slow repetitions: seconds for one of them */
-  tempo?: number
-  /** seconds it stays in the end position within each repetition */
-  stay?: number
-  /** what to imagine while holding, from the second set on, at most 8 words */
-  mind?: string
-  /** the two lines of a press inside a hold */
+  /** getting into it: one thing to do, at most 8 words */
+  how: string
+  /** during the hold: at most 4 everyday words */
+  hold: string
+  /** where it should pull, at most 8 words: early in the first hold of the day */
+  feel?: string
+  /** one side, then the other: what is said for each, first one first. `flip`: the first one is the mirrored picture */
+  sides?: { say: [first: string, second: string]; flip?: boolean }
+  /** the two lines of a press inside a hold, at most 5 words each */
   press?: [press: string, release: string]
-  /** what can go wrong, in one line: shown the first time, in a pause and in the exercise view */
+  /** what can go wrong and what to do about it, at most 12 words: the first time, in a pause, in the exercise view */
   risk?: string
+  /** said once, before the very first time, at most 8 words; the warning then waits for the second go */
+  first?: string
+  /** how to come out, at most 8 words: right after the hold, the first time, and every time when it is a risky one */
+  out?: string
   /** only for what is not a stretch: why it is here, shown in place of the goal */
   why?: string
-  /** goes straight into the hold: no slow in-and-out before it */
+  /** risky for the neck or the spine: the warning is big and spoken, and it starts only with a tap */
+  care?: boolean
+  /** goes in once, slowly, and stays: no in-and-out before it, nothing said in between */
   still?: boolean
-  /** what to do instead on a mattress; '-' = left out there */
-  bed?: string
-  /** what to do instead in the first hours of the morning (no deep rounding of the back) */
+  /** done as slow repetitions: seconds for one of them, and how many of those it stays in the end position */
+  tempo?: number
+  stay?: number
+  /** its own line for every half minute, at most 8 words, where "up a little, sink deeper" makes no sense */
+  deeper?: string
+  /** other pictures of the same position, for the start of the first hold: the feet go from pulled up to pointed */
+  feet?: string
+  /** starts where this one ends: nobody has to get out in between */
+  from?: string
+  /** what to imagine while holding, from the second set on, at most 8 words */
+  mind?: string
+  /** has to be there; `without` = the exercise in its place when it is not ('-' = left out) */
+  need?: Need
+  without?: string
+  /** two of what it needs */
+  pair?: boolean
+  /** what of the person's own it uses: the clock waits for it, too */
+  kit?: Kit
+  /** at home: the same exercise with something the person has */
+  home?: Partial<Record<Kit, string>>
+  /** in the first hours of the morning, when the back should not round deeply ('-' = left out) */
   am?: string
   /** share of the time that counts for each part of the body; only used to check the program */
   works: Partial<Record<Muscle, number>>
 }
 
+/** Four stages of the first weeks, counted in sessions of one kind: 1-7, 8-14, 15-21, from 22 on. */
+export type Stages = [number, number, number, number]
+/** Seconds per set: at first, after 3 times on the rung, after 6. */
+export type Grow = [number, number, number]
+
 /** One rung of a ladder. */
 export interface Level {
   ex: string
-  /** what the user notices when it is time to move on */
+  /** the rung in at most 5 words, for the ladder on the progress page; the name of the exercise when left out */
+  step?: string
+  /** what the user notices when it is time to move on, at most 12 words */
   ready: string
-  /** a short preparation in the same slot, one set, right before the exercise */
+  /** what the first set is, when it is not the exercise itself */
+  first?: string
+  /** one more set at the end: this exercise, 30 seconds */
+  last?: string
+  /** a short preparation right before the exercise, 30 seconds */
   prep?: string
+  /** a deep picture comes only every second time, the other times this easier one with the normal dose of its ladder */
+  rest?: string
+  /** and when it comes, it takes turns with this exercise */
+  swap?: string
+  /** seconds and sets, when this rung differs from the rest of its ladder */
+  grow?: Grow
+  sets?: number
   /** rungs of other ladders that must be reached first (0 = the first picture); on the first rung: when the ladder joins */
   needs?: [track: string, level: number][]
-  /** seconds, when this rung differs from the rest of its ladder */
-  grow?: Grow
-  /** sets, when this rung differs from its slot */
-  sets?: number
-  /** a deep picture comes only every second time, the other times this easier one; and one set of it opens the deep days */
-  rest?: string
-  /** only on the last picture: it goes on past it, one blanket at a time. The question, and the cue with # for how many */
-  higher?: { ask: string; cue: string }
+  /** times on the rung before the question, and before it comes again; `twice`: it takes two yes in a row */
+  ask?: number
+  again?: number
+  twice?: boolean
+  /** only on the last picture: it goes on past it, a few centimetres at a time, without an end */
+  higher?: { ask: string; how: string }
+  /** strength and balance more than stretching: comes only when the person says so. The question for it */
+  choice?: string
 }
-
-/** Seconds per set: at first, after 3 sessions on the rung, after 6. */
-export type Grow = [number, number, number]
 
 export interface Track {
   id: string
@@ -64,8 +106,7 @@ export interface Track {
   /** what it is for, as the end of a sentence: "for the front split" */
   goal: string
   levels: Level[]
-  grow: Grow
-  /** highest picture in the 5-minute version, which is done cold */
+  /** highest rung in the 5-minute version, which is done cold */
   cold?: number
   /** 1: takes its easier picture on the other turn */
   shift?: number
@@ -73,19 +114,34 @@ export interface Track {
 
 /** A place in a session. */
 export interface Slot {
-  /** one ladder, or several that take turns */
-  tracks: string[]
-  sets: number
-  /** presses in every hold that is long enough for them */
-  press?: boolean
-  /** joins the session after it has been done this many times */
-  from?: number
-  /** leaves the session on the floor when this ladder has reached this rung */
-  until?: [track: string, level: number]
-  /** seconds in the 5-minute version; without it the slot is left out there */
-  short?: number
-  /** belongs to the same part of the top bar as the slot before */
-  joined?: boolean
+  track: string
+  sets: Stages
+  /** 60 when left out */
+  seconds?: Stages
+  /** presses in the sets after the first, from the third stage on; a number: only from this rung on */
+  press?: boolean | number
+  /** after this many times the exercise becomes this one, without a question */
+  grows?: { after: number; ex: string; seconds?: number }
+  /** leaves the session when a ladder has reached this rung; 'end' = when its last question got its yes */
+  until?: [track: string, level: number | 'end']
+  /** once a ladder has left, its time goes here: so many sets */
+  after?: [track: string, sets: number]
+  /** from a rung of a ladder on, only so many sets */
+  fewer?: [track: string, level: number, sets: number]
+  /** seconds in the 5-minute version ('hold' = as long as the normal hold), and how often; without it the slot is left out there */
+  short?: { seconds: number | 'hold'; sets: number }
+}
+
+/** One line of the list for bed: always the same, no ladder moves. */
+export interface BedSlot {
+  track: string
+  /** the exercise; without it the rung the ladder is on, never higher than `most` */
+  ex?: string
+  most?: number
+  sets: Stages
+  seconds: number | Stages
+  /** in the 5-minute version; without it the line is left out there */
+  short?: { seconds: number; sets: number }
 }
 
 export interface Session {
@@ -94,50 +150,68 @@ export interface Session {
   /** ladder whose picture stands on the first screen */
   hero: string
   slots: Slot[]
+  bed: BedSlot[]
 }
 
 /** Something that happens during a hold. */
-export interface Beat { at: number; text: string; sound: 'press' | 'release' | 'start' }
+export interface Beat { at: number; text: string; sound: 'press' | 'release' | 'deeper' }
 
 /** One thing to do: one exercise, one side, one set. */
 export interface PlayItem {
   ex: Exercise
   track: string
-  side?: 'left' | 'right'
+  /** 0 = the first side, 1 = the second */
+  side?: 0 | 1
   /** seconds to get into position */
   ready: number
   /** seconds of work */
   seconds: number
   /** seconds at the beginning spent moving in and out; the rest is held */
   move: number
+  /** in these seconds only the feet move: seconds for one point and flex, and how many of them it stays at the full point */
+  feet?: { tempo: number; stay: number }
   beats: Beat[]
-  /** part of the top bar */
-  group: number
+  /** place in the session: one part of the top bar */
+  slot: number
   /** first set is 0 */
   set: number
   /** the first time this exercise comes up */
   fresh?: boolean
-  /** stands in for the exercise of the ladder (bed, morning, easier turn, short version) */
+  /** stands in for the exercise of the ladder (bed, morning, not here, easier turn, short version) */
   standIn?: boolean
-  /** prepares for the exercise of the ladder, or opens it; doing only this does not count for the ladder */
+  /** prepares for the exercise of the ladder, opens or closes it; doing only this does not count for the ladder */
   prep?: boolean
+  /** a softer version of the same picture, for today */
+  soft?: boolean
+  /** the clock waits for a tap before it: something has to be fetched, or it is a risky one */
+  wait?: boolean
 }
 
-export type Place = 'floor' | 'bed'
+/** Where the person is today. Anywhere needs nothing. */
+export type Place = 'anywhere' | 'home' | 'bed'
 export type SoundMode = 'on' | 'music' | 'off'
+export type Spot = 'sitbone' | 'hip' | 'groin' | 'knee' | 'back' | 'neck' | 'shoulder' | 'wrist' | 'foot'
 
 /** Where the user is on one ladder. */
 export interface TrackState {
-  /** may stand past the last picture: every rung there is one more blanket */
+  /** may stand past the last picture: every rung there is a few centimetres higher */
   lv: number
-  /** full sessions done on this rung; a stand-in counts half */
+  /** full sessions done on this rung with its real picture */
   n: number
   /** when to ask again about the next rung */
   ask?: number
-  /** how often the answer was "not yet" on this rung */
+  /** yes in a row, for rungs that take two */
+  yes?: number
+  /** "not yet" in a row on this rung */
   no?: number
   /** a higher rung that was reached before: up to there the question comes sooner */
   best?: number
+  /** the day this rung was reached */
+  since?: string
+  /** the day somebody chose to stay on it although it was made easier three times in a row */
+  kept?: string
+  /** its last question got its yes and it left the session */
+  over?: boolean
 }
 
 export interface LogEntry {
@@ -147,9 +221,21 @@ export interface LogEntry {
   s: string
   /** minutes */
   m: number
-  /** the 5-minute version */
   short?: boolean
+  bed?: boolean
+  /** the first day after a break */
+  light?: boolean
+  /** left before the split was done: the day counts, the session comes again */
+  part?: boolean
+  /** something was sore or hurt on that day */
+  sore?: boolean
+  hurt?: boolean
+  /** ladders that were made easier on that day */
+  eased?: string[]
 }
+
+/** Something hurts: what pulls there stays out until `until`, then the question whether it is quiet. */
+export interface Hurt { spot: Spot; from: string; until: string; /** quiet once already: a sit bone needs two */ yes?: number }
 
 export interface State {
   v: 1
@@ -161,9 +247,23 @@ export interface State {
   back?: string
   /** exercises that came up before */
   seen: string[]
-  /** the day "In bed" was chosen; the next day starts on the floor again */
+  /** things said once: 'orange', 'pause', 'bed' ... */
+  told: string[]
+  /** where the person is; bed counts only for the day it was chosen */
+  place: 'anywhere' | 'home'
   bed?: string
+  /** the day "sore" was chosen */
+  sore?: string
+  hurt?: Hurt
+  /** after something hurt: no presses for these ladders until that day */
+  calm?: { until: string; tracks: string[] }
+  /** what is not here today */
+  missing?: { d: string; needs: Need[] }
+  /** what is at home, and what was chosen last for an exercise that has more than one way */
+  kit: Kit[]
+  way: Record<string, Kit | 'none'>
+  /** a split that has not moved for six weeks: what stops it, and since when */
+  stall?: { track: string; what?: 'front' | 'back' | 'inner' | 'pinch' | 'unsure'; from: string }
   sound: SoundMode
-  /** says the exercises out loud */
   voice?: boolean
 }

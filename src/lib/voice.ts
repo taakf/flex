@@ -1,6 +1,6 @@
-/* Says the exercises out loud, if that is turned on in Settings. Uses the voice that is already on the phone, so it also works offline. */
+/* Says what to do out loud, if that is turned on. Uses the voice that is already on the phone, so it also works offline. */
 import type { Run } from '@/engine/run'
-import { beatNow } from '@/engine/run'
+import { viewOf } from '@/engine/view'
 
 let on = false
 let best: SpeechSynthesisVoice | null = null
@@ -36,17 +36,24 @@ export function say(text: string) {
 
 export const hush = () => synth()?.cancel()
 
+const sentence = (...parts: (string | undefined)[]) => parts.filter(Boolean).map((p) => p!.replace(/[.?!]?$/, (x) => x || '.')).join(' ')
+
 /** What there is to say when the clock went from `before` to `now`. */
 export function news(before: Run | null, now: Run): string {
-  if (now.over) return 'Done'
-  const item = now.items[now.n]
-  if (!before || now.n !== before.n) {
-    const last = now.items[now.n - 1]
-    if (!before || last?.ex.id !== item.ex.id) return `${item.ex.name}. ${item.ex.cue}.`
-    return item.side && last.side !== item.side ? 'Other side' : 'Once more'
+  if (now.over) return 'Done.'
+  if (now.phase === 'ask') return before?.phase === 'ask' ? '' : 'One question.'
+  const v = viewOf(now)
+  const was = before && now.n === before.n && before.phase !== 'ask' ? viewOf(before) : undefined
+  if (v.figure === 'out') return was ? '' : sentence(v.line)
+  if (!was || was.figure === 'out') {
+    if (v.again) return sentence(v.again, v.side)
+    // a warning is always said, not only shown
+    return sentence(v.name, v.line, v.side, v.loud ? v.note : undefined, now.phase === 'wait' ? 'Tap when you are ready' : undefined)
   }
-  const beat = beatNow(now)
-  if (beat && beat !== beatNow(before)) return beat.text
-  if (now.phase === 'work' && item.move && !item.ex.tempo && before.t < item.move && now.t >= item.move) return 'Now stay'
+  if (now.phase !== 'work') return ''
+  // what the feet do begins with the hold itself, and nobody looks at the phone then
+  if (before!.phase !== 'work') return v.feet ? sentence(v.line) : ''
+  if (v.press !== was.press) return v.press ? sentence(v.line) : ''
+  if (v.line !== was.line && (v.figure === 'dip' || v.line.startsWith('Now stay'))) return sentence(v.line)
   return ''
 }

@@ -1,57 +1,36 @@
-import { motion } from 'motion/react'
-import { large } from '@/stage/figure'
-import { Dots } from '@/components/Dots'
-import { Pic } from '@/components/Pic'
-import { Title } from '@/components/Title'
-import type { Exercise } from '@/engine/types'
+import { useRef } from 'react'
+import type { Flex } from '@/app/useFlex'
+import { answerText } from '@/engine/view'
+import { exerciseOf, plan } from '@/engine/plan'
+import { fit, put, useGeo } from '@/look/geo'
+import { Broken, Door, Line, Word } from '@/look/bits'
+import { Page } from '@/look/Page'
+import { Pic } from '@/look/Her'
+import { placeOnPage, takeOff } from '@/look/Hero'
+import { asFirst } from '@/look/hang'
+import { bedLine } from '@/engine/session'
+import { coverOf } from './Today'
 
-export interface News {
-  ex: Exercise
-  name: string
-  /** what the user notices when it is time for it */
-  ready: string
-}
+/* Everything has sunk to the floor. The line stays where the last second left it: above it is today, below it tomorrow. */
 
-interface Props {
-  days: number
-  week: string[]
-  today: string
-  trained: Set<string>
-  news?: News
-  onAnswer: (yes: boolean) => void
-  onClose: () => void
-}
-
-export function Done({ days, week, today, trained, news, onAnswer, onClose }: Props) {
-  const say = (yes: boolean) => { onAnswer(yes); onClose() }
-  const big = 'press h-16 w-full rounded-full text-xl font-semibold side:h-14'
+export function Done({ flex, onClose }: { flex: Flex; onClose: () => void }) {
+  const g = useGeo(true), k = g.k, me = useRef<HTMLDivElement>(null), { ended, state, now } = flex
+  if (!ended) return null
+  const ex = coverOf(ended.next, plan({ ...state, bed: undefined }, now).items) ?? exerciseOf(state, ended.next.hero), mirror = asFirst(ex)
+  const said = ended.answer && ended.before ? answerText(ended.before, state, ended.answer.q, ended.answer.yes) : undefined
+  const hint = !said && bedLine(state) ? 'The floor builds the split, the bed keeps it.' : undefined
+  const note = said ?? hint, undo = !!ended.answer?.yes, right = g.land ? g.W - g.spine + 58 : g.m, t = note ? fit(note, { width: g.W - g.m - right - (undo ? 64 * k : 0), size: g.tx, lines: 2 }) : undefined
+  const y = g.zero, note1 = t ? y - 14 * k - t.lines.length * t.size * 1.2 : y, head = note1 - g.lg * (g.land ? 1.14 : 2.16) + (t ? g.lg * 0.08 : 0), w = g.small ? 128 : 150 * k, b2 = y + (g.small ? 28 : 44 * k) + g.how * 1.9
+  const p = g.land ? put(ex.id, { x: g.spine - 40, w: 210 * k, bottom: y + 10, h: y - g.st - 20, of: 'mat', align: 'left', mirror }) : put(ex.id, { x: g.m, w, bottom: b2 + 8 * k, h: 90 * k, of: 'mat', align: 'left', mirror })
   return (
-    <motion.div className="absolute inset-0 flex flex-col side:grid side:grid-cols-2 side:grid-rows-1 side:gap-x-6 side:px-safe" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
-      <img src={large('rest')} alt="" className="min-h-0 w-full flex-1 object-contain side:h-full" />
-      <section className="flex shrink-0 flex-col px-6 side:min-h-0 side:overflow-y-auto side:px-0 side:pt-5">
-        <Title>Day {days}</Title>
-        <div className="mt-6 side:mt-3"><Dots days={week} done={trained} today={today} letters fill /></div>
-
-        {news && (
-          <motion.div className="mt-8 flex items-center gap-4 side:mt-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1, duration: 0.4 }}>
-            <Pic id={news.ex.id} className="size-24 shrink-0 rounded-3xl bg-lamp object-cover side:size-20" />
-            <div className="min-w-0 flex-1">
-              <p className="text-[1.0625rem] text-ash">Ready for this?</p>
-              <p className="text-xl font-semibold">{news.name}</p>
-              <p className="mt-0.5 text-[1.0625rem] leading-snug text-pretty text-ash">Yes, if {news.ready.charAt(0).toLowerCase() + news.ready.slice(1)}</p>
-            </div>
-          </motion.div>
-        )}
-
-        <div className="pb-safe pt-8 side:mt-auto side:pt-3">
-          {news ? (
-            <div className="grid grid-cols-2 gap-3">
-              <button className={`${big} bg-lamp-2 text-ivory`} onClick={() => say(false)}>Not yet</button>
-              <button className={`${big} bg-ivory text-night`} onClick={() => say(true)}>Yes</button>
-            </div>
-          ) : <button className={`${big} bg-ivory text-night`} onClick={onClose}>Done</button>}
-        </div>
-      </section>
-    </motion.div>
+    <Page g={g} name="done" className="z-10">
+      <i className="absolute inset-x-0 h-0.5 bg-ink" style={{ top: y }} />
+      <h1 className="cut absolute whitespace-nowrap text-quiet" style={{ left: g.m, top: head, fontSize: g.lg, lineHeight: 0.97 }}>Done{g.land ? ' ' : <br />}for today</h1>
+      {t && <p className="absolute whitespace-nowrap" style={{ left: g.m, top: note1, fontSize: t.size, lineHeight: 1.2 }}><Broken lines={t.lines} /></p>}
+      {undo && t && <div className="absolute" style={{ right, top: note1 + (t.lines.length - 1) * t.size * 1.2 + (t.size * 1.2 - 44) / 2, fontSize: g.sm }}><Word data-do="takeback" onClick={flex.takeBack}>Undo</Word></div>}
+      <div ref={me}><Pic p={p} dim={0.8} /></div>
+      <Line b={g.land ? y - 12 * k - g.how * 1.16 : b2 - g.how * 1.16} size={g.how} left={g.land ? g.spine - 40 + 226 * k : g.m + w + 20 * k} lh={1.16} quiet><Broken lines={['Tomorrow', ended.next.title]} /></Line>
+      <Door g={g} label="Back" quiet onClick={() => { takeOff(placeOnPage(me.current?.querySelector('img'), ex.id, mirror)); onClose() }} />
+    </Page>
   )
 }
