@@ -99,9 +99,10 @@ final class FlexOnIPhone: XCTestCase {
 
   /** To the page with everything else. Before it begins a tap only stops the clock, and the rest is one word away. */
   func stop(_ app: XCUIApplication) {
+    let page = app.webViews.firstMatch   // Safari has a button "More" of its own
     for _ in 0..<4 {
-      if app.buttons["Skip"].exists { return }
-      if app.buttons["More"].exists { tap([app.buttons["More"]], "more", wait: 3) }
+      if page.buttons["Skip"].exists { return }
+      if page.buttons["More"].exists { tap([page.buttons["More"]], "more", wait: 3) }
       else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap() }
       sleep(2)
     }
