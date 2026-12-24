@@ -170,7 +170,7 @@ export function fit(text: string, o: { width: number; last?: number; size: numbe
 // ── her on the page ──────────────────────────────────────────────────────────
 
 /** Where her square picture lies: `s` = pixels of the page for one of 1080. */
-export interface Placed { id: string; s: number; L: number; T: number; mirror: boolean }
+export interface Placed { id: string; s: number; L: number; T: number; mirror: boolean; /** seen from the other side */ side?: boolean }
 
 const ALL = 1080
 type Box = [number, number, number, number]
@@ -179,8 +179,8 @@ const box = (b?: number[]): Box => (b ? [b[0] * ALL, b[1] * ALL, (b[0] + b[2]) *
 export interface Place {
   /** the place: from x, w wide, her mat ends at `bottom`, she is at most `h` high */
   x: number; w: number; bottom: number; h: number
-  /** end: the position only. way: room for the whole movement. mat: with everything around her */
-  of?: 'end' | 'way' | 'mat'
+  /** end: the position only. way: room for the whole movement. mat: with everything around her. side: the picture from the other side */
+  of?: 'end' | 'way' | 'mat' | 'side'
   align?: 'left' | 'right'
   mirror?: boolean
   /** largest scale */
@@ -190,11 +190,11 @@ export interface Place {
 }
 
 export function put(id: string, o: Place): Placed {
-  const meta = metaOf(id), all = box(meta?.box), her = o.of === 'mat' ? all : box(o.of === 'way' ? meta?.go ?? meta?.body : meta?.body), mirror = !!o.mirror
+  const meta = metaOf(id), side = o.of === 'side' && !!meta?.b, all = box(side ? meta.b : meta?.box), her = side || o.of === 'mat' ? all : box(o.of === 'way' ? meta?.go ?? meta?.body : meta?.body), mirror = !!o.mirror
   const l = mirror ? ALL - her[2] : her[0], r = mirror ? ALL - her[0] : her[2], mat = mirror ? ALL - all[2] : all[0], clear = o.clear ?? -1e6
   const s = Math.min(o.w / (her[2] - her[0]), o.h / (all[3] - her[1]), o.max ?? 9, (o.x + o.w - clear) / (r - mat))
   const L = o.align === 'left' ? o.x - l * s : o.align === 'right' ? o.x + o.w - r * s : o.x + o.w / 2 - ((l + r) / 2) * s
-  return { id, s, L: Math.max(L, clear - mat * s), T: o.bottom - all[3] * s, mirror }
+  return { id, s, L: Math.max(L, clear - mat * s), T: o.bottom - all[3] * s, mirror, ...(side ? { side } : {}) }
 }
 
 /** A place on her (shares of the square picture, as she is seen) on the page. */

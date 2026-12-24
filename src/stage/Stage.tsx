@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { breathing } from './between'
 import { cell, drawFrame, loadFigure, metaOf, small, type Figure } from './figure'
-import { LEAVES, pace, wanted, type StageMode } from './move'
+import { breath, LEAVES, pace, wanted, type StageMode } from './move'
 
 export type { StageMode } from './move'
 
@@ -34,6 +35,7 @@ export function Stage({ id, mirror, mode, heat, tempo, stay, settled, onPose, la
   const warm = useRef<HTMLImageElement>(null)
   const hot = useRef<HTMLImageElement>(null)
   const first = useRef<HTMLImageElement>(null)
+  const alive = useRef<HTMLCanvasElement>(null)
   const live = useRef({ mode, tempo, stay, since: 0, clock: 0, pose: settled || mode === 'out' ? 1 : 0, onPose })
   const meta = metaOf(id)
 
@@ -54,10 +56,12 @@ export function Stage({ id, mirror, mode, heat, tempo, stay, settled, onPose, la
     const l = live.current
     l.pose = settled || l.mode === 'out' ? 1 : 0
     l.since = l.clock - (settled && l.mode === 'show' ? LEAVES - 1.5 : 0)
-    const c = canvas.current!, st = still.current!, w = warm.current!, m = hot.current!, f0 = first.current!
+    const c = canvas.current!, st = still.current!, w = warm.current!, m = hot.current!, f0 = first.current!, al = alive.current!
     f0.style.opacity = '1'
-    c.style.opacity = st.style.opacity = '0'
-    const g = c.getContext('2d')!
+    c.style.opacity = st.style.opacity = al.style.opacity = '0'
+    const g = c.getContext('2d')!, ga = al.getContext('2d')!
+    // her breathing: since when she is in the position, how much of it shows, and when it was drawn last
+    let there = 0, deep = 0, drawnAt = 0
     let fig: Figure | null = null
     let size = [0, 0]
 
@@ -71,23 +75,39 @@ export function Stage({ id, mirror, mode, heat, tempo, stay, settled, onPose, la
       const want = calm && l.mode !== 'out' ? 1 : wanted(l.mode, l.clock - l.since, l.tempo, l.stay)
       const step = dt * pace(l.mode)
       const before = l.pose
-      l.pose += Math.min(Math.max(want - l.pose, -step), step)
+      const air = calm ? 0 : breath(l.clock - there)
+      // she breathes out before she leaves the position
+      const leaving = l.pose >= 0.998 && want < 0.998
+      deep = leaving ? Math.max(deep - dt / 0.22, 0) : Math.min(deep + dt / 1.2, 1)
+      if (!leaving || air * deep < 0.03) l.pose += Math.min(Math.max(want - l.pose, -step), step)
       const end = l.pose >= 0.998
       const key = end ? 'end' : l.pose.toFixed(4)
       if (!end && key !== shown) { const by = drawFrame(g, fig, l.pose, size[0], size[1]); if (by) c.dataset.by = by }
       if (end !== (shown === 'end') || shown === '') {
         c.style.opacity = end ? '0' : '1'
         st.style.opacity = end ? '1' : '0'
-        f0.style.opacity = '0'
+        f0.style.opacity = al.style.opacity = '0'
+        there = l.clock
+        deep = 0
       }
       if (l.pose !== before || shown === '') l.onPose?.(l.pose)
       shown = key
       if (!end) return
-      // the working muscle grows through the hold and breathes about 11 times a minute, and so does she; while it works it is fully lit
-      const wave = calm ? 0 : Math.sin((l.clock / 5.4) * Math.PI * 2)
-      const h = l.mode === 'press' ? 1 : (heat?.current ?? 0.55) + wave * 0.12
-      w.style.opacity = String(1 - Math.min(Math.max(h, 0), 1))
-      st.style.transform = l.mode === 'press' || calm ? '' : `scale(${(1 + (wave + 1) * 0.0022).toFixed(5)})`
+      // the working muscle grows through the hold and lights up as she breathes out; while it works it is fully lit
+      const h = l.mode === 'press' ? 1 : (heat?.current ?? 0.55) + (calm ? 0 : 0.1 - air * 0.2)
+      const unlit = 1 - Math.min(Math.max(h, 0), 1)
+      w.style.opacity = String(unlit)
+      if (calm || now - drawnAt < 30) return
+      drawnAt = now
+      // about 11 breaths a minute: chest and belly rise, or, where the phone cannot do that, all of her a little
+      const lift = air * deep * (l.mode === 'press' ? 0.4 : 1), body = breathing(fig, lift, unlit)
+      if (body) {
+        if (al.width !== body.width || al.height !== body.height) { al.width = body.width; al.height = body.height }
+        ga.globalCompositeOperation = 'copy'
+        ga.drawImage(body, 0, 0)
+      } else st.style.transform = `scale(${(1 + lift * 0.0044).toFixed(5)})`
+      al.style.opacity = body ? '1' : '0'
+      st.style.opacity = body ? '0' : '1'
     }
 
     loadFigure(id).then((f) => {
@@ -115,6 +135,7 @@ export function Stage({ id, mirror, mode, heat, tempo, stay, settled, onPose, la
           <img ref={hot} alt="" className="absolute inset-0 size-full" draggable={false} />
           <img ref={warm} alt="" className="absolute inset-0 size-full" draggable={false} />
         </div>
+        <canvas ref={alive} className="absolute opacity-0" style={box} />
         <canvas ref={canvas} className="absolute opacity-0" style={box} />
         {children}
       </div>

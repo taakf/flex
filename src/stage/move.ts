@@ -38,6 +38,13 @@ function dip(s: number) {
   return 1 - DIP * (1 - soft((s - 1.3) / 3))
 }
 
+/** In faster than out, about 11 times a minute; 0 = breathed out, 1 = breathed in. Begins with breathing in. */
+export const BREATH = 5.4
+export function breath(s: number) {
+  const x = Math.max(s, 0) % BREATH, into = BREATH * 0.42
+  return x < into ? soft(x / into) : 1 - soft((x - into) / (BREATH - into))
+}
+
 const out = (s: number) => (s < 0.8 ? 1 : 1 - ease(Math.min((s - 0.8) / 2.6, 1)))
 
 /** `s` = seconds since this began. */

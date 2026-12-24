@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pace, wanted, type StageMode } from './move'
+import { BREATH, breath, pace, wanted, type StageMode } from './move'
 
 const modes: StageMode[] = ['show', 'reps', 'hold', 'press', 'dip', 'out']
 const way = (m: StageMode, to = 12) => Array.from({ length: to * 60 }, (_, i) => wanted(m, i / 60))
@@ -25,6 +25,15 @@ describe('how the figure moves', () => {
     expect(Math.min(...w)).toBeGreaterThan(0.8)
     expect(Math.min(...w)).toBeLessThan(0.9)
     expect(w.at(-1)).toBeCloseTo(1)
+  })
+  it('breathes in, then out more slowly, and never jumps', () => {
+    const w = Array.from({ length: BREATH * 120 }, (_, i) => breath(i / 60)), top = w.slice(0, BREATH * 60).indexOf(Math.max(...w.slice(0, BREATH * 60))) / 60
+    expect([breath(-1), w[0]]).toEqual([0, 0])
+    expect(Math.min(...w)).toBeGreaterThanOrEqual(0)
+    expect(Math.max(...w)).toBeCloseTo(1, 2)
+    expect(top).toBeGreaterThan(1.8)
+    expect(top).toBeLessThan(BREATH / 2)
+    w.slice(1).forEach((x, i) => expect(Math.abs(x - w[i])).toBeLessThan(0.02))
   })
   it('getting out ends at the start and stays there', () => {
     expect(wanted('out', 0)).toBe(1)

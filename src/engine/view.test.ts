@@ -113,7 +113,7 @@ describe('what the screen says', () => {
     expect([...said].sort()).toEqual(['heelsit', 'lungereach', 'puppy', 'splitfloor', 'toesit'])
   })
   it('the wide sit: first the feet, with a stop at the full point for two months, then stay with loose feet', () => {
-    const years = simulate({ count: 63, yes: () => false }).plans
+    const years = simulate({ count: 63, yes: () => false, start: setLevel(fresh(), 'straddle', 1) }).plans
     for (const [n, line, feet] of [[20, 'Point, hold three seconds, flex', { tempo: 8, stay: 3 }], [60, 'Point and flex, keep moving', { tempo: 4, stay: 0 }]] as const) {
       const p = plan(years[n].state, evening(addDays(START, n + 1))), { seen, said } = moments(begin(p.items, p.ask))
       const mine = seen.filter(({ r }) => r.phase === 'work' && r.items[r.n].ex.id === 'straddle'), first = mine.filter(({ r }) => !r.items[r.n].set)
@@ -121,12 +121,12 @@ describe('what the screen says', () => {
       for (const { r, v } of first) {
         expect(v.feet, `${r.t}`).toEqual(r.t < 32 ? feet : undefined)
         if (r.t < 32) { expect(v.line).toBe(line); expect(v.figure).toBe('reps') }
-        else if (r.t < 36) expect(v.line).toBe('Now stay, feet loose')
+        else if (r.t < 36) expect(v.line).toBe('Now stay, toes long')
         else expect(v.line).not.toMatch(/feet|flex/i)
       }
       for (const { v } of mine.filter(({ r }) => r.items[r.n].set)) { expect(v.feet).toBeUndefined(); expect(v.line).not.toMatch(/feet|flex/i) }
       // both are said, once
-      for (const x of [`${line}.`, 'Now stay, feet loose.']) expect(said.filter((s) => s === x), x).toHaveLength(1)
+      for (const x of [`${line}.`, 'Now stay, toes long.']) expect(said.filter((s) => s === x), x).toHaveLength(1)
       // also for somebody who taps to start sooner
       const at = p.items.findIndex((i) => i.ex.id === 'straddle'), r = { ...begin(p.items), n: at, phase: 'ready' as const, t: 9 }
       expect(news(r, go(r))).toBe(`${line}.`)
@@ -135,8 +135,8 @@ describe('what the screen says', () => {
   })
   it('how strong it should pull is said once, gently in the first weeks', () => {
     const line = (sessions: number) => { const r: Run = { ...begin(all[0].items), phase: 'work', t: 22 }; return viewOf(r, sessions).line }
-    expect(line(0)).toBe('Medium strong, no pain')
-    expect(line(40)).toBe('Strong, but you could smile')
+    for (const n of [0, 13]) expect(line(n)).toBe('Medium strong, no pain')
+    for (const n of [14, 400]) expect(line(n)).toBe('Strong, but you could smile')
     expect(viewOf({ ...begin(all[0].items), phase: 'work', t: 40 }, 0).line).not.toBe(line(0))
   })
   it('times read like speech', () => {

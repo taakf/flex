@@ -60,7 +60,7 @@ function Pages() {
   const night = (screen === 'play' && live?.plan.place === 'bed') || (screen === 'done' && flex.place === 'bed')
   useEffect(() => {
     document.documentElement.classList.toggle('night', night)
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', night ? '#000000' : '#0f1b16')
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', night ? '#000000' : '#11151f')
   }, [night])
 
   // the second half of a double tap would land on whatever the first half brought up

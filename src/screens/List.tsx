@@ -20,7 +20,7 @@ export function rowsOf(items: PlayItem[]): Row[] {
   for (const i of items) {
     const last = rows.at(-1)
     if (last?.slot === i.slot && last.ex.id === i.ex.id) last.items.push(i)
-    else rows.push({ key: `${i.slot}${i.ex.id}`, slot: i.slot, ex: i.ex, track: i.track, items: [i] })
+    else rows.push({ key: `${rows.length} ${i.ex.id}`, slot: i.slot, ex: i.ex, track: i.track, items: [i] })
   }
   return rows
 }

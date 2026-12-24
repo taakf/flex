@@ -17,34 +17,34 @@ export const SPOTS: { id: Spot; name: string }[] = [
 
 const SPLITS = ['halfsplit', 'splitfloor', 'splitblocks', 'splitmid', 'splithalf', 'splitlow', 'split', 'oversplitback', 'oversplit', 'oversplitboth', 'standsplit']
 const MIDDLES = ['middlefloor', 'middlemid', 'middlehalf', 'middlelow', 'middle', 'middleoverhalf', 'middleover1', 'middleover']
-const WIDE = ['straddle', 'straddleblocks', 'machine', 'pancake', 'pancakeflat', 'straddleside']
+const WIDE = ['widestand', 'straddle', 'straddleblocks', 'machine', 'pancake', 'pancakeflat', 'straddleside']
 const FOLDS = ['jackknife', 'roundfold', 'pikefold', 'foldthrough', 'lyingpike', 'ploughbed', 'plough', 'kneesears', 'frontbend']
 const BEHIND = ['lbhlying', 'lbh', 'lbh2', 'lbback']
 const BRIDGES = ['bridgeup', 'bridge', 'bridgelong', 'elbowbridge', 'bridgeclose', 'wallwalk', 'dropback', 'standup']
 const DEEPBACK = ['scorpion', 'standscorpion', 'needle', 'forearmscorpion']
 const STANDS = ['cheststandwall', 'cheststand', 'cheststandfloor']
-const WALLTHIGH = ['couch', 'reachback', 'lungehead']
+const FOOTHELD = ['heelpull', 'reachback', 'lungehead']
 
 /** What stays out. */
 export const OUT: Record<Spot, string[]> = {
   sitbone: [...FOLDS, ...SPLITS, ...WIDE, ...BEHIND, 'tortoise', 'foottoface', 'legtoshoulder', 'needle'],
-  hip: ['lungereach', 'sidequad', ...WALLTHIGH, ...SPLITS.slice(1), 'standscorpion', 'needle'],
-  groin: ['frog', 'squathold', 'squat', ...MIDDLES, ...WIDE],
-  knee: [...WALLTHIGH, 'sidequad', 'squathold', 'squat', 'pigeon', 'cradle', 'foottoface', 'legtoshoulder', ...BEHIND, 'insteplift'],
-  back: [...FOLDS, ...BRIDGES, ...DEEPBACK, ...STANDS, 'chestpillow', 'cobra', 'chestedge', 'reachback', 'lungehead', 'tortoise', 'lbh2'],
-  neck: [...BRIDGES, ...DEEPBACK, ...STANDS, ...BEHIND, 'lyingpike', 'ploughbed', 'plough', 'kneesears', 'frontbend', 'headpress', 'chinlift', 'chestpillow', 'cobra', 'chestedge', 'puppychin', 'forearmstand'],
+  hip: ['lungereach', 'sidequad', ...FOOTHELD, ...SPLITS.slice(1), 'standscorpion', 'needle'],
+  groin: ['frog', 'squat', ...MIDDLES, ...WIDE],
+  knee: [...FOOTHELD, 'sidequad', 'kneeover', 'squat', 'cradlelying', 'cradle', 'foottoface', 'legtoshoulder', ...BEHIND, 'insteplift'],
+  back: [...FOLDS, 'widestand', ...BRIDGES, ...DEEPBACK, ...STANDS, 'chestpillow', 'chestedge', 'reachback', 'lungehead', 'tortoise', 'lbh2'],
+  neck: [...BRIDGES, ...DEEPBACK, ...STANDS, ...BEHIND, 'lyingpike', 'ploughbed', 'plough', 'kneesears', 'frontbend', 'headpress', 'chinlift', 'chestpillow', 'chestedge', 'puppychin', 'forearmstand'],
   shoulder: [...BRIDGES, ...DEEPBACK, ...STANDS, 'puppy', 'puppychin', 'toesitarms', 'chestedge', 'reachback', 'lungehead', 'forearmstand', 'wrists'],
   wrist: [...BRIDGES, 'wrists', 'insteplift'],
-  foot: ['toesit', 'toesitarms', 'toesittwist', 'heelsit', 'insteplift', 'kneelpoint'],
+  foot: ['kneeover', 'toesit', 'toesitarms', 'toesittwist', 'heelsit', 'insteplift', 'kneelpoint'],
 }
 
 /** What comes in its place; without an entry nothing does. */
 export const INSTEAD: Partial<Record<Spot, Record<string, string>>> = {
   back: { jackknife: 'halfsplit', pikefold: 'halfsplit', foldthrough: 'halfsplit', roundfold: 'halfsplit' },
   hip: { splitfloor: 'halfsplit', splitblocks: 'halfsplit', splitmid: 'halfsplit', splithalf: 'halfsplit', splitlow: 'halfsplit', split: 'halfsplit', oversplitback: 'halfsplit', oversplit: 'halfsplit', oversplitboth: 'halfsplit' },
-  knee: { pigeon: 'figure4', cradle: 'figure4', foottoface: 'figure4', legtoshoulder: 'figure4', lbhlying: 'figure4', lbh: 'figure4', lbh2: 'figure4', lbback: 'figure4', couch: 'lungereach', reachback: 'lungereach', lungehead: 'lungereach', insteplift: 'heelsit' },
+  knee: { cradlelying: 'figure4', cradle: 'figure4', foottoface: 'figure4', legtoshoulder: 'figure4', lbhlying: 'figure4', lbh: 'figure4', lbh2: 'figure4', lbback: 'figure4', heelpull: 'lungereach', reachback: 'lungereach', lungehead: 'lungereach', insteplift: 'heelsit' },
   neck: { puppychin: 'puppy' },
-  shoulder: { toesitarms: 'toesit', reachback: 'couch', lungehead: 'couch' },
+  shoulder: { toesitarms: 'toesit', reachback: 'heelpull', lungehead: 'heelpull' },
   wrist: { insteplift: 'heelsit' },
 }
 
@@ -52,7 +52,7 @@ export const INSTEAD: Partial<Record<Spot, Record<string, string>>> = {
 export const HIGHER: Partial<Record<Spot, string[]>> = { sitbone: ['middle'], knee: ['middle'], hip: ['middle'] }
 
 /** Stays, but without the press: that one pushes with what hurts. */
-export const NOPUSH: Partial<Record<Spot, string[]>> = { foot: ['couch', 'reachback'] }
+export const NOPUSH: Partial<Record<Spot, string[]>> = { foot: ['heelpull', 'reachback'] }
 
 /** Other words while it hurts there: "butt back" pulls at the sit bone. */
 export const SAY: Partial<Record<Spot, Record<string, { how: string; hold: string }>>> = {

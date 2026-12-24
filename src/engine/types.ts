@@ -5,7 +5,7 @@ export type Muscle =
   | 'back' | 'upback' | 'shoulder' | 'chest' | 'neck' | 'side' | 'twist' | 'wrist' | 'strong'
 
 /** Something that has to be there. Most exercises need nothing. */
-export type Need = 'roll' | 'hold' | 'wall' | 'bed' | 'lift'
+export type Need = 'roll' | 'towels' | 'wall' | 'bed' | 'lift'
 /** What the person has at home. Only ever a second way of doing something. */
 export type Kit = 'blocks' | 'machine'
 
@@ -62,8 +62,8 @@ export interface Exercise {
   works: Partial<Record<Muscle, number>>
 }
 
-/** Four stages of the first weeks, counted in sessions of one kind: 1-7, 8-14, 15-21, from 22 on. */
-export type Stages = [number, number, number, number]
+/** Three stages, counted in sessions of one kind: 1-7, 8-14, from 15 on. */
+export type Stages = [number, number, number]
 /** Seconds per set: at first, after 3 times on the rung, after 6. */
 export type Grow = [number, number, number]
 
@@ -118,7 +118,7 @@ export interface Slot {
   sets: Stages
   /** 60 when left out */
   seconds?: Stages
-  /** presses in the sets after the first, from the third stage on; a number: only from this rung on */
+  /** presses in the sets after the first, from the second stage on; a number: only from this rung on */
   press?: boolean | number
   /** after this many times the exercise becomes this one, without a question */
   grows?: { after: number; ex: string; seconds?: number }

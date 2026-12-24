@@ -14,23 +14,23 @@
 }
 
 :root {
-  --page: #0f1b16;
-  --field: #1c2d25;
-  --moss: #4c675a;
-  --band: #4c675a;
-  --quiet: #9fb3a7;
-  --ink: #e8ece4;
-  --digit: #e8ece4;
+  --page: #11151f;
+  --field: #1c2434;
+  --moss: #4b5b7d;
+  --band: #4b5b7d;
+  --quiet: #a3aec6;
+  --ink: #e7eaf1;
+  --digit: #e7eaf1;
 }
 /* in bed: black gives no light. The digits are filled, dark and large, the words a little lighter, and she is dimmed */
 .night {
   --page: #000000;
   --field: #000000;
-  --moss: #33463d;
-  --band: #151d19;
-  --quiet: #5d7a6c;
-  --ink: #5d7a6c;
-  --digit: #33463d;
+  --moss: #343e54;
+  --band: #151924;
+  --quiet: #667696;
+  --ink: #667696;
+  --digit: #343e54;
 }
 .night .her { filter: brightness(0.32); }
 
@@ -47,12 +47,12 @@
 }
 
 @layer base {
-  html { background: #0f1b16; -webkit-text-size-adjust: 100%; }
+  html { background: #11151f; -webkit-text-size-adjust: 100%; }
   html, body, #root { height: 100%; }
   body {
     margin: 0;
     overflow: hidden;
-    background: #0f1b16;
+    background: #11151f;
     color: var(--ink);
     font-family: var(--font-sans);
     font-weight: 430;

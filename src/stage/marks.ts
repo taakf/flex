@@ -18,7 +18,7 @@ export function spot(id: string, joint: Joint, t: number, mirror = false): [numb
     Joints of the picture as it was made. */
 const PUSH: Record<string, { at: Joint[]; to: 'floor' | 'wall' | 'away' | Joint }> = {
   lungereach: { at: ['kneeL'], to: 'ankleR' },
-  couch: { at: ['ankleL'], to: 'wall' },
+  heelpull: { at: ['ankleL'], to: 'away' },
   reachback: { at: ['ankleL'], to: 'wall' },
   halfsplit: { at: ['ankleL'], to: 'floor' },
   ...Object.fromEntries(['splitfloor', 'splitblocks', 'splitmid', 'splithalf', 'splitlow', 'split'].map((id) => [id, { at: ['ankleL', 'kneeR'], to: 'floor' }])),
@@ -30,7 +30,7 @@ const PUSH: Record<string, { at: Joint[]; to: 'floor' | 'wall' | 'away' | Joint 
   jackknife: { at: ['ankleL'], to: 'floor' },
   pikefold: { at: ['ankleL'], to: 'floor' },
   figure4: { at: ['kneeL'], to: 'away' },
-  pigeon: { at: ['shinL'], to: 'floor' },
+  cradlelying: { at: ['shinL'], to: 'away' },
   cradle: { at: ['shinL'], to: 'away' },
   puppy: { at: ['wristL', 'wristR'], to: 'floor' },
   puppychin: { at: ['wristL', 'wristR'], to: 'floor' },

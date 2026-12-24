@@ -60,6 +60,8 @@ export function Player({ start, place, sound, voice, onSound, onVoice, keep, onO
   const { ex } = view, bed = place === 'bed'
   const [hurting, setHurting] = useState(false)
   const [seen, setSeen] = useState(-1)
+  // while it waits a tap on her shows the position from another side
+  const [turnedAt, setTurnedAt] = useState(-1)
 
   const id = pictureOf(ex.id, bed), mirror = facing(ex, view.mirror)
   // while only the feet move she has other pictures, taken from the same spot: everything on the page is still measured on the usual ones
@@ -79,6 +81,7 @@ export function Player({ start, place, sound, voice, onSound, onVoice, keep, onO
   const hang = out ? undefined : hangOf(ex, item.side)
   const above = hang?.dir === 'up' ? g.tag * 1.16 + 8 * g.k : 0
   const holding = room(g, id, mirror, 'end', above)
+  const fromSide = paused && turnedAt === run.n && !!metaOf(id)?.b
   const p = paused ? pausedAt(g, id, mirror) : get && !out ? room(g, id, mirror, 'way', above) : holding
   const at = (joint: Joint, t = 1) => { const s = spot(id, joint, t, mirror); return s && on(p, s) }
 
@@ -169,10 +172,14 @@ export function Player({ start, place, sound, voice, onSound, onVoice, keep, onO
       {/* she; the other side is the next page of the same book */}
       <AnimatePresence initial={false} custom={way}>
         <motion.div key={`${feet ?? id}${mirror}`} custom={way} variants={PAGE} initial="in" animate="here" exit="out" className="absolute inset-0 z-5">
-          <motion.div className="absolute inset-0" animate={{ y: press && !paused ? -10 * g.k : 0 }} transition={press ? { duration: 0.3, ease: 'easeOut' } : { duration: 1.6, ease: SETTLE }}>
+          <motion.div className="absolute inset-0" animate={{ y: press && !paused ? -10 * g.k : 0, opacity: fromSide ? 0 : 1 }} transition={{ ...(press ? { duration: 0.3, ease: 'easeOut' } : { duration: 1.6, ease: SETTLE }), opacity: { duration: 0.24, delay: fromSide ? 0.1 : 0 } }}>
             <Her p={feet ? { ...p, id: feet } : p} sharp={holding.s} mode={mode} heat={pl.heat} tempo={view.feet?.tempo ?? ex.tempo} stay={view.feet?.stay ?? ex.stay} settled={!feet} label={ex.name} />
           </motion.div>
         </motion.div>
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {fromSide && <motion.div key={`${id}${mirror}`} className="absolute inset-0 z-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.24 }}><Pic p={pausedAt(g, id, mirror, 'side')} alt={`${ex.name}, from another side`} /></motion.div>}
       </AnimatePresence>
 
       <motion.div className="pointer-events-none absolute inset-0 z-20" animate={{ opacity: paused ? 0 : 1 }} transition={{ duration: paused ? 0.12 : 0.2 }}>
@@ -204,7 +211,7 @@ export function Player({ start, place, sound, voice, onSound, onVoice, keep, onO
       )}
 
       <AnimatePresence>
-        {paused && <Paused key="paused" g={g} item={item} sound={sound !== 'off'} voice={voice} onSound={onSound} onVoice={onVoice} player={pl} onHurts={() => setHurting(true)} />}
+        {paused && <Paused key="paused" g={g} item={item} id={id} onTurn={() => setTurnedAt((x) => (x === run.n ? -1 : run.n))} sound={sound !== 'off'} voice={voice} onSound={onSound} onVoice={onVoice} player={pl} onHurts={() => setHurting(true)} />}
       </AnimatePresence>
     </div>
   )

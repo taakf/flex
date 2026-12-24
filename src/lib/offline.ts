@@ -3,6 +3,7 @@ import { levelOf, plan, trains } from '@/engine/plan'
 import { SESSIONS, TRACKS } from '@/engine/program'
 import type { Kit, State } from '@/engine/types'
 import { drawn, everything, feetOf, files, pictureOf, small } from '@/stage/figure'
+import { clipsFor, everyClip } from './clips'
 import { comes } from './update'
 
 /* The gym may have no signal: fetch the pictures of the coming sessions ahead of time.
@@ -35,7 +36,9 @@ export function needed(s: State, there = drawn): string[] {
 /** The files in the order they are fetched: today, then the small pictures of everything (the lists work without internet, too), then the coming days. */
 export function wanted(s: State): string[] {
   const ids = needed(s), now = new Set(plan(s).items.flatMap((i) => [i.ex.id, i.ex.feet ?? '']))
-  return [...new Set([...ids.filter((id) => now.has(id)).flatMap(files), ...everything.map(small), ...ids.flatMap(files)])]
+  // the voice only for those who listen to it: today first here, too
+  const heard = (xs: string[]) => (s.voice ? clipsFor(xs.flatMap((id) => EX[id.replace('_bed', '')] ?? [])) : [])
+  return [...new Set([...ids.filter((id) => now.has(id)).flatMap(files), ...heard([...now]), ...everything.map(small), ...ids.flatMap(files), ...heard(ids)])]
 }
 
 let running = false
@@ -49,7 +52,7 @@ export function warmUp(s: State) {
     const full = (url: string) => new URL(url, location.href).href
     const have = new Set((await store.keys()).map((r) => r.url))
     // pictures that were redrawn since: the old ones are not needed any more
-    const current = new Set(everything.flatMap(files).map(full))
+    const current = new Set([...everything.flatMap(files), ...everyClip()].map(full))
     // only what is missing: asking for everything again after each session would cost battery
     for (const url of wanted(s)) {
       if (have.has(full(url))) continue

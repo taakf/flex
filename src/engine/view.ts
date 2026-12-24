@@ -95,10 +95,10 @@ export function viewOf(r: Run, sessions = 99): View {
   const press = pressLeft(r)
   if (beat && press !== undefined) return { ...base, ...(r.lead ? { ...count, seconds: press } : { seconds: press, counts: 'press' as const }), line: beat.text, press: 'press', figure: 'press' }
   if (beat && r.t < beat.at + SAID) return { ...base, ...count, line: beat.text, press: beat.sound === 'release' ? 'release' : undefined, figure: 'dip', next }
-  if (item.move && r.t < item.move + 4) return { ...base, ...count, line: item.feet ? 'Now stay, feet loose' : 'Now stay', figure: 'hold', next }
+  if (item.move && r.t < item.move + 4) return { ...base, ...count, line: item.feet ? 'Now stay, toes long' : 'Now stay', figure: 'hold', next }
   // early in the first hold: how strong it should pull, and from the second exercise on where
   if (item.move && r.t < item.move + 4 + SAID) {
-    const line = r.n === 0 || (r.n === 1 && item.side === 1) ? PULL[sessions < 28 ? 0 : 1] : item.soft ? undefined : ex.feel
+    const line = r.n === 0 || (r.n === 1 && item.side === 1) ? PULL[sessions < 14 ? 0 : 1] : item.soft ? undefined : ex.feel
     if (line) return { ...base, ...count, line, figure: 'hold', next }
   }
   return { ...base, ...count, line: usual, figure: 'hold', next }
@@ -147,7 +147,7 @@ export function answerText(before: State, after: State, q: Question, yes: boolea
 /** Everyday words for what a session needs. */
 export const NEEDS: Record<Need, string> = {
   roll: 'A rolled towel',
-  hold: 'Something to hold',
+  towels: 'Two folded towels',
   wall: 'A wall',
   bed: 'A bed or sofa',
   lift: 'A folded blanket',

@@ -1,6 +1,6 @@
 # Flex
 
-One flexibility session a day, guided by a moving figure. From stiff to splits, legs behind the head and backbends.
+One flexibility session a day, shown in moving pictures. From stiff to splits, legs behind the head and backbends.
 
 **Open it on an iPhone:** https://taakf.github.io/flex → Share → Add to Home Screen. After that it also works without internet.
 
@@ -9,6 +9,8 @@ One flexibility session a day, guided by a moving figure. From stiff to splits, 
 - Two sessions take turns: *Front split* and *Middle split*. Miss a day and the next one is simply waiting.
 - Only stretches, the real splits from the first day. About 15 minutes in the first two weeks, then 20 to 24, never more than 26. There is a 5 minute version for bad days and one for the bed.
 - Nothing is needed. Two yoga blocks or a split machine can be switched on in Settings; then they are offered as another way of the same exercise.
+- Tap *pause*, then tap her: the position from another side.
+- A voice can say every step, so that nobody has to look at the phone (Settings → Voice).
 - Every exercise has a harder picture. The app asks before it moves on. It never does so by itself.
 - *Sore* makes the day softer. *It hurts* takes out what touches that place for a week.
 - Up to 13 days away nothing is lost. After a longer break it starts a little lower.
@@ -24,6 +26,7 @@ npm run dev      # http://localhost:5173/flex/
 npm test         # plays through months of training and checks every session
 npm run build
 npm run proof    # writes the lists in docs/PROGRAM.md: the days, the ladders and what stands behind every exercise
+python scripts/voice.py MODEL VOICES    # records new sentences of the voice, after words were changed
 ```
 
 Every push to `main` is tested and published by GitHub Actions.
@@ -41,10 +44,11 @@ Every push to `main` is tested and published by GitHub Actions.
 | `src/app` | `useFlex` and `usePlayer`: everything the screens can do, without any looks |
 | `src/screens` | the looks |
 | `src/stage` | draws the figure and knows where her joints are in the picture |
-| `src/sw.ts` | keeps the app and its pictures on the phone |
-| `public/ex` | per exercise: the movement (sheets of frames), the end position, the same with the working muscle lit, and a small one; `src/stage/figures.json` says how they are cut. `…_bed` is the same exercise on a mattress, `…feet` the wide sit while only the feet move. The app uses both where they exist |
+| `src/lib/clips.ts`, `src/lib/voice.ts` | the voice: one recording per sentence; without one the voice of the phone says it |
+| `src/sw.ts` | keeps the app, its pictures and the voice on the phone |
+| `public/ex` | per exercise: the movement (sheets of frames), the end position, the same with the working muscle lit, a small one, and `…-b` the position from another side; `src/stage/figures.json` says how they are cut. `…_bed` is the same exercise on a mattress, `…feet` the wide sit while only the feet move. The app uses both where they exist |
 | `test/iphone` | opens the app on a simulated iPhone, adds it to the home screen and trains, also without internet: Actions → iPhone → Run workflow |
-| `studio` | makes the pictures: poses as text, rendered in Blender ([how](studio/README.md)) |
+| `studio` | makes the pictures: poses as text, built in Blender, turned into photographs and set in motion ([how](studio/README.md)) |
 
 In development, `?speed=20` plays a session 20 times faster.
 
@@ -79,6 +83,7 @@ A session that was left in the middle is stored as `flex.live`.
 
 ## Credits
 
-- The woman is made up. Her body, clothes and feet were shaped with [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) (MIT) from pictures an image model drew for this app; the mesh that bends and its skeleton come from [MPFB](https://extensions.blender.org/add-ons/mpfb/) and MakeHuman (CC0). Rendered in [Blender](https://www.blender.org).
+- The woman is made up and shows nobody real. Her body, clothes and feet were shaped with [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) (MIT) from pictures an image model drew for this app; the mesh that bends and its skeleton come from [MPFB](https://extensions.blender.org/add-ons/mpfb/) and MakeHuman (CC0).
+- Every position is built in [Blender](https://www.blender.org) and turned into a photograph with [Z-Image-Turbo](https://github.com/Tongyi-MAI/Z-Image) (Apache 2.0), which runs in [ComfyUI](https://github.com/comfyanonymous/ComfyUI) on a home computer. Between two photographs she is moved by the 3D figure. [MediaPipe](https://github.com/google-ai-edge/mediapipe) (Apache 2.0) finds her face.
 - Typeface: [Commissioner](https://github.com/kosbarts/Commissioner), SIL Open Font License 1.1 (`src/fonts`).
 - Built with React, Tailwind CSS, shadcn/ui, Motion and Vite.

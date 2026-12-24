@@ -25,7 +25,7 @@ export function placeOnPage(img: Element | null | undefined, id: string, mirror 
 /** She stands here on this page; without a place nowhere. `quick`: leafing through pictures, one after the other. */
 export function useHero(p?: Placed, quick = false) {
   const show = use(Context)
-  const key = p && `${p.id} ${p.s.toFixed(3)} ${p.L.toFixed(0)} ${p.T.toFixed(0)} ${p.mirror}`
+  const key = p && `${p.id} ${p.s.toFixed(3)} ${p.L.toFixed(0)} ${p.T.toFixed(0)} ${p.mirror} ${p.side}`
   useLayoutEffect(() => {
     const mine = p ? { p, from: left?.id === p.id && left.mirror === p.mirror ? left : undefined, quick } : null
     show(mine)
@@ -45,10 +45,10 @@ export function Hero({ children }: { children: ReactNode }) {
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <AnimatePresence initial={false}>
           {h && (
-            <motion.div key={h.p.id + h.p.mirror} className="absolute top-0 left-0" style={{ width: 1080 * sharp, transformOrigin: '0 0' }}
+            <motion.div key={h.p.id + h.p.mirror + h.p.side} className="absolute top-0 left-0" style={{ width: 1080 * sharp, transformOrigin: '0 0' }}
               initial={{ ...at(h.from ?? h.p), opacity: h.from ? 1 : 0 }} animate={{ ...at(h.p), opacity: 1 }} exit={{ opacity: 0, transition: { duration: h.quick ? 0.2 : 0.12, delay: h.quick ? 0.08 : 0 } }}
               transition={{ duration: 0.46, ease: TURN, opacity: { duration: h.quick ? 0.2 : 0.22, delay: h.from || h.quick ? 0 : 0.12 } }}>
-              <Pic p={{ id: h.p.id, s: sharp, L: 0, T: 0, mirror: h.p.mirror }} />
+              <Pic p={{ ...h.p, s: sharp, L: 0, T: 0 }} />
             </motion.div>
           )}
         </AnimatePresence>

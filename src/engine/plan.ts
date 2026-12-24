@@ -33,12 +33,12 @@ export interface Question {
 }
 export interface Answer { q: Question; yes: boolean }
 
-type Stage = 0 | 1 | 2 | 3
+type Stage = 0 | 1 | 2
 
-/** Sessions of one kind until the next stage of the dose. */
-const BORDERS = [7, 14, 21]
+/** Sessions of one kind until the next stage of the dose: small, then full with presses, then a third set of the split. */
+const BORDERS = [7, 14]
 /** Seconds to get into position; they shrink as the exercises become familiar. The clock can always be made to wait. */
-const READY = { fresh: 30, next: [20, 15, 12, 12], side: [15, 12, 10, 10], again: [10, 8, 8, 8] }
+const READY = { fresh: 30, next: [20, 15, 12], side: [15, 12, 10], again: [10, 8, 8] }
 /** Seconds more after an exercise that is left in a certain way. */
 const OUTOF = 5
 /** Minutes. No session gets longer. What gives way, one after the other: on front split days the second set for the shoulders,
@@ -53,8 +53,8 @@ const FEET = { seconds: 32, slow: { tempo: 8, stay: 3 }, quick: { tempo: 4, stay
 /** Longer without training: a light day. Longer still: every ladder starts lower. */
 const BREAK = 7
 const LONG = 14
-/** After four weeks away the dose climbs again: so many sessions until everything is as before. */
-const BACK = BORDERS[2] - BORDERS[0]
+/** After four weeks away the dose climbs again: so many sessions until everything is as before, the first three of them small. */
+const BACK = 10
 /** A split that has not moved for six weeks. What the answer changes lasts four weeks, and it can come again after eight. */
 const STALL = { after: 42, lasts: 28, again: 56 }
 
@@ -111,7 +111,7 @@ function since(s: State, today: string, mine: (e: State['log'][number]) => boole
 /** How many sessions the body is used to: how strong a stretch should pull hangs on it. */
 export function practice(s: State, today = dayKey()): number {
   const n = since(s, today, (e) => !e.short), all = s.log.filter((e) => !e.short).length
-  return n === undefined ? all : Math.min(all, BACK + n)
+  return n === undefined ? all : Math.min(all, BORDERS[0] + n)
 }
 
 /** What was there before comes back quickly. */
@@ -163,11 +163,14 @@ interface Context {
   plain: number
 }
 
+/** The choice at home is kept for all pictures that share the same things: whoever puts the machine away for the standing fold does not get it back with the sitting one. */
+export const homeKey = (id: string) => Object.values(EX[id].home ?? {})[0] ?? id
+
 export const kitOf = (s: State, id: string): Kit | 'none' | undefined => {
   const home = EX[id].home
   const have = (Object.keys(home ?? {}) as Kit[]).filter((k) => s.kit.includes(k))
   if (!have.length) return undefined
-  const way = s.way[id]
+  const way = s.way[homeKey(id)] ?? s.way[id]
   return way && (way === 'none' || have.includes(way)) ? way : have[0]
 }
 
@@ -277,7 +280,7 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   // presses: never in the first set, never on the first day of a new picture
   const from = typeof slot.press === 'number' ? slot.press : slot.press ? 0 : 99
   const calm = !!s.calm && c.today < s.calm.until && s.calm.tracks.includes(track.id)
-  const push = stage >= 2 && lv >= from && !c.short && !gentle && !calm && (t.n > 0 || t.lv === 0) && !(c.hurt && NOPUSH[c.hurt]?.includes(ex.id))
+  const push = stage >= 1 && lv >= from && !c.short && !gentle && !calm && (t.n > 0 || t.lv === 0) && !(c.hurt && NOPUSH[c.hurt]?.includes(ex.id))
 
   const items: PlayItem[] = []
   let set = 0
@@ -362,9 +365,9 @@ function contextOf(state: State, now: Date, short: boolean): Context {
   const session = nextSession(s)
   const last = state.log.at(-1)
   const done = full(s, session).length
-  // after four weeks away the dose starts again from its second stage
+  // after four weeks away the dose climbs once more, only faster
   const n = since(s, today, (e) => e.s === session.id && !e.short && !e.part)
-  return { s, session, now, today, done, all: s.log.filter((e) => !e.short && !e.part).length, stage: stageOf(n === undefined ? done : Math.min(done, BORDERS[0] + n)), place: placeOf(s, today), short, light: !!last && missed(last.d, today) >= BREAK, sore: s.sore === today, hurt: s.hurt?.spot, plain: 0 }
+  return { s, session, now, today, done, all: s.log.filter((e) => !e.short && !e.part).length, stage: stageOf(n === undefined ? done : Math.min(done, BORDERS[1] - BACK + n)), place: placeOf(s, today), short, light: !!last && missed(last.d, today) >= BREAK, sore: s.sore === today, hurt: s.hurt?.spot, plain: 0 }
 }
 
 /** Has a place left the session? In the short version what opens the split stays. */

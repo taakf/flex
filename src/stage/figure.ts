@@ -16,10 +16,14 @@ export interface Meta {
   per: number
   /** the move map: width and height of its cells, columns, and the longest way to the right and down as shares of the cut */
   move?: number[]
+  /** how far she goes to the side and up while she breathes in, as shares of the cut; the way of every place is the last cell of the move map */
+  air?: number[]
   /** left, top, width, height as shares of the square: the cut, her alone in the end position, and her alone on the whole way */
   box: number[]
   body: number[]
   go?: number[]
+  /** the second picture, the position seen from another side: left, top, width, height of its cut */
+  b?: number[]
   /** the upper edge of everything in the end picture, in even columns from left to right */
   sky?: number[]
   /** the same over the whole movement */
@@ -51,8 +55,10 @@ export const metaOf = (id: string): Meta | undefined => all[id]
 
 export const small = (id: string) => file(id, '-s')
 export const large = (id: string) => file(id, '-hot')
+/** The position from another side, where it is drawn. */
+export const around = (id: string) => (all[id]?.b ? file(id, '-b') : undefined)
 const maps = (id: string) => (all[id]?.move ? [file(id, '-move')] : [])
-export const files = (id: string) => [...sheets(id), ...maps(id), file(id, '-warm'), file(id, '-hot'), file(id, '-s')]
+export const files = (id: string) => [...sheets(id), ...maps(id), file(id, '-warm'), file(id, '-hot'), file(id, '-s'), ...(all[id]?.b ? [file(id, '-b')] : [])]
 
 /** A place on her at t (0 = start, 1 = end), as shares of the square picture. */
 export function placeAt(id: string, joint: string, t: number): [number, number] | undefined {

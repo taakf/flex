@@ -7,6 +7,8 @@ let out: GainNode | null = null
 let hum: AudioBufferSourceNode | null = null
 let mode: SoundMode = 'on'
 let bed = false
+let talks = false
+let toned = 0
 
 type AudioSessionNav = Navigator & { audioSession?: { type: string } }
 
@@ -21,12 +23,24 @@ export function setSound(m: SoundMode, inBed = false) {
   mode = m
   bed = inBed
   if (ctx) kind()
-  if (m === 'off') sleepSound()
+  if (m === 'off' && !talks) sleepSound()
+}
+
+/** The voice needs the speaker, too, also when the tones are off. */
+export function setTalk(yes: boolean) {
+  talks = yes
+  if (!yes && mode === 'off') sleepSound()
+}
+
+/** What the voice plays through: past the filter that makes the tones soft. `after`: seconds to wait so that a tone and the first word do not meet. */
+export function speaker(): { ctx: AudioContext; level: number; after: number } | null {
+  if (!ctx || ctx.state !== 'running') return null
+  return { ctx, level: bed ? 0.45 : 1, after: Math.max(0.05, toned + 0.7 - ctx.currentTime) }
 }
 
 /** Call from a tap: phones only allow sound after one. */
 export function wakeSound() {
-  if (mode === 'off') return
+  if (mode === 'off' && !talks) return
   kind()
   if (!ctx) {
     const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
@@ -54,6 +68,7 @@ export function wakeSound() {
 export function sleepSound(after = 200) {
   hum?.stop()
   hum = null
+  toned = 0
   if (ctx) { const c = ctx; ctx = null; out = null; setTimeout(() => void c.close().catch(() => {}), after) }
 }
 
@@ -81,6 +96,7 @@ function tone(freq: number, at: number, length: number, level: number) {
 export function play(cue: Sound) {
   if (mode === 'off' || !ctx) return
   if (ctx.state !== 'running') void ctx.resume().catch(() => {})
+  toned = ctx.currentTime
   switch (cue) {
     case 'start': tone(392, 0, 2.6, 0.5); break
     case 'side': tone(523.25, 0, 1.5, 0.4); tone(392, 0.3, 2.2, 0.4); break

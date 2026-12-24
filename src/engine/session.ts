@@ -1,7 +1,7 @@
 import { dayKey, daysBetween } from '@/lib/day'
 import { OUT } from './hurt'
 import { counts, readLive, saveLive, type Live } from './live'
-import { easier, exerciseOf, finish, hurts, nextSession, plan, rebuilt, reply, settle, stalls, without, type Answer, type Plan } from './plan'
+import { easier, exerciseOf, finish, hurts, nextSession, plan, rebuilt, reply, settle, stalls, without, type Answer, type Plan, homeKey } from './plan'
 import { again as once, answered, back, begin, didOf, share, withItems, type Run } from './run'
 import { update } from './store'
 import type { Exercise, Kit, Need, Session, Spot, State } from './types'
@@ -43,7 +43,7 @@ export function notHere({ state, live }: Now, need: Need): Now {
 
 /** At home: with the blocks, on the machine, or without anything. It is remembered. */
 export function chooseWay({ state, live }: Now, id: string, way: Kit | 'none'): Now {
-  const s = { ...state, way: { ...state.way, [id]: way } }
+  const s = { ...state, way: { ...state.way, [homeKey(id)]: way } }
   return { state: s, live: again(s, live) }
 }
 
@@ -130,8 +130,12 @@ export function smallQuestion(s: State, day: string): Small | undefined {
 /** The copy was made, or not wanted this time: it comes again in a month. */
 export const copied = (s: State, day: string): State => ({ ...s, told: [...s.told.filter((x) => !x.startsWith('copy:')), `copy:${day}`] })
 
-/** After three evenings in bed in a row, once: what the bed can do and what it cannot. */
-export const bedLine = (s: State): boolean => !s.told.includes('bedline') && s.log.length >= 3 && s.log.slice(-3).every((e) => e.bed)
+/** What is said once below "Done for today". The app cannot call anybody, the phone can. After three evenings in bed in a row: what the bed can do and what it cannot. */
+export function onceLine(s: State): { id: string; say: string } | undefined {
+  if (!s.log.length) return undefined
+  if (!s.told.includes('call')) return { id: 'call', say: 'Tell Siri: “Set an alarm every day at 9 pm.”' }
+  if (!s.told.includes('bedline') && s.log.length >= 3 && s.log.slice(-3).every((e) => e.bed)) return { id: 'bedline', say: 'The floor builds the split, the bed keeps it.' }
+}
 
 /** Something that is said only once was said. */
 export const tell = (s: State, what: string): State => (s.told.includes(what) ? s : { ...s, told: [...s.told, what] })

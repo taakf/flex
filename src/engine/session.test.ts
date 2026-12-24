@@ -3,7 +3,7 @@ import { addDays } from '@/lib/day'
 import { OUT } from './hurt'
 import { nextSession, setLevel } from './plan'
 import { advance, answered, go, share, skip, type Run } from './run'
-import { answer, goBack, chooseWay, copied, end, itHurts, makeEasier, notHere, smallQuestion, start, takeBack, tell, type Now } from './session'
+import { answer, goBack, chooseWay, copied, end, itHurts, makeEasier, notHere, onceLine, smallQuestion, start, takeBack, tell, type Now } from './session'
 import { simulate } from './simulate'
 import { fresh } from './store'
 import type { State } from './types'
@@ -94,16 +94,17 @@ describe('changes on the way', () => {
   it('not here: something else comes, today only', () => {
     const x = until(on(fresh(), 0), (r) => r.items[r.n].ex.need === 'roll')
     const y = notHere(x, 'roll')
-    expect(y.live.run.items[y.live.run.n].ex.id).toBe('cobra')
+    expect(y.live.run.items[y.live.run.n].ex.id).toBe('puppy')
     expect(y.live.run.items.some((i) => i.ex.need === 'roll')).toBe(false)
     const e = end(over(y))
     // what stood in does not move the ladder
     expect(e.state.tracks.back.n).toBe(0)
     expect(e.state.tracks.front.n).toBe(1)
-    expect(on(e.state, 1).live.plan.needs).toContain('hold')
+    expect(on(e.state, 1).state.missing?.needs ?? []).toEqual(['roll'])
+    expect(on(e.state, 1).live.plan.needs).toEqual([])
   })
   it('at home: blocks, machine or nothing, and it is remembered', () => {
-    const s: State = { ...trained.plans[20].state, kit: ['blocks', 'machine'], place: 'home' }
+    const s: State = { ...setLevel(trained.plans[20].state, 'straddle', 1), kit: ['blocks', 'machine'], place: 'home' }
     let x = until(on(s, 22), (r) => r.items[r.n].track === 'straddle')
     expect(x.live.run.items[x.live.run.n].ex.id).toBe('machine')
     x = chooseWay(x, 'straddle', 'blocks')
@@ -112,7 +113,7 @@ describe('changes on the way', () => {
     expect(x.live.run.items[x.live.run.n].ex.id).toBe('straddle')
     x = chooseWay(x, 'straddle', 'machine')
     expect(x.live.run.items[x.live.run.n].ex.id).toBe('machine')
-    expect(x.state.way).toEqual({ straddle: 'machine' })
+    expect(x.state.way).toEqual({ machine: 'machine' })
     expect(x.live.run.items.filter((i) => i.track === 'straddle')).toHaveLength(1)
     expect(end(over(x)).state.log.at(-1)!.d).toBe(addDays(START, 22))
   })
@@ -178,5 +179,16 @@ describe('small questions on the first screen', () => {
     const s = tell(tell(fresh(), 'intro'), 'intro')
     expect(s.told).toEqual(['intro'])
     expect(nextSession(s).id).toBe('A')
+  })
+  it('after the first session the daily call, after three evenings in bed what the bed can do, then nothing more', () => {
+    expect(onceLine(fresh())).toBeUndefined()
+    const one = { ...trained.state, log: trained.state.log.slice(0, 1), told: ['intro'] }
+    expect(onceLine(one)?.id).toBe('call')
+    const called = tell(one, 'call')
+    expect(onceLine(called)).toBeUndefined()
+    const beds = { ...called, log: trained.state.log.slice(0, 3).map((e) => ({ ...e, bed: true })) } as State
+    expect(onceLine(beds)?.id).toBe('bedline')
+    expect(onceLine(tell(beds, 'bedline'))).toBeUndefined()
+    expect(onceLine({ ...beds, log: beds.log.map((e, i) => (i === 1 ? { ...e, bed: undefined } : e)) })).toBeUndefined()
   })
 })

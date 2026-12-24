@@ -11,7 +11,7 @@ import { Band, Broken, Word } from '@/look/bits'
 import { Page } from '@/look/Page'
 import { Detail, detailWidth } from '@/look/Her'
 import { tie, Thread } from '@/look/Tie'
-import { CUTS, fetch, THING } from '@/look/cuts'
+import { CUTS, fetch, SHOWS, THING } from '@/look/cuts'
 import { asFirst } from '@/look/hang'
 import { fresh } from '@/look/ease'
 import { goTop } from '@/look/Num'
@@ -163,6 +163,5 @@ function Several({ g, needs, y0, y1, missing, onGone }: { g: Geo; needs: Need[];
   })
 }
 
-/** The exercise whose picture shows the thing best. */
-const SHOWS: Record<Need, string> = { roll: 'chestpillow', hold: 'squathold', wall: 'couch', bed: 'chestedge', lift: 'oversplitback' }
+/** The exercise whose picture shows the thing: the one of today, or the one that shows it best. */
 const cutOf = (n: Need, items: PlayItem[] = []) => items.find((i) => i.ex.need === n && CUTS[i.ex.id])?.ex.id ?? SHOWS[n]

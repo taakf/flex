@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { found, hurts, missingOf, notHurt, placeOf, plan, quiet, setLevel, settle, stalled, takeOut, without, type Plan } from '@/engine/plan'
 import { LEAD } from '@/engine/run'
 import { readLive, saveLive, type Live } from '@/engine/live'
-import { bedLine, copied, countLeft, end, smallQuestion, start, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
+import { copied, countLeft, end, smallQuestion, start, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
 import { exportText, keepData, parse, update, useStore } from '@/engine/store'
 import type { Kit, Need, Place, SoundMode, Spot, State } from '@/engine/types'
 import { dayKey } from '@/lib/day'
@@ -57,7 +57,8 @@ export interface Flex {
   leave: (n: Now) => void
   /** the yes of today becomes a "not yet" */
   takeBack: () => void
-  close: () => void
+  /** `read`: a line that is said only once was on the page */
+  close: (read?: string) => void
   choose: (track: string, lv: number) => void
   takeOut: (track: string) => void
   setSound: (m: SoundMode) => void
@@ -184,7 +185,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       update(() => s)
       setEnded({ ...ended, state: s, answer: { ...ended.answer, yes: false } })
     },
-    close: () => { update((s) => (bedLine(s) ? tell(s, 'bedline') : s)); setNow(new Date()); setScreen('today') },
+    close: (read) => { if (read) update((s) => tell(s, read)); setNow(new Date()); setScreen('today') },
     choose: (track, lv) => update((s) => setLevel(settle(s, today), track, lv, today)),
     takeOut: (track) => update((s) => takeOut(s, track)),
     setSound: (m) => { update((s) => ({ ...s, sound: m })); setSound(m, place === 'bed'); if (m !== 'off') wakeSound() },

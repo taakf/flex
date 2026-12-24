@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from 'react'
 import { motion } from 'motion/react'
 import { cn } from 'cn'
-import { large, metaOf, small } from '@/stage/figure'
+import { around, large, metaOf, small } from '@/stage/figure'
 import { Stage, type StageMode } from '@/stage/Stage'
 import type { Placed } from './geo'
 import { TURN } from './ease'
@@ -10,10 +10,21 @@ const ALL = 1080
 
 /** A picture of her that stands still. */
 export function Pic({ p, tiny, dim, className, alt = '' }: { p: Placed; /** small on the page: the small file */ tiny?: boolean; dim?: number; className?: string; alt?: string }) {
-  const [x, y, w, h] = metaOf(p.id)?.box ?? [0, 0, 1, 1], S = ALL * p.s
+  const meta = metaOf(p.id), [x, y, w, h] = (p.side ? meta?.b : meta?.box) ?? [0, 0, 1, 1], S = ALL * p.s
   return (
-    <img src={tiny ? small(p.id) : large(p.id)} alt={alt} draggable={false} decoding="async" className={cn('her absolute', className)}
+    <img src={p.side ? around(p.id) : tiny ? small(p.id) : large(p.id)} alt={alt} draggable={false} decoding="async" className={cn('her absolute', className)}
       style={{ left: p.L + (p.mirror ? 1 - x - w : x) * S, top: p.T + y * S, width: w * S, height: h * S, transform: p.mirror ? 'scaleX(-1)' : undefined, filter: dim ? `brightness(${dim})` : undefined }} />
+  )
+}
+
+/** She can be seen from another side: an arrow that goes around. The button is all of her. */
+export function Turn({ x, y, w, h, k, right, onClick }: { x: number; y: number; w: number; h: number; k: number; right: number; onClick: () => void }) {
+  return (
+    <button data-do="turn" aria-label="See her from another side" className="press absolute z-10" style={{ left: x, top: y, width: w, height: h }} onClick={onClick}>
+      <svg viewBox="0 0 32 24" aria-hidden className="absolute fill-none stroke-ink" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{ right, bottom: 2 * k, width: 32 * k, height: 24 * k }}>
+        <path d="M9 16.6C4.900 15.600 2 13.700 2 11.500 2 8 8.300 5.500 16 5.500s14 2.500 14 6-5.500 5.600-12 5.900M22 13l-4.500 4.400L22 21.700" />
+      </svg>
+    </button>
   )
 }
 

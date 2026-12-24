@@ -21,9 +21,9 @@ const dice = (seed: number) => () => {
 }
 
 const words = (x: string) => x.split(/\s+/).length
-const NEEDS: Need[] = ['roll', 'hold', 'wall', 'bed', 'lift']
+const NEEDS: Need[] = ['roll', 'towels', 'wall', 'bed', 'lift']
 /** lying, sitting or kneeling on the mattress; the last ones only stand in for others */
-const BED = new Set([...SESSIONS.flatMap((s) => s.bed.flatMap((b) => (b.ex ? [b.ex] : TRACKS[b.track].levels.slice(0, (b.most ?? 0) + 1).map((l) => l.ex)))), 'halfsplit', 'cobra'])
+const BED = new Set([...SESSIONS.flatMap((s) => s.bed.flatMap((b) => (b.ex ? [b.ex] : TRACKS[b.track].levels.slice(0, (b.most ?? 0) + 1).map((l) => l.ex)))), 'halfsplit', 'puppy'])
 /** what puts weight on the neck; with the legs over but the head and shoulders down there is none */
 const NECK = [['ploughbed', 'plough', 'kneesears', 'frontbend'], ['lbhlying', 'lbh', 'lbh2', 'lbback']]
 

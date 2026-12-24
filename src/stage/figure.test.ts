@@ -41,6 +41,8 @@ describe('the frames of a movement', () => {
       const m = metaOf(id)!
       expect(m.n, id).toBeGreaterThan(1)
       if (m.move) expect(m.move.length, id).toBe(5)
+      // the breath is the last cell of the move map: no breath without a map
+      if (m.air) expect([m.air.length, m.move?.length], id).toEqual([2, 5])
     }
   })
 })
