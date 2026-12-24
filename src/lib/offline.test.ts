@@ -1,0 +1,35 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { fresh } from '@/engine/store'
+import { needed, wanted } from './offline'
+import { drawn, everything, files, small } from '@/stage/figure'
+
+describe('pictures fetched ahead of time', () => {
+  // the first session of the morning has other exercises, so the clock stands at eight in the evening
+  beforeAll(() => { vi.useFakeTimers({ now: new Date(2027, 0, 4, 20) }) })
+  afterAll(() => { vi.useRealTimers() })
+  it('today first, everything of both sessions, and the mattress for the bed', () => {
+    const ids = needed(fresh(), () => true)
+    expect(ids.slice(0, 3)).toEqual(['jackknife', 'lungereach', 'splitfloor'])
+    for (const id of ['kneeover', 'middlefloor', 'frog', 'widestand', 'straddle', 'toesit', 'heelsit', 'splitmid', 'halfsplit', 'figure4']) expect(ids, id).toContain(id)
+    expect(new Set(ids).size).toBe(ids.length)
+    // not the whole app: the far end of the ladders comes when it is near
+    for (const id of ['needle', 'cheststandfloor', 'frontbend', 'lbh2']) expect(ids).not.toContain(id)
+  })
+  it('the same position with moving feet comes along, where it is drawn', () => {
+    const some = new Set(['straddle', 'straddle_bed', 'straddlefeet', 'straddleblocksfeet', 'machinefeet', 'frog'])
+    expect(needed(fresh(), (id) => some.has(id)).sort()).toEqual(['frog', 'straddle', 'straddle_bed', 'straddlefeet'])
+    // what is at home, too
+    const all = needed({ ...fresh(), kit: ['blocks', 'machine'] }, () => true)
+    for (const id of ['straddlefeet', 'straddlefeet_bed', 'straddleblocksfeet', 'machinefeet']) expect(all, id).toContain(id)
+  })
+  it('only what is drawn is asked for', () => {
+    for (const id of needed(fresh())) expect(drawn(id), id).toBe(true)
+  })
+  it('today, then the small ones for the lists, then the coming days, each file once', () => {
+    const all = wanted(fresh()), place = (u: string) => all.indexOf(u)
+    expect(new Set(all).size).toBe(all.length)
+    for (const id of everything) expect(place(small(id)), id).toBeGreaterThanOrEqual(0)
+    for (const u of files('jackknife')) expect(place(u)).toBeLessThan(place(small('needle')))
+    for (const u of files('middlefloor').slice(0, -1)) expect(place(u)).toBeGreaterThan(place(small('needle')))
+  })
+})

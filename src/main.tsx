@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-import { countLeft } from './engine/live'
+import { countLeft } from './engine/session'
 import { startOffline } from './lib/update'
 
 countLeft()

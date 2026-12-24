@@ -28,8 +28,8 @@ export default defineConfig({
         scope: '/flex/',
         display: 'standalone',
         orientation: 'any',
-        background_color: '#000000',
-        theme_color: '#000000',
+        background_color: '#11151f',
+        theme_color: '#11151f',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -40,4 +40,6 @@ export default defineConfig({
   ],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: { target: 'safari16', assetsInlineLimit: 0 },
+  // some tests live through years of training, and the computer may be busy
+  test: { testTimeout: 30_000 },
 })

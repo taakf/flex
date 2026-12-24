@@ -1,107 +1,62 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 @source not "../studio";
 @source not "../test";
 @source not "../docs";
 
-/* Flex: a dark room with one warm lamp. The body is the light source of every screen; ember means "working muscle" and nothing else. */
+/* Flex: a dark atlas of movement. One height counts on every page, the floor: she lies on it, and the seconds sink to it.
+   Five colours. Orange belongs to her working muscle and to nothing else. */
 
 @font-face {
-  font-family: "Mona Sans Variable";
-  font-style: normal;
+  font-family: Commissioner;
+  font-weight: 100 900;
   font-display: block;
-  font-weight: 200 900;
-  font-stretch: 75% 125%;
-  src: url("@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2") format("woff2");
+  src: url("./fonts/commissioner.woff2") format("woff2");
 }
-
-@custom-variant dark (&:is(.dark *));
-/* the phone on its side, leaning on something on the floor: figure left, words right */
-@custom-variant side (@media (orientation: landscape) and (max-height: 500px));
 
 :root {
-  --night: #000000;
-  --lamp: #1b1512;
-  --lamp-2: #2b221c;
-  --line: rgb(243 230 215 / 0.1);
-  --ivory: #f4eade;
-  --ash: #ab9b8d;
-  --ember: #ff8a3d;
-  --ember-low: #a4532a;
-
-  --background: var(--night);
-  --foreground: var(--ivory);
-  --card: var(--lamp);
-  --card-foreground: var(--ivory);
-  --popover: var(--lamp);
-  --popover-foreground: var(--ivory);
-  --primary: var(--ivory);
-  --primary-foreground: var(--night);
-  --secondary: var(--lamp-2);
-  --secondary-foreground: var(--ivory);
-  --muted: var(--lamp);
-  --muted-foreground: var(--ash);
-  --accent: var(--lamp-2);
-  --accent-foreground: var(--ivory);
-  --destructive: #ff8a7a;
-  --border: var(--line);
-  --input: rgb(243 230 215 / 0.18);
-  --ring: var(--ember);
-  --radius: 1.25rem;
+  --page: #11151f;
+  --field: #1c2434;
+  --moss: #4b5b7d;
+  --band: #4b5b7d;
+  --quiet: #a3aec6;
+  --ink: #e7eaf1;
+  --digit: #e7eaf1;
 }
-
-@utility px-safe {
-  padding-left: max(env(safe-area-inset-left), 24px);
-  padding-right: max(env(safe-area-inset-right), 24px);
+/* in bed: black gives no light. The digits are filled, dark and large, the words a little lighter, and she is dimmed */
+.night {
+  --page: #000000;
+  --field: #000000;
+  --moss: #343e54;
+  --band: #151924;
+  --quiet: #667696;
+  --ink: #667696;
+  --digit: #343e54;
 }
+.night .her { filter: brightness(0.32); }
 
 @theme inline {
-  --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-sans);
-  --color-night: var(--night);
-  --color-lamp: var(--lamp);
-  --color-lamp-2: var(--lamp-2);
-  --color-line: var(--line);
-  --color-ivory: var(--ivory);
-  --color-ash: var(--ash);
-  --color-ember: var(--ember);
-  --color-ember-low: var(--ember-low);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --radius-sm: 0.5rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.25rem;
-  --radius-xl: 1.75rem;
-  --ease-out-soft: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --color-page: var(--page);
+  --color-field: var(--field);
+  --color-moss: var(--moss);
+  --color-band: var(--band);
+  --color-quiet: var(--quiet);
+  --color-ink: var(--ink);
+  --color-digit: var(--digit);
+  --font-sans: Commissioner, system-ui, sans-serif;
+  --ease-turn: cubic-bezier(0.62, 0.02, 0.18, 1);
 }
 
 @layer base {
-  * { @apply border-border; }
-  html { background: var(--night); -webkit-text-size-adjust: 100%; }
+  html { background: #11151f; -webkit-text-size-adjust: 100%; }
   html, body, #root { height: 100%; }
   body {
     margin: 0;
     overflow: hidden;
-    background: var(--night);
-    color: var(--ivory);
+    background: #11151f;
+    color: var(--ink);
     font-family: var(--font-sans);
+    font-weight: 430;
+    font-variation-settings: "FLAR" 100, "VOLM" 0;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior: none;
@@ -109,24 +64,18 @@
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
-  button { touch-action: manipulation; cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
+  button { touch-action: manipulation; cursor: pointer; text-align: left; font-weight: inherit; font-variation-settings: inherit; }
+  img { max-width: none; -webkit-user-drag: none; pointer-events: none; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 }
 
 @layer utilities {
-  /* width of the letters: 75 narrow to 125 wide */
-  .wide { font-stretch: 118%; }
-  .narrow { font-stretch: 88%; }
-  .press { transition: opacity 0.12s, background-color 0.18s; }
-  .press:active { opacity: 0.55; }
-  .pt-safe { padding-top: max(env(safe-area-inset-top), 14px); }
-  .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 18px); }
-  /* the figure during a session: as large as possible while everything below it still fits, also in a pause */
-  .figure-fit { max-width: min(100vw, 50vh, calc(100dvh - 353px - max(env(safe-area-inset-top), 14px) - max(env(safe-area-inset-bottom), 18px))); }
-  /* the big seconds. On the side they take what the lines around them leave: dvh, because the bar of Safari makes the page lower than the screen */
-  .timer { font-size: clamp(5.5rem, 17vh, 9.5rem); }
-  @media (orientation: landscape) and (max-height: 500px) {
-    .timer { font-size: clamp(3.5rem, calc(100dvh - 188px - max(env(safe-area-inset-top), 14px) - max(env(safe-area-inset-bottom), 18px)), 36vh); }
-    .figure-fit { max-width: none; }
-  }
+  /* the cut voice: digits, names, headings. Everything else speaks quietly in the same family */
+  .cut { font-weight: 560; font-variation-settings: "FLAR" 100, "VOLM" 100; letter-spacing: -0.012em; }
+  .plain { font-weight: 430; font-variation-settings: "FLAR" 100, "VOLM" 0; letter-spacing: 0; }
+  /* pressed: at once, and back gently */
+  .press { transition: opacity 0.25s; }
+  .press:active { opacity: 0.55; transition-duration: 0s; }
+  .rows { overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; }
+  .rows::-webkit-scrollbar { display: none; }
 }

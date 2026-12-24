@@ -1,12 +1,17 @@
 import { useSyncExternalStore } from 'react'
+import { EX } from './exercises'
+import { OUT } from './hurt'
 import { TRACKS } from './program'
-import type { State } from './types'
+import type { Kit, State } from './types'
 
 const KEY = 'flex.v1'
 /** A new number starts every ladder at its first picture again. The days trained always stay. */
-const PROGRAM = 3
+const PROGRAM = 4
 
-export const fresh = (): State => ({ v: 1, program: PROGRAM, log: [], tracks: {}, seen: [], sound: 'on' })
+export const fresh = (): State => ({ v: 1, program: PROGRAM, log: [], tracks: {}, seen: [], told: [], place: 'anywhere', kit: [], way: {}, sound: 'on' })
+
+const DAY = /^\d{4}-\d\d-\d\d$/
+const KITS: Kit[] = ['blocks', 'machine']
 
 /** Accept only what looks like our own data; anything else becomes a fresh start instead of a crash. */
 export function parse(text: string | null): State | null {
@@ -14,11 +19,25 @@ export function parse(text: string | null): State | null {
   try {
     const x = JSON.parse(text) as Partial<State>
     if ((x.v ?? 1) !== 1 || (!Array.isArray(x.log) && !x.tracks)) return null
-    const log = (Array.isArray(x.log) ? x.log : []).filter((e) => e && /^\d{4}-\d\d-\d\d$/.test(e.d) && typeof e.s === 'string')
+    const log = (Array.isArray(x.log) ? x.log : []).filter((e) => e && DAY.test(e.d) && typeof e.s === 'string')
     const whole = (n: unknown) => Math.max(0, Math.floor(Number(n) || 0))
-    const mine = x.program === PROGRAM ? x.tracks ?? {} : {}
-    const tracks = Object.fromEntries(Object.entries(mine).filter(([k, t]) => TRACKS[k] && t && typeof t === 'object').map(([k, t]) => [k, { ...t, lv: whole(t.lv), n: Math.max(0, Number(t.n) || 0) }]))
-    return { ...fresh(), ...x, v: 1, program: PROGRAM, log, tracks, seen: Array.isArray(x.seen) ? x.seen : [] } as State
+    const texts = (l: unknown) => (Array.isArray(l) ? l.filter((v): v is string => typeof v === 'string') : [])
+    const same = x.program === PROGRAM
+    const tracks = Object.fromEntries(Object.entries((same && x.tracks) || {}).filter(([k, t]) => TRACKS[k] && t && typeof t === 'object').map(([k, t]) => [k, { ...t, lv: whole(t.lv), n: Math.max(0, Number(t.n) || 0) }]))
+    const s: State = {
+      ...fresh(), ...x, v: 1, program: PROGRAM, log, tracks,
+      seen: same ? texts(x.seen).filter((id) => EX[id]) : [],
+      told: same ? texts(x.told) : [],
+      kit: KITS.filter((k) => texts(x.kit).includes(k)),
+      way: x.way && typeof x.way === 'object' ? x.way : {},
+      place: x.place === 'home' ? 'home' : 'anywhere',
+      sound: x.sound === 'off' || x.sound === 'music' ? x.sound : 'on',
+    }
+    if (s.hurt && (!OUT[s.hurt.spot] || !DAY.test(s.hurt.until))) delete s.hurt
+    if (s.missing && !Array.isArray(s.missing.needs)) delete s.missing
+    if (s.calm && !Array.isArray(s.calm.tracks)) delete s.calm
+    if (s.stall && !TRACKS[s.stall.track]) delete s.stall
+    return s
   } catch { return null }
 }
 

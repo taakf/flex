@@ -2,9 +2,10 @@
    `npm run proof` writes the table of docs/PROGRAM.md from it. An exercise without a study or two coaches who
    work independently of each other fails the tests. */
 
-/** trial: this very exercise in a study of weeks. near: almost the same one. measured: how hard it pulls. coaches: at least two. */
-export type By = 'trial' | 'near' | 'measured' | 'coaches'
-export interface Proof { by: By; from: string[] }
+/** trial: this very exercise in a study of weeks. near: almost the same one. measured: how hard it pulls. coaches: at least two.
+ *  own: nothing speaks for it; it is only offered to somebody who has it at home anyway, and `note` says so. */
+export type By = 'trial' | 'near' | 'measured' | 'coaches' | 'own'
+export interface Proof { by: By; from: string[]; note?: string }
 
 /** [what the table shows, link, true for a study] */
 export const SOURCES: Record<string, [name: string, url: string, study?: true]> = {
@@ -25,13 +26,11 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   flanagan: ['Ashleigh Flanagan', 'https://www.airspaceperth.com.au/blog/am-i-ready-to-oversplit'],
   indi: ['Indi Pole Dance', 'https://indipoledance.com/2019/07/29/tips-for-pole-dance-flexibility-tips-to-help-you-get-your-splits/'],
   canizares: ['Kristina Canizares', 'https://www.fitandbendy.com/p/how-to-get-a-flat-split'],
-  laughlin: ['Kit Laughlin', 'https://stretchtherapy.net/wall-quad-hip-flexor-if-you-do-only-one-stretch-today-this-is-the-one/'],
   handbooksplits: ['The Contortionist’s Handbook', 'http://wandererstraining.com/tchb/Splits.htm'],
   winksking: ['Dani Winks', 'https://www.daniwinksflexibility.com/bendy-blog/working-towards-king-pigeon-pose-eka-pada-rajakapotasanaa'],
   budigking: ['Kathryn Budig', 'https://www.yogajournal.com/poses/eka-pada-rajakapotasana-ii/'],
   walden: ['Patricia Walden', 'https://www.yogajournal.com/practice/king-pigeon-pose-explainer/'],
   // ── middle split and wide fold ──
-  persad: ['Persad 2021', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8443864/', true],
   // programmes of athletes that contain this exercise; what it does alone was not measured
   dance: ['a dance programme, 2020', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7297002/'],
   taichi: ['a Tai Chi programme, 2025', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12725596/'],
@@ -40,8 +39,6 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   thurin: ['David Thurin', 'https://ganbarumethod.com/blogs/flexibility-mobility/how-to-get-your-middle-splits-a-complete-guide-by-movementbydavid'],
   taekwondo: ['Taekwondo Techniques', 'https://tkdtech.wordpress.com/2015/02/11/middle-split-tips/'],
   fenery: ['StretchingPro', 'https://www.stretchingpro.com/guide-etirements-apprendre-grand-ecarts/'],
-  laughlinside: ['Kit Laughlin', 'https://kitlaughlin.com/forums/index.php?/topic/543-master-the-pancake-live-today/'],
-  appleton: ['Brad Appleton', 'https://homepages.physik.uni-muenchen.de/~klaus.steinberger/budo/sfaq/stretching_7.html'],
   lasater: ['Judith Lasater', 'https://www.yogajournal.com/practice/upavistha-konasana-how-to/'],
   rizopoulos: ['Natasha Rizopoulos', 'https://www.yogajournal.com/practice/beginners/how-to/upavistha-konasana'],
   // ── deep front fold ──
@@ -68,7 +65,6 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   maehleneck: ['Gregor Maehle', 'https://chintamaniyoga.com/safely-executing-leg-behind-head-postures-for-the-long-term/'],
   keleherlbh: ['Neil Keleher', 'https://sensational-yoga-poses.com/foot-behind-the-head.html'],
   modestini: ['Doane and Modestini', 'https://www.yogajournal.com/practice/yoga-sequences/it-s-a-wrap/'],
-  slater: ['Harmony Slater', 'https://harmonyslater.com/blog-reflections/2020/4/10/tips-for-helping-to-work-into-eka-pada-sirsasana'],
   slater2: ['Harmony Slater', 'https://harmonyslater.com/blog-reflections/2020/5/12/are-there-two-legs-behind-your-head'],
   henderson: ['Jamie Henderson', 'https://www.jamiehendersonyoga.com/writings/lbh'],
   bheema: ['Bheemashakti Yoga School', 'https://www.bheemashakti.yoga/legbehindthehead'],
@@ -93,13 +89,9 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   winksscorpion: ['Dani Winks', 'https://www.daniwinksflexibility.com/bendy-blog/how-to-wall-supported-scorpion-pose'],
   eisen: ['Karin Eisen', 'https://karin-eisen-yoga.squarespace.com/blog/vrischikasana'],
   coleback: ['Roger Cole', 'https://www.yogajournal.com/practice/yoga-sequences/bend-like-backbends/'],
-  coleshoulder: ['Roger Cole', 'https://www.yogajournal.com/practice/shoulder-to-shoulder/'],
-  tilley: ['Dave Tilley', 'https://shiftmovementscience.com/7shouldertips/'],
   blairbob: ['GymnasticBodies', 'https://www.gymnasticbodies.com/forum/topic/6991-gymnastic-bridge-progressions/'],
   sommer: ['Christopher Sommer', 'https://www.gymnasticbodies.com/building-a-bridge-the-right-way/'],
-  winkspush: ['Dani Winks', 'https://www.daniwinksflexibility.com/bendy-blog/pushing-up-into-a-bridge-progression'],
-  liuhead: ['Hampton Liu', 'https://www.hybridcalisthenics.com/head-bridges'],
-  sifferman: ['John Sifferman', 'https://physicalliving.com/5-beginner-level-bridge-exercise-progressions/'],
+  emmet: ['Emmet Louis', 'https://emmetlouis.com/knowledge-base/emmets-blackboard/building-the-bridge/'],
   liu: ['Hampton Liu', 'https://www.hybridcalisthenics.com/bridges'],
   mavibridge: ['Flash Mavi', 'https://www.flashmavi.com/stretching_how_to_learn_the_bridge'],
   ekhart: ['Ekhart Yoga', 'https://www.ekhartyoga.com/resources/yoga-poses/melting-heart-pose'],
@@ -119,14 +111,64 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   polephysio: ['The Pole Physio', 'https://www.thepolephysio.com/post/anatomy-of-a-backbend-part-1'],
   lyt: ['LYT Yoga', 'https://lytyoga.com/pre-yoga-wrist-warm-up'],
   prehab: ['The Prehab Guys', 'https://library.theprehabguys.com/vimeo-video/quadruped-wrist-flexion-extension-prom/'],
+  // ── the steps on the way down, standing split ──
+  gymnasticshq: ['Jessica, GymnasticsHQ', 'https://gymnasticshq.com/how-to-do-a-split/'],
+  brueckner: ['Corey Brueckner', 'https://www.healthline.com/health/how-to-do-the-splits'],
+  mavifront: ['Flash Mavi', 'https://www.flashmavi.com/learn/front-splits-in-3-months'],
+  winkswallsplit: ['Dani Winks', 'https://www.daniwinksflexibility.com/flexopedia/wall-standing-split'],
+  ferretti: ['Andrea Ferretti', 'https://jasonyoga.com/2016/04/05/yoga-props-for-hanumanasana/'],
+  budigstand: ['Yoga Journal, with Kathryn Budig', 'https://www.yogajournal.com/poses/standing-split/'],
+  kononov: ['Oleksiy Kononov', 'https://torokhtiy.com/blogs/guides/how-to-do-the-middle-splits'],
+  davis: ['Matthew Blair Davis', 'https://icoachskating.com/middle-split-mobility-and-flexibility-progression-matthew-blair-davis/'],
+  // ── split machine ──
+  fjerstad: ['Fjerstad 2018', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6179425/', true],
+  appletonmachine: ['Brad Appleton', 'http://www.bradapp.com/docs/rec/stretching/stretching_5.html'],
+  fitbook: ['Bastien Brockmann and Steven Greul', 'https://www.fitbook.de/fitness/was-taugt-der-beinspreizer-fuer-fitness-anfaenger'],
+  // ── deep squat ──
+  candy: ['Dave Candy', 'https://www.fitandwell.com/exercise/flexibility/i-asked-a-physical-therapist-why-my-heels-dont-stay-on-the-floor-when-i-squat-heres-what-he-had-to-say'],
+  yjgarland: ['Yoga Journal', 'https://www.yogajournal.com/poses/garland-pose/'],
+  matos: ['Vanessa Matos and Keesha Vaughn', 'https://www.hingehealth.com/gb/en/resources/articles/benefits-of-deep-squat/'],
+  // ── head through legs, leg behind the back ──
+  spacefold: ['Contortion Space', 'https://www.contortion.space/blog/what-is-frontbending-in-contortion'],
+  spacelbback: ['Contortion Space', 'https://contortion.space/contortortion-poses/leg-behind-back'],
+  // ── arms behind the back, turn ──
+  winksclasp: ['Dani Winks', 'https://www.daniwinksflexibility.com/flexopedia/rear-hand-clasp'],
+  prehabkneel: ['The Prehab Guys', 'https://theprehabguys.com/vimeo-video/kneeling-pec-and-bicep-stretch/'],
+  kassandraback: ['Yoga With Kassandra', 'https://www.yogajournal.com/practice/15-minute-yoga-for-your-back/'],
+  mishler: ['Adriene Mishler', 'https://yogawithadriene.com/wp-content/uploads/2021/05/Yoga-For-Renewal.en_.srt'],
+  hobbs: ['Nicola Jane Hobbs', 'https://www.yogajournal.com/practice/yoga-sequences/yoga-for-core-strength-and-golfing/'],
+  // ── what needs nothing: foot in the hand, knee over the toes, the lying cradle, the standing wide fold ──
+  gmbsplits: ['GMB', 'https://gmb.io/splits/'],
+  winksquad: ['Dani Winks', 'https://www.daniwinksflexibility.com/bendy-blog/5-beginner-friendly-quad-stretches'],
+  jeon: ['Jeon 2015', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4741247/', true],
+  howe: ['Howe 2022', 'https://pubmed.ncbi.nlm.nih.gov/32694287/', true],
+  e3rehab: ['E3 Rehab', 'https://e3rehab.com/ankle-dorsiflexion/'],
+  reinold: ['Mike Reinold', 'https://mikereinold.com/ankle-mobility-exercises-to-improve-dorsiflexion/'],
+  hatepigeon: ['Yoga International', 'https://yogainternational.com/article/view/a-hip-sequence-for-people-who-hate-pigeon-pose/'],
+  lattice: ['Lattice Training', 'https://latticetraining.com/blog/flexibility-for-climbers-improve-your-pancake'],
+  hendersonpancake: ['Jamie Henderson', 'https://www.jamiehendersonyoga.com/writings/how-to-pancake'],
+  gbstanding: ['GymnasticBodies', 'https://www.gymnasticbodies.com/exercises/standing-pancake'],
+  // ── elbow bridge, wall walk, drop back, chest stand ──
+  wetzel: ['Tonya Wetzel', 'https://youaligned.com/?p=217301'],
+  krat: ['Dave Krat', 'https://davekrat.blogspot.com/2023/02/forearm-wheel-pose-dwipada-viparita.html'],
+  yjdandasana: ['Yoga Journal', 'https://www.yogajournal.com/poses/upward-facing-two-foot-staff-pose/'],
+  liuwall: ['Hampton Liu', 'https://www.hybridcalisthenics.com/wallwalking-bridges'],
+  liustand: ['Hampton Liu', 'https://www.hybridcalisthenics.com/standtostand-bridges'],
+  heagberg: ['Kat Heagberg', 'https://yogainternational.com/article/view/how-to-drop-back-into-urdhva-dhanurasana-from-standing'],
+  winksstandup: ['Dani Winks', 'https://www.daniwinksflexibility.com/bendy-blog/how-to-stand-up-from-a-bridge'],
+  slaterdrop: ['Harmony Slater', 'https://harmonyslater.com/blog-reflections/2020/4/1/tips-to-work-your-drop-backs'],
+  winksclasses: ['Dani Winks', 'https://www.daniwinksflexibility.com/beginners-contortion-classes'],
+  spacechest: ['Contortion Space', 'https://contortion.space/contortortion-poses/chest-stand-headsit-with-straight-legs-and-feet-on-floor'],
+  // ── figure four ──
+  mcgovern: ['McGovern 2017', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5717482/', true],
+  healthwise: ['Healthwise, HealthLink BC', 'https://www.healthlinkbc.ca/healthwise/piriformis-stretch'],
 }
 
 export const PROOF: Record<string, Proof> = {
   lungereach: { by: 'trial', from: ['ehresman', 'gonzalez'] },
-  couch: { by: 'near', from: ['ebihara', 'donti', 'laughlin', 'antranik'] },
+  heelpull: { by: 'near', from: ['ebihara', 'donti', 'gmbsplits', 'winksquad'] },
   sidequad: { by: 'near', from: ['ebihara', 'donti'] },
   halfsplit: { by: 'near', from: ['decoster', 'sullivan', 'winksfront', 'kassandra'] },
-  splithands: { by: 'coaches', from: ['winksfront', 'antranik', 'mavi', 'kassandra'] },
   splitlow: { by: 'coaches', from: ['winksfront', 'kassandra', 'jeraci'] },
   split: { by: 'coaches', from: ['winksfront', 'antranik', 'mavi'] },
   oversplitback: { by: 'coaches', from: ['winksover', 'berwick', 'flanagan', 'indi', 'zohar'] },
@@ -135,16 +177,15 @@ export const PROOF: Record<string, Proof> = {
   reachback: { by: 'coaches', from: ['winksking', 'budigking', 'walden'] },
   lungehead: { by: 'coaches', from: ['winksking', 'budigking', 'handbookback'] },
 
-  middlehands: { by: 'measured', from: ['persad', 'winksmiddle', 'thurin', 'taekwondo'] },
-  middlelow: { by: 'coaches', from: ['laughlinside', 'antranik'] },
+  middlelow: { by: 'coaches', from: ['winksmiddle', 'thurin', 'antranik'] },
   middle: { by: 'coaches', from: ['winksmiddle', 'thurin', 'fenery', 'antranik'] },
   middleover1: { by: 'coaches', from: ['winksmiddleover', 'berwick', 'dance', 'taichi'] },
-  middleover: { by: 'coaches', from: ['winksmiddleover', 'laughlinside'] },
+  middleover: { by: 'coaches', from: ['winksmiddleover', 'handbooksplits', 'flanagan'] },
   frog: { by: 'coaches', from: ['antranik', 'winksmiddle', 'fenery'] },
+  widestand: { by: 'coaches', from: ['lattice', 'hendersonpancake', 'gbstanding', 'sullivan'] },
   straddle: { by: 'coaches', from: ['lasater', 'rizopoulos', 'taekwondo', 'winksmiddle'] },
   pancake: { by: 'coaches', from: ['thurin', 'taekwondo', 'winksmiddle'] },
   pancakeflat: { by: 'coaches', from: ['thurin', 'handbooksplits'] },
-  wallstraddle: { by: 'coaches', from: ['appleton', 'fenery', 'handbooksplits'] },
 
   jackknife: { by: 'trial', from: ['sairyo', 'ishihara'] },
   roundfold: { by: 'near', from: ['sairyo', 'ishihara'] },
@@ -155,8 +196,8 @@ export const PROOF: Record<string, Proof> = {
   kneesears: { by: 'coaches', from: ['iyengar', 'yj1993', 'priddy', 'coulter'] },
   frontbend: { by: 'coaches', from: ['handbook', 'coulter'] },
 
-  figure4: { by: 'measured', from: ['gulledge', 'itsuda', 'budig'] },
-  pigeon: { by: 'measured', from: ['itsuda', 'maehle', 'macgregor', 'slater', 'budig'] },
+  figure4: { by: 'measured', from: ['itsuda', 'gulledge', 'mcgovern', 'healthwise'] },
+  cradlelying: { by: 'measured', from: ['itsuda', 'gulledge', 'budig', 'hatepigeon'] },
   cradle: { by: 'coaches', from: ['macgregor', 'budig', 'henderson', 'bheema'] },
   foottoface: { by: 'coaches', from: ['schumacher', 'macgregor', 'maehle', 'bheema'] },
   legtoshoulder: { by: 'coaches', from: ['schumacher', 'keleherlbh', 'modestini', 'macgregor', 'budig'] },
@@ -170,12 +211,11 @@ export const PROOF: Record<string, Proof> = {
   insteplift: { by: 'coaches', from: ['clarkankle', 'sommertoes'] },
   kneelpoint: { by: 'coaches', from: ['kadel', 'athletico'] },
 
-  chestpillow: { by: 'near', from: ['bayram', 'winksupper', 'coleback'] },
+  chestpillow: { by: 'coaches', from: ['bayram', 'winksupper', 'coleback'] },
   chestedge: { by: 'coaches', from: ['winksupper', 'coleback', 'blairbob'] },
-  puppybed: { by: 'coaches', from: ['coleshoulder', 'winksupper', 'tilley'] },
   puppy: { by: 'coaches', from: ['winkspuppy', 'sommer'] },
   puppychin: { by: 'coaches', from: ['winkschest', 'ekhart', 'clarkheart'] },
-  bridgeup: { by: 'coaches', from: ['blairbob', 'winkspush', 'liuhead', 'sifferman', 'sommer'] },
+  bridgeup: { by: 'coaches', from: ['blairbob', 'sommer', 'emmet', 'winksbridge'] },
   bridge: { by: 'coaches', from: ['winksbridge', 'mavibridge', 'liu'] },
   bridgelong: { by: 'coaches', from: ['mavibridge', 'winksbridge'] },
   bridgeclose: { by: 'coaches', from: ['mavibridge', 'winksbridge'] },
@@ -187,9 +227,32 @@ export const PROOF: Record<string, Proof> = {
   forearmstand: { by: 'coaches', from: ['winksforearm', 'selection'] },
   forearmscorpion: { by: 'coaches', from: ['winksscorpion', 'eisen', 'selection'] },
 
-  twist: { by: 'near', from: ['bayram', 'yogaint', 'queensland'] },
+  twist: { by: 'coaches', from: ['bayram', 'yogaint', 'queensland'] },
   straddleside: { by: 'coaches', from: ['gudmestad', 'ace'] },
   headpress: { by: 'coaches', from: ['coulter', 'keleher', 'schumacher'] },
   chinlift: { by: 'coaches', from: ['winkspuppy', 'polephysio'] },
   wrists: { by: 'coaches', from: ['lyt', 'prehab', 'winksbridge'] },
+  // new in the fifth version
+  splitfloor: { by: 'coaches', from: ['gymnasticshq', 'brueckner', 'mavifront'] },
+  splitmid: { by: 'coaches', from: ['gymnasticshq', 'brueckner', 'mavifront'] },
+  splithalf: { by: 'coaches', from: ['gymnasticshq', 'brueckner', 'mavifront'] },
+  splitblocks: { by: 'coaches', from: ['winksfront', 'kassandra', 'jeraci', 'indi'] },
+  standsplit: { by: 'coaches', from: ['winkswallsplit', 'ferretti', 'budigstand'] },
+  middlefloor: { by: 'coaches', from: ['winksmiddle', 'thurin', 'taekwondo', 'kononov'] },
+  middlemid: { by: 'coaches', from: ['winksmiddle', 'davis'] },
+  middlehalf: { by: 'coaches', from: ['winksmiddle', 'davis'] },
+  middleoverhalf: { by: 'coaches', from: ['winksmiddleover', 'berwick'] },
+  straddleblocks: { by: 'coaches', from: ['rizopoulos', 'winksmiddle', 'lasater'] },
+  machine: { by: 'own', from: ['fjerstad', 'appletonmachine', 'fitbook'], note: 'Not proven: one study of a machine that opens the legs found no real difference, two trainers advise beginners against it. It is only more comfortable.' },
+  kneeover: { by: 'near', from: ['jeon', 'howe', 'e3rehab', 'reinold'] },
+  squat: { by: 'coaches', from: ['candy', 'matos', 'yjgarland'] },
+  foldthrough: { by: 'coaches', from: ['handbook', 'spacefold'] },
+  lbback: { by: 'coaches', from: ['maehleneck', 'slater2', 'spacelbback'] },
+  toesitarms: { by: 'coaches', from: ['prehabkneel', 'winksclasp'] },
+  toesittwist: { by: 'coaches', from: ['kassandraback', 'mishler', 'hobbs'] },
+  elbowbridge: { by: 'coaches', from: ['wetzel', 'krat', 'yjdandasana', 'handbookback'] },
+  wallwalk: { by: 'coaches', from: ['liuwall', 'heagberg'] },
+  dropback: { by: 'coaches', from: ['liustand', 'slaterdrop'] },
+  standup: { by: 'coaches', from: ['liustand', 'heagberg', 'winksstandup'] },
+  cheststandfloor: { by: 'coaches', from: ['handbookback', 'winksclasses', 'spacechest'] },
 }

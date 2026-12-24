@@ -15,11 +15,19 @@ export function addDays(key: string, n: number): string {
   return dayKey(d)
 }
 
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** A day in everyday words: Tuesday, or 19 January when it is more than a week away. */
+export function dayName(key: string, from: string): string {
+  const d = noon(key)
+  return daysBetween(from, key) <= 7 ? DAYS[d.getDay()] : `${d.getDate()} ${MONTHS[d.getMonth()]}`
+}
+
 /** Monday to Sunday of the week this day is in. */
 export function week(key: string): string[] {
   const back = (noon(key).getDay() + 6) % 7
   return Array.from({ length: 7 }, (_, i) => addDays(key, i - back))
 }
 
-/** The back should not be rounded deeply in the first hours after sleep. */
-export const isMorning = (t = new Date()) => t.getHours() >= 4 && t.getHours() < 11
+/** The back should not be rounded deeply in the first two hours after sleep. Nobody is asked when they got up: until ten it counts as early. */
+export const isMorning = (t = new Date()) => t.getHours() >= 4 && t.getHours() < 10
