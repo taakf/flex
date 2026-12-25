@@ -1,17 +1,18 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { shareCopy, type Flex } from '@/app/useFlex'
-import type { Kit, SoundMode } from '@/engine/types'
+import type { Kit, Room, SoundMode } from '@/engine/types'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { play } from '@/lib/sound'
 import { say } from '@/lib/voice'
 import { useGeo, type Geo } from '@/look/geo'
-import { Door, Title, Word } from '@/look/bits'
+import { Choice, Door, Title, Word } from '@/look/bits'
 import { Page } from '@/look/Page'
 
-/* Two columns, a line under what is chosen. Nothing else. */
+/* Two columns: what it is, and what can be chosen. */
 
-const SOUNDS: [SoundMode, string][] = [['on', 'On'], ['music', 'With my music'], ['off', 'Off']]
+const SOUNDS: [SoundMode, string][] = [['on', 'On'], ['music', 'With music'], ['off', 'Off']]
 const HEARD: Record<SoundMode, string> = { on: 'Heard in silent mode too, except in bed.', music: 'Not heard in silent mode.', off: '' }
+const ROOMS: [Room, string, string][] = [['blue', 'Blue', '#4b5b7d'], ['brown', 'Brown', '#7a6150'], ['burgundy', 'Burgundy', '#80495a'], ['grey', 'Grey', '#62686e']]
 const KITS: [Kit, string][] = [['blocks', 'Two yoga blocks'], ['machine', 'Split machine']]
 
 export function Settings({ flex, onBack }: { flex: Flex; onBack: () => void }) {
@@ -22,17 +23,21 @@ export function Settings({ flex, onBack }: { flex: Flex; onBack: () => void }) {
     <Page g={g} name="settings" floor={g.H - g.low}>
       <Title g={g} lines={['Settings']} />
       <div className={g.read ? 'absolute' : 'absolute overflow-y-auto overscroll-contain'} style={{ left: g.m, right: g.m, top: g.st + g.lg + (g.small ? 6 : 28 * k), bottom: g.read ? undefined : g.low, paddingTop: 18 * k, fontSize: g.tx }}>
+        <Part g={g} name="Room">
+          <div role="radiogroup" aria-label="Room" className="-my-2.5 flex" style={{ gap: 6 * k, marginLeft: -5 }}>
+            {ROOMS.map(([r, name, colour]) => (
+              <button key={r} role="radio" aria-checked={(state.room ?? 'blue') === r} aria-label={name} data-room-pick={r} className="press grid size-11 place-items-center" onClick={() => flex.setRoom(r)}>
+                <i className={`block size-[34px] rounded-full ${(state.room ?? 'blue') === r ? 'outline-2 outline-offset-[3px] outline-ink' : ''}`} style={{ background: colour }} />
+              </button>
+            ))}
+          </div>
+        </Part>
         <Part g={g} name="Sounds">
-          <ToggleGroup {...group} aria-label="Sounds" value={[state.sound]} onValueChange={([v]) => { if (!v) return; flex.setSound(v as SoundMode); if (v !== 'off') play('start') }}>
-            {SOUNDS.map(([v, t]) => <ToggleGroupItem key={v} value={v} data-do={`sound-${v}`}>{t}</ToggleGroupItem>)}
-          </ToggleGroup>
+          <Few g={g}><Choice k={k} name="Sounds" pad={9} all={SOUNDS} on={state.sound} data="sound" onPick={(v) => { flex.setSound(v); if (v !== 'off') play('start') }} /></Few>
           <p className="text-quiet" style={{ fontSize: g.sm, lineHeight: 1.2, minHeight: '1.2em', marginTop: 12 }}>{HEARD[state.sound]}</p>
         </Part>
         <Part g={g} name="Voice">
-          <ToggleGroup {...group} aria-label="Voice" value={[state.voice ? 'on' : 'off']} onValueChange={([v]) => { if (!v) return; flex.setVoice(v === 'on'); if (v === 'on') say('Switch sides') }}>
-            <ToggleGroupItem value="on" data-do="voice-on">On</ToggleGroupItem>
-            <ToggleGroupItem value="off" data-do="voice-off">Off</ToggleGroupItem>
-          </ToggleGroup>
+          <Few g={g}><Choice k={k} name="Voice" all={[['on', 'On'], ['off', 'Off']]} on={state.voice ? 'on' : 'off'} data="voice" onPick={(v) => { flex.setVoice(v === 'on'); if (v === 'on') say('Switch sides') }} /></Few>
         </Part>
         <Part g={g} name={<>At home<br />I have</>}>
           <ToggleGroup {...group} multiple aria-label="At home I have" value={state.kit} onValueChange={(v) => KITS.forEach(([id]) => { if (v.includes(id) !== state.kit.includes(id)) flex.setKit(id, v.includes(id)) })}>
@@ -53,8 +58,11 @@ export function Settings({ flex, onBack }: { flex: Flex; onBack: () => void }) {
   )
 }
 
+/** A choice stands on the line of its name. */
+const Few = ({ g, children }: { g: Geo; children: ReactNode }) => <div className="-my-2 flex" style={{ fontSize: g.sm }}>{children}</div>
+
 const Part = ({ g, name, children }: { g: Geo; name: ReactNode; children: ReactNode }) => (
-  <div className="flex items-baseline" style={{ marginBottom: g.small ? 20 : 34 * g.k }}>
+  <div className="flex items-baseline" style={{ marginBottom: g.small ? 18 : 28 * g.k }}>
     <p className="shrink-0 text-quiet" style={{ width: g.W * 0.33, lineHeight: 1.2 }}>{name}</p>
     <div className="min-w-0">{children}</div>
   </div>

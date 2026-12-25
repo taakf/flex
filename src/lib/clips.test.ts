@@ -8,7 +8,7 @@ import { makeEasier, start } from '@/engine/session'
 import { simulate } from '@/engine/simulate'
 import type { State } from '@/engine/types'
 import { addDays } from './day'
-import { clipOf, clipsFor, COMMON, LAYERS, recorded, sentences, wordsOf } from './clips'
+import { clipOf, clipsFor, COMMON, LAYERS, recorded, sentences, silent, standsIn, wordsOf } from './clips'
 import list from './clips.json'
 import { news } from './voice'
 
@@ -56,9 +56,11 @@ describe('the recorded voice', () => {
   })
   it('everything is recorded, and nothing that is not said', () => {
     if (!list.have.length) return
-    expect([...known].filter((x) => !recorded(x))).toEqual([])
-    const names = new Set([...known].map(clipOf))
-    expect(list.have.filter((c) => !names.has(c))).toEqual([])
+    expect([...known].filter((x) => !recorded(x) && !silent(x))).toEqual([])
+    const names = new Set([...known].map(clipOf)), older = new Set(standsIn.map(([, x]) => x))
+    expect(list.have.filter((c) => !names.has(c) && !older.has(c))).toEqual([])
+    // what stands in is for a sentence that exists, and is there itself
+    for (const [c, x] of standsIn) { expect(names, c).toContain(c); if (x) expect(list.have, x).toContain(x) }
     expect(clipsFor([EX.frog]).length).toBeGreaterThan(COMMON.length)
   })
   it('a line is cut into its sentences', () => {

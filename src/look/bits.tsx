@@ -57,11 +57,22 @@ export function Word({ children, onClick, on, quiet, className, style, ...data }
   )
 }
 
-/** One thing to do: the whole lighter field at the bottom is the button. `y` is its upper edge; the field itself lies under all pages. */
-export function Band({ g, y, label, side, name, onClick }: { g: Geo; y: number; label: string; side?: ReactNode; name: string; onClick: () => void }) {
-  const b = (g.H - y - g.sb * 0.72) / 2 + g.lg * 0.35
+/** One of a few: all of them are on the page, the chosen one stands on a lighter ground. */
+export function Choice<T extends string>({ k, name, all, on, data, pad = 12, onPick }: { k: number; pad?: number; name: string; all: [T, string][]; on: T; data: string; onPick: (x: T) => void }) {
   return (
-    <button data-do={name} onClick={onClick} className="press absolute inset-x-0 bottom-0" style={{ top: y }}>
+    <div role="group" aria-label={name} className="my-0.5 flex h-10 rounded-[9px] border border-quiet/35">
+      {all.map(([x, t]) => <button key={x} aria-pressed={x === on} {...{ [`data-${data}`]: x }} className={`press relative isolate -my-0.5 flex h-11 items-center whitespace-nowrap ${x === on ? 'text-ink' : 'text-quiet'}`} style={{ paddingInline: pad * k }} onClick={() => onPick(x)}>
+        {x === on && <i aria-hidden className="absolute inset-x-[2px] inset-y-1 -z-10 rounded-[7px] bg-band" />}{t}
+      </button>)}
+    </div>
+  )
+}
+
+/** One thing to do: the whole lighter field at the bottom is the button. `y` is its upper edge; the field itself lies under all pages. */
+export function Band({ g, y, end, label, side, name, onClick }: { g: Geo; y: number; /** its lower edge, when it does not go down to the edge of the phone */ end?: number; label: string; side?: ReactNode; name: string; onClick: () => void }) {
+  const b = ((end ?? g.H - g.sb * 0.72) - y) / 2 + g.lg * 0.35
+  return (
+    <button data-do={name} onClick={onClick} className="press absolute inset-x-0" style={{ top: y, height: (end ?? g.H) - y }}>
       <Line as="span" b={b} size={g.lg} left={g.m} lh={1} voice="cut">{label}</Line>
       {side && <Line as="span" b={b} size={g.tx} right={g.m}>{side}</Line>}
     </button>

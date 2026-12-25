@@ -20,7 +20,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 /** A day in everyday words: Tuesday, or 19 January when it is more than a week away. */
 export function dayName(key: string, from: string): string {
   const d = noon(key)
-  return daysBetween(from, key) <= 7 ? DAYS[d.getDay()] : `${d.getDate()} ${MONTHS[d.getMonth()]}`
+  return Math.abs(daysBetween(from, key)) <= 7 ? DAYS[d.getDay()] : `${d.getDate()} ${MONTHS[d.getMonth()]}`
 }
 
 /** Monday to Sunday of the week this day is in. */

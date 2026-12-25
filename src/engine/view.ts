@@ -128,15 +128,16 @@ export function asking(s: State, q: Question): Asking {
     case 'next': return { ...about, head: 'Ready for this?', title: levels.find((l) => l.ex === q.next)?.step ?? EX[q.next!].name, text: q.ready, yes: 'Yes', no: 'Not yet' }
     case 'choice': return { ...about, head: 'Add this one?', title: EX[q.next!].name, text: levels.find((l) => l.ex === q.next)!.choice!, yes: 'Yes', no: 'No' }
     case 'higher': return { ...about, head: `${levels.at(-1)!.higher!.ask}?`, title: levels.at(-1)!.higher!.ask, text: q.ready, yes: 'Yes', no: 'Not yet' }
-    case 'enough': return { ...about, head: 'Done with this one?', title: now.name, text: q.ready, yes: 'Yes', no: 'Not yet' }
     case 'back': return { ...about, head: 'Back to this one?', title: levels.find((l) => l.ex === q.next)?.step ?? EX[q.next!].name, text: q.ready, yes: 'Yes', no: 'No, stay' }
   }
 }
 
+/** A picture of a ladder in a few words: the steps of a split have their own. */
+export const stepName = (track: string, ex: Exercise) => TRACKS[track].levels.find((l) => l.ex === ex.id)?.step ?? ex.name
+
 /** What an answer changed, in one line. */
 export function answerText(before: State, after: State, q: Question, yes: boolean): string {
   if (!yes) return q.kind === 'choice' ? 'Left out. You can change it in Progress.' : q.kind === 'back' ? 'It stays.' : 'It asks again soon.'
-  if (q.kind === 'enough') return after.tracks[q.track]?.over ? 'It leaves the session.' : 'Yes again next time, and it is done.'
   // the splits take two yes in a row
   if (rungOf(after, q.track) === rungOf(before, q.track)) return 'Yes again next time, and you move on.'
   return 'From next time on.'

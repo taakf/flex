@@ -3,7 +3,7 @@ import { addDays } from '@/lib/day'
 import { news } from '@/lib/voice'
 import { EX } from './exercises'
 import { OUT, SPOTS } from './hurt'
-import { levelOf, notHurt, placeOf, plan, quiet, rungOf, setLevel, stalled, trains } from './plan'
+import { levelOf, notHurt, placeOf, pains, plan, quiet, rungOf, setLevel, stalled, trains } from './plan'
 import { SESSIONS, TRACKS } from './program'
 import { advance, go, skip, stay } from './run'
 import { answer, chooseWay, copied, end, goBack, itHurts, makeEasier, notHere, smallQuestion, start, takeBack, type Now } from './session'
@@ -35,8 +35,7 @@ function check(x: Now, day: string, place: string) {
     if (i.beats.some((b) => b.at >= i.seconds)) throw new Error(`a beat after the end: ${i.ex.id}`)
     if (place === 'bed' && !BED.has(i.ex.id)) throw new Error(`${i.ex.id} in bed`)
   }
-  const spot = x.state.hurt?.spot
-  if (spot) { const bad = rest.find((i) => OUT[spot].includes(i.ex.id)); if (bad) throw new Error(`${bad.ex.id} although the ${spot} hurts`) }
+  for (const { spot } of pains(x.state)) { const bad = rest.find((i) => OUT[spot].includes(i.ex.id)); if (bad) throw new Error(`${bad.ex.id} although the ${spot} hurts`) }
   if (x.state.missing?.d === day) for (const n of x.state.missing.needs) { const bad = rest.find((i) => i.ex.need === n); if (bad) throw new Error(`${bad.ex.id} needs ${n}, which is not here`) }
 }
 

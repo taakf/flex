@@ -42,7 +42,9 @@ export function Ground({ children }: { children: ReactNode }) {
   return (
     <Context value={{ floor, field, sinks, line, left, shown, gap }}>
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <motion.div className="absolute inset-x-0 top-0 h-[1600px] bg-field" style={{ y: floor }} />
+        {/* the lamp hangs with the floor: as the seconds sink, its light goes down with them */}
+        <motion.div className="wall absolute inset-x-0 -top-[620px] h-[620px] opacity-65" style={{ y: floor }} />
+        <motion.div className="ground absolute inset-x-0 top-0 h-[1600px]" style={{ y: floor }} />
         <motion.div className="absolute inset-x-0 top-0 h-[1600px] bg-band" style={{ y: field }} />
         <motion.div className="absolute top-0 right-0 h-0.5 bg-ink" style={{ left, y: line, opacity: shown, maskImage: gap, WebkitMaskImage: gap }} />
       </div>

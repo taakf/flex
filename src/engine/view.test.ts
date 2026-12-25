@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { addDays } from '@/lib/day'
 import { news } from '@/lib/voice'
 import { EX } from './exercises'
-import { finish, plan, question, reply, setLevel, type Question } from './plan'
+import { finish, plan, question, reply, setLevel } from './plan'
 import { TRACKS } from './program'
 import { advance, answered, begin, go, type Run } from './run'
 import { simulate } from './simulate'
@@ -177,7 +177,7 @@ describe('the question', () => {
     const met = new Set<string>()
     let s = fresh()
     for (const p of [...trained.plans, ...long.plans]) if (p.asked) { s = p.state; met.add(p.asked.kind); const a = asking(s, p.asked); expect(a.ex.name).toBeTruthy(); expect(words(a.head), a.head).toBeLessThanOrEqual(5); expect(a.head).toMatch(/[?]$/); expect(words(a.title), a.title).toBeLessThanOrEqual(5); expect(words(a.text), a.text).toBeLessThanOrEqual(12); expect(a.text).toMatch(/[.?]$/); expect(a.yes).not.toBe(a.no) }
-    for (const k of ['next', 'choice', 'higher', 'enough']) expect(met, k).toContain(k)
+    for (const k of ['next', 'choice', 'higher']) expect(met, k).toContain(k)
     expect(asking(s, { kind: 'back', track: 'front', now: 'splitmid', next: 'splitfloor', ready: 'You made it easier three times in a row.' }).head).toBe('Back to this one?')
     // a step of the split is called by its own words
     expect(asking(fresh(), question(setLevel(fresh(), 'front', 0), 'front')!).title).toBe('Chest rising')
@@ -190,11 +190,6 @@ describe('the question', () => {
     expect(answerText(once, twice, front, true)).toBe('From next time on.')
     expect(answerText(s, reply(s, hip, true, START), hip, true)).toBe('From next time on.')
     expect(answerText(s, reply(s, hip, false, START), hip, false)).toBe('It asks again soon.')
-    const squat: Question = { kind: 'enough', track: 'squat', now: 'squat', ready: '' }
-    const q = { ...fresh(), tracks: { squat: { lv: 1, n: 2 } } }
-    const a = reply(q, squat, true, START)
-    expect(answerText(q, a, squat, true)).toBe('Yes again next time, and it is done.')
-    expect(answerText(a, reply(a, squat, true, START), squat, true)).toBe('It leaves the session.')
   })
   it('everything that can be missing has a name of at most four words', () => {
     for (const x of Object.values(NEEDS)) expect(words(x)).toBeLessThanOrEqual(4)

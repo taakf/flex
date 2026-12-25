@@ -34,6 +34,7 @@ export function Progress({ state, onBack, onGoal }: { state: State; onBack: () =
               {steps > 0 && <Pic p={b} tiny dim={0.6} />}
               {steps > 0 && <svg className="absolute inset-0 overflow-visible" width={g.W} height={rh} aria-hidden><path d={`M${x0} ${y}H${x1}${Array.from({ length: steps - 1 }, (_, i) => `M${x0 + ((x1 - x0) / steps) * (i + 1)} ${y - 4}v8`).join('')}`} fill="none" stroke="var(--quiet)" strokeWidth={1.5} /></svg>}
               <Line as="span" b={by + 3 + rise(g.sm)} size={g.sm} left={g.m}>{o.title}</Line>
+              <Line as="span" b={by + 3 + rise(g.sm)} size={g.sm} right={g.m} quiet>{steps > 0 ? `Step ${Math.max(reached, 1)} of ${all}` : 'Reached'}</Line>
             </button>
           )
         })}

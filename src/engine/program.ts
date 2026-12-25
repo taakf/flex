@@ -28,10 +28,10 @@ const tracks: Track[] = [
     { ex: 'splithalf', step: 'Half way down', ask: 3, again: 2, twice: true, ready: 'Only a fist fits under your front thigh.' },
     { ex: 'splitlow', step: 'A fist off the floor', ask: 3, again: 2, twice: true, ready: 'Only a flat hand fits under your front thigh.' },
     // not only when it is flat: a raised leg is what closes the last gap
-    { ex: 'split', step: 'Flat', ask: 3, again: 2, twice: true, ready: 'Two fingers from the floor, no pinch in your groin.' },
-    { ex: 'oversplitback', step: 'Back foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Your hips touch the floor, no pinch in your groin.' },
+    { ex: 'split', step: 'Flat', ask: 3, again: 2, twice: true, ready: 'Two fingers from the floor, no groin or butt pain.' },
+    { ex: 'oversplitback', step: 'Back foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Your hips touch the floor, no groin or butt pain.' },
     { ex: 'oversplit', step: 'Front foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Your hips touch down, knee and groin feel nothing.' },
-    { ex: 'oversplitboth', step: 'Both feet up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Your hips touch the floor again, no pinch in your groin.',
+    { ex: 'oversplitboth', step: 'Both feet up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Hips on the floor again, no groin or butt pain.',
       higher: { ask: 'One layer higher', how: '# layers under each leg, sink slowly' } },
   ] },
   { id: 'shoulders', title: 'Shoulders and chest', goal: 'backbends', levels: [
@@ -67,10 +67,6 @@ const tracks: Track[] = [
   ] },
 
   // ── middle split day ───────────────────────────────────────────────────────
-  { id: 'squat', title: 'Ankles', goal: 'your ankles', levels: [
-    { ex: 'kneeover', ready: 'Your knee goes a hand past your toes, heel down.' },
-    { ex: 'squat', ask: 2, again: 2, twice: true, ready: 'Sixty seconds hands free, heels flat.' },
-  ] },
   { id: 'frog', title: 'Frog', goal: 'the middle split', levels: [{ ex: 'frog', ready: '' }] },
   { id: 'middle', title: 'Middle split', goal: 'the middle split', cold: 4, levels: [
     { ex: 'middlefloor', step: 'Hands on the floor', ask: 3, again: 2, twice: true, ready: 'Your forearms reach the floor.' },
@@ -154,8 +150,6 @@ export const SESSIONS: Session[] = [
     line('back', 'chestpillow', once, 60),
   ] },
   { id: 'B', title: 'Middle split', hero: 'middle', slots: [
-    // one ankle after the other, so one long hold instead of two
-    { track: 'squat', sets: once, seconds: hold, until: ['squat', 'end'] },
     // the time of the frog goes to the raised split later
     { track: 'frog', sets: twice, press: true, until: ['middle', 4], short: { seconds: 60, sets: 1 } },
     { track: 'middle', sets: [2, 2, 3], seconds: hold, press: 3, short: { seconds: 'hold', sets: 2 } },
@@ -164,8 +158,8 @@ export const SESSIONS: Session[] = [
     { track: 'toes', sets: once, grows: { after: 4, ex: 'toesittwist', seconds: 30 } },
     { track: 'instep', sets: once },
     { track: 'lying', sets: [2, 2, 2] },
-    // the minutes of the squat go to the hips
-    { track: 'hips', sets: twice, press: true, after: ['squat', 3] },
+    // the ankles had a place here: they serve no goal, so their minutes went to the hips
+    { track: 'hips', sets: [1, 2, 3], press: true },
   ], bed: [
     line('frog', 'frog', [2, 3, 3], hold, { seconds: 90, sets: 2 }),
     line('straddle', 'straddle', once, long),

@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { found, hurts, missingOf, notHurt, placeOf, plan, quiet, setLevel, settle, stalled, takeOut, without, type Plan } from '@/engine/plan'
 import { LEAD } from '@/engine/run'
 import { readLive, saveLive, type Live } from '@/engine/live'
-import { copied, countLeft, end, smallQuestion, start, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
+import { copied, countLeft, end, sits, smallQuestion, start, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
 import { exportText, keepData, parse, update, useStore } from '@/engine/store'
-import type { Kit, Need, Place, SoundMode, Spot, State } from '@/engine/types'
+import type { Kit, Need, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
 import { dayKey } from '@/lib/day'
 import { setSound, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, setVoice, wakeVoice } from '@/lib/voice'
@@ -44,10 +44,12 @@ export interface Flex {
   setPlace: (p: Place) => void
   /** it is not here today, or it is after all */
   notHere: (n: Need, gone?: boolean) => void
-  sore: (yes: boolean) => void
+  sore: (yes: boolean, where?: Part[]) => void
   hurts: (spot: Spot, sudden: boolean) => void
   notHurt: () => void
-  quiet: (yes: boolean) => void
+  quiet: (yes: boolean, spot?: Spot) => void
+  /** sitting does not hurt */
+  sits: () => void
   stalled: (what: NonNullable<State['stall']>['what']) => void
   copied: () => void
   /** in the player: keep where we are */
@@ -63,6 +65,7 @@ export interface Flex {
   takeOut: (track: string) => void
   setSound: (m: SoundMode) => void
   setVoice: (on: boolean) => void
+  setRoom: (r: Room) => void
   setKit: (k: Kit, on: boolean) => void
   load: (text: string) => boolean
 }
@@ -147,10 +150,11 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     },
     setPlace: (p) => update((s) => ({ ...s, bed: p === 'bed' ? today : undefined, place: p === 'bed' ? s.place : p })),
     notHere: (n, gone = true) => update((s) => (gone ? without(s, n, today) : found(s, n, today))),
-    sore: (yes) => update((s) => ({ ...s, sore: yes ? today : undefined })),
+    sore: (yes, where) => update((s) => ({ ...s, sore: yes ? today : undefined, soreAt: yes && where?.length ? where : undefined })),
     hurts: (spot, sudden) => update((s) => hurts(s, spot, today, sudden)),
     notHurt: () => update(notHurt),
-    quiet: (yes) => update((s) => quiet(s, yes, today)),
+    quiet: (yes, spot) => update((s) => quiet(s, yes, today, spot)),
+    sits: () => update(sits),
     stalled: (what) => { if (small?.kind === 'stall') update((s) => stalled(s, small.track, what, today)) },
     copied: () => update((s) => copied(s, today)),
     keep: (n) => {
@@ -190,6 +194,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     takeOut: (track) => update((s) => takeOut(s, track)),
     setSound: (m) => { update((s) => ({ ...s, sound: m })); setSound(m, place === 'bed'); if (m !== 'off') wakeSound() },
     setVoice: (on) => { update((s) => ({ ...s, voice: on })); setVoice(on); if (on) wakeVoice() },
+    setRoom: (room) => update((s) => ({ ...s, room })),
     setKit: (k, on) => update((s) => ({ ...s, kit: on ? [...new Set([...s.kit, k])] : s.kit.filter((x) => x !== k), place: !on && s.kit.length === 1 && s.kit[0] === k ? 'anywhere' : s.place })),
     load: (text) => { const s = parse(text); if (s) update(() => s); return !!s },
   }

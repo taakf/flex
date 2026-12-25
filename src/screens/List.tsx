@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { animate, motion } from 'motion/react'
+import { ChevronDown } from 'lucide-react'
 import type { Plan } from '@/engine/plan'
 import { whatFor } from '@/engine/view'
 import type { Exercise, PlayItem } from '@/engine/types'
@@ -54,7 +55,8 @@ export function List({ plan, onBack }: { plan: Plan; onBack: () => void }) {
 
   return (
     <Page g={page} name="list" floor={page.H - g.low}>
-      <Title g={g} lines={['Today’s list']} />
+      <Title g={g} lines={['Today']} />
+      <Line b={g.st + 8 + g.lg * 0.7} size={g.sm} right={g.m} quiet>{plan.minutes} minutes</Line>
       <div ref={box} className={g.read ? 'absolute inset-x-0' : 'rows absolute inset-x-0'} style={{ top, bottom: g.read ? undefined : g.low }}>
         {rows.map((r, i) => <One key={r.key} g={g} r={r} bed={bed} open={i === open} h={i === open ? big : least} rh={least} text={text} onClick={() => toggle(i)} />)}
       </div>
@@ -68,13 +70,13 @@ function One({ g, r, bed, open, h, rh, text, onClick }: { g: Geo; r: Row; bed: b
   const w = 112 * Math.min(k, rh / 78), y = rh - 11, b = y - (rh < 70 * k ? 6.5 : 10) * k, base = h - text
   const p = open ? put(id, { x: 14, w: g.W - 28, bottom: base + 8 * k, h: base - 6, of: 'way', mirror }) : put(id, { x: g.m, w, bottom: rh - 2, h: rh - 8, of: 'mat', mirror })
   const full = put(id, { x: 14, w: g.W - 28, bottom: 0, h: 460 * k, of: 'end', mirror }).s
-  const dose = doseOf(r), free = g.W - 2 * g.m - w - 18 * k - Math.max(...dose.map((d) => widthOf(d))) * g.sm - 14 * k
+  const dose = doseOf(r), free = g.W - 2 * g.m - w - 18 * k - Math.max(...dose.map((d) => widthOf(d))) * g.sm - 14 * k - 24
   // two lines of a name stay inside their own row
   const name = fit(ex.name, { width: free, size: g.tx }), tx = name.lines.length > 1 ? Math.min(name.size, (b - 0.5) / 1.8) : name.size, how = fit(ex.how, { width: g.W - 2 * g.m, size: g.tx }), goal = whatFor(ex, r.track)
   const b1 = base + (g.small ? 18 : 26 * k) + g.md * 0.72, b2 = b1 + g.md * 0.42 + g.tx * 1.2, b3 = b2 + how.lines.length * how.size * 1.2 + g.sm * 0.45
   return (
     <motion.button className="relative block w-full overflow-hidden" initial={false} animate={{ height: h }} transition={{ duration: 0.46, ease: TURN }} aria-expanded={open} data-ex={ex.id} data-row onClick={onClick}>
-      {open ? <motion.i className="absolute inset-x-0 bottom-0 bg-field" style={{ top: base - 34 * k }} {...fresh(0.2)} /> : <i className="absolute inset-x-0 h-0.5 bg-field" style={{ top: y }} />}
+      {open ? <motion.i className="absolute inset-x-0 bottom-0 bg-field" style={{ top: base - 34 * k }} {...fresh(0.2)} /> : <i className="absolute inset-x-0 h-px bg-quiet opacity-20" style={{ top: y }} />}
       {feet && !open ? <Detail id={id} area={feet} x={g.m} bottom={y} h={Math.min(rh - 20, w * 0.7)} mirror={mirror} /> : <Walk p={p} sharp={full} open={open} ex={ex} />}
       {open ? (
         <motion.span className="absolute inset-0 block" {...fresh(0.28)}>
@@ -86,7 +88,8 @@ function One({ g, r, bed, open, h, rh, text, onClick }: { g: Geo; r: Row; bed: b
       ) : (
         <span className="absolute inset-0 block">
           <Line as="span" b={b - (name.lines.length - 1) * tx * 1.04} size={tx} left={g.m + w + 18 * k} lh={1.04}><Broken lines={name.lines} /></Line>
-          <Line as="span" b={b - (dose.length - 1) * g.sm * 1.2} size={g.sm} right={g.m} quiet><Broken lines={dose} /></Line>
+          <Line as="span" b={b - (dose.length - 1) * g.sm * 1.2} size={g.sm} right={g.m + 24} quiet><Broken lines={dose} /></Line>
+          <ChevronDown aria-hidden size={18} strokeWidth={2} className="absolute text-quiet" style={{ right: g.m - 2, top: b - 14 }} />
         </span>
       )}
     </motion.button>
@@ -98,7 +101,8 @@ function Walk({ p, sharp, open, ex }: { p: Placed; sharp: number; open: boolean;
   const b = metaOf(p.id)?.box ?? [0, 0, 1, 1], S = 1080 * sharp
   return (
     <motion.span className="her absolute top-0 left-0 block" style={{ width: S, transformOrigin: '0 0' }} initial={false} animate={{ x: p.L, y: p.T, scale: p.s / sharp }} transition={{ duration: 0.46, ease: TURN }}>
-      <img src={small(p.id)} alt="" className="absolute" style={{ left: (p.mirror ? 1 - b[0] - b[2] : b[0]) * S, top: b[1] * S, width: b[2] * S, transform: p.mirror ? 'scaleX(-1)' : undefined }} />
+      {/* open: the stage brings its own picture, and this one would stand still behind her */}
+      {!open && <img src={small(p.id)} alt="" className="absolute" style={{ left: (p.mirror ? 1 - b[0] - b[2] : b[0]) * S, top: b[1] * S, width: b[2] * S, transform: p.mirror ? 'scaleX(-1)' : undefined }} />}
       {open && <span className="absolute inset-0 block"><Stage id={p.id} mirror={p.mirror} mode="show" tempo={ex.tempo} stay={ex.stay} settled label={ex.name} /></span>}
     </motion.span>
   )

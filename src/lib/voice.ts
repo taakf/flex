@@ -2,7 +2,7 @@
    or it cannot be fetched, the voice of the phone says the whole line: never two voices in one line. */
 import type { Run } from '@/engine/run'
 import { viewOf } from '@/engine/view'
-import { recorded, sentences } from './clips'
+import { recorded, sentences, silent } from './clips'
 import { setTalk, speaker, wakeSound } from './sound'
 
 let on = false
@@ -68,8 +68,9 @@ function phone(text: string) {
 export function say(text: string) {
   if (!on || !text) return
   silence()
-  const mine = line, urls = sentences(text).map(recorded), to = speaker()
-  if (!to || !urls.length || urls.some((u) => !u)) { phone(text); return }
+  const mine = line, said = sentences(text).filter((x) => !silent(x)), urls = said.map(recorded), to = speaker()
+  if (!said.length) return
+  if (!to || urls.some((u) => !u)) { phone(said.join(' ')); return }
   const { ctx, level } = to
   Promise.all(urls.map((u) => clip(ctx, u!))).then((all) => {
     if (mine !== line || ctx.state !== 'running') return

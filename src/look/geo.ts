@@ -33,6 +33,8 @@ export interface Geo {
   x0: number; x1: number; mid: number
   /** height of the way back at the bottom of a page */
   low: number
+  /** height of the four ways into the app at the bottom of the first page */
+  tabs: number
 }
 
 export interface Safe { t: number; r: number; b: number; l: number }
@@ -48,7 +50,8 @@ export function measure(W: number, H: number, safe: Safe, training: boolean, rea
   const xl = Math.min((W - 2 * m) / 3.13, H * 0.131), lg = pick(42, 40, 51 * k), md = pick(34, 34, 40 * k)
   const tx = pick(21, 22, 24 * Math.min(k, 1.08)), sm = pick(17, 18, 18.4 * Math.min(k, 1.06)), how = pick(23, 22, 28 * Math.min(k, 1.06)), tag = pick(28, 26, 33 * Math.min(k, 1.06))
   const low = sb + (small ? 54 : 64)
-  const g = { W, H, read, land, small, st, sb, sl, sr, k, m, xl, lg, md, tag, how, tx, sm, low }
+  const tabs = sb * 0.72 + (small ? 50 : 56)
+  const g = { W, H, read, land, small, st, sb, sl, sr, k, m, xl, lg, md, tag, how, tx, sm, low, tabs }
   if (land) {
     const dh = H * 0.5, nw = (dh * 124) / 70, nl = sl - dh * 0.07, base = st + 4 + dh, spine = nl + nw + 16, matB = H - sb - tag * 1.16 - 8
     return { ...g, dh, nw, nl, base, numR: nl + nw - 12 * k, spine, matB, tagT: matB + 6, top: st, bx: spine + 14, bw: W - sr * 0.55 - spine - 14, home: 0, zero: matB - 42 * k,

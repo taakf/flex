@@ -7,7 +7,7 @@ import type { Joint } from '@/stage/marks'
 interface Hang { part: 'ankle' | 'shin' | 'knee' | 'toes' | 'thigh'; dir: 'down' | 'up' }
 const FOOT: Hang = { part: 'ankle', dir: 'down' }
 const HANG: Record<string, Hang> = {
-  ...Object.fromEntries(['kneeover', 'lungereach', 'heelpull', 'reachback', 'lungehead', 'halfsplit', 'splitfloor', 'splitblocks', 'splitmid', 'splithalf', 'splitlow', 'split', 'oversplitback', 'oversplit', 'oversplitboth', 'standsplit', 'middleoverhalf'].map((id) => [id, FOOT])),
+  ...Object.fromEntries(['lungereach', 'heelpull', 'reachback', 'lungehead', 'halfsplit', 'splitfloor', 'splitblocks', 'splitmid', 'splithalf', 'splitlow', 'split', 'oversplitback', 'oversplit', 'oversplitboth', 'standsplit', 'middleoverhalf'].map((id) => [id, FOOT])),
   middleover1: { part: 'shin', dir: 'down' },
   figure4: { part: 'ankle', dir: 'up' },
   cradlelying: { part: 'ankle', dir: 'up' },

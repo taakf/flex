@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       part: { description: 'Only this part, for example testB_homeScreen', default: '' }
-      before: { description: 'The version that is on the phone when the new one comes', default: '8055bb1' }
+      before: { description: 'The version that is on the phone when the new one comes', default: '441d50e' }
       mac: { description: 'Which Mac, when none of the usual ones is free (macos-26, macos-15-intel)', default: 'macos-15' }
 jobs:
   iphone:

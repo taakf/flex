@@ -44,9 +44,7 @@ describe('the words', () => {
   })
   it('every step but the last says what to look for, as one whole sentence', () => {
     for (const t of Object.values(TRACKS)) t.levels.forEach((l, n) => {
-      // the last one of a ladder that ends says when it is done with
-      const ends = SESSIONS.some((s) => s.slots.some((x) => x.until?.[0] === t.id && x.until[1] === 'end'))
-      if (n === t.levels.length - 1 && !l.higher && !ends) return expect(l.ready, `${t.id} ${l.ex}`).toBe('')
+      if (n === t.levels.length - 1 && !l.higher) return expect(l.ready, `${t.id} ${l.ex}`).toBe('')
       expect(l.ready, `${t.id} ${l.ex}`).toMatch(/^[A-Z].+\.$/)
     })
   })

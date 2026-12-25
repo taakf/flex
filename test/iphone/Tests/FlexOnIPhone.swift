@@ -139,7 +139,7 @@ final class FlexOnIPhone: XCTestCase {
     sleep(2); shot("done"); XCTAssert(seen >= 5, "the other exercises came, \(seen) of them")
     XCTAssert(over.exists, "the session ends with what comes tomorrow")
     tap([safari.buttons["Back"]], "back", wait: 8); sleep(2)
-    for (word, name) in [("List", "list"), ("Progress", "progress"), ("It hurts", "hurts"), ("Settings", "settings")] {
+    for (word, name) in [("Exercises", "list"), ("Progress", "progress"), ("It hurts", "hurts"), ("Settings", "settings")] {
       tap([safari.buttons[word]], name, wait: 8); sleep(2); shot(name); tap([safari.buttons["Back"]], "back from \(name)", wait: 8); sleep(2)
     }
   }
@@ -184,11 +184,11 @@ final class FlexOnIPhone: XCTestCase {
     open("http://localhost:4174/flex/"); sleep(5); shot("safari")
     addToHomeScreen()
     XCTAssert(openIcon("the version before"), "the icon opens the app")
-    XCTAssert(web.buttons["Start"].waitForExistence(timeout: 40), "the version before is there"); sleep(45); shot("before")
+    XCTAssert(begins(web, "Start").waitForExistence(timeout: 40), "the version before is there"); sleep(45); shot("before")
     open("http://localhost:4174/__next"); sleep(3)
     web.terminate(); sleep(1); XCUIDevice.shared.press(.home); sleep(3)
     XCTAssert(openIcon("after the new version"), "the icon still opens the app"); shot("opened")
-    let new = web.buttons["It hurts"]
+    let new = web.buttons["Exercises"]
     var words: [Bool] = []
     for i in 1...20 { words.append(web.buttons.count > 0); if new.exists { break }; if i % 4 == 0 { shot("waiting-\(i)") }; sleep(3) }
     print("ICON update: words on the screen \(words)")

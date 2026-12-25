@@ -84,6 +84,8 @@ export function Stage({ id, mirror, mode, heat, tempo, stay, settled, onPose, la
       const key = end ? 'end' : l.pose.toFixed(4)
       if (!end && key !== shown) { const by = drawFrame(g, fig, l.pose, size[0], size[1]); if (by) c.dataset.by = by }
       if (end !== (shown === 'end') || shown === '') {
+        // the sharp picture lies below the film: the film melts away over it, and is back at once
+        c.style.transition = end && shown ? 'opacity 0.28s' : 'none'
         c.style.opacity = end ? '0' : '1'
         st.style.opacity = end ? '1' : '0'
         f0.style.opacity = al.style.opacity = '0'

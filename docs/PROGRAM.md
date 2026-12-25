@@ -12,18 +12,23 @@ On 23 December eleven more readers went over the weak spots, such as the feet, t
 
 The same day five new judges compared the rebuilt program with the five best of the others and with the old one, again without knowing which was which. It came first of seven, with 6.7 out of 10 on average against 6.6 for the next two, so the lead is thin. The old one came last with 5.1. The judges did not agree with each other: for load and recovery, for the splits and for the way to contortion it came first, for the match with the studies fifth, and for simplicity last. What most of them would change is changed: presses and a stronger pull begin after seven sessions of each kind instead of after fourteen, and both splits get their third set at the same time.
 
+**On 25 December** the ideas of two older projects were gone through: 157 of them, each checked by two critics who looked for a reason against it. 43 were taken by both. The rules of this version that come from there: sore only where it is sore, two places that hurt at once, no higher step too soon after something hurt, the help for a stalled split on top of its time, no ankle stretches, the machine only when asked for, and clearer warnings about tingling and about the sit bone in the deepest splits. Three of the 43 still wait for a drawing: a step at two fists in the middle split, a third puppy with the hands raised, and thumbs up in the puppy. Where the two disagreed the case was weak, and only two small things went in. 13 were never checked.
+
 ## The program in short
 
 | | |
 |---|---|
 | How often | One session a day, never two. Two sessions take turns. |
-| How long | About 15 and 13 minutes in the first two weeks, 20 and 17 in the next two, then about 23 and 20. Never more than 26. The short version takes 5. |
+| How long | About 15 and 11 minutes in the first two weeks, 20 and 15 in the next two, then about 23 and 19. Never more than 26. The short version takes 5. |
 | The splits | 2 × 60 seconds for the first seven sessions of each kind, then 2 × 90, and from the 15th on 3 × 90. The third set only comes when the last four sessions were free of "Sore", "It hurts" and "Easier". |
 | Everything else | 1 × 60 seconds for the first seven sessions, then mostly 2 × 60. |
 | How hard | 5 out of 10 for the first two weeks, then 6 to 7: strong, but you could smile. Feet, neck and back stay at 4 to 5. |
 | Inside a long hold | Every first set: at 30 and 60 seconds come up a little, breathe, sink deeper. The wide sit begins with half a minute of slow point and flex. From the 8th session of each kind on the later sets have presses: push against the stretch at half strength for 10 seconds, let go, sink. |
 | The next step | In the splits the app asks after three sessions on a step, then every second time, and two yes in a row are needed. Everywhere else it asks after four sessions and one yes is enough. Bridges, the neck, legs behind the head and everything past flat wait longer. One question a day at most, and none after a bad day. |
-| When a split stalls | Six weeks on the same step and two "not yet": the app asks what stops you, and for four weeks the third set of the split goes to exactly that. |
+| When a split stalls | Six weeks on the same step and two "not yet": the app asks what stops you, and for four weeks exactly that gets one more set. The split keeps its own time. |
+| Sore | Tap where. Only what pulls there gets half the sets and no presses; everything else stays and counts. Without a place the whole day is softer. |
+| Something hurts | What pulls there rests for a week, after something sudden for four. Two places rest side by side, each with its own days. The same place again within eight weeks rests for two. Afterwards it starts lower, without presses and without a question about a higher step for one week, after a sit bone for two. |
+| One leg after the other | The question names both sides: the stiffer one decides. |
 | After missed days | Up to 6: nothing changes. 7 to 13: nothing is lost, the first day is a light one. From 14: one step easier. From 28: two, and the time per stretch climbs once more, only faster: everything is as before after ten sessions of each kind. The plan is every day, but five days a week still give each split 2 to 3 sessions. |
 
 <!-- days -->
@@ -44,7 +49,6 @@ The same day five new judges compared the rebuilt program with the five best of 
 
 | In this order | For | Sessions 1 to 7 | 8 to 14 | From 15 on |
 |---|---|---|---|---|
-| Knee over toes each side | your ankles | 1 × 60 | 1 × 90 | 1 × 90 |
 | Frog | the middle split | 1 × 60 | 2 × 60 | 2 × 60 |
 | Middle split | the middle split | 2 × 60 | 2 × 90 | 3 × 90 |
 | Standing wide fold | the middle split | 1 × 60 | 1 × 60 | 2 × 60 |
@@ -52,12 +56,12 @@ The same day five new judges compared the rebuilt program with the five best of 
 | Toes tucked | flexible feet | 1 × 60 | 1 × 60 | 1 × 60 |
 | Toes pointed | pointed feet | 1 × 60 | 1 × 60 | 1 × 60 |
 | Legs over, joins later | the deep front fold | 2 × 60 | 2 × 60 | 2 × 60 |
-| Figure four each side | legs behind the head | 1 × 60 | 2 × 60 | 2 × 60 |
+| Figure four each side | legs behind the head | 1 × 60 | 2 × 60 | 3 × 60 |
 <!-- /days -->
 
 **Joins later:** arms behind the back and a twist on top of the toe sit after four sessions, the wrists before the first push-up, the lying folds together with the flat fold, the side bend after the wide sit, the forearm stand after the bridge and the chest stand after that.
 
-**Leaves again:** the squat once 60 seconds with flat heels and free hands are easy, and its minutes go to a third set for the hips; the frog once the middle split is on its last step to the floor.
+**Leaves again:** the frog, once the middle split is on its last step to the floor.
 
 ## From the first picture to the goal
 
@@ -78,7 +82,6 @@ The same day five new judges compared the rebuilt program with the five best of 
 | The front split: front of the hips | Lunge and reach → Lunge, foot in hand → Reach back → Foot to head |
 | The middle split: wide fold | Standing wide fold → Wide sit → Wide fold → Flat wide fold |
 | Backbends: shoulders and chest | Puppy → Chest to floor |
-| Your ankles: ankles | Knee over toes → Deep squat, hands free |
 | The middle split: frog | Frog |
 | Full-body contortion: side bend | Wide side bend |
 | Flexible feet: toes | Toes tucked |
@@ -97,23 +100,23 @@ In bed there is a list of its own, only lying and sitting. Before ten in the mor
 | Half split, long lunge, happy baby, camel, chest opener | Something simpler or better supported does the same job. The half split still stands in early in the morning and when the back of the front leg is what stops the split. |
 | Half bridge on the crown of the head | Mostly pushing strength, and close to the neck. |
 | Rollers and vibration plates | Rolling did no better than stretching [30]. Vibration helped in small trials [31], and the newest review favours it on the whole; but only two studies tested it on top of weeks of stretching, without a clear extra [37]. Small plates for the home are untested. |
+| Ankle stretches | They were in until 25 December 2026: kneeling with the knee past the toes, then a deep squat. They work: 11 people with stiff ankles gained 4.1 degrees in four weeks [61], and how deep you can squat hangs on them [42]. But no goal here needs them, and they took 3.4 of 20 minutes on every middle split day. Those minutes went to a third set for the hips. |
 | Nerve glides | Did 3 to 4 degrees better than plain hamstring stretching in a review of 30 trials, but presses beat them by about 3 [35]. The evidence is weak, and presses are already in. |
 
-**At home, if you have them:** yoga blocks under the hands keep the chest up in the front split and the wide sit. A split machine with a seat and a wheel can stand in for the wide sit. The one study we found of a machine that opens the legs was a single stretch of 60 seconds in 40 people: no clear difference to not stretching [56]. So the app calls it what it is: more comfortable, not proven better. It never replaces the frog or the split.
+**At home, if you have them:** yoga blocks under the hands keep the chest up in the front split and the wide sit. A split machine with a seat and a wheel can stand in for the wide sit, for the day you ask for it. It never comes by itself, not on a sore day, and it does not count as a step. The one study we found of a machine that opens the legs was a single stretch of 60 seconds in 40 people: no clear difference to not stretching [56]. So the app calls it what it is: more comfortable, not proven better. It never replaces the frog or the split.
 
 ## What has to be there
 
-On 23 December 25 of the 83 exercises still used something: a wall, a rolled towel, a bed, a blanket, something to hold on to. For each of them three readers looked for a stretch without it that is at least as good. Then three critics tried to prove every swap weaker, and a judge decided. Nobody has compared any of these pairs in a trial, so "at least as good" means: the same muscles in the same position, and proof that is no weaker.
+On 23 December 25 of what were then 83 exercises still used something: a wall, a rolled towel, a bed, a blanket, something to hold on to. For each of them three readers looked for a stretch without it that is at least as good. Then three critics tried to prove every swap weaker, and a judge decided. Nobody has compared any of these pairs in a trial, so "at least as good" means: the same muscles in the same position, and proof that is no weaker.
 
 | Was | Now | Why |
 |---|---|---|
 | Shin up the wall | The same lunge, your own hand pulls the heel in | The wall only holds the foot. For pulling by hand there is a trial: 15 degrees more knee bend in four weeks, 15 men, no comparison group [62]. For the wall there is none that measured range. The plain lunge stays as the first set, because in the split the back knee is straight. |
-| Deep squat, holding on | Kneeling, chest on the thigh, knee past the toes | In four weeks only the people who added ankle stretches gained, 4.1 degrees, although everybody squatted [61]. |
 | Pigeon with a towel under the hip | Lying on your back, hugging the whole shin | The same pull on the deep seat muscle [43, 64], and the knee carries nothing. |
 | Wide sit, on something higher | Standing wide fold until the back stays flat | Hamstrings gained only with the hips tipped forward, 20 people [63]. Sitting, a stiff beginner's hips tip back. |
 | Standing split at the wall | Gone. It stands in when there is nothing to put under a foot | Raised feet do the same with the whole body weight. |
 
-What stays, because without it the stretch is weaker: a rolled towel under the upper back, the edge of a bed for the first backbends, a wall for reaching back, for the wall walk and for the forearm and chest stand, two folded towels under the shoulders in the plough, and something low under the foot once a split is flat: a blanket, a book, a full bag or a stair. If it is not there, the app shows something else for that day.
+What stays, because without it the stretch is weaker: a rolled towel under the upper back, the edge of a bed for the first backbends, a wall for reaching back, for the wall walk and for the forearm and chest stand, two folded towels under the shoulders in the plough, and something low under the foot once a split is flat: a folded blanket or a book, a few centimetres. Not a stair: that is 17 cm at once. If it is not there, the app shows something else for that day.
 
 ## The reasons
 
@@ -132,7 +135,6 @@ What stays, because without it the stretch is weaker: a rolled towel under the u
 | Frog right before the middle split | Seven of the nine new programs had it. It adds minutes for the inner thighs that are easy on the knees. It is not a muscle nothing else reaches: the long inner thigh muscle needs a straight knee [28]. | Coaches |
 | The parts first, the whole shape right after them | 6 of 7 coaches do it. In one session with 108 people only the muscle stretched last kept its gain [29]. | Low |
 | Jackknife: chest on the thighs, then the knees get straight | In four weeks 8 adults came 22 cm further down, and 17 young athletes with back pain 18 cm, without a comparison group [26]. Against an ordinary standing fold it was 9 cm instead of 7 in 22 people, but that is only a poster, and the groups started 5 cm apart [27]. It opens both legs at once, and whether the stretch comes from the hip or from the knee made no difference [23]. | Low to fair |
-| Knee past the toes, then a deep squat with the heels down | The one thing here that is not for the splits: how deep you can squat hangs on how far the ankle bends [42]. No towel under the heels: in 30 men with stiff ankles the ankle bent less, the higher the heels were raised [42]. In four weeks of ankle stretches, among them the knee past the toes, 11 people with stiff ankles gained 4.1 degrees, 9 who only lifted weights hardly anything [61]. It ends once it is easy. | Fair |
 | Figure four: the knee toward the other shoulder | The strongest pull on the deep seat muscle among 12 positions, measured in 21 men [43]. | Fair |
 | Two foot stretches in every session | They need your weight on the foot: ballet dancers pointed to 77 degrees with muscle alone and to 83 with their weight on it [50]. A longer point comes slowly, and nobody has followed stiff adults who trained only this. The closest study: 10 gym members knelt and sank back toward their heels, and after eight weeks their feet pointed 8 degrees further, without a comparison group [49]. You notice it when you sit back more easily and your knees lift higher. The arch you stand on hardly changes. | Low |
 | Softly pointed feet, from the first day | A split with straight knees and pointed feet is the shape dancers and gymnasts train. It costs nothing: 13 people got as far with pointed feet as with relaxed ones [60]. Softly, because a calf that is short and works hard cramps easily [60]. Not while a foot carries weight sideways, as in the frog and in the middle split until it is flat, and not where a firm foot protects the knee. | Coaches, one small study |
@@ -179,7 +181,7 @@ If you say yes every time, the app could take you through the steps much faster 
 ## What stands behind every exercise
 
 <!-- proof -->
-83 exercises: 3 were tested in a study of weeks, 6 in a study of almost the same exercise, for 4 somebody measured how hard the position pulls, and 69 rest on at least two coaches who work independently of each other. A study does not make an exercise the fastest one: none of them went as far as a full split. The one exception is offered only to somebody who has it at home anyway: split machine. Not proven: one study of a machine that opens the legs found no real difference, two trainers advise beginners against it. It is only more comfortable.
+81 exercises: 3 were tested in a study of weeks, 5 in a study of almost the same exercise, for 5 somebody measured how hard the position pulls, and 67 rest on at least two coaches who work independently of each other. A study does not make an exercise the fastest one: none of them went as far as a full split. The one exception is offered only to somebody who has it at home anyway: split machine. Not proven: one study of a machine that opens the legs found no real difference, two trainers advise beginners against it. It is only more comfortable.
 
 | Exercise | What stands behind it | Who |
 |---|---|---|
@@ -199,7 +201,7 @@ If you say yes every time, the app could take you through the steps much faster 
 | Split, front foot up | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/when-and-how-to-start-working-on-oversplits), [Kristina Canizares](https://www.fitandbendy.com/p/how-to-get-a-flat-split), [Rochelle Berwick](https://www.functionalflexibility.net/post/oversplits), [Indi Pole Dance](https://indipoledance.com/2019/07/29/tips-for-pole-dance-flexibility-tips-to-help-you-get-your-splits/), [Zohar](https://www.zoharyogaflex.com/post/front-splits-training-and-progress-injury-free-approach) |
 | Front oversplit | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/when-and-how-to-start-working-on-oversplits), [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Splits.htm) |
 | Standing split | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/flexopedia/wall-standing-split), [Andrea Ferretti](https://jasonyoga.com/2016/04/05/yoga-props-for-hanumanasana/), [Yoga Journal, with Kathryn Budig](https://www.yogajournal.com/poses/standing-split/) |
-| Frog | Coaches | [Antranik](https://antranik.org/splits/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [StretchingPro](https://www.stretchingpro.com/guide-etirements-apprendre-grand-ecarts/) |
+| Frog | Pull measured | [Ogawa 2020](https://pubmed.ncbi.nlm.nih.gov/32019680/), [Antranik](https://antranik.org/splits/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [StretchingPro](https://www.stretchingpro.com/guide-etirements-apprendre-grand-ecarts/) |
 | Middle split: hands on the floor | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [David Thurin](https://ganbarumethod.com/blogs/flexibility-mobility/how-to-get-your-middle-splits-a-complete-guide-by-movementbydavid), [Taekwondo Techniques](https://tkdtech.wordpress.com/2015/02/11/middle-split-tips/), [Oleksiy Kononov](https://torokhtiy.com/blogs/guides/how-to-do-the-middle-splits) |
 | Middle split: on your forearms | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [Matthew Blair Davis](https://icoachskating.com/middle-split-mobility-and-flexibility-progression-matthew-blair-davis/) |
 | Middle split: half way down | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [Matthew Blair Davis](https://icoachskating.com/middle-split-mobility-and-flexibility-progression-matthew-blair-davis/) |
@@ -215,8 +217,6 @@ If you say yes every time, the app could take you through the steps much faster 
 | Wide fold | Coaches | [David Thurin](https://ganbarumethod.com/blogs/flexibility-mobility/how-to-get-your-middle-splits-a-complete-guide-by-movementbydavid), [Taekwondo Techniques](https://tkdtech.wordpress.com/2015/02/11/middle-split-tips/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine) |
 | Flat wide fold | Coaches | [David Thurin](https://ganbarumethod.com/blogs/flexibility-mobility/how-to-get-your-middle-splits-a-complete-guide-by-movementbydavid), [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Splits.htm) |
 | Wide side bend | Coaches | [Julie Gudmestad](https://www.yogajournal.com/poses/anatomy/side-stretch-satisfaction/), [American Council on Exercise](https://www.acefitness.org/resources/everyone/exercise-library/212/seated-side-straddle-stretch/) |
-| Knee over toes | Study of almost the same exercise | [Jeon 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4741247/), [Howe 2022](https://pubmed.ncbi.nlm.nih.gov/32694287/), [E3 Rehab](https://e3rehab.com/ankle-dorsiflexion/), [Mike Reinold](https://mikereinold.com/ankle-mobility-exercises-to-improve-dorsiflexion/) |
-| Deep squat, hands free | Coaches | [Dave Candy](https://www.fitandwell.com/exercise/flexibility/i-asked-a-physical-therapist-why-my-heels-dont-stay-on-the-floor-when-i-squat-heres-what-he-had-to-say), [Vanessa Matos and Keesha Vaughn](https://www.hingehealth.com/gb/en/resources/articles/benefits-of-deep-squat/), [Yoga Journal](https://www.yogajournal.com/poses/garland-pose/) |
 | Jackknife | Study of this exercise | [Sairyo 2013](https://pubmed.ncbi.nlm.nih.gov/23412177/), [Ishihara 2015](https://www.jstage.jst.go.jp/article/cjpt/2014/0/2014_1168/_article/-char/ja/) |
 | Round fold | Study of almost the same exercise | [Sairyo 2013](https://pubmed.ncbi.nlm.nih.gov/23412177/), [Ishihara 2015](https://www.jstage.jst.go.jp/article/cjpt/2014/0/2014_1168/_article/-char/ja/) |
 | Flat fold | Study of this exercise | [Rosenfeldt 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11212372/), [Thapa 2026](https://pubmed.ncbi.nlm.nih.gov/40864604/) |

@@ -15,7 +15,7 @@ describe('how the figure moves', () => {
     }
   })
   it('explains: waits, goes in, stays, comes out', () => {
-    expect([0.3, 3.5, 5.79].map((s) => Math.round(wanted('show', s)))).toEqual([0, 1, 0])
+    expect([0.3, 5, 7.95].map((s) => Math.round(wanted('show', s)))).toEqual([0, 1, 0])
   })
   it('in a hold and in a press it stays in the position', () => {
     expect([...way('hold'), ...way('press')].every((x) => x === 1)).toBe(true)

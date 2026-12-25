@@ -3,7 +3,7 @@ import { addDays } from '@/lib/day'
 import { OUT } from './hurt'
 import { nextSession, setLevel } from './plan'
 import { advance, answered, go, share, skip, type Run } from './run'
-import { answer, goBack, chooseWay, copied, end, itHurts, makeEasier, notHere, onceLine, smallQuestion, start, takeBack, tell, type Now } from './session'
+import { answer, goBack, chooseWay, copied, end, itHurts, makeEasier, notHere, onceLine, sits, smallQuestion, start, takeBack, tell, type Now } from './session'
 import { simulate } from './simulate'
 import { fresh } from './store'
 import type { State } from './types'
@@ -106,8 +106,6 @@ describe('changes on the way', () => {
   it('at home: blocks, machine or nothing, and it is remembered', () => {
     const s: State = { ...setLevel(trained.plans[20].state, 'straddle', 1), kit: ['blocks', 'machine'], place: 'home' }
     let x = until(on(s, 22), (r) => r.items[r.n].track === 'straddle')
-    expect(x.live.run.items[x.live.run.n].ex.id).toBe('machine')
-    x = chooseWay(x, 'straddle', 'blocks')
     expect(x.live.run.items[x.live.run.n].ex.id).toBe('straddleblocks')
     x = chooseWay(x, 'straddle', 'none')
     expect(x.live.run.items[x.live.run.n].ex.id).toBe('straddle')
@@ -115,7 +113,10 @@ describe('changes on the way', () => {
     expect(x.live.run.items[x.live.run.n].ex.id).toBe('machine')
     expect(x.state.way).toEqual({ machine: 'machine' })
     expect(x.live.run.items.filter((i) => i.track === 'straddle')).toHaveLength(1)
-    expect(end(over(x)).state.log.at(-1)!.d).toBe(addDays(START, 22))
+    const e = end(over(x)).state
+    expect(e.log.at(-1)!.d).toBe(addDays(START, 22))
+    // the machine is for that day only
+    expect(e.way).toEqual({})
   })
   it('it hurts: nothing that pulls there comes any more, today and the week after', () => {
     const x = until(on(trained.plans[20].state, 21), working('hipflex'))
@@ -155,7 +156,8 @@ describe('changes on the way', () => {
 describe('small questions on the first screen', () => {
   const today = addDays(START, 60)
   it('one at a time: what hurts comes first', () => {
-    const s = trained.state
+    const s = sits(trained.state)
+    expect(smallQuestion(trained.state, today)).toEqual({ kind: 'sit' })
     expect(smallQuestion(fresh(), START)).toBeUndefined()
     const sore: State = { ...s, hurt: { spot: 'knee', from: addDays(START, 50), until: addDays(START, 57) } }
     expect(smallQuestion(sore, today)).toEqual({ kind: 'quiet', spot: 'knee' })
@@ -167,8 +169,8 @@ describe('small questions on the first screen', () => {
     expect((['A', 'B'] as const).map((last) => smallQuestion({ ...one, log: [...s.log, { d: today, s: last, m: 20 }] }, today)?.kind)).toEqual(['copy', 'stall'])
   })
   it('a copy of the progress once a month, not before', () => {
-    const s = setLevel(setLevel(trained.state, 'front', 1, addDays(START, 59)), 'middle', 1, addDays(START, 59))
-    expect(smallQuestion({ ...s, log: s.log.slice(0, 20) }, addDays(START, 29))).toBeUndefined()
+    const s = setLevel(setLevel(sits(trained.state), 'front', 1, addDays(START, 59)), 'middle', 1, addDays(START, 59))
+    expect(smallQuestion({ ...s, log: s.log.slice(0, 14) }, addDays(START, 29))).toBeUndefined()
     expect(smallQuestion(s, today)).toEqual({ kind: 'copy' })
     const c = copied(s, today)
     expect(smallQuestion(c, addDays(today, 29))).toBeUndefined()

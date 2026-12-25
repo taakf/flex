@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { EX } from './exercises'
-import { OUT } from './hurt'
+import { OUT, PARTS } from './hurt'
 import { TRACKS } from './program'
-import type { Kit, State } from './types'
+import type { Kit, Part, Room, State, TrackState } from './types'
 
 const KEY = 'flex.v1'
 /** A new number starts every ladder at its first picture again. The days trained always stay. */
@@ -11,7 +11,18 @@ const PROGRAM = 4
 export const fresh = (): State => ({ v: 1, program: PROGRAM, log: [], tracks: {}, seen: [], told: [], place: 'anywhere', kit: [], way: {}, sound: 'on' })
 
 const DAY = /^\d{4}-\d\d-\d\d$/
+export const ROOMS: Room[] = ['blue', 'brown', 'burgundy', 'grey']
 const KITS: Kit[] = ['blocks', 'machine']
+
+/** The name of a rung; past the last picture with the number of layers more. */
+const nameOf = (track: string, lv: number) => { const { levels } = TRACKS[track], last = levels.length - 1; return lv > last ? `${levels[last].ex}+${lv - last}` : levels[lv].ex }
+/** Where that picture stands in the ladder now. One that is gone: the number counts. */
+function rungAt(track: string, name: string | undefined, lv: number) {
+  const [ex, more = '0'] = (name ?? '').split('+'), n = TRACKS[track].levels.findIndex((l) => l.ex === ex)
+  return n < 0 ? lv : n + (Number(more) || 0)
+}
+/** Every ladder remembers its picture by name, so that a new picture in between moves nobody. */
+const named = (s: State): State => ({ ...s, tracks: Object.fromEntries(Object.entries(s.tracks).map(([k, t]): [string, TrackState] => [k, TRACKS[k] ? { ...t, at: nameOf(k, t.lv), ...(t.best === undefined ? {} : { bestAt: nameOf(k, t.best) }) } : t])) })
 
 /** Accept only what looks like our own data; anything else becomes a fresh start instead of a crash. */
 export function parse(text: string | null): State | null {
@@ -23,7 +34,7 @@ export function parse(text: string | null): State | null {
     const whole = (n: unknown) => Math.max(0, Math.floor(Number(n) || 0))
     const texts = (l: unknown) => (Array.isArray(l) ? l.filter((v): v is string => typeof v === 'string') : [])
     const same = x.program === PROGRAM
-    const tracks = Object.fromEntries(Object.entries((same && x.tracks) || {}).filter(([k, t]) => TRACKS[k] && t && typeof t === 'object').map(([k, t]) => [k, { ...t, lv: whole(t.lv), n: Math.max(0, Number(t.n) || 0) }]))
+    const tracks = Object.fromEntries(Object.entries((same && x.tracks) || {}).filter(([k, t]) => TRACKS[k] && t && typeof t === 'object').map(([k, t]) => [k, { ...t, lv: rungAt(k, t.at, whole(t.lv)), n: Math.max(0, Number(t.n) || 0), ...(t.best === undefined ? {} : { best: rungAt(k, t.bestAt, whole(t.best)) }) }]))
     const s: State = {
       ...fresh(), ...x, v: 1, program: PROGRAM, log, tracks,
       seen: same ? texts(x.seen).filter((id) => EX[id]) : [],
@@ -34,6 +45,11 @@ export function parse(text: string | null): State | null {
       sound: x.sound === 'off' || x.sound === 'music' ? x.sound : 'on',
     }
     if (s.hurt && (!OUT[s.hurt.spot] || !DAY.test(s.hurt.until))) delete s.hurt
+    if (s.room && !ROOMS.includes(s.room)) delete s.room
+    if (s.others) s.others = Array.isArray(s.others) && s.hurt ? s.others.filter((x) => x && OUT[x.spot] && DAY.test(x.until)) : []
+    if (!s.others?.length) delete s.others
+    if (s.healed && !Array.isArray(s.healed)) delete s.healed
+    if (s.soreAt) s.soreAt = texts(s.soreAt).filter((x): x is Part => PARTS.some((p) => p.id === x))
     if (s.missing && !Array.isArray(s.missing.needs)) delete s.missing
     if (s.calm && !Array.isArray(s.calm.tracks)) delete s.calm
     if (s.stall && !TRACKS[s.stall.track]) delete s.stall
@@ -52,7 +68,7 @@ export const getState = () => state
 
 export function update(change: (s: State) => State) {
   state = change(state)
-  try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* storage full or blocked: keep going in memory */ }
+  try { localStorage.setItem(KEY, JSON.stringify(named(state))) } catch { /* storage full or blocked: keep going in memory */ }
   listeners.forEach((l) => l())
 }
 
@@ -71,4 +87,4 @@ export function keepData() {
   void navigator.storage?.persist?.().catch(() => false)
 }
 
-export const exportText = () => JSON.stringify(state)
+export const exportText = () => JSON.stringify(named(state))

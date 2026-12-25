@@ -1,7 +1,7 @@
 import { dayKey, daysBetween } from '@/lib/day'
 import { OUT } from './hurt'
 import { counts, readLive, saveLive, type Live } from './live'
-import { easier, exerciseOf, finish, hurts, nextSession, plan, rebuilt, reply, settle, stalls, without, type Answer, type Plan, homeKey } from './plan'
+import { askQuiet, easier, exerciseOf, finish, hurts, nextSession, pains, plan, rebuilt, reply, settle, stalls, without, type Answer, type Plan, homeKey } from './plan'
 import { again as once, answered, back, begin, didOf, share, withItems, type Run } from './run'
 import { update } from './store'
 import type { Exercise, Kit, Need, Session, Spot, State } from './types'
@@ -59,7 +59,7 @@ export function goBack({ state, live }: Now): Now {
   const { run } = live
   const prior = run.items[run.n - 1]?.ex
   const missing = state.missing?.d === today(live) ? state.missing.needs : []
-  const gone = !prior || (!!state.hurt && OUT[state.hurt.spot].includes(prior.id)) || (!!prior.need && missing.includes(prior.need))
+  const gone = !prior || pains(state).some((x) => OUT[x.spot].includes(prior.id)) || (!!prior.need && missing.includes(prior.need))
   return { state, live: { ...live, run: gone || (run.phase === 'work' && run.t > 5) ? once(run) : back(run) } }
 }
 
@@ -111,13 +111,19 @@ export const takeBack = (e: Ended, day: string): State => (e.answer && e.before 
 
 // ── small questions on the first screen, one at a time ───────────────────────
 
-/** quiet: does it still hurt there? stall: what stops the split? copy: keep a copy of the progress, once a month */
-export type Small = { kind: 'quiet'; spot: Spot } | { kind: 'stall'; track: string } | { kind: 'copy' }
+/** quiet: does it still hurt there? sit: the one injury that can cost a year begins with pain while sitting. stall: what stops the split? copy: keep a copy of the progress, once a month */
+export type Small = { kind: 'quiet'; spot: Spot } | { kind: 'sit' } | { kind: 'stall'; track: string } | { kind: 'copy' }
 
 const COPY = 30
+/** After so many front split days the app asks about the sit bone. */
+const SIT = 8
+const fronts = (s: State) => s.log.filter((e) => e.s === 'A' && !e.short && !e.part).length
 
 export function smallQuestion(s: State, day: string): Small | undefined {
-  if (s.hurt && day >= s.hurt.until) return { kind: 'quiet', spot: s.hurt.spot }
+  const over = askQuiet(s, day)
+  if (over) return { kind: 'quiet', spot: over.spot }
+  const n = Math.floor(fronts(s) / SIT)
+  if (n > 0 && !pains(s).some((x) => x.spot === 'sitbone') && !s.told.includes(`sit:${n}`)) return { kind: 'sit' }
   if (s.hurt) return undefined
   const track = stalls(s, day)
   if (track) return { kind: 'stall', track }
@@ -126,6 +132,9 @@ export function smallQuestion(s: State, day: string): Small | undefined {
   if (last && daysBetween(last, day) >= COPY && s.log.length >= 10) return { kind: 'copy' }
   return undefined
 }
+
+/** Sitting does not hurt: asked again after the next eight front split days. */
+export const sits = (s: State): State => ({ ...s, told: [...s.told.filter((x) => !x.startsWith('sit:')), `sit:${Math.floor(fronts(s) / SIT)}`] })
 
 /** The copy was made, or not wanted this time: it comes again in a month. */
 export const copied = (s: State, day: string): State => ({ ...s, told: [...s.told.filter((x) => !x.startsWith('copy:')), `copy:${day}`] })

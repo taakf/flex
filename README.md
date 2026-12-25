@@ -7,12 +7,12 @@ One flexibility session a day, shown in moving pictures. From stiff to splits, l
 ## How it works
 
 - Two sessions take turns: *Front split* and *Middle split*. Miss a day and the next one is simply waiting.
-- Only stretches, the real splits from the first day. About 15 minutes in the first two weeks, then 20 to 24, never more than 26. There is a 5 minute version for bad days and one for the bed.
+- Only stretches, the real splits from the first day. About 15 minutes in the first two weeks, then 15 to 24, never more than 26. There is a 5 minute version for bad days and one for the bed.
 - Nothing is needed. Two yoga blocks or a split machine can be switched on in Settings; then they are offered as another way of the same exercise.
 - Tap *pause*, then tap her: the position from another side.
 - A voice can say every step, so that nobody has to look at the phone (Settings → Voice).
 - Every exercise has a harder picture. The app asks before it moves on. It never does so by itself.
-- *Sore* makes the day softer. *It hurts* takes out what touches that place for a week.
+- *Sore* makes softer what is sore. *It hurts* takes out what touches that place for a week.
 - Up to 13 days away nothing is lost. After a longer break it starts a little lower.
 - Everything is stored on the phone. There is no account and no server.
 
@@ -61,11 +61,14 @@ For a later app or an assistant that should read or write the progress. It is on
   "v": 1,
   "program": 4,                                      // a new number starts the ladders again, the log stays
   "log": [{ "d": "2027-01-04", "s": "A", "m": 15 }], // day, session, minutes; "short": true for the 5 minute version, "bed": true in bed
-  "tracks": { "front": { "lv": 1, "n": 6 } },        // per ladder: step, sessions done on that step; the other fields say when to ask next and what was answered
+  "tracks": { "front": { "lv": 1, "n": 6, "at": "splitmid" } }, // per ladder: step, sessions done on it, its picture by name (the name counts, not the number); the other fields say when to ask next and what was answered
   "place": "anywhere",                               // anywhere, home
   "bed": "2027-01-04",                               // the day "in bed" was chosen for
   "sore": "2027-01-04",                              // the day "sore" was chosen for
-  "hurt": { "spot": "groin", "from": "2027-01-04", "until": "2027-01-11" }, // what rests, and until when
+  "soreAt": ["upper"],                               // where: behind, inner, front, upper; without it everywhere
+  "hurt": { "spot": "groin", "from": "2027-01-04", "until": "2027-01-11" }, // what rests, and until when: the place told last
+  "others": [],                                      // every other place that rests, in the same form
+  "healed": [{ "spot": "knee", "d": "2026-12-20" }], // places that hurt before, and the day they were quiet again
   "calm": { "until": "2027-01-25", "tracks": ["middle"] }, // after that: no presses on these ladders until this day
   "missing": { "d": "2027-01-04", "needs": ["wall"] }, // what was not there that day
   "stall": { "track": "front", "what": "back", "from": "2027-04-01" }, // a split that did not move for six weeks: what stops it
@@ -74,6 +77,7 @@ For a later app or an assistant that should read or write the progress. It is on
   "back": "2027-02-01",                              // first day after a break of two weeks or more
   "seen": ["straddle"],                              // exercises met before
   "told": ["orange"],                                // things said once
+  "room": "blue",                                    // blue, brown, burgundy, grey
   "sound": "on",                                     // on, music, off
   "voice": true
 }

@@ -122,10 +122,8 @@ export interface Slot {
   press?: boolean | number
   /** after this many times the exercise becomes this one, without a question */
   grows?: { after: number; ex: string; seconds?: number }
-  /** leaves the session when a ladder has reached this rung; 'end' = when its last question got its yes */
-  until?: [track: string, level: number | 'end']
-  /** once a ladder has left, its time goes here: so many sets */
-  after?: [track: string, sets: number]
+  /** leaves the session when a ladder has reached this rung */
+  until?: [track: string, level: number]
   /** from a rung of a ladder on, only so many sets */
   fewer?: [track: string, level: number, sets: number]
   /** seconds in the 5-minute version ('hold' = as long as the normal hold), and how often; without it the slot is left out there */
@@ -189,6 +187,7 @@ export interface PlayItem {
 
 /** Where the person is today. Anywhere needs nothing. */
 export type Place = 'anywhere' | 'home' | 'bed'
+export type Room = 'blue' | 'brown' | 'burgundy' | 'grey'
 export type SoundMode = 'on' | 'music' | 'off'
 export type Spot = 'sitbone' | 'hip' | 'groin' | 'knee' | 'back' | 'neck' | 'shoulder' | 'wrist' | 'foot'
 
@@ -210,8 +209,10 @@ export interface TrackState {
   since?: string
   /** the day somebody chose to stay on it although it was made easier three times in a row */
   kept?: string
-  /** its last question got its yes and it left the session */
-  over?: boolean
+  /** the picture of this rung, by its name: the number alone would mean another one when a picture is added to the ladder */
+  at?: string
+  /** the same for `best` */
+  bestAt?: string
 }
 
 export interface LogEntry {
@@ -234,6 +235,9 @@ export interface LogEntry {
   eased?: string[]
 }
 
+/** What can be sore. Only what pulls there is made softer. */
+export type Part = 'behind' | 'inner' | 'front' | 'upper'
+
 /** Something hurts: what pulls there stays out until `until`, then the question whether it is quiet. */
 export interface Hurt { spot: Spot; from: string; until: string; /** quiet once already: a sit bone needs two */ yes?: number }
 
@@ -252,9 +256,14 @@ export interface State {
   /** where the person is; bed counts only for the day it was chosen */
   place: 'anywhere' | 'home'
   bed?: string
-  /** the day "sore" was chosen */
+  /** the day "sore" was chosen, and where; without a place everything is softer */
   sore?: string
+  soreAt?: Part[]
+  /** what hurts: the place told last. Every other one keeps its own rest */
   hurt?: Hurt
+  others?: Hurt[]
+  /** places that hurt before, and the day each was quiet again */
+  healed?: { spot: Spot; d: string }[]
   /** after something hurt: no presses for these ladders until that day */
   calm?: { until: string; tracks: string[] }
   /** what is not here today */
@@ -266,4 +275,6 @@ export interface State {
   stall?: { track: string; what?: 'front' | 'back' | 'inner' | 'pinch' | 'unsure'; from: string }
   sound: SoundMode
   voice?: boolean
+  /** the colour of the room; blue when left out */
+  room?: Room
 }

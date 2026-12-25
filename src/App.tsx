@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useFlex } from '@/app/useFlex'
-import { nextRung, type Question } from '@/engine/plan'
+import { nextRung, pains, type Question } from '@/engine/plan'
 import { asking } from '@/engine/view'
 import type { SoundMode } from '@/engine/types'
 import { Ground } from '@/look/Ground'
@@ -60,8 +60,9 @@ function Pages() {
   const night = (screen === 'play' && live?.plan.place === 'bed') || (screen === 'done' && flex.place === 'bed')
   useEffect(() => {
     document.documentElement.classList.toggle('night', night)
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', night ? '#000000' : '#11151f')
-  }, [night])
+    document.documentElement.dataset.room = state.room ?? 'blue'
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--page').trim())
+  }, [night, state.room])
 
   // the second half of a double tap would land on whatever the first half brought up
   const last = useRef({ t: 0, x: -100, y: 0 }), shown = useRef(0)
@@ -89,7 +90,7 @@ function Pages() {
               : at === 'next' && q ? <Ask key="next" ask={asking(state, q)} bed={false} onAnswer={(yes) => { const to = nextRung(state, q.track); if (yes && to !== undefined) flex.choose(q.track, to); setAt('ladder') }} />
                 : at === 'settings' ? <Settings key="settings" flex={flex} onBack={home} />
                   : at === 'stalled' ? <Stalled key="stalled" state={state} track={stall} onPick={flex.stalled} onBack={home} />
-                    : at === 'hurts' ? <Hurts key="hurts" hurt={state.hurt} sore={state.sore === today} onBack={home} onPick={flex.hurts} onSore={flex.sore} onGone={() => flex.quiet(true)} onUndo={flex.notHurt} />
+                    : at === 'hurts' ? <Hurts key="hurts" hurt={pains(state)} sore={state.sore === today} soreAt={state.soreAt} onBack={home} onPick={flex.hurts} onSore={flex.sore} onGone={(spot) => flex.quiet(true, spot)} onUndo={flex.notHurt} />
                       : <Today key="today" flex={flex} short={short} onShort={setShort} go={(to) => { if (to === 'stalled' && flex.small?.kind === 'stall') setStall(flex.small.track); setAt(to) }} />
 
   return (

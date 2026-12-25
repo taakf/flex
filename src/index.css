@@ -4,7 +4,8 @@
 @source not "../docs";
 
 /* Flex: a dark atlas of movement. One height counts on every page, the floor: she lies on it, and the seconds sink to it.
-   Five colours. Orange belongs to her working muscle and to nothing else. */
+   Behind her is a room with one lamp: the wall is lit where she is, and the floor catches the light. Four rooms, one lamp.
+   Orange belongs to her working muscle and to nothing else. */
 
 @font-face {
   font-family: Commissioner;
@@ -21,9 +22,15 @@
   --quiet: #a3aec6;
   --ink: #e7eaf1;
   --digit: #e7eaf1;
+  /* the lamp on the wall, and on the floor right below it */
+  --lamp: #35456a;
+  --lit: #303d59;
 }
+[data-room="brown"] { --page: #17120f; --field: #261d18; --moss: #7a6150; --band: #755b4a; --quiet: #c3b2a6; --ink: #f1ebe6; --digit: #f1ebe6; --lamp: #59422f; --lit: #46362b; }
+[data-room="burgundy"] { --page: #180f13; --field: #28171d; --moss: #80495a; --band: #7a4354; --quiet: #ccafb8; --ink: #f3e9ec; --digit: #f3e9ec; --lamp: #5f2b3b; --lit: #4a2833; }
+[data-room="grey"] { --page: #131415; --field: #212325; --moss: #62686e; --band: #596066; --quiet: #aeb3b8; --ink: #ecedee; --digit: #ecedee; --lamp: #474c51; --lit: #3b3f43; }
 /* in bed: black gives no light. The digits are filled, dark and large, the words a little lighter, and she is dimmed */
-.night {
+:root.night {
   --page: #000000;
   --field: #000000;
   --moss: #343e54;
@@ -31,6 +38,8 @@
   --quiet: #667696;
   --ink: #667696;
   --digit: #343e54;
+  --lamp: #000000;
+  --lit: #000000;
 }
 .night .her { filter: brightness(0.32); }
 
@@ -47,12 +56,12 @@
 }
 
 @layer base {
-  html { background: #11151f; -webkit-text-size-adjust: 100%; }
+  html { background: var(--page); -webkit-text-size-adjust: 100%; }
   html, body, #root { height: 100%; }
   body {
     margin: 0;
     overflow: hidden;
-    background: #11151f;
+    background: var(--page);
     color: var(--ink);
     font-family: var(--font-sans);
     font-weight: 430;
@@ -73,6 +82,8 @@
   /* the cut voice: digits, names, headings. Everything else speaks quietly in the same family */
   .cut { font-weight: 560; font-variation-settings: "FLAR" 100, "VOLM" 100; letter-spacing: -0.012em; }
   .plain { font-weight: 430; font-variation-settings: "FLAR" 100, "VOLM" 0; letter-spacing: 0; }
+  .wall { background: radial-gradient(64% 62% at 50% 62%, var(--lamp), transparent); }
+  .ground { background: radial-gradient(80% 280px at 50% 0, var(--lit), transparent), var(--field); }
   /* pressed: at once, and back gently */
   .press { transition: opacity 0.25s; }
   .press:active { opacity: 0.55; transition-duration: 0s; }

@@ -8,19 +8,22 @@ export type StageMode =
   | 'dip'    // comes up a little, then sinks again
   | 'out'    // gets out of the position, once
 
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const soft = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(Math.max(t, 0), 1))
+/** The way a body moves from one place to another: it starts and stops without a jerk. */
+const ease = (x: number) => { const t = Math.min(Math.max(x, 0), 1); return t * t * t * (t * (t * 6 - 15) + 10) }
+/** Into a stretch: nearly there in one go, and the last bit with the breath that goes out. */
+const NEAR = 0.955
+const into = (s: number, go: number, sink: number) => (s < go ? NEAR * ease(s / go) : NEAR + (1 - NEAR) * soft((s - go) / sink))
 
-/** wait, in, stay, out: 5.8 seconds */
-const SHOW = 5.8
+/** wait, in, sink, stay, out: 8 seconds */
+const SHOW = 8
 /** from here on she gets out again */
-export const LEAVES = 4.5
+export const LEAVES = 6
 function show(s: number) {
   const x = s % SHOW
-  if (x < 0.7) return 0
-  if (x < 2.6) return ease((x - 0.7) / 1.9)
-  if (x < LEAVES) return 1
-  return 1 - ease((x - LEAVES) / 1.3)
+  if (x < 0.6) return 0
+  if (x < LEAVES) return into(x - 0.6, 2.4, 1.3)
+  return 1 - ease((x - LEAVES) / 1.9)
 }
 
 function reps(s: number, tempo: number, stay: number) {

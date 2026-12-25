@@ -1,4 +1,4 @@
-import type { Spot } from './types'
+import type { Muscle, Part, Spot } from './types'
 
 /* Something hurts: what pulls or presses there stays out for a while, everything else goes on. */
 
@@ -29,13 +29,13 @@ const FOOTHELD = ['heelpull', 'reachback', 'lungehead']
 export const OUT: Record<Spot, string[]> = {
   sitbone: [...FOLDS, ...SPLITS, ...WIDE, ...BEHIND, 'tortoise', 'foottoface', 'legtoshoulder', 'needle'],
   hip: ['lungereach', 'sidequad', ...FOOTHELD, ...SPLITS.slice(1), 'standscorpion', 'needle'],
-  groin: ['frog', 'squat', ...MIDDLES, ...WIDE],
-  knee: [...FOOTHELD, 'sidequad', 'kneeover', 'squat', 'cradlelying', 'cradle', 'foottoface', 'legtoshoulder', ...BEHIND, 'insteplift'],
+  groin: ['frog', ...MIDDLES, ...WIDE],
+  knee: [...FOOTHELD, 'sidequad', 'cradlelying', 'cradle', 'foottoface', 'legtoshoulder', ...BEHIND, 'insteplift'],
   back: [...FOLDS, 'widestand', ...BRIDGES, ...DEEPBACK, ...STANDS, 'chestpillow', 'chestedge', 'reachback', 'lungehead', 'tortoise', 'lbh2'],
   neck: [...BRIDGES, ...DEEPBACK, ...STANDS, ...BEHIND, 'lyingpike', 'ploughbed', 'plough', 'kneesears', 'frontbend', 'headpress', 'chinlift', 'chestpillow', 'chestedge', 'puppychin', 'forearmstand'],
   shoulder: [...BRIDGES, ...DEEPBACK, ...STANDS, 'puppy', 'puppychin', 'toesitarms', 'chestedge', 'reachback', 'lungehead', 'forearmstand', 'wrists'],
   wrist: [...BRIDGES, 'wrists', 'insteplift'],
-  foot: ['kneeover', 'toesit', 'toesitarms', 'toesittwist', 'heelsit', 'insteplift', 'kneelpoint'],
+  foot: ['toesit', 'toesitarms', 'toesittwist', 'heelsit', 'insteplift', 'kneelpoint'],
 }
 
 /** What comes in its place; without an entry nothing does. */
@@ -64,6 +64,16 @@ export const SAY: Partial<Record<Spot, Record<string, { how: string; hold: strin
   },
 }
 
+/** Sore, and where: only what pulls there at least half of its time is made softer. */
+export const PARTS: { id: Part; name: string; pulls: Muscle[] }[] = [
+  { id: 'behind', name: 'Back of the legs', pulls: ['ham', 'hip', 'calf'] },
+  { id: 'inner', name: 'Inner thighs', pulls: ['add'] },
+  { id: 'front', name: 'Front of the legs', pulls: ['hipflex', 'quad'] },
+  { id: 'upper', name: 'Upper body', pulls: ['shoulder', 'chest', 'upback', 'back', 'twist', 'neck', 'strong', 'wrist'] },
+]
+
 /** Days without what pulls there, longer after something sudden or a pop. */
 export const REST = 7
 export const LONGREST = 28
+/** The same place once more so soon after it was quiet: a longer rest than the first time. */
+export const TWICE = { within: 56, rest: 14 }

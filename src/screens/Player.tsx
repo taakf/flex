@@ -148,7 +148,7 @@ export function Player({ start, place, sound, voice, onSound, onVoice, keep, onO
   const head = fit(view.again ?? view.name, { width: g.land ? g.capW : g.W - 2 * g.m - g.nw * 0.48 - 8, size: g.lg, voice: 'cut' })
   const turned = view.again === 'Switch sides'
   // from still to moving feet and back only the feet are different: the one picture melts into the other
-  const way: Way = turned ? 'turn' : ex.feet && !get ? 'melt' : 'cut'
+  const way: Turning = turned ? 'turn' : ex.feet && !get ? 'melt' : 'next'
   const warns = !!view.loud && waiting
   const told = waiting || run.t >= LOOK || view.seconds <= STAND
   const note = view.note && !view.loud && !waiting && view.seconds <= item.ready / 2 ? view.note : undefined
@@ -169,6 +169,8 @@ export function Player({ start, place, sound, voice, onSound, onVoice, keep, onO
     <div className="absolute inset-0 overflow-hidden" data-screen="play" data-ex={ex.id} data-phase={paused ? 'paused' : lead ? 'lead' : press ? 'press' : run.phase} data-side={item.side} data-left={view.seconds} data-n={run.n} data-figure={mode}>
       {!out && !waiting && <Num g={g} value={view.seconds} size={paused ? 'pause' : get ? 'small' : 'big'} asleep={lead && !paused} />}
 
+      <Way g={g} parts={pl.parts} sizes={pl.sizes} part={pl.part} />
+
       {/* she; the other side is the next page of the same book */}
       <AnimatePresence initial={false} custom={way}>
         <motion.div key={`${feet ?? id}${mirror}`} custom={way} variants={PAGE} initial="in" animate="here" exit="out" className="absolute inset-0 z-5">
@@ -187,7 +189,7 @@ export function Player({ start, place, sound, voice, onSound, onVoice, keep, onO
           <motion.h2 key={`${run.n}${view.again ?? view.name}`} className="cut absolute whitespace-nowrap" style={{ left: g.m, top: titleTop(g), fontSize: head.size, lineHeight: 0.97 }} {...fresh()}><Broken lines={head.lines} /></motion.h2>
         )}
         {get && !out && (
-          <motion.p key={`${run.n}${run.phase}`} className="absolute whitespace-nowrap" style={{ left: g.m, top: g.base - rise(g.tx), fontSize: g.tx, lineHeight: 1.2 }} {...fresh()}>{waiting ? 'Tap when ready' : 'Starts in'}</motion.p>
+          <motion.p key={`${run.n}${run.phase}`} className="absolute whitespace-nowrap" style={{ left: g.m, top: g.base - rise(g.tx) - (waiting ? 0 : 50), fontSize: g.tx, lineHeight: 1.2 }} {...fresh()}>{waiting ? 'Tap when ready' : 'Starts in'}</motion.p>
         )}
         {!!tied.length && <Ties g={g} items={tied} delay={turned ? 0.62 : 0.12} />}
         {toes && <Lead g={g} from={toes} text={view.line} width={capLast} />}
@@ -206,12 +208,15 @@ export function Player({ start, place, sound, voice, onSound, onVoice, keep, onO
             : <Word data-do="nothere" onClick={() => pl.notHere(lacks!)}>Without</Word>}
         </div>
       )}
+      {!paused && get && !waiting && !out && (
+        <button data-do="now" className="press absolute z-40 flex h-11 items-center whitespace-nowrap" style={{ left: g.m, top: g.base - 41, fontSize: g.sm }} onClick={pl.go}><span className="flex h-[38px] items-center rounded-[9px] bg-band" style={{ paddingInline: 13 * g.k }}>Start now</span></button>
+      )}
       {!paused && waiting && (
         <div className="absolute z-40 text-right" style={{ right: g.land ? g.W - g.numR : g.m, top: g.base - lift(g.sm), fontSize: g.sm }}><Word data-do="more" onClick={pl.pause}>More</Word></div>
       )}
 
       <AnimatePresence>
-        {paused && <Paused key="paused" g={g} item={item} id={id} onTurn={() => setTurnedAt((x) => (x === run.n ? -1 : run.n))} sound={sound !== 'off'} voice={voice} onSound={onSound} onVoice={onVoice} player={pl} onHurts={() => setHurting(true)} />}
+        {paused && <Paused key="paused" g={g} item={item} bed={bed} id={id} onTurn={() => setTurnedAt((x) => (x === run.n ? -1 : run.n))} sound={sound !== 'off'} voice={voice} onSound={onSound} onVoice={onVoice} player={pl} onHurts={() => setHurting(true)} />}
       </AnimatePresence>
     </div>
   )
@@ -219,12 +224,13 @@ export function Player({ start, place, sound, voice, onSound, onVoice, keep, onO
 
 // ── how she comes and goes ───────────────────────────────────────────────────
 
-type Way = 'turn' | 'melt' | 'cut'
+type Turning = 'turn' | 'melt' | 'next'
 const PAGE = {
-  in: (w: Way) => (w === 'turn' ? { x: '100%', opacity: 1 } : { x: 0, opacity: 0 }),
-  here: (w: Way) => ({ x: 0, opacity: 1, transition: w === 'turn' ? { duration: 0.85, ease: TURN } : w === 'melt' ? { duration: 0.3 } : { duration: 0.22, delay: 0.12 } }),
+  in: (w: Turning) => (w === 'turn' ? { x: '100%', opacity: 1 } : { x: w === 'next' ? '22%' : 0, opacity: 0 }),
+  here: (w: Turning) => ({ x: 0, opacity: 1, transition: w === 'turn' ? { duration: 0.85, ease: TURN } : w === 'melt' ? { duration: 0.3 } : { duration: 0.62, delay: 0.1, ease: SETTLE, opacity: { duration: 0.3, delay: 0.1 } } }),
   // the old one goes only when the new one is there
-  out: (w: Way) => (w === 'turn' ? { x: '-100%', transition: { duration: 0.85, ease: TURN } } : { opacity: 0, transition: w === 'melt' ? { duration: 0.3, delay: 0.22 } : { duration: 0.12 } }),
+  // an exercise that is over leaves to the left, the next one comes from the right, a shorter way than the other side of the same one
+  out: (w: Turning) => (w === 'turn' ? { x: '-100%', transition: { duration: 0.85, ease: TURN } } : { x: w === 'next' ? '-14%' : 0, opacity: 0, transition: w === 'melt' ? { duration: 0.3, delay: 0.22 } : { duration: 0.24 } }),
 }
 
 // ── words ────────────────────────────────────────────────────────────────────
@@ -275,6 +281,19 @@ function Then({ g, id, mirror, text }: { g: Geo; id: string; mirror: boolean; te
       <p className="absolute left-0 whitespace-nowrap" style={{ top: -5, fontSize: g.tx, lineHeight: 1.12 }}><span className="block text-quiet">Then</span><span className="block" style={{ fontSize: t.size }}><Broken lines={t.lines} /></span></p>
       <Pic p={put(id, { x: 0, w, bottom: g.dh + 4 * g.k, h, of: 'mat', align: 'left', mirror })} tiny />
     </motion.div>
+  )
+}
+
+/** How far the session is: one piece for every exercise, as long as it takes. */
+function Way({ g, parts, sizes, part }: { g: Geo; parts: number[]; sizes: number[]; part: number }) {
+  return (
+    <div aria-hidden className="absolute z-20 flex" style={{ left: g.m, right: g.land ? g.sr : g.m, top: g.st - 7, gap: 4 }}>
+      {parts.map((x, i) => (
+        <span key={i} className={`relative block h-[3px] overflow-hidden rounded-full ${i === part ? 'bg-quiet/60' : 'bg-quiet/25'}`} style={{ flexGrow: sizes[i], flexBasis: 0 }}>
+          <motion.i className="absolute inset-0 origin-left bg-ink" initial={false} animate={{ scaleX: x }} transition={{ duration: 0.6, ease: TURN }} />
+        </span>
+      ))}
+    </div>
   )
 }
 

@@ -124,10 +124,8 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   fjerstad: ['Fjerstad 2018', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6179425/', true],
   appletonmachine: ['Brad Appleton', 'http://www.bradapp.com/docs/rec/stretching/stretching_5.html'],
   fitbook: ['Bastien Brockmann and Steven Greul', 'https://www.fitbook.de/fitness/was-taugt-der-beinspreizer-fuer-fitness-anfaenger'],
-  // ── deep squat ──
-  candy: ['Dave Candy', 'https://www.fitandwell.com/exercise/flexibility/i-asked-a-physical-therapist-why-my-heels-dont-stay-on-the-floor-when-i-squat-heres-what-he-had-to-say'],
-  yjgarland: ['Yoga Journal', 'https://www.yogajournal.com/poses/garland-pose/'],
-  matos: ['Vanessa Matos and Keesha Vaughn', 'https://www.hingehealth.com/gb/en/resources/articles/benefits-of-deep-squat/'],
+  // ── frog ──
+  ogawa: ['Ogawa 2020', 'https://pubmed.ncbi.nlm.nih.gov/32019680/', true],
   // ── head through legs, leg behind the back ──
   spacefold: ['Contortion Space', 'https://www.contortion.space/blog/what-is-frontbending-in-contortion'],
   spacelbback: ['Contortion Space', 'https://contortion.space/contortortion-poses/leg-behind-back'],
@@ -140,10 +138,6 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   // ── what needs nothing: foot in the hand, knee over the toes, the lying cradle, the standing wide fold ──
   gmbsplits: ['GMB', 'https://gmb.io/splits/'],
   winksquad: ['Dani Winks', 'https://www.daniwinksflexibility.com/bendy-blog/5-beginner-friendly-quad-stretches'],
-  jeon: ['Jeon 2015', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4741247/', true],
-  howe: ['Howe 2022', 'https://pubmed.ncbi.nlm.nih.gov/32694287/', true],
-  e3rehab: ['E3 Rehab', 'https://e3rehab.com/ankle-dorsiflexion/'],
-  reinold: ['Mike Reinold', 'https://mikereinold.com/ankle-mobility-exercises-to-improve-dorsiflexion/'],
   hatepigeon: ['Yoga International', 'https://yogainternational.com/article/view/a-hip-sequence-for-people-who-hate-pigeon-pose/'],
   lattice: ['Lattice Training', 'https://latticetraining.com/blog/flexibility-for-climbers-improve-your-pancake'],
   hendersonpancake: ['Jamie Henderson', 'https://www.jamiehendersonyoga.com/writings/how-to-pancake'],
@@ -181,7 +175,7 @@ export const PROOF: Record<string, Proof> = {
   middle: { by: 'coaches', from: ['winksmiddle', 'thurin', 'fenery', 'antranik'] },
   middleover1: { by: 'coaches', from: ['winksmiddleover', 'berwick', 'dance', 'taichi'] },
   middleover: { by: 'coaches', from: ['winksmiddleover', 'handbooksplits', 'flanagan'] },
-  frog: { by: 'coaches', from: ['antranik', 'winksmiddle', 'fenery'] },
+  frog: { by: 'measured', from: ['ogawa', 'antranik', 'winksmiddle', 'fenery'] },
   widestand: { by: 'coaches', from: ['lattice', 'hendersonpancake', 'gbstanding', 'sullivan'] },
   straddle: { by: 'coaches', from: ['lasater', 'rizopoulos', 'taekwondo', 'winksmiddle'] },
   pancake: { by: 'coaches', from: ['thurin', 'taekwondo', 'winksmiddle'] },
@@ -244,8 +238,6 @@ export const PROOF: Record<string, Proof> = {
   middleoverhalf: { by: 'coaches', from: ['winksmiddleover', 'berwick'] },
   straddleblocks: { by: 'coaches', from: ['rizopoulos', 'winksmiddle', 'lasater'] },
   machine: { by: 'own', from: ['fjerstad', 'appletonmachine', 'fitbook'], note: 'Not proven: one study of a machine that opens the legs found no real difference, two trainers advise beginners against it. It is only more comfortable.' },
-  kneeover: { by: 'near', from: ['jeon', 'howe', 'e3rehab', 'reinold'] },
-  squat: { by: 'coaches', from: ['candy', 'matos', 'yjgarland'] },
   foldthrough: { by: 'coaches', from: ['handbook', 'spacefold'] },
   lbback: { by: 'coaches', from: ['maehleneck', 'slater2', 'spacelbback'] },
   toesitarms: { by: 'coaches', from: ['prehabkneel', 'winksclasp'] },

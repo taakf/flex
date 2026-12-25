@@ -25,10 +25,14 @@ export interface Player {
   /** one entry per exercise: how much of it is done */
   parts: number[]
   part: number
+  /** how long each exercise is, compared to the others */
+  sizes: number[]
   /** minutes until the end */
   minutes: number
   /** what comes after this exercise */
   after?: Exercise
+  /** every exercise that is still to come, in its order */
+  later: Exercise[]
   pause: () => void
   goOn: () => void
   /** "I'm ready" */
@@ -142,9 +146,12 @@ export function usePlayer({ start, keep, onOver, onLeave, onTick }: Props): Play
     })
   }, [run.items, run.n, run.phase])
 
+  const sizes = useMemo(() => [...new Set(run.items.map((i) => i.slot))].map((s) => run.items.reduce((n, i) => (i.slot === s ? n + i.seconds + i.ready : n), 0)), [run.items])
+  const later = useMemo(() => run.items.slice(run.n + 1).filter((i, n, all) => i.ex.id !== run.items[run.n].ex.id && all.findIndex((x) => x.ex.id === i.ex.id) === n).map((i) => i.ex), [run.items, run.n])
+
   const change = (f: (n: Now) => Now) => () => on(f(at.current))
   return {
-    run, item, paused, heat, beat, parts,
+    run, item, paused, heat, beat, parts, sizes, later,
     view: viewOf(run.phase === 'ask' ? { ...run, phase: 'ready', clear: true } : run, sessions),
     ask: run.phase === 'ask' && plan.ask ? asking(shown.state, plan.ask) : undefined,
     part: [...new Set(run.items.map((i) => i.slot))].indexOf(item.slot),

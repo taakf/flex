@@ -4,20 +4,22 @@ import type { Exercise, Muscle } from './types'
    `works` is never shown: it lets the tests count how many minutes each part of the body gets. */
 
 // ── what can go wrong, and what to do about it ───────────────────────────────
-const UNDERBUTT = 'Hurts high up under your butt? Bend that knee.'
-const FOLD = 'Hurts high up under your butt? Bend your knees.'
+const UNDERBUTT = 'Hurts under your butt, or foot tingles? Bend that knee.'
+const FOLD = 'Hurts under your butt, or foot tingles? Bend your knees.'
+/** the deepest front splits: the sit bone gives in first, and it takes the longest to heal */
+const DEEP = 'Can wear the hip joint. Hurts under butt or groin? Come up.'
 const JOINT = 'Deep splits can wear the hip joint. Groin pinch? Come up.'
 const RAISED = 'Can wear the hip joint. Pinch deep in the groin? Come up.'
 const HIP = 'Hip pinches? Come higher, turn your knees up a little.'
-const KNEE = 'Knee hurts? Pull your toes up, go less deep.'
-const SHIN = 'Never pull the foot. Knee hurts? Toes up, less deep.'
-const LOWBACK = 'Low back pinches? Squeeze your butt, go less deep.'
+const KNEE = 'Knee hurts or groin pinches? Toes up, go less deep.'
+const SHIN = 'Never pull the foot. Knee or groin hurts? Toes up, less deep.'
+const LOWBACK = 'Low back pinches? Less deep, butt tight. Only one side? Stop today.'
 const SPINE = 'Can hurt your spine. Low back pinches? Come out slowly.'
-const INSTEP = 'Ankle hurts, front or back? Lift your hips a little.'
+const INSTEP = 'Ankle hurts? Lift your hips. Still pinches behind? Tap It hurts.'
 const TOE = 'Big toe hurts? More weight on your hands.'
 const ARMS = 'Arms tingle or shoulder pinches? Hands wider.'
 const NECK = 'Never turn your head. Tingling? Come out slowly.'
-const NERVE = 'Knee hurts, neck or arm tingles? Come out slowly.'
+const NERVE = 'Knee or groin hurts, neck or arm tingles? Come out slowly.'
 const HELPER = 'Can hurt your neck, learn with a helper. Dizzy, tingling? Come out.'
 
 // ── said once, before the very first time ────────────────────────────────────
@@ -48,9 +50,9 @@ const SPLIT = { say: FOOT }
 const list: Exercise[] = [
   // ── front of the hips ──────────────────────────────────────────────────────
   { id: 'lungereach', name: 'Lunge and reach', how: 'Butt tight, hips forward, reach up, lean over', hold: 'Butt tight, lean over', feel: 'Feel it at the front of your hip', sides: KNEEL,
-    press: ['Pull your back knee forward', 'Let go, hips forward'], risk: 'Low back pinches? Come higher. Knee hurts? Pad it.', works: { hipflex: 1, quad: 0.5, side: 0.7 } },
+    press: ['Pull your back knee forward', 'Let go, hips forward'], risk: 'Low back pinches, thigh tingles? Come higher. Knee hurts? Pad it.', works: { hipflex: 1, quad: 0.5, side: 0.7 } },
   { id: 'heelpull', name: 'Lunge, foot in hand', how: 'Butt tight first, then pull your heel in', hold: 'Butt tight, hips forward', feel: 'Feel it along your front thigh', sides: KNEEL,
-    press: ['Push foot into your hand', 'Let go, hips forward'], first: SOFT, risk: 'Foot too far? Stand and pull your heel. Knee hurts? Pull less.', works: { quad: 1, hipflex: 0.9 } },
+    press: ['Push foot into your hand', 'Let go, hips forward'], first: SOFT, risk: 'Foot too far? Do it standing. Knee hurts, thigh tingles? Pull less.', works: { quad: 1, hipflex: 0.9 } },
   { id: 'reachback', name: 'Reach back', how: 'Foot up the wall, butt tight, reach back', hold: 'Butt tight, reach back', feel: 'Feel it along your front thigh', sides: KNEEL,
     press: [WALL[0], 'Let go, reach back'], first: SOFT, risk: LOWBACK, need: 'wall', without: 'heelpull', works: { quad: 1, hipflex: 0.8, shoulder: 0.8, upback: 0.6 } },
   { id: 'lungehead', name: 'Foot to head', how: 'Chest up, then pull your foot in', hold: 'Chest up, pull in', feel: 'Feel it along your front thigh', sides: KNEEL,
@@ -61,7 +63,7 @@ const list: Exercise[] = [
   // ── front split ────────────────────────────────────────────────────────────
   { id: 'halfsplit', name: 'Half split', how: 'Hips back, front leg straight, long back', hold: 'Long back, chest forward', feel: 'Feel it behind your thigh, not your knee', sides: SPLIT,
     press: ['Press your heel down', 'Let go, chest forward'], risk: UNDERBUTT, works: { ham: 1, calf: 0.3 } },
-  { id: 'splitfloor', name: 'Front split', how: 'Hips face forward, slide your heel out', hold: 'Don’t twist, sink', feel: 'Feel it behind your front thigh', sides: SPLIT, mind: HEELS,
+  { id: 'splitfloor', name: 'Front split', how: 'Hips face forward, slide your heel out', hold: 'Back kneecap down, sink', feel: 'Feel it behind your front thigh', sides: SPLIT, mind: HEELS,
     press: ['Press both legs down', 'Let go, sink'], risk: UNDERBUTT, first: SLIDE, out: OUTSPLIT, home: { blocks: 'splitblocks' }, works: { ham: 1, hipflex: 0.7 } },
   { id: 'splitblocks', name: 'Front split', how: 'Hands on the blocks, slide your heel out', hold: 'Chest tall, sink', kit: 'blocks', feel: 'Feel it behind your front thigh', sides: SPLIT, mind: HEELS,
     press: ['Press both legs down', 'Let go, sink'], risk: UNDERBUTT, first: SLIDE, out: OUTSPLIT, works: { ham: 1, hipflex: 0.9 } },
@@ -69,16 +71,16 @@ const list: Exercise[] = [
     press: ['Press both legs down', 'Let go, sink'], risk: UNDERBUTT, out: OUTSPLIT, home: { blocks: 'splitblocks' }, works: { ham: 1, hipflex: 0.8 } },
   { id: 'splithalf', name: 'Front split', how: 'Hips face forward, chest up, slide out', hold: 'Chest up, sink', feel: 'Feel it behind your front thigh', sides: SPLIT, mind: HEELS,
     press: ['Press both legs down', 'Let go, sink'], risk: UNDERBUTT, out: OUTSPLIT, works: { ham: 1, hipflex: 0.9 } },
-  { id: 'splitlow', name: 'Front split', how: 'Hips face forward, sit tall, slide out', hold: 'Sit tall, sink', feel: 'Feel it behind your front thigh', sides: SPLIT, mind: HEELS,
-    press: ['Press both legs down', 'Let go, sink'], risk: JOINT, out: OUTSPLIT, works: { ham: 1, hipflex: 1 } },
-  { id: 'split', name: 'Front split', how: 'Hips face forward, sit tall, slide out', hold: 'Toes pointed, grow tall', feel: 'Feel it behind your front thigh', sides: SPLIT, mind: HEELS,
-    press: ['Press both legs down', 'Let go, grow tall'], risk: JOINT, out: OUTSPLIT, works: { ham: 1, hipflex: 1 } },
-  { id: 'oversplitback', name: 'Split, back foot up', how: 'Back shin on something low, hips sink', hold: 'Back leg tight, sink', sides: SPLIT, mind: HEELS,
-    risk: RAISED, out: OUTSPLIT, need: 'lift', without: 'standsplit', works: { ham: 0.8, hipflex: 1 } },
-  { id: 'oversplit', name: 'Split, front foot up', how: 'Front calf on something low, hips sink', hold: 'Front leg tight, sink', sides: SPLIT, mind: HEELS,
-    risk: RAISED, out: OUTSPLIT, need: 'lift', without: 'standsplit', works: { ham: 1, hipflex: 1 } },
+  { id: 'splitlow', name: 'Front split', how: 'Hips face forward, sit tall, slide out', hold: 'Sit tall, sink', feel: 'Feel it mid thigh, not under your butt', sides: SPLIT, mind: HEELS,
+    press: ['Press both legs down', 'Let go, sink'], risk: DEEP, out: OUTSPLIT, works: { ham: 1, hipflex: 1 } },
+  { id: 'split', name: 'Front split', how: 'Hips face forward, sit tall, slide out', hold: 'Toes pointed, grow tall', feel: 'Feel it mid thigh, not under your butt', sides: SPLIT, mind: HEELS,
+    press: ['Press both legs down', 'Let go, grow tall'], risk: DEEP, out: OUTSPLIT, works: { ham: 1, hipflex: 1 } },
+  { id: 'oversplitback', name: 'Split, back foot up', how: 'Back shin on a folded blanket, hips sink', hold: 'Back leg tight, sink', sides: SPLIT, mind: HEELS,
+    risk: DEEP, out: OUTSPLIT, need: 'lift', without: 'standsplit', works: { ham: 0.8, hipflex: 1 } },
+  { id: 'oversplit', name: 'Split, front foot up', how: 'Front calf on a folded blanket, hips sink', hold: 'Front leg tight, sink', sides: SPLIT, mind: HEELS,
+    risk: DEEP, out: OUTSPLIT, need: 'lift', without: 'standsplit', works: { ham: 1, hipflex: 1 } },
   { id: 'oversplitboth', name: 'Front oversplit', how: 'Both legs up, hands carry you, sink', hold: 'Both legs tight, sink', sides: SPLIT, mind: HEELS,
-    risk: RAISED, out: OUTSPLIT, need: 'lift', pair: true, without: 'standsplit', works: { ham: 1, hipflex: 1 } },
+    risk: DEEP, out: OUTSPLIT, need: 'lift', pair: true, without: 'standsplit', works: { ham: 1, hipflex: 1 } },
   // only when nothing is there to put under a foot: raised feet do the same with the whole body weight
   { id: 'standsplit', name: 'Standing split', how: 'Hands down, back foot up the wall', hold: 'Foot up, chest in', sides: SPLIT,
     risk: UNDERBUTT, out: 'Bend your knee, foot down slowly.', need: 'wall', without: 'split', works: { ham: 1, hipflex: 0.9 } },
@@ -96,9 +98,9 @@ const list: Exercise[] = [
     press: ['Press your feet down', 'Let go, sink wider'], risk: JOINT, out: OUTMIDDLE, works: { add: 1 } },
   { id: 'middle', name: 'Middle split', how: 'Hips down, sit up slowly, kneecaps up', hold: 'Toes pointed, get heavy', feel: 'Feel it in your inner thighs, not knees',
     press: ['Press your legs down', 'Let go, get heavy'], risk: JOINT, out: OUTMIDDLE, works: { add: 1 } },
-  { id: 'middleoverhalf', name: 'Half frog, leg up', how: 'One knee bent, other calf on something low', hold: 'Straight leg tight, sink', sides: { say: ['Left leg straight', 'Right leg straight'] },
+  { id: 'middleoverhalf', name: 'Half frog, leg up', how: 'One knee bent, other calf on a blanket', hold: 'Straight leg tight, sink', sides: { say: ['Left leg straight', 'Right leg straight'] },
     risk: RAISED, out: OUTMIDDLE, need: 'lift', without: 'middle', works: { add: 1 } },
-  { id: 'middleover1', name: 'Middle split, leg up', how: 'One calf on something low, hips sink', hold: 'Raised leg tight, sink', sides: { say: ['Left calf up', 'Right calf up'] },
+  { id: 'middleover1', name: 'Middle split, leg up', how: 'One calf on a folded blanket, hips sink', hold: 'Raised leg tight, sink', sides: { say: ['Left calf up', 'Right calf up'] },
     risk: RAISED, out: OUTMIDDLE, need: 'lift', without: 'middle', works: { add: 1 } },
   { id: 'middleover', name: 'Middle oversplit', how: 'Both calves up, hands carry you, sink', hold: 'Both legs tight, sink',
     risk: RAISED, out: OUTMIDDLE, need: 'lift', pair: true, without: 'middle', works: { add: 1 } },
@@ -112,31 +114,26 @@ const list: Exercise[] = [
   { id: 'straddleblocks', name: 'Wide sit, on blocks', how: 'Sit on both blocks, belly forward', hold: 'Kneecaps up, belly forward', kit: 'blocks', feet: 'straddleblocksfeet', feel: 'Feel it in your inner thighs',
     risk: FOLD, works: { add: 0.9, ham: 0.7 } },
   { id: 'machine', name: 'Split machine', how: 'Sit tall, turn the wheel until it pulls', hold: 'Sit tall, kneecaps up', still: true, kit: 'machine', feet: 'machinefeet',
-    risk: 'Knee pulls inside, or hip pinches? Turn it back.', out: 'Wheel back first, then lift your legs.', works: { add: 1 } },
+    first: 'Open a little, then turn it back once.', deeper: 'Breathe out, turn the wheel a little',
+    risk: 'Numb, tingling, knee pulls or hip pinches? Turn it back now.', out: 'Wheel back first, then lift your legs.', works: { add: 1 } },
   { id: 'pancake', name: 'Wide fold', how: 'Belly goes first, elbows follow', hold: 'Belly first, elbows down', feel: 'Feel it in your inner thighs',
     press: ['Press your heels down', 'Let go, belly forward'], risk: FOLD, works: { add: 1, ham: 0.8 } },
   { id: 'pancakeflat', name: 'Flat wide fold', how: 'Belly, chest, then chin down', hold: 'Belly down, chest long', feel: 'Feel it in your inner thighs',
-    press: ['Press your heels down', 'Let go, chest forward'], risk: FOLD, works: { add: 1, ham: 0.8 } },
+    press: ['Press your heels down', 'Let go, sink wider'], risk: FOLD, works: { add: 1, ham: 0.8 } },
   { id: 'straddleside', name: 'Wide side bend', how: 'Chest open, reach for your foot', hold: 'Chest up, reach over', feel: 'Feel it along your side', sides: { say: ['Lean to the right', 'Lean to the left'] },
     risk: FOLD, works: { side: 1, add: 0.5 } },
-
-  // ── ankles ─────────────────────────────────────────────────────────────────
-  { id: 'kneeover', name: 'Knee over toes', how: 'Chest on your thigh, push your knee forward', hold: 'Heel down, knee forward', feel: 'Feel it low in your calf', sides: SPLIT,
-    first: SOFT, risk: 'Heel lifts? Knee less far. Ankle pinches in front? Come back.', works: { calf: 1 } },
-  { id: 'squat', name: 'Deep squat, hands free', how: 'Arms forward, heels flat, sit low', hold: 'Heels flat, sit low', feel: 'Feel it low in your calves',
-    risk: 'Heels lift? Come higher, knees forward, heels down.', am: '-', works: { calf: 1, add: 0.4 } },
 
   // ── deep front fold ────────────────────────────────────────────────────────
   { id: 'jackknife', name: 'Jackknife', how: 'Hold your ankles, chest on thighs, hips up', hold: 'Chest stays, hips up', feel: 'Feel it mid thigh, not under your butt',
     press: ['Press your heels down', 'Let go, hips higher'], risk: FOLD, out: 'Hands on your thighs, come up slowly.', am: 'halfsplit', works: { ham: 1, round: 0.8 } },
   { id: 'roundfold', name: 'Round fold', how: 'Chest on thighs, slide your heels away', hold: 'Heels slide away', feel: 'Feel it all along your back',
     risk: 'Foot tingles? Bend your knees more.', am: 'halfsplit', works: { round: 1, ham: 0.5, neck: 0.4 } },
-  { id: 'pikefold', name: 'Flat fold', how: 'Belly on your thighs, then chest', hold: 'Belly down, chest long', feel: 'Feel it mid thigh, not under your butt',
+  { id: 'pikefold', name: 'Flat fold', how: 'Tip your hips, belly on thighs, then chest', hold: 'Belly down, chest long', feel: 'Feel it mid thigh, not under your butt',
     press: ['Press your heels down', 'Let go, sink lower'], risk: FOLD, am: 'halfsplit', works: { round: 0.6, ham: 1 } },
   { id: 'foldthrough', name: 'Head through legs', how: 'Feet wide, hold your heels, head through', hold: 'Pull your head through', feel: 'Feel it in your back and thighs',
     risk: 'Low back or butt hurts? Bend your knees.', out: 'Hands on your thighs, come up slowly.', am: 'halfsplit', works: { round: 1, ham: 0.8 } },
   { id: 'lyingpike', name: 'Legs over', how: 'Head down, pull your legs over you', hold: 'Head down, pull in', feel: 'Feel it mid thigh, not under your butt',
-    risk: FOLD, am: '-', works: { round: 0.9, ham: 1 } },
+    risk: 'Butt hurts or foot tingles? Bend your knees. Groin pinches? Legs apart.', am: '-', works: { round: 0.9, ham: 1 } },
   { id: 'ploughbed', name: 'Hips over head', how: 'Shoulders on folded towels, shins on the bed', hold: 'Neck still, breathe', still: true, care: true,
     risk: NECK, out: OUTNECK, need: 'bed', without: 'lyingpike', am: '-', works: { round: 1, ham: 0.7, neck: 0.5 } },
   { id: 'plough', name: 'Plough', how: 'Shoulders on folded towels, toes behind you', hold: 'Neck still, breathe', still: true, care: true,
@@ -170,9 +167,9 @@ const list: Exercise[] = [
 
   // ── feet ───────────────────────────────────────────────────────────────────
   { id: 'heelsit', name: 'Toes pointed', how: 'Tops of feet down, heels together, sit back', hold: 'Heels together, sit back', feel: 'Feel it on top of your feet', risk: INSTEP, works: { instep: 1 } },
-  { id: 'insteplift', name: 'Toes pointed, knees up', how: 'Hands behind you, lift your knees', hold: 'Heels together, knees up', deeper: 'Knees down, breathe, up again', feel: 'Feel it on top of your feet', risk: 'Ankle hurts, front or back? Lower your knees.', works: { instep: 1 } },
+  { id: 'insteplift', name: 'Toes pointed, knees up', how: 'Hands behind you, lift your knees', hold: 'Heels together, knees up', deeper: 'Knees down, breathe, up again', feel: 'Feel it on top of your feet', risk: 'Ankle hurts? Lower your knees. Still pinches behind? Tap It hurts.', works: { instep: 1 } },
   { id: 'kneelpoint', name: 'Top of the foot', how: 'Knee up, top of your foot presses down', hold: 'Foot straight, press down', feel: 'Feel it on top of your foot', sides: { say: ['Left foot', 'Right foot'] },
-    risk: 'Ankle hurts, front or back? Press less.', works: { instep: 1 } },
+    risk: 'Ankle hurts? Press less. Still pinches behind? Tap It hurts.', works: { instep: 1 } },
   { id: 'toesit', name: 'Toes tucked', how: 'Tuck all your toes, sit back', hold: 'Toes tucked, sit back', feel: 'Feel it under your toes', risk: TOE, works: { toes: 1 } },
   { id: 'toesitarms', name: 'Toes tucked, arms back', how: 'Clasp your hands behind you, lift them', hold: 'Sit tall, arms up', feel: 'Feel it in your chest and toes',
     risk: 'Hands don’t meet? Palms on your low back. Toes hurt? Lean forward.', works: { toes: 1, shoulder: 0.5, chest: 0.8 } },
