@@ -13,6 +13,8 @@ export interface Size {
   sb: number
   sl: number
   land: boolean
+  /** the phone keeps its clock in a bar of its own, and the page begins below it: in Safari, and with an icon from an earlier version */
+  bar: boolean
   /** everything below her is this much larger or smaller than on a phone 393 wide */
   k: number
   /** the words: left edge and width, and the line their places are counted from: upright her floor */
@@ -40,10 +42,10 @@ export function measure(W: number, H: number, [t, r, b, l]: number[]): Size {
     // as high as the page, but never wider than its half; what is left over is above and below her
     const half = (W - sr - sl) / 2, high = FLOOR + 0.04 - TOP, fw = Math.min((H - st) / high / 1.5, half * 1.08), fh = fw * 1.5
     const k = between(0.55, (H - st - sb - BAR) / (TO - FROM), 1.3), fx = sl + half + (half - fw) / 2
-    return { W, H, st, sr, sb, sl, land, k, bx: sl, bw: fx + 24 - sl, by: st + BAR - FROM * k, fw, fx, fy: st + (H - st - high * fh) / 2 - TOP * fh }
+    return { W, H, st, sr, sb, sl, land, bar: false, k, bx: sl, bw: fx + 24 - sl, by: st + BAR - FROM * k, fw, fx, fy: st + (H - st - high * fh) / 2 - TOP * fh }
   }
   const floor = LINE * H, fw = Math.min(W, (floor - st * 0.6) / ((FLOOR - TOP) * 1.5))
-  return { W, H, st, sr, sb, sl, land, k: between(0.6, Math.min((H - sb - floor - 8) / TO, W / 360), 1.14), bx: 0, bw: W, by: floor, fw, fx: (W - fw) / 2, fy: floor - FLOOR * 1.5 * fw }
+  return { W, H, st, sr, sb, sl, land, bar: t === 0, k: between(0.6, Math.min((H - sb - floor - 8) / TO, W / 360), 1.14), bx: 0, bw: W, by: floor, fw, fx: (W - fw) / 2, fy: floor - FLOOR * 1.5 * fw }
 }
 
 function safe(): number[] {

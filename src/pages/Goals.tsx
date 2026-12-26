@@ -42,7 +42,7 @@ export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) =>
           )
         })}
       </div>
-      <i className="pointer-events-none absolute inset-x-0 top-0 bg-linear-to-b from-bg/75 to-transparent" style={{ height: s.st + 110 }} />
+      <i className={cn('pointer-events-none absolute inset-x-0 top-0 bg-linear-to-b to-transparent', s.bar ? 'from-bg' : 'from-bg/75')} style={{ height: s.st + 110 }} />
       <div className="absolute inset-x-6 flex items-baseline justify-between" style={{ top: s.st + 4, ...(s.land ? { left: s.sl + 4 } : {}) }}><h1 className="t34">Goals</h1>{days > 0 && <p className="text-ink2">{days} {days > 1 ? 'days' : 'day'}</p>}</div>
     </List>
   )
