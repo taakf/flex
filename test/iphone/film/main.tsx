@@ -98,7 +98,7 @@ function Test() {
   }, [n]) // eslint-disable-line react-hooks/exhaustive-deps
   if (n >= PARTS.length) {
     const good = lines.every((l) => l.startsWith('ok')) && came.current.includes('hold') && came.current.includes('start')
-    return <main><p className="big">{`RESULT ${good ? 'good' : 'bad'}`}</p><p>{`arrived: ${came.current.join(' ')}`}</p><p>{`decoder ${chips}`}</p>{lines.map((l) => <p key={l}>{l}</p>)}</main>
+    return <main><p className="big">{`RESULT ${good ? 'good' : 'bad'}`}</p><p>{`arrived: ${came.current.join(' ')}`}</p><p>{`decoder ${chips}`}</p>{lines.map((l) => <p key={l}>{l}</p>)}<button onClick={() => { came.current = []; setLines([]); setN(0) }}>Again</button></main>
   }
   return (
     <main>

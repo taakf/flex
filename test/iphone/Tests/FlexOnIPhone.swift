@@ -216,7 +216,11 @@ final class FlexOnIPhone: XCTestCase {
     for i in 1...6 { sleep(4); shot("safari-\(i)") }
     result(safari, "Safari")
     addToHomeScreen()
-    XCTAssert(openIcon("film from the home screen"), "the icon opens it"); sleep(3); shot("home-in"); sleep(6); shot("home-hold")
+    XCTAssert(openIcon("film from the home screen"), "the icon opens it"); shot("home-in")
+    // opening the icon can take longer than the whole film: begin it anew, so that she is surely moving when the app goes away
+    let again = web.buttons["Again"]
+    if again.waitForExistence(timeout: 90) { again.tap() }
+    _ = web.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Part 2'")).firstMatch.waitForExistence(timeout: 30); sleep(3); shot("home-hold")
     XCUIDevice.shared.press(.home); sleep(6); _ = openIcon("film, back again"); sleep(3); shot("home-back")
     result(web, "home screen")
   }

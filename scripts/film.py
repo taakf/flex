@@ -12,7 +12,8 @@
 The camera stands still, she is on one light mat in a dark plain room. Width and height are multiples of 16: 1024 x 736 is right for a phone.
 
 What comes out, in public/film:
-  ID.mp4         H.264, no sound. Every picture holds three layers, one below the other:
+  ID.mp4         H.264, no sound, high profile, each picture built only on the one before (-refs 1): iPhones with iOS 26.2 refuse
+                 the film otherwise. Every picture holds three layers, one below the other:
                    she alone, her colours running on beyond her edge (no room shines through her hair)
                    her mask, in full size
                    a strip, a quarter of the size: the light on the mat (her shadow), and the working muscle
@@ -97,7 +98,7 @@ def main():
     A = [np.clip((cv2.resize(x[..., 1], (w, h)) / 255. - .03) / .94 * 255 + .5, 0, 255).astype(np.uint8) for x in A]
     P, hole = plate(F, A); mat = mat_of(P, hole); clean = even(lum(P), mat, hole); LP = np.maximum(blur(lum(P), 2), 2); LP = LP * (1 - mat) + np.maximum(clean, 2) * mat; PL = LP; near = blur(cv2.dilate(mat, np.ones((9, 9))), 4)
     sw, sh = w // 4, h // 4; strip = (sh + 15) // 16 * 16; W, HH = w, 2 * h + strip; tmp = os.path.join(ROOT, 'public', 'film'); os.makedirs(tmp, exist_ok=True); mp4 = f'{tmp}/{o.id}.mp4'
-    keys = sorted({0, parts[0], parts[0] + parts[1]}); enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{HH}', '-r', str(o.fps), '-i', '-', '-an', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-crf', o.crf, '-profile:v', 'high', '-bf', '0', '-g', str(KEY), '-keyint_min', '1', '-sc_threshold', '0', '-force_key_frames', ','.join('%.5f' % (max(k - .4, 0) / o.fps) for k in keys), '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', mp4], stdin=subprocess.PIPE)
+    keys = sorted({0, parts[0], parts[0] + parts[1]}); enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{HH}', '-r', str(o.fps), '-i', '-', '-an', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-crf', o.crf, '-profile:v', 'high', '-refs', '1', '-bf', '0', '-g', str(KEY), '-keyint_min', '1', '-sc_threshold', '0', '-force_key_frames', ','.join('%.5f' % (max(k - .4, 0) / o.fps) for k in keys), '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', mp4], stdin=subprocess.PIPE)
     small, still = [], []
     def one(i):
         f, m = F[i], A[i]; f = f.astype(np.float32); m = m.astype(np.float32) / 255; far = (cv2.dilate(m, np.ones((5, 5))) < .03).astype(np.float32); r = lum(f) / LP
