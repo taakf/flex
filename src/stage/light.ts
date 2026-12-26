@@ -106,6 +106,8 @@ void main() {
     if (moving > 0.) she = mix(she, texture(reel, vec2(q.x, min(q.y, .999) * part)).rgb, moving);
     float hers = smoothstep(.18, .78, shade(q, k, .4));
     if (flip > .5 && whole < .5) she = max(she + (empty(r) - empty(f)) * (1. - hers), 0.);
+    // a film knows the dark floor only in coarse steps: where nothing but the room is seen, the room is drawn
+    if (whole < .5) { vec3 o = abs(she - empty(r)); she = mix(empty(r), she, max(hers, smoothstep(.006, .024, max(o.r, max(o.g, o.b))))); }
     if (toned > 0.) she = mix(painted(she), she, max(hers, smoothstep(.05, .16, dot(she - empty(r), vec3(.3, .59, .11)))));
     // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
     vec2 e = min(q, 1. - q);

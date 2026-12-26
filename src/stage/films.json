@@ -1,8 +1,9 @@
 {
   "bridge": {"v": "fb41f549", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
   "frog": {"v": "13681609", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
+  "halffrog": {"v": "1f925569", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
   "halfsplit": {"v": "37e6c270", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
-  "heelpull": {"v": "24d7fe66", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
+  "heelpull": {"v": "a33ba24b", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
   "heelsit": {"v": "79c7c02a", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
   "insteplift": {"v": "afa25827", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
   "jackknife": {"v": "1be82902", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
@@ -15,5 +16,6 @@
   "split": {"v": "ad7760dd", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
   "splitfloor": {"v": "276a8abf", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
   "splitmid": {"v": "463ba951", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
+  "straddle": {"v": "f825fee8", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
   "widestand": {"v": "b667bfc0", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153}
 }
