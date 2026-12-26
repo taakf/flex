@@ -94,6 +94,9 @@ void main() {
   if (whole > .5) r = f;
   vec3 c = painted(empty(r)), deep = painted(vec3(.0235, .0157, .0118));
   bool inside = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.;
+  // the lamp lies on the floor around her, too: so black cloth stands out against it, and one sees where her hips are
+  vec2 lies = (q - vec2(.5, .775)) / vec2(.46, .115);
+  float pool = 1.5 * exp(-dot(lies, lies)) * smoothstep(-.012, .03, r.y - line) * (1. - whole) * her;
   // the wall she leans on goes on beside her picture, softer the further away
   if (!inside && her > 0. && whole > .5) {
     vec2 e = clamp(q, vec2(.004), vec2(.996));
@@ -112,6 +115,7 @@ void main() {
     // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
     vec2 e = min(q, 1. - q);
     c = mix(c, she, her * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)))));
+    c *= 1. + pool * (1. - smoothstep(.12, .62, shade(q, k, .4)));
     // the dark for a hold; the same line stands below for the wall beside her picture
     c = mix(c, deep, veil * mix(.55, .22, shade(q, k, 1.3)));
 
@@ -128,7 +132,7 @@ void main() {
       c = screen(c, vec3(1., .70, .44) * clamp(core * (.30 * early + .21 * late + .30 * flare) * g, 0., 1.));
     }
   }
-  else c = mix(c, deep, veil * .55);
+  else c = mix(c * (1. + pool), deep, veil * .55);
   // the sun comes up where the wall meets the floor, behind her, and the floor mirrors it
   if (sun > 0.) {
     vec2 d = vec2(p.x - arc.x, room.y + line * room.w - p.y) / arc.z;
