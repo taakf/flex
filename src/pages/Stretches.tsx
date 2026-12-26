@@ -85,8 +85,9 @@ export function Stretch({ id, state, grown, onBack, onDo, onLevel }: { id: strin
   const ex = EX[id], may = mayDo(state, id), home = homeOf(id)
   const run = useMemo(() => tourOf(id), [id])
   useScene({ id, run, lit: 0.85, high: true })
-  // large: how it is done. Below it: where one feels it, what to watch out for, and how one gets out
-  const more = [ex.feel, ex.risk, ex.out && `Getting out: ${small(ex.out)}`, ex.need && `You need ${NEEDS[ex.need]}`].flatMap((x) => (x ? [end(capital(x))] : [])).join(' ')
+  // large: how it is done. Below it, just as bright: what one needs and what to watch out for. Then where one feels it, and how one gets out
+  const said = (...xs: (string | false | undefined)[]) => xs.flatMap((x) => (x ? [end(capital(x))] : [])).join(' ')
+  const care = said(ex.need && `You need ${NEEDS[ex.need]}`, ex.risk), more = said(ex.feel, ex.out && `Getting out: ${small(ex.out)}`)
   // eight steps share the name of a split: there the step says which one it is. Whatever has a name of its own says what it is for
   const step = home?.lv !== undefined && Object.values(EX).some((e) => e.id !== id && e.name === ex.name) ? stepName(home.track, ex) : undefined
   return (
@@ -95,7 +96,8 @@ export function Stretch({ id, state, grown, onBack, onDo, onLevel }: { id: strin
         <h1 className="t34">{ex.name}</h1>
         <p className="mt-1 text-ink2">{step && step !== ex.name ? capital(step) : home ? whatFor(ex, home.track) : muscleOf(ex)}</p>
         <p className="t22 mt-6">{end(capital(ex.how))}</p>
-        <p className="mt-3 text-pretty text-ink2" data-risk={ex.risk ? '' : undefined}>{more}</p>
+        {care && <p className="mt-3 text-pretty" data-risk={ex.risk ? '' : undefined}>{care}</p>}
+        {more && <p className={cn(care ? 'mt-2' : 'mt-3', 'text-pretty text-ink2')}>{more}</p>}
         {!may && home?.lv !== undefined && levelOf(state, home.track) < home.lv && nextRung(state, home.track) !== home.lv && <p className="mt-3 text-ink2" data-later>Comes later. Your step now: {small(stepName(home.track, EX[TRACKS[home.track].levels[levelOf(state, home.track)].ex]))}.</p>}
         {home?.lv !== undefined && <Place state={state} track={home.track} lv={home.lv} onLevel={onLevel} />}
       </div>

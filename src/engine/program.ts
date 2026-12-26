@@ -82,8 +82,8 @@ const tracks: Track[] = [
     { ex: 'middlelow', step: 'A fist off the floor', ask: 3, again: 2, twice: true, ready: 'Does only a flat hand fit under your hips?' },
     // the legs have to be named: whoever sits upright has the hips on the floor at any width
     { ex: 'middle', step: 'Flat', ask: 3, again: 2, twice: true, ready: 'Are your legs in one line, hips two fingers off the floor?' },
-    { ex: 'middleoverhalf', step: 'One leg up, one bent', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, without a pinch in your groin?' },
-    { ex: 'middleover1', step: 'One leg up', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
+    { ex: 'middleoverhalf', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, without a pinch in your groin?' },
+    { ex: 'middleover1', step: 'Leg up', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
     { ex: 'middleover', step: 'Both legs up', first: 'middle', last: 'middle', sets: 3, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor again, without a groin pinch?',
       higher: { ask: 'One more towel', how: '# folded towels under each leg, sink slowly' } },
   ] },

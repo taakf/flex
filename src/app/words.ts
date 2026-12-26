@@ -44,7 +44,7 @@ const MUSCLES: Record<Muscle, string> = {
 export const muscleOf = (ex: Exercise) => MUSCLES[(Object.entries(ex.works) as [Muscle, number][]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'ham']
 
 /** What hurts, at the beginning of a sentence. */
-export const PLACE: Record<Spot, string> = { sitbone: 'The spot under your butt', hip: 'Your hip', groin: 'Your inner thigh', knee: 'Your knee', back: 'Your low back', neck: 'Your neck', shoulder: 'Your shoulder', wrist: 'Your wrist', foot: 'Your foot', thigh: 'The back of your thigh', quad: 'The front of your thigh' }
+export const PLACE: Record<Spot, string> = { sitbone: 'The spot under your butt', hip: 'Your hip', groin: 'Your inner thigh', knee: 'Your knee', back: 'Your back', neck: 'Your neck', shoulder: 'Your shoulder', wrist: 'Your wrist', foot: 'Your foot', thigh: 'The back of your leg', quad: 'The front of your thigh' }
 /** "Your knee rests for 7 days" on the day it began, then "rests 5 more days". */
 export function restOf({ spot, from, until }: Hurt, today: string): string {
   const n = daysBetween(today, until)

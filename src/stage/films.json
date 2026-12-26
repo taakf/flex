@@ -17,5 +17,6 @@
   "splitfloor": {"v": "276a8abf", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
   "splitmid": {"v": "463ba951", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
   "straddle": {"v": "f825fee8", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
+  "tortoisebent": {"v": "0db89001", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153},
   "widestand": {"v": "b667bfc0", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153}
 }

@@ -19,7 +19,7 @@ import { useSize } from '@/ui/size'
 import { touch } from '@/ui/touch'
 import { Hurts } from './Hurts'
 
-/* The session. While she gets ready one sees what comes, what to do, and one button with the seconds on it. When the hold begins the lamp goes down:
+/* The session. While she gets ready one sees what comes, what to do, and how long until it begins. When the hold begins the lamp goes down:
    then there is only she, the seconds, and the one thing to think of. A tap anywhere stops the clock, and the light comes back.
    What is read from the mat always begins at the same height and never moves. */
 
@@ -67,6 +67,8 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
   // on the smallest pages there is room for one row: without the thing it needs, too easy or too hard means nothing
   const lacks = !solo && ex.need ? ex.need : undefined, few = !!lacks && s.k < 0.78
   const ways = !solo && place === 'home' && view.doing === 'get' && !view.again ? waysOf(start.state.kit, exerciseOf(start.state, item.track), item.ex.id) : undefined
+  /** the seconds until it begins stand large below the words; on the smallest pages there is no room, and they stay on the button */
+  const far = s.k >= 0.74
   const told = first && run.n === 0 && holds && run.t < 8
   /** one thing at a time: what belongs together stands together, comes together, and is gone before the next comes */
   const block = asks ? undefined : waits && !paused ? 'waits' : paused ? 'paused' : out ? `out${run.n}` : view.lead !== undefined ? 'lead' : get ? `get${run.n}` : `hold${run.n}`
@@ -92,7 +94,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
                 : paused ? <Stopped pl={pl} solo={solo} lacks={lacks} few={few} onHurts={() => setHurting(true)} />
                   : out ? <><h2 className="head">{view.head}</h2><Say text={view.line} /></>
                     : view.lead !== undefined ? <><h2 className="head tn">Goes on in {view.lead}</h2><Say text={view.line} /></>
-                      : get ? <Ready view={view} all={item.ready} />
+                      : get ? <Ready view={view} all={item.ready} far={far} />
                         : <Hold view={view} all={item.seconds} />}
             </motion.div>
           )}
@@ -100,7 +102,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
         <motion.div className="keys pointer-events-auto" inert={(holds && !quick) || (waits && !paused) || asks} style={{ top: u(326), pointerEvents: (holds && !quick) || (waits && !paused) || asks ? 'none' : undefined }} initial={false} animate={holds ? off(0.3) : (waits && !paused) || asks ? off(0.12) : on}>
           <Round label="Back" data-do="back" onClick={pl.back}><Prev /></Round>
           {/* the same button as on the first page: what it does on the left, the seconds on the right */}
-          <Main data-do="main" className="go" right={paused ? (get ? view.seconds : clock(view.seconds, item.seconds)) : get && !out ? view.seconds : undefined} onClick={() => { touch(); if (paused) pl.goOn(); else if (out) pl.next(); else if (!holds) pl.now() }}>{paused ? 'Go on' : out ? 'Next' : 'Start now'}</Main>
+          <Main data-do="main" className="go" right={paused ? (get ? view.seconds : clock(view.seconds, item.seconds)) : get && !out && !far ? view.seconds : undefined} onClick={() => { touch(); if (paused) pl.goOn(); else if (out) pl.next(); else if (!holds) pl.now() }}>{paused ? 'Go on' : out ? 'Next' : 'Start now'}</Main>
           <Round label="Next" data-do="skip" onClick={pl.next}><Next /></Round>
         </motion.div>
         {/* the neck and the spine: nothing begins before somebody is there */}
@@ -131,7 +133,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
 const Say = ({ text, ...p }: { text: string } & HTMLAttributes<HTMLParagraphElement>) => <p aria-live="polite" className="say" data-len={text.length <= 24 ? undefined : text.length <= 40 ? 'b' : 'c'} {...p}>{text}</p>
 
 /** Into the position: what comes, on which side, and what to do. What to watch out for comes after that, alone, and then makes room again. */
-function Ready({ view, all }: { view: View; all: number }) {
+function Ready({ view, all, far }: { view: View; all: number; far: boolean }) {
   const gone = all - view.seconds, from = Math.min(SAYS, all * 0.4), warns = !!view.note && gone >= from && gone < from + WARN
   return (
     <>
@@ -144,6 +146,7 @@ function Ready({ view, all }: { view: View; all: number }) {
           <motion.div key={warns ? 'note' : 'say'} {...fresh(0.05)}><Say text={warns ? view.note! : view.line} data-care={(warns && view.care) || undefined} /></motion.div>
         </AnimatePresence>
       </div>
+      {far && <div role="timer" aria-live="off" className="count">{view.seconds}</div>}
     </>
   )
 }

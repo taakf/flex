@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import type { Flex } from '@/app/useFlex'
 import { countOf, coverOf, doseOf, QUIET, restOf, rowsOf } from '@/app/words'
+import { WITH } from '@/app/things'
 import { askQuiet, exerciseOf, pains } from '@/engine/plan'
 import { toGo } from '@/engine/run'
 import { Main, Pic, Round } from '@/ui/bits'
@@ -54,7 +55,7 @@ export function Today({ flex, short, onShort, onStretch, onSheet, onHurts }: Pro
     : plan.light ? ['One easy round of everything'] as const : plan.sore ? ['Soft where you are sore', onHurts] as const : plan.early ? ['Easy on your back this early', onSheet] as const : []
 
   /** a bad day has a short way, and it is seen without looking for it */
-  const other = plainly && !note ? (short ? ['Or all', flex.plan.minutes] : ['Short on time?', flex.short.minutes]) : undefined
+  const other = plainly ? (short ? ['Or all', flex.plan.minutes] : ['Short on time?', flex.short.minutes]) : undefined
 
   const foot = lowOf(s.sb) + TABS + 8 + 60, title = none ? 'Rest day' : done ? 'Done for today' : session.title
   // pulled up, the list begins below the small title; before that it lies unseen a little lower
@@ -82,7 +83,7 @@ export function Today({ flex, short, onShort, onStretch, onSheet, onHurts }: Pro
           {rows.map((r) => (
             <li key={r.key}>
               <button type="button" data-row={r.ex.id} className="press flex w-full items-center gap-4 py-[6px]" onPointerDown={() => ahead([pictureOf(r.ex.id, bed)])} onClick={() => onStretch(r.ex.id)}>
-                <Pic id={pictureOf(r.ex.id, bed)} className="h-[72px] w-24" /><span className="min-w-0 flex-1"><b className="block font-semibold text-balance">{r.ex.name}</b><span className="tn block pt-0.5 text-ink2">{doseOf(r)}</span></span>
+                <Pic id={pictureOf(r.ex.id, bed)} className="h-[72px] w-24" /><span className="min-w-0 flex-1"><b className="block font-semibold text-balance">{r.ex.name}</b><span className="tn block pt-0.5 text-ink2">{doseOf(r)}{r.ex.need && !bed ? `, ${WITH[r.ex.need]}` : ''}</span></span>
               </button>
             </li>
           ))}
@@ -95,10 +96,10 @@ export function Today({ flex, short, onShort, onStretch, onSheet, onHurts }: Pro
         <div className="mt-3 opacity-[calc(1-var(--o)*2)] group-data-up:pointer-events-none *:pointer-events-auto group-data-up:*:pointer-events-none">
           {none ? <p>{line}</p> : <button type="button" data-do="line" className={LINE} onClick={() => pullTo(full)}><Tail text={line}><ChevronDown size={18} strokeWidth={2.2} /></Tail></button>}
           {note && (act ? <button type="button" data-do="note" className={cn(LINE, 'text-ink2')} onClick={act}><Tail text={note}><span className="text-[15px]"><Go /></span></Tail></button> : <p className="mt-3 text-ink2">{note}</p>)}
-          {other && <button type="button" data-do="short" className={cn(LINE, 'tn text-ink2')} onClick={() => onShort(!short)}><span>{other[0]} <span className="font-medium text-ink">{other[1]} min</span></span></button>}
         </div>
         <Round label="Back to the picture" data-do="down" className="pointer-events-none absolute top-[3px] right-0 opacity-(--o) group-data-up:pointer-events-auto" onClick={() => pullTo(0)}><ChevronUp size={22} strokeWidth={2.2} /></Round>
       </div>
+      {other && <button type="button" data-do="short" className="press tn absolute flex h-11 items-center rounded-full pr-4 text-ink2 opacity-[calc(1-var(--o)*2)] group-data-up:pointer-events-none" style={{ left: s.bx + 24, bottom: foot + 6 }} onClick={() => onShort(!short)}><span>{other[0]} <span className="font-medium text-ink">{other[1]} min</span></span></button>}
       <div className="absolute flex gap-3" style={{ left: s.bx + 24, width: s.bw - 48, bottom: foot - 60 }}>
         {none ? <Main data-do="rests" quiet onClick={onHurts}>Something is OK again</Main> : <Main data-do={live ? 'goon' : 'start'} quiet={done} right={done ? undefined : `${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(short && !done) }}>{live ? 'Go on' : done ? 'Start tomorrow’s' : 'Start'}</Main>}
         <Round label="Change today" data-do="sheet" className="size-[60px]! bg-fill2 text-[22px]!" onClick={onSheet}><Tune /></Round>

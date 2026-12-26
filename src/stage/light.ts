@@ -108,7 +108,7 @@ void main() {
     if (flip > .5 && whole < .5) she = max(she + (empty(r) - empty(f)) * (1. - hers), 0.);
     // a film knows the dark floor only in coarse steps: where nothing but the room is seen, the room is drawn
     if (whole < .5) { vec3 o = abs(she - empty(r)); she = mix(empty(r), she, max(hers, smoothstep(.006, .024, max(o.r, max(o.g, o.b))))); }
-    if (toned > 0.) she = mix(painted(she), she, max(hers, smoothstep(.05, .16, dot(she - empty(r), vec3(.3, .59, .11)))));
+    if (toned > 0.) she = mix(painted(she), she, max(hers * mix(.80, 1., smoothstep(.10, .45, dot(she, vec3(.3, .59, .11)))), smoothstep(.05, .16, dot(she - empty(r), vec3(.3, .59, .11))) * smoothstep(.03, .22, shade(q, k, 2.2))));
     // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
     vec2 e = min(q, 1. - q);
     c = mix(c, she, her * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)))));
@@ -121,9 +121,11 @@ void main() {
       float m = texture(maps, at(k, vec2(0.))).r, w = texture(maps, at(k, vec2(.25, 0.))).r;
       float wide = pow(max(m, .8 * w) * skin, 1.1), core = pow(max(m, .55 * w) * skin, 2.2);
       float g = glow * her * (1. + .5 * dusk);
-      c = mix(c, dodge(c, vec3(.40, .25, .11)), clamp(max(core * early, wide * late) * g * (1. + flare * .5), 0., 1.));
-      c = screen(c, vec3(1., .50, .21) * clamp(wide * (.05 * early + .20 * late + .20 * flare) * g, 0., 1.));
-      c = screen(c, vec3(1., .70, .44) * clamp(core * (.20 * early + .13 * late + .30 * flare) * g, 0., 1.));
+      // everything else on her steps back a little
+      c *= 1. - .22 * glow * her * here * (1. - clamp(wide * 1.6, 0., 1.));
+      c = mix(c, dodge(c, vec3(.46, .29, .12)), clamp(max(core * early, wide * late) * g * (1. + flare * .5), 0., 1.));
+      c = screen(c, vec3(1., .50, .21) * clamp(wide * (.09 * early + .27 * late + .20 * flare) * g, 0., 1.));
+      c = screen(c, vec3(1., .70, .44) * clamp(core * (.30 * early + .21 * late + .30 * flare) * g, 0., 1.));
     }
   }
   else c = mix(c, deep, veil * .55);
@@ -133,6 +135,8 @@ void main() {
     float behind = 1. - (inside ? smoothstep(.1, .8, shade(q, q, .6)) * her : 0.), wall = smoothstep(-.03, .03, d.y), far = dot(d, d);
     vec3 s = (vec3(1., .50, .20) * exp(-far * mix(3.4, 1.0, sun)) * .50 + vec3(1., .74, .42) * exp(-far * mix(9., 4.2, sun)) * .34) * wall
       + vec3(1., .50, .22) * exp(-d.x * d.x * 1.9 + min(d.y, 0.) * 3.2) * (1. - wall) * .24;
+    // in a coloured room it begins in the colour of the room: a little orange on blue is only mud
+    s = mix(s, dot(s, vec3(.3, .59, .11)) * tone * 1.25, toned * (1. - smoothstep(.2, .85, sun)));
     c = screen(c, s * sun * behind * (1. - veil * .4));
   }
   c *= bright * (dusk > 0. ? mix(.74, 1.75, inside ? smoothstep(.35, .85, shade(q, q, .3)) * her : 0.) : 1.);
