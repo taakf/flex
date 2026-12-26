@@ -138,10 +138,13 @@ final class FlexOnIPhone: XCTestCase {
     }
     sleep(2); shot("done"); XCTAssert(seen >= 5, "the other exercises came, \(seen) of them")
     XCTAssert(over.exists, "the session ends with what comes tomorrow")
-    tap([safari.buttons["Back"]], "back", wait: 8); sleep(2)
+    // the page's own button: Safari has a grey "Back", too
+    let page = safari.webViews
+    XCTAssert(tap([page.buttons["Back"]], "back", wait: 12), "back to the first page"); sleep(2); shot("first-page")
     for (word, name) in [("Exercises", "list"), ("Progress", "progress"), ("It hurts", "hurts"), ("Settings", "settings")] {
-      tap([safari.buttons[word]], name, wait: 8); sleep(2); shot(name); tap([safari.buttons["Today"]], "back from \(name)", wait: 8); sleep(2)
+      XCTAssert(tap([page.buttons[word]], name, wait: 12), "\(word) opens from the bar"); sleep(2); shot(name)
     }
+    XCTAssert(tap([page.buttons["Today"]], "today", wait: 12), "and back to today"); sleep(2); shot("today-again")
   }
 
   /** The way the user gets it: from the address to the icon on the home screen, then a session from there. */
