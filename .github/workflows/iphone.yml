@@ -36,7 +36,7 @@ jobs:
           xcrun simctl ui booted appearance dark
       - name: Build the app and serve it for the test without internet
         run: |
-          npm ci --no-audit --no-fund > /dev/null && npm run build | tail -3
+          npm ci --no-audit --no-fund > /dev/null && npm run build | tail -3; npx vite build -c vite.film.config.ts | tail -1
           git worktree add -q ../before "${{ inputs.before }}" && (cd ../before && npm ci --no-audit --no-fund > /dev/null && npm run build | tail -1)
           nohup node test/iphone/serve.mjs dist ../before/dist > serve.log 2>&1 &
           sleep 2; curl -sI http://localhost:4173/flex/ | head -1; curl -sI http://localhost:4174/flex/ | head -1
