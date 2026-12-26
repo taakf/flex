@@ -26,7 +26,7 @@ Nobody has compared this version with the others again, and AI readers can share
 | | |
 |---|---|
 | How often | One session a day, never two. Two sessions take turns. |
-| How long | 16 to 19 minutes in the first six days, 20 to 22 in the next two weeks, then 18 to 26. The short version takes 3 to 5. |
+| How long | 17 to 19 minutes in the first six days, 21 to 25 in the next two weeks, then 20 to 26. The short version takes 5 to 6. |
 | The splits | Always three goes. Front split: 45 seconds each in the first three sessions of its kind, then 60, from the 11th on 90. Middle split: 60, 75, 90. The 90 only come when the last four sessions were free of "Sore", "It hurts" and "Easier". |
 | Everything else | 1 or 2 × 60 seconds. The deepest positions are short, mostly 10 to 30 seconds. |
 | How hard | 5 out of 10 in the first six sessions, then 6 to 7: strong, but you could smile. Feet, neck and back stay at 4 to 5. |

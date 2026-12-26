@@ -120,6 +120,15 @@ export function end({ state, live }: Now): Ended {
   return real && !asks.length ? { ...e, hero } : e
 }
 
+/** Ended by hand on the first page: enough for today, however little it was. */
+export function stop(n: Now): State {
+  const s = end(n).state, last = s.log.at(-1)
+  return last?.part && last.d === today(n.live) ? { ...s, log: [...s.log.slice(0, -1), { ...last, enough: true }] } : s
+}
+
+/** Trained today? One that was left after a few minutes and forgotten is offered again. */
+export const isDone = (s: State, day: string) => s.log.some((e) => e.d === day && (!e.part || !!e.enough))
+
 /** What the answers change comes after everything that was done. */
 function after(e: Ended, before: State, answers: Answer[], day: string): Ended {
   const state = answers.reduce((s, a) => reply(s, a.q, a.yes, day, a.sure), before), next = nextSession(state)

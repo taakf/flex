@@ -21,10 +21,18 @@ async function leftAfter(track?: string) {
   return { ...live, ...session, l, store, log: () => store.getState().log, next: () => nextSession(store.getState()).id }
 }
 
-it('can go on for three hours', async () => {
+it('can go on for an hour, not into the deepest hold when one is cold again', async () => {
   const x = await leftAfter('front')
-  expect(x.readLive(false, start + 2 * HOUR)).not.toBeNull()
-  expect(x.countLeft(start + 2 * HOUR)).toBe(false)
+  expect(x.readLive(false, start + HOUR)).not.toBeNull()
+  expect(x.countLeft(start + HOUR)).toBe(false)
+  expect(x.readLive(false, start + 2 * HOUR)).toBeNull()
+})
+it('a damaged one is not taken up', async () => {
+  for (const spoil of [{ plan: 'x' }, { plan: { items: [null], session: { title: 'A' }, asks: [] } }, { plan: { items: [], session: {}, asks: [] } }, { run: null }]) {
+    const x = await leftAfter('front')
+    box.set('flex.live', JSON.stringify({ ...x.l, ...spoil }))
+    expect(x.readLive(false, start + HOUR / 2)).toBeNull()
+  }
 })
 it('after that it counts for its own day, and the next session is the other one: the split was done', async () => {
   const x = await leftAfter('front')
@@ -39,6 +47,17 @@ it('one finished exercise is enough for the day to count, but the split day come
   expect(x.countLeft(start + 10 * HOUR)).toBe(true)
   expect(x.log()).toMatchObject([{ d: '2027-01-04', s: 'A', part: true }])
   expect(x.next()).toBe('A')
+})
+it('left after one exercise and forgotten, today is offered again; ended by hand it was enough', async () => {
+  const x = await leftAfter('fold'), day = '2027-01-04'
+  const byHand = x.stop({ state: x.store.getState(), live: x.l })
+  expect(byHand.log).toMatchObject([{ part: true, enough: true }])
+  expect(x.isDone(byHand, day)).toBe(true)
+  x.countLeft(start + 10 * HOUR)
+  expect(x.isDone(x.store.getState(), day)).toBe(false)
+  const y = await leftAfter('front')
+  y.countLeft(start + 10 * HOUR)
+  expect(y.isDone(y.store.getState(), day)).toBe(true)
 })
 it('and it is forgotten when nothing was finished', async () => {
   const x = await leftAfter()

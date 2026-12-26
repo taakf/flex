@@ -7,7 +7,7 @@ One flexibility session a day, shown in moving pictures. From stiff to splits, l
 ## How it works
 
 - Two sessions take turns: *Front split* and *Middle split*. Miss a day and the next one is simply waiting.
-- Only stretches, the real splits from the first day. 16 to 19 minutes in the first six days, then 18 to 26. There is a 5 minute version for bad days and one for the bed.
+- Only stretches, the real splits from the first day. 17 to 19 minutes in the first six days, then 20 to 26. There is a 5 minute version for bad days and one for the bed.
 - At first nothing is needed, from the second week on the edge of a bed. If something is not there, something else comes. Two yoga blocks or a split machine can be switched on in Settings; then they are offered as another way of the same exercise.
 - Tap *pause*, then tap her: the position from another side.
 - A voice can say every step, so that nobody has to look at the phone (Settings → Voice).

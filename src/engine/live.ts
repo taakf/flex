@@ -21,7 +21,8 @@ export interface Live {
 }
 
 const KEY = 'flex.live'
-const KEEP = 3 * 3600_000
+/** After that one is cold again: the session does not go on in the middle of the deepest hold, it is offered from its beginning. */
+const KEEP = 3600_000
 
 export function saveLive(l: Live | null) {
   try {
@@ -40,8 +41,8 @@ function older(l: Live | null): Live | null {
   return { ...l, plan: { ...l.plan, asks: Array.isArray(l.plan.asks) ? l.plan.asks : [] }, run }
 }
 
-/** Written by an older version of the app that had other exercises: it cannot go on. */
-const fits = (l: Live) => l.run.items.every((i) => TRACKS[i.track] && EX[i.ex?.id] && i.slot !== undefined)
+/** Written by an older version of the app that had other exercises, or damaged: it cannot go on. */
+const fits = (l: Live) => typeof l.plan?.session?.title === 'string' && Array.isArray(l.plan.items) && l.plan.items.every(Boolean) && l.run.items.every((i) => TRACKS[i.track] && EX[i.ex?.id] && i.slot !== undefined)
 
 /** The session that can go on; with `old` the one that was left too long ago for that. */
 export function readLive(old = false, now = Date.now()): Live | null {

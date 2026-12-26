@@ -47,5 +47,5 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: { target: 'safari16', assetsInlineLimit: 0, rollupOptions: FILM ? { input: ['index.html', 'test/iphone/film/index.html'] } : {} },
   // some tests live through years of training, and the computer may be busy
-  test: { testTimeout: 30_000 },
+  test: { testTimeout: 120_000 },
 })

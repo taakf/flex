@@ -4,6 +4,7 @@ import { Back } from '@/ui/icons'
 import { Low } from '@/ui/Question'
 import { useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
+import { cn } from 'cn'
 
 /* The two pages that are seen only once: put it on the home screen, and before the very first session. */
 
@@ -37,10 +38,10 @@ export function Intro({ onStart, onBack }: { onStart: (speak: boolean) => void; 
     <div className="absolute inset-0" data-screen="intro">
       <Round label="Back" data-do="close" className="absolute" style={{ left: Math.max(s.sl, 20), top: s.st + 1 }} onClick={onBack}><Back /></Round>
       <Low>
-        <h1 className="t34">The light shows where it should pull</h1>
-        <p className="mt-3 text-ink2">Medium strong is enough.</p>
-        <p className="t22 mt-5">Pinching or tingling: stop.</p>
-        <Main data-do="speak" className="mt-7" onClick={() => onStart(true)}>Start with voice</Main>
+        <h1 className={s.land ? 't28' : 't34'}>The light shows where it should pull</h1>
+        <p className={cn('text-ink2', s.land ? 'mt-2' : 'mt-3')}>Medium strong is enough.</p>
+        <p className={cn('t22', s.land ? 'mt-3' : 'mt-5')}>Pinching or tingling: stop.</p>
+        <Main data-do="speak" className={s.land ? 'mt-5' : 'mt-7'} onClick={() => onStart(true)}>Start with voice</Main>
         <Main quiet data-do="silent" className="mt-[10px]" onClick={() => onStart(false)}>Start silent</Main>
       </Low>
     </div>

@@ -220,6 +220,8 @@ export interface LogEntry {
   light?: boolean
   /** left before the split was done: the day counts, the session comes again */
   part?: boolean
+  /** ended by hand after such a part: enough for that day */
+  enough?: boolean
   /** something was sore or hurt on that day */
   sore?: boolean
   hurt?: boolean

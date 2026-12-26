@@ -3,7 +3,7 @@ import { found, hurts, minutesOf, missingOf, notHurt, placeOf, plan, quiet, setL
 import { again, begin as clockOf, LEAD } from '@/engine/run'
 import { single } from '@/engine/single'
 import { readLive, saveLive, type Live } from '@/engine/live'
-import { copied, countLeft, end, rate, say, sits, smallQuestion, start, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
+import { copied, countLeft, end, isDone, rate, say, sits, smallQuestion, start, stop, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
 import { exportText, keepData, parse, update, useStore } from '@/engine/store'
 import type { Felt, Kit, Need, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
 import { dayKey } from '@/lib/day'
@@ -146,7 +146,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
 
   return {
     state, now, today, plan: full, short, place, needs, missing, screen, live, ended, solo, small, intro: !!intro,
-    done: state.log.some((e) => e.d === today) && !live,
+    done: isDone(state, today) && !live,
     start: (isShort) => {
       wakeSound()
       wakeVoice()
@@ -183,10 +183,10 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     // what was done before it counts, like after a long break
     drop: () => {
       if (!live) return
-      const e = end({ state, live })
+      const s = stop({ state, live })
       saveLive(null)
       setLive(null)
-      heardNow(e.state)
+      heardNow(s)
     },
     setPlace: (p) => update((s) => ({ ...s, bed: p === 'bed' ? today : undefined, place: p === 'bed' ? s.place : p })),
     early: (yes, always) => update((s) => ({ ...(always ? tell(s, 'up') : s), up: yes ? undefined : always ? 'always' : today })),

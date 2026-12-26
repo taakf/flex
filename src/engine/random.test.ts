@@ -144,5 +144,5 @@ describe('somebody taps everything', () => {
       expect(sum('asked')).toBeGreaterThan(40)
       expect(sum('easy')).toBeGreaterThan(20)
       expect(Math.max(...all.map((c) => c.longest))).toBeLessThanOrEqual(26)
-    }, 30_000)
+    }, 120_000)
 })

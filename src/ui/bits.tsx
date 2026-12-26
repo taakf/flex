@@ -26,7 +26,7 @@ export function Seg<T extends string>({ name, all, on, onPick, className }: { na
   return (
     <div role="radiogroup" aria-label={name} className={cn('flex h-11 rounded-full bg-fill p-[3px]', className)}>
       {all.map(([id, text]) => (
-        <button key={id} type="button" role="radio" aria-checked={id === on} data-pick={id} className={cn('tn relative flex-1 rounded-full px-4 text-center whitespace-nowrap', id === on ? 'font-semibold text-dark' : 'text-ink2')} onClick={() => onPick(id)}>
+        <button key={id} type="button" role="radio" aria-checked={id === on} data-pick={id} className={cn('tn relative flex-1 rounded-full px-4 text-center whitespace-nowrap before:absolute before:inset-x-0 before:-inset-y-[5px]', id === on ? 'font-semibold text-dark' : 'text-ink2')} onClick={() => onPick(id)}>
           {id === on && <motion.i layoutId={`seg-${name}`} className="absolute inset-0 rounded-full bg-(--main)" transition={{ duration: 0.28, ease: SOFT }} />}
           <span className="relative">{text}</span>
         </button>

@@ -34,7 +34,7 @@
       addEventListener('error', function (e) {
         var t = e.target
         if (t.tagName !== 'SCRIPT' && !(t.tagName === 'LINK' && t.rel === 'stylesheet')) return
-        try { if (!sessionStorage.again) { sessionStorage.again = 1; setTimeout(function () { location.reload() }, 600); return } } catch (x) {}
+        try { if (!sessionStorage.again) { sessionStorage.again = 1; document.documentElement.style.visibility = 'hidden'; setTimeout(function () { location.reload() }, 600); return } } catch (x) {}
         setTimeout(function () { document.body.innerHTML = '<p style="margin:45vh 24px 0;font:600 22px/28px -apple-system,system-ui,sans-serif;color:#f8f3ed">No connection.<br>Open Flex again when you have one.</p>' }, 300)
       }, true)
     </script>
