@@ -20,9 +20,11 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.ts',
       injectRegister: false,
+      // the phone asks for the icon itself when the app is put on the home screen
+      includeManifestIcons: false,
       injectManifest: {
         // the exercise pictures are stored by the service worker as they are needed
-        globPatterns: ['**/*.{html,js,css,woff2,webmanifest}', 'assets/*.webp', 'icon-*.png'],
+        globPatterns: ['**/*.{html,js,css,woff2,webmanifest}', 'assets/*.webp'],
         globIgnores: ['room/**', 'start/**'],
       },
       manifest: {

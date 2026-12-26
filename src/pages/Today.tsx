@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import type { Flex } from '@/app/useFlex'
-import { countOf, coverOf, doseOf, leads, QUIET, restOf, rowsOf } from '@/app/words'
+import { countOf, coverOf, doseOf, QUIET, restOf, rowsOf } from '@/app/words'
 import { askQuiet, exerciseOf, pains } from '@/engine/plan'
 import { toGo } from '@/engine/run'
 import { Main, Pic, Round } from '@/ui/bits'
@@ -45,8 +45,6 @@ export function Today({ flex, short, onShort, onStretch, onSheet, onHurts }: Pro
   const first = plan.items.slice(0, 1).concat(plan.items.find((i) => i.ex.id !== plan.items[0]?.ex.id) ?? []).map((i) => pictureOf(i.ex.id, bed)).join(' ')
   useEffect(() => { ahead(first.split(' ')) }, [first])
 
-  /** in bed, or when something hurts, the split itself is not in it: then it is a day for the split */
-  const bare = plainly && !soft && leads(session, plan.items)
   const needs = live || done || short ? [] : flex.needs.filter((x) => !flex.missing.includes(x))
   const over = askQuiet(state, today), hurt = pains(state)[0]
   /** always what the list is, and the way to it */
@@ -58,7 +56,7 @@ export function Today({ flex, short, onShort, onStretch, onSheet, onHurts }: Pro
   /** a bad day has a short way, and it is seen without looking for it */
   const other = plainly && !note ? (short ? ['Or all', flex.plan.minutes] : ['Short on time?', flex.short.minutes]) : undefined
 
-  const foot = lowOf(s.sb) + TABS + 8 + 60, title = none ? 'Rest day' : done ? 'Done for today' : bare ? `For your ${session.title.toLowerCase()}` : session.title
+  const foot = lowOf(s.sb) + TABS + 8 + 60, title = none ? 'Rest day' : done ? 'Done for today' : session.title
   // pulled up, the list begins below the small title; before that it lies unseen a little lower
   const head = s.st + 72, full = Math.min(300, s.H * 0.36), down = useRef(false), rest = useRef<ReturnType<typeof setTimeout>>(undefined), last = useRef(0)
   const pullTo = (y: number) => { if (!none) box.current!.scrollTo({ top: y, behavior: 'smooth' }) }

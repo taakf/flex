@@ -14,7 +14,8 @@ const SAME = { ignoreVary: true }
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(APP)
-    await c.addAll(files.map((f) => new Request(new URL(f.url, root), { cache: 'reload' })))
+    // a file with its fingerprint in the name is always the right one: the page has just loaded it, and on a slow line it need not come twice
+    await c.addAll(files.map((f) => new Request(new URL(f.url, root), { cache: f.revision ? 'reload' : 'default' })))
     // a page from before this version asks for scripts that are gone: give up now, the browser tries again at the next look
     const page = await (await c.match(new URL('index.html', root), SAME))!.text()
     if ((page.match(/assets\/[\w.-]+/g) ?? []).some((a) => !files.some((f) => f.url === a))) throw new Error('old page')

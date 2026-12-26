@@ -29,9 +29,6 @@ export function doseOf({ items, ex }: Pick<Row, 'items' | 'ex'>): string {
   return `${same ? `${one.length} × ${time(one[0])}` : time(one.reduce((t, s) => t + s, 0))}${ex.sides ? ' a side' : ''}`
 }
 
-/** In bed, or when something hurts, the split itself may be missing: then the first page says so. */
-export const leads = (s: Session, items: PlayItem[]) => !items.some((i) => i.track === s.hero && !i.prep && !i.standIn)
-
 /** The picture of a day: the split itself, or what comes in its place. */
 export function coverOf(s: Session, items: PlayItem[]): Exercise | undefined {
   const help = GOALS.find((g) => g.way.includes(s.hero))?.help ?? []
