@@ -1,5 +1,6 @@
 import { EX } from '@/engine/exercises'
 import { levelOf, plan, trains } from '@/engine/plan'
+import { INSTEAD } from '@/engine/hurt'
 import { SESSIONS, TRACKS } from '@/engine/program'
 import type { Kit, State } from '@/engine/types'
 import { drawn, everything, feetOf, files, pictureOf, small } from '@/stage/figure'
@@ -19,15 +20,14 @@ export function needed(s: State, there = drawn): string[] {
       // of a ladder that joins later only its first picture
       for (const l of trains(s, slot.track) ? [lv, lv - 1, lv + 1, Math.min(lv, TRACKS[slot.track].cold ?? lv)] : [0]) {
         const level = TRACKS[slot.track].levels[l]
-        if (level) for (const id of [level.ex, level.first, level.last, level.prep, level.rest, level.swap]) if (id) ids.add(id)
+        if (level) for (const id of [level.ex, level.first, level.last, level.prep, level.rest]) if (id) ids.add(id)
       }
-      if (slot.grows) ids.add(slot.grows.ex)
     }
     for (const b of x.bed) ids.add(pictureOf(b.ex ?? TRACKS[b.track].levels[Math.min(levelOf(s, b.track), b.most ?? 99)].ex, true, there))
   }
   // and what may come in their place: not here, early in the morning, at home, when something hurts
   for (const id of [...ids]) for (const x of !EX[id] ? [] : [EX[id].without, EX[id].am, ...Object.entries(EX[id].home ?? {}).filter(([k]) => s.kit.includes(k as Kit)).map(([, v]) => v)]) if (x && EX[x]) ids.add(x)
-  for (const id of ['halfsplit', 'figure4']) ids.add(id)
+  for (const id of [...ids]) for (const x of Object.values(INSTEAD)) if (x[id]) ids.add(x[id])
   // the same position with moving feet
   for (const id of [...ids]) { const ex = EX[id.replace('_bed', '')], feet = ex && feetOf(ex, id.endsWith('_bed'), there); if (feet) ids.add(feet) }
   return [...ids].filter((id) => there(id))

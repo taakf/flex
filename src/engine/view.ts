@@ -54,6 +54,8 @@ export const timeOf = (i: PlayItem) => {
 
 /** How strong it should pull, said once in the first hold of a session. */
 const PULL = ['Medium strong, no pain', 'Strong, but you could smile']
+/** Sessions until the second one: three of each kind. No study found that longer is needed, and a stronger pull was never worse in men. */
+const GENTLE = 6
 
 /** What the feet do at the start of a wide sit: first with a stop at the full point, later without one. */
 const pointing = (f: NonNullable<PlayItem['feet']>) => (f.stay ? 'Point, hold three seconds, flex' : 'Point and flex, keep moving')
@@ -66,7 +68,7 @@ export const whatFor = (ex: Exercise, track: string) => (ex.why ? capital(ex.why
 /** Left and right are the same picture, mirrored. */
 export const mirrored = (i: PlayItem) => i.side !== undefined && (i.side === 1) !== !!i.ex.sides?.flip
 
-/** `sessions` = trained so far: the first two weeks stay gentle. */
+/** `sessions` = trained so far: the first week stays gentle. */
 export function viewOf(r: Run, sessions = 99): View {
   const item = r.items[r.n], { ex } = item
   const prior = r.items[r.n - 1]
@@ -98,7 +100,7 @@ export function viewOf(r: Run, sessions = 99): View {
   if (item.move && r.t < item.move + 4) return { ...base, ...count, line: item.feet ? 'Now stay, toes long' : 'Now stay', figure: 'hold', next }
   // early in the first hold: how strong it should pull, and from the second exercise on where
   if (item.move && r.t < item.move + 4 + SAID) {
-    const line = r.n === 0 || (r.n === 1 && item.side === 1) ? PULL[sessions < 14 ? 0 : 1] : item.soft ? undefined : ex.feel
+    const line = r.n === 0 || (r.n === 1 && item.side === 1) ? PULL[sessions < GENTLE ? 0 : 1] : item.soft ? undefined : ex.feel
     if (line) return { ...base, ...count, line, figure: 'hold', next }
   }
   return { ...base, ...count, line: usual, figure: 'hold', next }
@@ -148,6 +150,7 @@ export function answerText(before: State, after: State, q: Question, yes: boolea
 /** Everyday words for what a session needs. */
 export const NEEDS: Record<Need, string> = {
   roll: 'A rolled towel',
+  towel: 'A towel or T-shirt',
   towels: 'Two folded towels',
   wall: 'A wall',
   bed: 'A bed or sofa',

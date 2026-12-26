@@ -1,17 +1,17 @@
 # Flex
 
-One flexibility session a day, shown in moving pictures. From stiff to splits, legs behind the head and backbends.
+One flexibility session a day, shown in moving pictures. From stiff to splits, legs behind the head and behind the back, and backbends.
 
 **Open it on an iPhone:** https://taakf.github.io/flex → Share → Add to Home Screen. After that it also works without internet.
 
 ## How it works
 
 - Two sessions take turns: *Front split* and *Middle split*. Miss a day and the next one is simply waiting.
-- Only stretches, the real splits from the first day. About 15 minutes in the first two weeks, then 15 to 24, never more than 26. There is a 5 minute version for bad days and one for the bed.
-- Nothing is needed. Two yoga blocks or a split machine can be switched on in Settings; then they are offered as another way of the same exercise.
+- Only stretches, the real splits from the first day. 16 to 19 minutes in the first six days, then 18 to 26. There is a 5 minute version for bad days and one for the bed.
+- At first nothing is needed, from the second week on the edge of a bed. If something is not there, something else comes. Two yoga blocks or a split machine can be switched on in Settings; then they are offered as another way of the same exercise.
 - Tap *pause*, then tap her: the position from another side.
 - A voice can say every step, so that nobody has to look at the phone (Settings → Voice).
-- Every exercise has a harder picture. The app asks before it moves on. It never does so by itself.
+- Every exercise has a harder picture. The app asks before it moves on. It never does so by itself. *Too easy* in the pause menu brings it at once.
 - *Sore* makes softer what is sore. *It hurts* takes out what touches that place for a week.
 - Up to 13 days away nothing is lost. After a longer break it starts a little lower.
 - Everything is stored on the phone. There is no account and no server.
@@ -38,6 +38,7 @@ Every push to `main` is tested and published by GitHub Actions.
 | `src/engine/proof.ts` | for every exercise: the studies, measurements or coaches behind it |
 | `src/engine/plan.ts` | what to do today, what a session changes, the questions |
 | `src/engine/hurt.ts` | what is left out when something hurts |
+| `src/engine/missing.ts` | exercises whose picture is still to be made |
 | `src/engine/run.ts` | the clock of a running session |
 | `src/engine/view.ts` | what a screen shows at this second: one source for words, numbers and the figure |
 | `src/engine/random.test.ts` | a user who taps everything, for years |

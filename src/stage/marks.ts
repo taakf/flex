@@ -23,6 +23,7 @@ const PUSH: Record<string, { at: Joint[]; to: 'floor' | 'wall' | 'away' | Joint 
   halfsplit: { at: ['ankleL'], to: 'floor' },
   ...Object.fromEntries(['splitfloor', 'splitblocks', 'splitmid', 'splithalf', 'splitlow', 'split'].map((id) => [id, { at: ['ankleL', 'kneeR'], to: 'floor' }])),
   frog: { at: ['kneeL', 'kneeR'], to: 'floor' },
+  halffrog: { at: ['ankleL', 'kneeR'], to: 'floor' },
   middlelow: { at: ['ankleL', 'ankleR'], to: 'floor' },
   middle: { at: ['kneeL', 'kneeR'], to: 'floor' },
   pancake: { at: ['ankleL', 'ankleR'], to: 'floor' },

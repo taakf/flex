@@ -41,7 +41,7 @@ export function Today({ flex, short, onShort, go }: { flex: Flex; short: boolean
   const [placing, setPlacing] = useState(false)
   const plan = live?.plan ?? (short && !done ? flex.short : flex.plan), { session } = plan
   const ex = coverOf(session, plan.items) ?? exerciseOf(state, session.hero), bed = plan.place === 'bed'
-  const needs = live || done || small || short ? [] : flex.needs
+  const needs = live || done || small || short ? [] : flex.needs.filter((n) => CUTS[cutOf(n, flex.plan.items)])
   const q = !live && !done && small ? ASK[small.kind](small as never) : undefined, said = q ? fit(q, { width: edge - g.m, size: g.how, lines: 2 }) : undefined
 
   // ── her place: as large as the page, as high as the name lets her ──────────

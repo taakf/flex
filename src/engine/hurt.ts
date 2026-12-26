@@ -17,9 +17,11 @@ export const SPOTS: { id: Spot; name: string }[] = [
 
 const SPLITS = ['halfsplit', 'splitfloor', 'splitblocks', 'splitmid', 'splithalf', 'splitlow', 'split', 'oversplitback', 'oversplit', 'oversplitboth', 'standsplit']
 const MIDDLES = ['middlefloor', 'middlemid', 'middlehalf', 'middlelow', 'middle', 'middleoverhalf', 'middleover1', 'middleover']
-const WIDE = ['widestand', 'straddle', 'straddleblocks', 'machine', 'pancake', 'pancakeflat', 'straddleside']
+const WIDE = ['widestand', 'straddle', 'straddleblocks', 'machine', 'pancake', 'pancakeflat']
 const FOLDS = ['jackknife', 'roundfold', 'pikefold', 'foldthrough', 'lyingpike', 'ploughbed', 'plough', 'kneesears', 'frontbend']
-const BEHIND = ['lbhlying', 'lbh', 'lbh2', 'lbback']
+const BEHIND = ['lbhlying', 'lbh', 'lbh2', 'lbback', 'knottowel', 'knot']
+const LIZARDS = ['lizard', 'lizardlow', 'lizardunder']
+const TORTOISES = ['tortoisebent', 'tortoise', 'tortoiseclasp']
 const BRIDGES = ['bridgeup', 'bridge', 'bridgelong', 'elbowbridge', 'bridgeclose', 'wallwalk', 'dropback', 'standup']
 const DEEPBACK = ['scorpion', 'standscorpion', 'needle', 'forearmscorpion']
 const STANDS = ['cheststandwall', 'cheststand', 'cheststandfloor']
@@ -27,24 +29,27 @@ const FOOTHELD = ['heelpull', 'reachback', 'lungehead']
 
 /** What stays out. */
 export const OUT: Record<Spot, string[]> = {
-  sitbone: [...FOLDS, ...SPLITS, ...WIDE, ...BEHIND, 'tortoise', 'foottoface', 'legtoshoulder', 'needle'],
-  hip: ['lungereach', 'sidequad', ...FOOTHELD, ...SPLITS.slice(1), 'standscorpion', 'needle'],
-  groin: ['frog', ...MIDDLES, ...WIDE],
-  knee: [...FOOTHELD, 'sidequad', 'cradlelying', 'cradle', 'foottoface', 'legtoshoulder', ...BEHIND, 'insteplift'],
-  back: [...FOLDS, 'widestand', ...BRIDGES, ...DEEPBACK, ...STANDS, 'chestpillow', 'chestedge', 'reachback', 'lungehead', 'tortoise', 'lbh2'],
+  sitbone: [...FOLDS, ...SPLITS, ...WIDE, ...BEHIND, ...LIZARDS, ...TORTOISES, 'foottoface', 'legtoshoulder', 'needle'],
+  // a pinch there comes from bending the hip deeply, a pull from stretching it: both kinds rest
+  hip: ['lungereach', 'sidequad', ...FOOTHELD, ...SPLITS.slice(1), ...LIZARDS, ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND, 'standscorpion', 'needle'],
+  // a leg behind the head opens the hip as far as it goes, too
+  groin: ['frog', 'halffrog', ...MIDDLES, ...WIDE, ...LIZARDS, ...TORTOISES, ...BEHIND],
+  knee: [...FOOTHELD, 'sidequad', 'halffrog', 'cradlelying', 'cradle', 'foottoface', 'legtoshoulder', 'lizardunder', ...BEHIND, 'insteplift'],
+  back: [...FOLDS, 'widestand', ...BRIDGES, ...DEEPBACK, ...STANDS, 'chestpillow', 'chestedge', 'reachback', 'lungehead', ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND],
   neck: [...BRIDGES, ...DEEPBACK, ...STANDS, ...BEHIND, 'lyingpike', 'ploughbed', 'plough', 'kneesears', 'frontbend', 'headpress', 'chinlift', 'chestpillow', 'chestedge', 'puppychin', 'forearmstand'],
-  shoulder: [...BRIDGES, ...DEEPBACK, ...STANDS, 'puppy', 'puppychin', 'toesitarms', 'chestedge', 'reachback', 'lungehead', 'forearmstand', 'wrists'],
+  shoulder: [...BRIDGES, ...DEEPBACK, ...STANDS, 'puppy', 'puppychin', 'chestedge', 'reachback', 'lungehead', 'forearmstand', 'wrists', 'tortoiseclasp', 'lbback', 'knottowel', 'knot'],
   wrist: [...BRIDGES, 'wrists', 'insteplift'],
-  foot: ['toesit', 'toesitarms', 'toesittwist', 'heelsit', 'insteplift', 'kneelpoint'],
+  foot: ['heelsit', 'insteplift', 'kneelpoint'],
 }
 
 /** What comes in its place; without an entry nothing does. */
 export const INSTEAD: Partial<Record<Spot, Record<string, string>>> = {
-  back: { jackknife: 'halfsplit', pikefold: 'halfsplit', foldthrough: 'halfsplit', roundfold: 'halfsplit' },
-  hip: { splitfloor: 'halfsplit', splitblocks: 'halfsplit', splitmid: 'halfsplit', splithalf: 'halfsplit', splitlow: 'halfsplit', split: 'halfsplit', oversplitback: 'halfsplit', oversplit: 'halfsplit', oversplitboth: 'halfsplit' },
-  knee: { cradlelying: 'figure4', cradle: 'figure4', foottoface: 'figure4', legtoshoulder: 'figure4', lbhlying: 'figure4', lbh: 'figure4', lbh2: 'figure4', lbback: 'figure4', heelpull: 'lungereach', reachback: 'lungereach', lungehead: 'lungereach', insteplift: 'heelsit' },
-  neck: { puppychin: 'puppy' },
-  shoulder: { toesitarms: 'toesit', reachback: 'heelpull', lungehead: 'heelpull' },
+  back: { jackknife: 'halfsplit', pikefold: 'halfsplit', foldthrough: 'halfsplit', roundfold: 'halfsplit', foottoface: 'cradlelying', legtoshoulder: 'cradlelying', lbhlying: 'cradlelying', lbh: 'cradlelying', lbback: 'cradlelying' },
+  hip: { splitfloor: 'halfsplit', splitblocks: 'halfsplit', splitmid: 'halfsplit', splithalf: 'halfsplit', splitlow: 'halfsplit', split: 'halfsplit', oversplitback: 'halfsplit', oversplit: 'halfsplit', oversplitboth: 'halfsplit', foottoface: 'cradlelying', legtoshoulder: 'cradlelying', lbhlying: 'cradlelying', lbh: 'cradlelying', lbback: 'cradlelying' },
+  groin: { lbhlying: 'cradlelying', lbh: 'cradlelying', lbback: 'cradlelying' },
+  knee: { cradlelying: 'figure4', cradle: 'figure4', foottoface: 'figure4', legtoshoulder: 'figure4', lbhlying: 'figure4', lbh: 'figure4', lbback: 'figure4', lbh2: 'tortoise', knottowel: 'tortoise', knot: 'tortoise', lizardunder: 'lizardlow', halffrog: 'frog', heelpull: 'lungereach', reachback: 'lungereach', lungehead: 'lungereach', kneelpoint: 'heelsit', insteplift: 'heelsit' },
+  neck: { puppychin: 'puppy', lbhlying: 'legtoshoulder', lbh: 'legtoshoulder', lbback: 'legtoshoulder', lbh2: 'tortoise', knottowel: 'tortoise', knot: 'tortoise' },
+  shoulder: { reachback: 'heelpull', lungehead: 'heelpull', tortoiseclasp: 'tortoise', knottowel: 'tortoise', knot: 'tortoise' },
   wrist: { insteplift: 'heelsit' },
 }
 

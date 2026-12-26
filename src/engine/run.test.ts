@@ -50,7 +50,7 @@ describe('the clock', () => {
     const beats = p.items.flatMap((i) => i.beats)
     expect(beats.filter((b) => b.sound === 'press').length).toBeGreaterThan(3)
     for (const dt of [0.016, 0.1, 0.9]) {
-      const { sounds } = through(begin(p.items, p.ask), dt)
+      const { sounds } = through(begin(p.items, p.asks), dt)
       for (const s of ['press', 'release', 'deeper'] as const) expect(sounds.filter((x) => x === s), `${s} ${dt}`).toHaveLength(beats.filter((b) => b.sound === s).length)
     }
   })
@@ -91,9 +91,11 @@ describe('the clock', () => {
 
 describe('waiting', () => {
   it('the clock stands before what has to be fetched or is risky, and goes on with a tap and a short count', () => {
-    const p = plan(fresh(), evening(START))
+    // nothing waits on the first day any more; the first one that does is the hang over the edge in the second week
+    expect(plan(fresh(), evening(START)).items.some((i) => i.wait)).toBe(false)
+    const p = plan(trained.plans[5].state, evening(addDays(START, 6)))
     const n = p.items.findIndex((i) => i.wait)
-    expect(p.items[n].ex.id).toBe('chestpillow')
+    expect(p.items[n].ex.id).toBe('chestedge')
     let r: Run = { ...begin(p.items), n: n - 1, phase: 'work', t: p.items[n - 1].seconds - 0.05 }
     const x = advance(r, 0.1)
     expect(x.sound).toBe('change')
@@ -141,10 +143,15 @@ describe('the question', () => {
   it('comes right after its exercise, with the clock standing, and goes on after the answer', () => {
     const { state } = trained.plans[3]
     const p = plan(state, evening(addDays(START, 4)))
-    expect(p.ask?.track).toBe('front')
-    let r = begin(p.items, p.ask)
+    // two on that day: about the front of the hips, and about the split
+    expect(p.asks.map((q) => q.track)).toEqual(['hipflex', 'front'])
+    let r = begin(p.items, p.asks)
     const sounds: Sound[] = []
-    while (r.phase !== 'ask') { if (r.phase === 'wait') { r = go(r); continue } const x = advance(r, 0.2); r = x.run; if (x.sound) sounds.push(x.sound) }
+    const ask = () => { while (r.phase !== 'ask') { if (r.phase === 'wait') { r = go(r); continue } const x = advance(r, 0.2); r = x.run; if (x.sound) sounds.push(x.sound) } }
+    ask()
+    expect([r.items[r.n].track, r.items[r.n + 1].track, sounds.at(-1)]).toEqual(['hipflex', 'front', 'ask'])
+    r = answered(r)
+    ask()
     expect(sounds.at(-1)).toBe('ask')
     expect(r.items[r.n].track).toBe('front')
     expect(r.items[r.n + 1].track).not.toBe('front')
@@ -152,7 +159,8 @@ describe('the question', () => {
     const rest = toGo(r)
     r = answered(r)
     expect(r.phase === 'ready' || r.phase === 'wait').toBe(true)
-    expect(r.items[r.n].track).toBe('toes')
+    // the feet come right after the split
+    expect(r.items[r.n].track).toBe('instep')
     expect(toGo(r)).toBeCloseTo(rest)
     // once
     expect(through(r).sounds).not.toContain('ask')
@@ -160,7 +168,7 @@ describe('the question', () => {
   it('also when it is the last exercise of the session', () => {
     const p = plan(fresh(), evening(START)), last = p.items.at(-1)!
     const q: Question = { kind: 'next', track: last.track, now: last.ex.id, ready: '' }
-    const { run, sounds } = through(begin(p.items, q))
+    const { run, sounds } = through(begin(p.items, [q]))
     expect(sounds.at(-1)).toBe('ask')
     expect(run.over).toBe(true)
   })
@@ -168,9 +176,11 @@ describe('the question', () => {
     const { state } = trained.plans[3]
     const p = plan(state, evening(addDays(START, 4)))
     const n = p.items.findIndex((i) => i.track === 'front')
-    const r = skip({ ...begin(p.items, p.ask), n })
-    expect(r.ask).toBeUndefined()
+    const r = skip({ ...begin(p.items, p.asks), n })
+    expect(r.asks).toEqual([])
     expect(through(r).sounds).not.toContain('ask')
+    // and the one about the exercise before is not touched by it
+    expect(skip({ ...begin(p.items, p.asks), n: p.items.findIndex((i) => i.track === 'hipflex') }).asks.map((k) => p.items[k].track)).toEqual(['front'])
   })
 })
 
@@ -192,7 +202,7 @@ describe('leaving something out', () => {
     expect(back(begin(p.items))).toMatchObject({ n: 0, phase: 'ready' })
   })
   it('only the exercise itself counts for its ladder, not what prepares it', () => {
-    const p = plan(setLevel(fresh(), 'back', 3), evening(START))
+    const p = plan(setLevel(fresh(), 'back', 2), evening(START))
     const n = p.items.findIndex((i) => i.ex.id === 'wrists')
     expect(p.items[n]).toMatchObject({ track: 'back', prep: true })
     const start: Run = { ...begin(p.items), n }
@@ -214,10 +224,10 @@ describe('changes in the middle', () => {
     for (const { state, day } of [...trained.plans, ...long.plans].filter((_, i) => i % 23 === 0)) {
       const key = addDays(START, day + 1), now = evening(key), p = plan(state, now)
       for (let n = 0; n < p.items.length; n += 2) {
-        const here: Run = { ...begin(p.items, p.ask), n, phase: 'work', t: 12 }
+        const here: Run = { ...begin(p.items, p.asks), n, phase: 'work', t: 12 }
         const ways: PlayItem[][] = [easier(state, p, n, now), ...(p.items[n].ex.need ? [rebuilt(without(state, p.items[n].ex.need!, key), p, n, now)] : []), rebuilt(hurts(state, 'back', key), p, n, now)]
         for (const items of ways) {
-          const r = withItems(here, items, p.ask)
+          const r = withItems(here, items, p.asks)
           expect(r.work[p.items[n].prep ? `${p.items[n].track}+` : p.items[n].track]).toBe(12)
           const { run } = through(r, 0.7)
           expect(run.over).toBe(true)

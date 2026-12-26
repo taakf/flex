@@ -30,7 +30,7 @@ function moments(r: Run, dt = 0.25) {
 const all = [plan(fresh(), evening(START)), ...[1, 20, 41, 42, 58, 59].map((n) => plan(trained.plans[n].state, evening(addDays(START, n + 1)))), ...[70, 71, 150, 151, 260, 261, 420, 421, 600, 601, 602, 603].map((n) => plan(long.plans[n].state, evening(addDays(START, n + 1))))]
 
 describe('what the screen says', () => {
-  const runs = all.map((p) => moments(begin(p.items, p.ask)))
+  const runs = all.map((p) => moments(begin(p.items, p.asks)))
   it('never more than one short line, at any moment', () => {
     for (const { seen } of runs) for (const { v } of seen) {
       expect(v.line, v.name).toBeTruthy()
@@ -110,12 +110,12 @@ describe('what the screen says', () => {
   it('where it should pull is said early in the first hold of every exercise but the first', () => {
     const { seen } = moments(begin(all[0].items))
     const said = new Set(seen.filter((x) => x.v.line.startsWith('Feel it')).map((x) => x.v.ex.id))
-    expect([...said].sort()).toEqual(['heelsit', 'lungereach', 'puppy', 'splitfloor', 'toesit'])
+    expect([...said].sort()).toEqual(['heelsit', 'lungereach', 'puppy', 'splitfloor'])
   })
   it('the wide sit: first the feet, with a stop at the full point for two months, then stay with loose feet', () => {
     const years = simulate({ count: 63, yes: () => false, start: setLevel(fresh(), 'straddle', 1) }).plans
     for (const [n, line, feet] of [[20, 'Point, hold three seconds, flex', { tempo: 8, stay: 3 }], [60, 'Point and flex, keep moving', { tempo: 4, stay: 0 }]] as const) {
-      const p = plan(years[n].state, evening(addDays(START, n + 1))), { seen, said } = moments(begin(p.items, p.ask))
+      const p = plan(years[n].state, evening(addDays(START, n + 1))), { seen, said } = moments(begin(p.items, p.asks))
       const mine = seen.filter(({ r }) => r.phase === 'work' && r.items[r.n].ex.id === 'straddle'), first = mine.filter(({ r }) => !r.items[r.n].set)
       expect(first.length).toBeGreaterThan(0)
       for (const { r, v } of first) {
@@ -133,10 +133,11 @@ describe('what the screen says', () => {
       expect(news({ ...r, n: 0 }, go({ ...r, n: 0 }))).toBe('')
     }
   })
-  it('how strong it should pull is said once, gently in the first weeks', () => {
+  it('how strong it should pull is said once, gently in the first week', () => {
+    // six sessions in place of fourteen: in the studies the stronger pull was as good or better from the start, the first week is for getting to know the positions
     const line = (sessions: number) => { const r: Run = { ...begin(all[0].items), phase: 'work', t: 22 }; return viewOf(r, sessions).line }
-    for (const n of [0, 13]) expect(line(n)).toBe('Medium strong, no pain')
-    for (const n of [14, 400]) expect(line(n)).toBe('Strong, but you could smile')
+    for (const n of [0, 5]) expect(line(n)).toBe('Medium strong, no pain')
+    for (const n of [6, 400]) expect(line(n)).toBe('Strong, but you could smile')
     expect(viewOf({ ...begin(all[0].items), phase: 'work', t: 40 }, 0).line).not.toBe(line(0))
   })
   it('times read like speech', () => {
@@ -166,7 +167,7 @@ describe('what is said out loud', () => {
   })
   it('the warning of a risky one is said every time', () => {
     for (const p of all) {
-      const { said } = moments(begin(p.items, p.ask))
+      const { said } = moments(begin(p.items, p.asks))
       for (const id of new Set(p.items.filter((i) => i.ex.care).map((i) => i.ex.id))) expect(said.some((x) => x.includes(EX[id].risk!)), id).toBe(true)
     }
   })
@@ -176,7 +177,7 @@ describe('the question', () => {
   it('every kind has a picture, a title, something to look for and two buttons', () => {
     const met = new Set<string>()
     let s = fresh()
-    for (const p of [...trained.plans, ...long.plans]) if (p.asked) { s = p.state; met.add(p.asked.kind); const a = asking(s, p.asked); expect(a.ex.name).toBeTruthy(); expect(words(a.head), a.head).toBeLessThanOrEqual(5); expect(a.head).toMatch(/[?]$/); expect(words(a.title), a.title).toBeLessThanOrEqual(5); expect(words(a.text), a.text).toBeLessThanOrEqual(12); expect(a.text).toMatch(/[.?]$/); expect(a.yes).not.toBe(a.no) }
+    for (const p of [...trained.plans, ...long.plans]) for (const { q } of p.answers) { s = p.state; met.add(q.kind); const a = asking(s, q); expect(a.ex.name).toBeTruthy(); expect(words(a.head), a.head).toBeLessThanOrEqual(5); expect(a.head).toMatch(/[?]$/); expect(words(a.title), a.title).toBeLessThanOrEqual(5); expect(words(a.text), a.text).toBeLessThanOrEqual(12); expect(a.text).toMatch(/[.?]$/); expect(a.yes).not.toBe(a.no) }
     for (const k of ['next', 'choice', 'higher']) expect(met, k).toContain(k)
     expect(asking(s, { kind: 'back', track: 'front', now: 'splitmid', next: 'splitfloor', ready: 'You made it easier three times in a row.' }).head).toBe('Back to this one?')
     // a step of the split is called by its own words
@@ -197,7 +198,7 @@ describe('the question', () => {
   })
   it('a finished session is saved with its answer', () => {
     const p = plan(trained.plans[3].state, evening(addDays(START, 4)))
-    const s = finish(trained.plans[3].state, p, new Set(['front']), evening(addDays(START, 4)), { answers: [{ q: p.ask!, yes: true }] })
+    const s = finish(trained.plans[3].state, p, new Set(['front']), evening(addDays(START, 4)), { answers: [{ q: p.asks.find((q) => q.track === 'front')!, yes: true }] })
     expect(s.tracks.front.yes).toBe(1)
     expect(TRACKS.front.levels[0].twice).toBe(true)
   })

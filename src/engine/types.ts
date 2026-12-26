@@ -1,11 +1,11 @@
 /* The words of the program. Everything the app shows or counts is built from these. */
 
 export type Muscle =
-  | 'ham' | 'hipflex' | 'quad' | 'add' | 'hip' | 'round' | 'instep' | 'toes' | 'calf'
+  | 'ham' | 'hipflex' | 'quad' | 'add' | 'hip' | 'round' | 'instep' | 'calf'
   | 'back' | 'upback' | 'shoulder' | 'chest' | 'neck' | 'side' | 'twist' | 'wrist' | 'strong'
 
 /** Something that has to be there. Most exercises need nothing. */
-export type Need = 'roll' | 'towels' | 'wall' | 'bed' | 'lift'
+export type Need = 'roll' | 'towel' | 'towels' | 'wall' | 'bed' | 'lift'
 /** What the person has at home. Only ever a second way of doing something. */
 export type Kit = 'blocks' | 'machine'
 
@@ -62,7 +62,7 @@ export interface Exercise {
   works: Partial<Record<Muscle, number>>
 }
 
-/** Three stages, counted in sessions of one kind: 1-7, 8-14, from 15 on. */
+/** Three stages, counted in sessions of one kind: 1-3, 4-10, from 11 on. 0: not yet, unless somebody chose that ladder by hand. */
 export type Stages = [number, number, number]
 /** Seconds per set: at first, after 3 times on the rung, after 6. */
 export type Grow = [number, number, number]
@@ -80,10 +80,8 @@ export interface Level {
   last?: string
   /** a short preparation right before the exercise, 30 seconds */
   prep?: string
-  /** a deep picture comes only every second time, the other times this easier one with the normal dose of its ladder */
+  /** a deep picture comes only every second time, the other times this easier one with the normal dose of its ladder. What loads the neck takes turns */
   rest?: string
-  /** and when it comes, it takes turns with this exercise */
-  swap?: string
   /** seconds and sets, when this rung differs from the rest of its ladder */
   grow?: Grow
   sets?: number
@@ -120,12 +118,8 @@ export interface Slot {
   seconds?: Stages
   /** presses in the sets after the first, from the second stage on; a number: only from this rung on */
   press?: boolean | number
-  /** after this many times the exercise becomes this one, without a question */
-  grows?: { after: number; ex: string; seconds?: number }
   /** leaves the session when a ladder has reached this rung */
   until?: [track: string, level: number]
-  /** from a rung of a ladder on, only so many sets */
-  fewer?: [track: string, level: number, sets: number]
   /** seconds in the 5-minute version ('hold' = as long as the normal hold), and how often; without it the slot is left out there */
   short?: { seconds: number | 'hold'; sets: number }
 }

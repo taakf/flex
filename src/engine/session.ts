@@ -1,10 +1,10 @@
 import { dayKey, daysBetween } from '@/lib/day'
 import { OUT } from './hurt'
 import { counts, readLive, saveLive, type Live } from './live'
-import { askQuiet, easier, exerciseOf, finish, hurts, nextSession, pains, plan, rebuilt, reply, settle, stalls, without, type Answer, type Plan, homeKey } from './plan'
-import { again as once, answered, back, begin, didOf, share, withItems, type Run } from './run'
+import { askQuiet, easier, exerciseOf, finish, higher, homeKey, hurts, nextSession, pains, plan, rebuilt, reply, settle, stalls, tooEasy, without, type Answer, type Plan, type Question } from './plan'
+import { again as once, answered, back, begin, didOf, LEAD, share, withItems, type Run } from './run'
 import { update } from './store'
-import type { Exercise, Kit, Need, Session, Spot, State } from './types'
+import type { Exercise, Kit, Need, PlayItem, Session, Spot, State } from './types'
 
 /* Everything that can happen to a session from the first tap to the last, without any screen:
    what is known goes in, what is known afterwards comes out. */
@@ -15,22 +15,37 @@ const today = (l: Live) => dayKey(new Date(l.start))
 /** The plan with the items as they are now, after everything that was changed on the way. */
 const planOf = (l: Live): Plan => ({ ...l.plan, items: l.run.items })
 const with_ = (l: Live, run: Run): Live => ({ ...l, plan: { ...l.plan, items: run.items }, run })
-/** The question of today, as long as it was not asked. */
-const open = (l: Live) => (l.answers?.length ? undefined : l.plan.ask)
+/** The questions of today that were not answered yet. */
+const open = (l: Live): Question[] => l.plan.asks.filter((q) => !l.answers?.some((a) => a.q.track === q.track))
+/** The question on the screen: about the exercise that is just over, or about one that is too easy. */
+export const asked = (l: Live): Question | undefined => (l.run.phase !== 'ask' ? undefined : l.early?.q ?? open(l).find((q) => q.track === l.run.items[l.run.n].track))
 
 export function start(state: State, now: Date, short: boolean): Now {
   const p = plan(state, now, short)
-  return { state: settle(state, dayKey(now)), live: { plan: p, run: begin(p.items, p.ask), start: now.getTime(), at: now.getTime() } }
+  return { state: settle(state, dayKey(now)), live: { plan: p, run: begin(p.items, p.asks), start: now.getTime(), at: now.getTime() } }
+}
+
+/** Other items from here on, without the question about this ladder. */
+const others = (live: Live, run: Run, items: PlayItem[], track: string): Live => {
+  const asks = open(live).filter((q) => q.track !== track), l = with_(live, withItems(run, items, asks))
+  return { ...l, plan: { ...l.plan, asks } }
 }
 
 /** The exercise on the screen easier, only for today. Whoever needs that is not asked for more on the same day. */
 export function makeEasier({ state, live }: Now): Now {
   const track = live.run.items[live.run.n].track
   const items = easier(state, planOf(live), live.run.n, new Date(live.start))
-  const ask = open(live)
-  const keep = ask && ask.track !== track ? ask : undefined
-  const l = with_(live, withItems(live.run, items, keep))
-  return { state, live: { ...l, plan: { ...l.plan, ask: keep }, eased: [...new Set([...(live.eased ?? []), track])] } }
+  return { state, live: { ...others(live, live.run, items, track), eased: [...new Set([...(live.eased ?? []), track])] } }
+}
+
+/** Is there a next picture that may come at once, when somebody says "Too easy"? */
+const step = ({ state, live }: Now) => (live.run.over || live.run.phase === 'ask' ? undefined : tooEasy(state, planOf(live), live.run.n, new Date(live.start)))
+export const canHarder = (now: Now) => !!step(now)
+
+/** "Too easy": the question about it comes now. The sign decides, not the feeling. */
+export function harder(now: Now): Now {
+  const q = step(now), { run } = now.live
+  return q ? { ...now, live: { ...now.live, early: { q, run }, run: { ...run, phase: 'ask', lead: 0 } } } : now
 }
 
 const again = (state: State, live: Live): Live => with_(live, withItems(live.run, rebuilt(state, planOf(live), live.run.n, new Date(live.start)), open(live)))
@@ -50,7 +65,7 @@ export function chooseWay({ state, live }: Now, id: string, way: Kit | 'none'): 
 /** Something hurts: the rest of today and the days after go on without what pulls there. */
 export function itHurts({ state, live }: Now, spot: Spot, sudden: boolean): Now {
   const s = hurts(state, spot, today(live), sudden)
-  const l = { ...live, plan: { ...live.plan, ask: undefined } }
+  const l = { ...live, early: undefined, plan: { ...live.plan, asks: [] } }
   return { state: s, live: { ...again(s, l), hurt: true } }
 }
 
@@ -64,9 +79,16 @@ export function goBack({ state, live }: Now): Now {
 }
 
 /** The question was answered; closing it without an answer means not yet. */
-export function answer(live: Live, yes: boolean): Live {
-  const q = live.plan.ask
-  return { ...live, run: answered(live.run), answers: q ? [...(live.answers ?? []), { q, yes }] : live.answers }
+export function answer({ state, live }: Now, yes: boolean): Now {
+  const { early, ...l } = live
+  if (early) {
+    // not yet: this exercise goes on where it was. Yes: the next picture at once, and it stays
+    if (!yes) return { state, live: { ...l, run: { ...early.run, lead: early.run.phase === 'work' ? LEAD : 0 } } }
+    const { state: s, items } = higher(state, planOf(l), l.run.n, new Date(l.start))
+    return { state: s, live: others(l, early.run, items, early.q.track) }
+  }
+  const q = asked(live)
+  return { state, live: { ...live, run: answered(live.run), answers: q ? [...(live.answers ?? []), { q, yes }] : live.answers } }
 }
 
 export interface Ended {
@@ -76,9 +98,9 @@ export interface Ended {
   /** what comes next: the session and its picture */
   next: Session
   picture: Exercise
-  /** the answer of today and how things were before it, so that it can be taken back */
-  answer?: Answer
-  before?: State
+  /** the answers of today and how things were before them, so that each can be taken back */
+  answers: Answer[]
+  before: State
   minutes: number
 }
 
@@ -87,14 +109,18 @@ export function end({ state, live }: Now): Ended {
   const { run } = live
   const saved = counts(run)
   const minutes = Math.max(1, Math.round(run.total / 60))
-  const answers = live.answers ?? []
+  const answers = saved ? live.answers ?? [] : []
   const did = didOf(run)
   const part = share(run) < 0.5 && !did.has(live.plan.session.hero)
   const o = { minutes, eased: live.eased, hurt: live.hurt, part }
   const before = saved ? finish(state, planOf(live), did, new Date(live.start), o) : state
-  const after = answers.reduce((s, a) => (saved ? reply(s, a.q, a.yes, today(live)) : s), before)
-  const next = nextSession(after)
-  return { saved, state: after, next, picture: exerciseOf(after, next.hero), minutes, ...(answers.length && saved ? { answer: answers[0], before } : {}) }
+  return after(before, answers, today(live), saved, minutes)
+}
+
+/** What the answers change comes after everything that was done. */
+function after(before: State, answers: Answer[], day: string, saved: boolean, minutes: number): Ended {
+  const state = answers.reduce((s, a) => reply(s, a.q, a.yes, day), before), next = nextSession(state)
+  return { saved, state, next, picture: exerciseOf(state, next.hero), minutes, answers, before }
 }
 
 /** A session that was left too long ago to go on: what was done counts for its own day. True if there was one. */
@@ -106,8 +132,8 @@ export function countLeft(now = Date.now()): boolean {
   return true
 }
 
-/** A yes that is taken back is a "not yet". */
-export const takeBack = (e: Ended, day: string): State => (e.answer && e.before ? reply(e.before, e.answer.q, false, day) : e.state)
+/** A yes that is taken back is a "not yet". The other answers stay. */
+export const takeBack = (e: Ended, track: string, day: string): Ended => after(e.before, e.answers.map((a) => (a.q.track === track ? { ...a, yes: false } : a)), day, e.saved, e.minutes)
 
 // ── small questions on the first screen, one at a time ───────────────────────
 

@@ -58,8 +58,8 @@ export interface Flex {
   /** in the player: over, or left with the cross */
   finish: (n: Now) => void
   leave: (n: Now) => void
-  /** the yes of today becomes a "not yet" */
-  takeBack: () => void
+  /** a yes of today becomes a "not yet" */
+  takeBack: (track: string) => void
   /** `read`: a line that is said only once was on the page */
   close: (read?: string) => void
   choose: (track: string, lv: number) => void
@@ -184,11 +184,11 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       setLive(begun ? l : null)
       setScreen('today')
     },
-    takeBack: () => {
-      if (!ended?.answer) return
-      const s = takeBack(ended, today)
-      update(() => s)
-      setEnded({ ...ended, state: s, answer: { ...ended.answer, yes: false } })
+    takeBack: (track) => {
+      if (!ended) return
+      const e = takeBack(ended, track, today)
+      update(() => e.state)
+      setEnded(e)
     },
     close: (read) => { if (read) update((s) => tell(s, read)); setNow(new Date()); setScreen('today') },
     choose: (track, lv) => update((s) => setLevel(settle(s, today), track, lv, today)),

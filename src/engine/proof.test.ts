@@ -16,7 +16,8 @@ describe('every exercise has something behind it', () => {
   })
   it('only the split machine stands there without proof, says so, and is never part of the program itself', () => {
     expect(Object.entries(PROOF).filter(([, p]) => p.by === 'own').map(([id]) => id)).toEqual(['machine'])
-    for (const [id, p] of Object.entries(PROOF)) expect(!!p.note, id).toBe(p.by === 'own')
+    // a note stands there too where people show it and nobody has written down how it is learned: the last two pictures of the way behind the back
+    expect(Object.entries(PROOF).filter(([, p]) => p.note).map(([id]) => id).sort()).toEqual(['knot', 'knottowel', 'machine'])
   })
   it('no source is listed for nothing, none twice, all are links', () => {
     const cited = new Set(Object.values(PROOF).flatMap((p) => p.from))

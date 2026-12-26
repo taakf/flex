@@ -27,10 +27,11 @@ export const CUTS: Record<string, Cut> = {
 }
 
 /** The exercise whose picture shows a thing best. */
-export const SHOWS: Record<Need, string> = { roll: 'chestpillow', towels: 'plough', wall: 'reachback', bed: 'chestedge', lift: 'oversplitback' }
+export const SHOWS: Record<Need, string> = { roll: 'chestpillow', towel: 'knottowel', towels: 'plough', wall: 'reachback', bed: 'chestedge', lift: 'oversplitback' }
 
 const FETCH: Record<Need, [string, string]> = {
   roll: ['Roll up', 'a towel'],
+  towel: ['Take', 'a towel'],
   towels: ['Fold', 'two towels'],
   wall: ['Find', 'a free wall'],
   bed: ['Start near', 'a bed'],
@@ -39,4 +40,4 @@ const FETCH: Record<Need, [string, string]> = {
 /** What to do about it, when it is the only thing. */
 export const fetch = (n: Need, place: Place, pair = false): string[] => (pair && n === 'lift' ? ['Fold two', 'blankets'] : place === 'bed' ? (n === 'roll' ? ['Take', 'a pillow'] : FETCH[n]) : FETCH[n])
 /** One word for it, when there are several. */
-export const THING: Record<Need, string> = { roll: 'Towel', towels: 'Towels', wall: 'Wall', bed: 'Bed', lift: 'Blanket' }
+export const THING: Record<Need, string> = { roll: 'Towel', towel: 'Towel', towels: 'Towels', wall: 'Wall', bed: 'Bed', lift: 'Blanket' }

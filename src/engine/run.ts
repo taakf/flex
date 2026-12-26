@@ -17,8 +17,8 @@ export interface Run {
   /** seconds since the start; pauses do not count */
   total: number
   over: boolean
-  /** the question comes after this item */
-  ask?: number
+  /** a question comes after these items */
+  asks: number[]
   /** the exercise before was left behind: how to get out of it is not said any more */
   clear?: boolean
 }
@@ -31,10 +31,7 @@ export const LEAD = 8
 /** seconds to get into position after "I'm ready" */
 const SOON = 8
 
-const askAt = (items: PlayItem[], q?: Question) => {
-  const n = q ? items.findLastIndex((i) => i.track === q.track) : -1
-  return n < 0 ? undefined : n
-}
+const asksAt = (items: PlayItem[], qs: Question[]) => qs.map((q) => items.findLastIndex((i) => i.track === q.track)).filter((n) => n >= 0)
 
 /** Seconds for getting out of the position before. */
 const OUT = 6
@@ -50,8 +47,8 @@ const opened = (r: Run, clear = false): Run => {
   return x.items[x.n].wait && !leaving(x) ? { ...x, phase: 'wait' } : x
 }
 
-export function begin(items: PlayItem[], q?: Question): Run {
-  const r: Run = { items, n: 0, phase: 'ready', t: 0, lead: 0, work: {}, total: 0, over: items.length === 0, ask: askAt(items, q) }
+export function begin(items: PlayItem[], qs: Question[] = []): Run {
+  const r: Run = { items, n: 0, phase: 'ready', t: 0, lead: 0, work: {}, total: 0, over: items.length === 0, asks: asksAt(items, qs) }
   return items.length ? opened(r) : r
 }
 
@@ -80,7 +77,7 @@ export function advance(r: Run, dt: number): { run: Run; sound?: Sound } {
   if (r.phase === 'ready') return t < item.ready ? { run } : { run: { ...run, phase: 'work', t: 0 }, sound: 'start' }
   if (t >= item.seconds) {
     const worked = { ...run, work: credit(run, item.seconds) }
-    const after: Run = r.ask === r.n ? { ...worked, phase: 'ask', t: 0 } : next(worked)
+    const after: Run = r.asks.includes(r.n) ? { ...worked, phase: 'ask', t: 0 } : next(worked)
     return { run: after, sound: cue(item, after) }
   }
   // in and out is over: stay now
@@ -89,7 +86,7 @@ export function advance(r: Run, dt: number): { run: Run; sound?: Sound } {
 }
 
 /** The question was answered, or closed: on to the next exercise. */
-export const answered = (r: Run): Run => (r.phase === 'ask' ? next({ ...r, ask: undefined }) : r)
+export const answered = (r: Run): Run => (r.phase === 'ask' ? next({ ...r, asks: r.asks.filter((n) => n !== r.n) }) : r)
 
 /** What to say during the hold right now, if anything. */
 export const beatNow = (r: Run): Beat | undefined => (r.phase === 'work' ? r.items[r.n].beats.findLast((b) => b.at <= r.t) : undefined)
@@ -129,13 +126,12 @@ export function skip(r: Run): Run {
   const { track, ex } = r.items[r.n]
   let n = r.n
   while (n + 1 < r.items.length && r.items[n + 1].track === track && r.items[n + 1].ex.id === ex.id) n++
-  return next({ ...kept(r), n, ask: r.ask !== undefined && r.ask <= n ? undefined : r.ask })
+  return next({ ...kept(r), n, asks: r.asks.filter((k) => k > n) })
 }
 
 /** Go on with other items from here: made easier, not here, another way at home, it hurts. */
-export function withItems(r: Run, items: PlayItem[], q?: Question): Run {
-  const ask = askAt(items, q)
-  const x: Run = { ...kept(r), items, ask: ask !== undefined && ask >= r.n ? ask : undefined }
+export function withItems(r: Run, items: PlayItem[], qs: Question[] = []): Run {
+  const x: Run = { ...kept(r), items, asks: asksAt(items, qs).filter((n) => n >= r.n) }
   return items[r.n] ? { ...opened(x, true), over: false } : { ...x, over: true }
 }
 

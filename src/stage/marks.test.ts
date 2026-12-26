@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ALL, EX } from '@/engine/exercises'
+import { MISSING, WRONG } from '@/engine/missing'
 import { drawn, metaOf } from './figure'
 import { arrows, pushes, spot } from './marks'
 
@@ -24,7 +25,8 @@ describe('what is drawn over the picture', () => {
     }
   })
   it('there is a picture of everything that can come', () => {
-    if (ready.length) expect(ALL.filter((e) => !drawn(e.id)).map((e) => e.id)).toEqual([])
-    expect(EX.splitfloor).toBeDefined()
+    // the list says which ones are still to be made, and nothing stays on it once it is there
+    if (ready.length) expect(ALL.filter((e) => !drawn(e.id)).map((e) => e.id).sort()).toEqual([...MISSING].sort())
+    for (const id of [...MISSING, ...WRONG]) expect(EX[id], id).toBeDefined()
   })
 })

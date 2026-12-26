@@ -16,9 +16,11 @@ const KITS: Kit[] = ['blocks', 'machine']
 
 /** The name of a rung; past the last picture with the number of layers more. */
 const nameOf = (track: string, lv: number) => { const { levels } = TRACKS[track], last = levels.length - 1; return lv > last ? `${levels[last].ex}+${lv - last}` : levels[lv].ex }
+/** Pictures that left their ladder, and the one closest to them that is still in it: with the seventh version both legs got a ladder of their own. */
+export const MOVED: Record<string, Record<string, string>> = { hips: { figure4: 'cradlelying', tortoise: 'legtoshoulder', lbh2: 'lbback' }, back: { chestpillow: 'chestedge' } }
 /** Where that picture stands in the ladder now. One that is gone: the number counts. */
 function rungAt(track: string, name: string | undefined, lv: number) {
-  const [ex, more = '0'] = (name ?? '').split('+'), n = TRACKS[track].levels.findIndex((l) => l.ex === ex)
+  const [ex, more = '0'] = (name ?? '').split('+'), n = TRACKS[track].levels.findIndex((l) => l.ex === (MOVED[track]?.[ex] ?? ex))
   return n < 0 ? lv : n + (Number(more) || 0)
 }
 /** Every ladder remembers its picture by name, so that a new picture in between moves nobody. */
@@ -34,7 +36,7 @@ export function parse(text: string | null): State | null {
     const whole = (n: unknown) => Math.max(0, Math.floor(Number(n) || 0))
     const texts = (l: unknown) => (Array.isArray(l) ? l.filter((v): v is string => typeof v === 'string') : [])
     const same = x.program === PROGRAM
-    const tracks = Object.fromEntries(Object.entries((same && x.tracks) || {}).filter(([k, t]) => TRACKS[k] && t && typeof t === 'object').map(([k, t]) => [k, { ...t, lv: rungAt(k, t.at, whole(t.lv)), n: Math.max(0, Number(t.n) || 0), ...(t.best === undefined ? {} : { best: rungAt(k, t.bestAt, whole(t.best)) }) }]))
+    const tracks = Object.fromEntries(Object.entries((same && x.tracks) || {}).filter(([k, t]) => TRACKS[k] && t && typeof t === 'object').map(([k, t]) => [k, { ...t, lv: rungAt(k, t.at, whole(t.lv)), n: MOVED[k]?.[t.at ?? ''] ? 0 : Math.max(0, Number(t.n) || 0), ...(t.best === undefined ? {} : { best: rungAt(k, t.bestAt, whole(t.best)) }) }]))
     const s: State = {
       ...fresh(), ...x, v: 1, program: PROGRAM, log, tracks,
       seen: same ? texts(x.seen).filter((id) => EX[id]) : [],
