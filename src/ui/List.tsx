@@ -12,10 +12,10 @@ export function List({ name, cover, children }: { name: string; /** nothing is s
   return (
     <div className="absolute inset-0 bg-bg" data-page={name}>
       <div ref={box} className="scroll" onScroll={(e) => { places[name] = e.currentTarget.scrollTop }}>
-        <div className="relative" style={{ paddingBottom: lowOf(s.sb) + LINE + 40 }}>{children}</div>
+        <div className="relative" style={{ paddingBottom: lowOf(s.sb) + LINE + 56 }}>{children}</div>
       </div>
       {cover && <i className="absolute inset-x-0 top-0 bg-bg" style={{ height: s.st }} />}
-      <i className="shade-low" style={{ height: lowOf(s.sb) + LINE + 60 }} />
+      <i className="shade-low" style={{ height: lowOf(s.sb) + LINE + 58 }} />
     </div>
   )
 }

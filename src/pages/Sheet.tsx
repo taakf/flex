@@ -22,7 +22,7 @@ const KITS: [Kit, string][] = [['blocks', 'Two yoga blocks'], ['machine', 'Split
 interface Props { flex: Flex; short: boolean; onShort: (yes: boolean) => void; open: boolean; onOpen: (yes: boolean) => void; onHurts: () => void }
 
 export function Sheet({ flex, short, onShort, open, onOpen, onHurts }: Props) {
-  const s = useSize(), [page, setPage] = useState<'today' | 'settings'>('today')
+  const s = useSize(), [page, setPage] = useState<'today' | 'settings'>('today'), box = useRef<HTMLDivElement>(null)
   // closed: the next time it begins with today again
   useEffect(() => { if (open) return; const t = setTimeout(() => setPage('today'), 300); return () => clearTimeout(t) }, [open])
   return (
@@ -31,8 +31,9 @@ export function Sheet({ flex, short, onShort, open, onOpen, onHurts }: Props) {
         <i aria-hidden className="mx-auto mt-[10px] block h-[5px] w-9 flex-none rounded-full bg-fill2" />
         <div className="flex flex-none items-center justify-between pr-4 pb-1 pl-6"><span className="flex items-center gap-2">{page === 'settings' && <button type="button" aria-label="Back" data-do="sheet-back" className="press -ml-3 grid size-11 place-items-center text-[20px]" onClick={() => setPage('today')}><Back /></button>}<DrawerTitle style={{ fontSize: 28, lineHeight: '34px', fontWeight: 700, letterSpacing: '-0.018em' }}>{page === 'today' ? 'Today' : 'Settings'}</DrawerTitle></span><Round label="Close" data-do="shut" onClick={() => onOpen(false)}><Close /></Round></div>
         <DrawerDescription className="sr-only">How long, where, what is here, and the settings</DrawerDescription>
-        <div className="min-h-0 overflow-y-auto px-6 pt-2 pb-7 text-[17px] leading-[22px] [scrollbar-width:none]">
-          <AnimatePresence mode="wait" initial={false}>
+        <div ref={box} className="soft min-h-0 overflow-y-auto px-6 pt-2 pb-7 text-[17px] leading-[22px] [scrollbar-width:none]">
+          {/* each page begins at its top, wherever the one before was */}
+          <AnimatePresence mode="wait" initial={false} onExitComplete={() => { if (box.current) box.current.scrollTop = 0 }}>
             <motion.div key={page} {...fresh(0.02, 0.2)}>{page === 'today' ? <Now flex={flex} short={short} onShort={onShort} onHurts={onHurts} onSettings={() => setPage('settings')} onEnd={() => onOpen(false)} /> : <Settings flex={flex} />}</motion.div>
           </AnimatePresence>
         </div>

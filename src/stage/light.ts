@@ -120,7 +120,9 @@ void main() {
   float low = clamp((q.y - .56) / .41, 0., 1.);
   c = mix(c, ground, low);
   c = mix(c, ground, side * (1. - smoothstep(.36, .68, p.x / page.x)));
-  c *= 1. - high * (.34 * clamp(1. - p.y / (top + 120.), 0., 1.) + .42 * (1. - smoothstep(top - 26., top + 46., p.y)));
+  // the shade above is for the wall; she keeps her light, except behind the clock
+  float hers = inside && her > 0. ? shade(q, q, 1.) * her * smoothstep(top - 66., top - 40., p.y) : 0.;
+  c *= 1. - high * (1. - .7 * hers) * (.34 * clamp(1. - p.y / (top + 120.), 0., 1.) + .42 * (1. - smoothstep(top - 26., top + 46., p.y)));
   c = mix(c, ground, dim);
   // a little grain, always the same: without it the dark wall has steps
   c += (fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) - .5) * .014 * (1. - low * .8);

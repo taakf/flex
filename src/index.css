@@ -123,7 +123,7 @@
   .scroll::-webkit-scrollbar { display: none; }
   /* what scrolls goes into the dark below the clock of the phone and above the buttons */
   .shade-top { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--st) + 76px); background: linear-gradient(var(--bg) calc(var(--st) + 30px), transparent); pointer-events: none; }
-  .shade-low { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, var(--bg) 80px); pointer-events: none; }
+  .shade-low { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 58%, transparent) 32px, color-mix(in srgb, var(--bg) 95%, transparent) 54px, var(--bg) 62px); pointer-events: none; }
   /* on its side the words end where she begins: no hard edge through her hand */
   [data-lies="side"] :is(.shade-top, .shade-low) { -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent); mask-image: linear-gradient(90deg, #000 78%, transparent); }
   .pic { display: block; flex: none; border-radius: 16px; object-fit: cover; background: var(--sheet); }
@@ -153,6 +153,8 @@
   .sheet { background: var(--sheet) !important; }
   .paint { width: 26px; height: 26px; border-radius: 50%; }
   [aria-checked='true'] > .paint { outline: 2px solid var(--ink); outline-offset: 3px; }
+  /* what scrolls in the sheet goes softly under its title and out at its foot */
+  .soft { -webkit-mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 28px), transparent); }
   .set > * { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 52px; }
   .set > * + * { border-top: 0.5px solid var(--line); }
 }
