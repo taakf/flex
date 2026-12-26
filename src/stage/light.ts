@@ -122,8 +122,9 @@ void main() {
     float hers = smoothstep(.18, .78, shade(q, k, .4));
     if (flip > .5 && whole < .5) she = max(she + (empty(r) - empty(f)) * (1. - hers), 0.);
     // a film knows the dark floor only in coarse steps: where nothing but the room is seen, the room is drawn
-    // (a mirror image counts close to her and ends softly, in a film a shadow, too: single specks further away are none)
-    vec3 o = she - empty(r); float up = max(o.r, max(o.g, o.b)), down = -min(o.r, min(o.g, o.b)), by = whole < .5 && max(up - .006, down) > .005 && hers < .99 ? smoothstep(.0, .32, near(q, k)) : 0., dark = mix(1., by, moving);
+    // (a mirror image counts close to her and ends softly, in a film a shadow, too: single specks further away are none.
+    // In the photograph her shadow stays whole behind her; in front of her it is the dark mirror image of her clothes, and that ends softly)
+    vec3 o = she - empty(r); float up = max(o.r, max(o.g, o.b)), down = -min(o.r, min(o.g, o.b)), by = whole < .5 && max(up - .006, down) > .005 && hers < .99 ? smoothstep(.0, .32, near(q, k)) : 0., dark = mix(1. - smoothstep(.742, .772, q.y) * (1. - smoothstep(.02, .13, outline(k, 5.))), by, moving);
     if (whole < .5) she = mix(empty(r), she, max(hers, max(smoothstep(.005, mix(.05, .024, dark), down) * dark, smoothstep(.012, .06, up) * by)));
     // a shadow on this floor is never a hole in it
     if (whole < .5) she = mix(max(she, empty(r) * .58), she, hers);
