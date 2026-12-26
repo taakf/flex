@@ -20,9 +20,11 @@ export interface Run {
   /** this moment came with a tap, not with the clock */
   hand?: boolean
   /** left with "next" just now: the way back leads exactly there */
-  left?: { n: number; t: number; work: Record<string, number> }
+  left?: { n: number; t: number; work: Record<string, number>; ready?: boolean }
   /** the exercise before was left behind: how to get out of it is not said any more */
   clear?: boolean
+  /** another exercise stands here than a moment ago: it says its name, not "the other side" */
+  swap?: boolean
   /** a risky one: nothing counts before somebody has said that a helper is there */
   waits?: boolean
 }
@@ -45,7 +47,7 @@ export function comesOut(items: PlayItem[], n: number): boolean {
 /** Right now one gets out of the one before. */
 export const leaving = (r: Run) => r.phase === 'ready' && r.t < 0 && r.n > 0
 
-const opened = (r: Run, clear = false): Run => ({ ...r, phase: 'ready', t: !clear && comesOut(r.items, r.n) ? -OUT : 0, lead: 0, clear, hand: undefined, left: undefined, waits: r.items[r.n].helper })
+const opened = (r: Run, clear = false): Run => ({ ...r, phase: 'ready', t: !clear && comesOut(r.items, r.n) ? -OUT : 0, lead: 0, clear, hand: undefined, left: undefined, swap: undefined, waits: r.items[r.n].helper })
 
 /** Out of the one before already, and nobody has said yet that a helper is there. */
 export const waiting = (r: Run) => !!r.waits && r.phase === 'ready' && r.t >= 0
@@ -112,38 +114,40 @@ export const secondsOf = (items: PlayItem[], n = 0) => items.slice(n).reduce((s,
 /** Seconds until the end of the session, for "8 minutes left". */
 export const toGo = (r: Run) => (r.over ? 0 : secondsOf(r.items, r.n) - (r.phase === 'work' ? r.items[r.n].ready : 0) - r.t)
 
-/** Into the hold right now. */
-export const go = (r: Run): Run => (r.phase === 'ready' ? { ...r, phase: 'work', t: 0, lead: 0, hand: true, left: undefined, waits: undefined } : r)
+/** "Start now": into the hold, or on with it without the count-in. */
+export const go = (r: Run): Run => (r.lead > 0 ? { ...r, lead: 0 } : r.phase === 'ready' ? { ...r, phase: 'work', t: 0, lead: 0, hand: true, left: undefined, waits: undefined } : r)
 
 /** This hold once more. */
 export const again = (r: Run): Run => ({ ...r, phase: 'ready', t: 0, lead: 0, clear: true, hand: true, left: undefined })
 
 /** The hold before this one once more; at the very beginning the first one again. Right after "next": exactly where one was. */
 export const back = (r: Run): Run =>
-  r.left && r.phase === 'ready' ? { ...r, ...r.left, phase: 'work', lead: LEAD, clear: true, hand: true, left: undefined } : again({ ...r, n: Math.max(r.n - 1, 0) })
+  r.left && r.phase === 'ready' ? { ...r, n: r.left.n, t: r.left.t, work: r.left.work, phase: r.left.ready ? 'ready' : 'work', lead: r.left.ready ? 0 : LEAD, clear: true, hand: true, swap: undefined, left: undefined } : again({ ...r, n: Math.max(r.n - 1, 0) })
 
 const kept = (r: Run): Run => (r.phase === 'work' ? { ...r, work: credit(r, r.t) } : r)
 
 /** The finger came down just after the clock had gone on by itself. */
 const late = (r: Run) => !r.hand && !r.lead && (r.t < 0 ? r.t + OUT : r.t) < LATE && (r.n > 0 || r.phase === 'work')
 
-/** "Next": while getting ready it begins at once; in the hold what is left of the exercise is left out. */
+/** "Next" is always the next exercise: what is left of this one, with its other side and its other rounds, is left out. */
 export function skip(r: Run): Run {
   if (r.phase === 'ask' || late(r)) return r
   if (waiting(r)) return helped(r)
-  if (r.phase === 'ready') return r.t < 0 ? { ...r, t: 0, clear: true, hand: true } : go(r)
+  const ready = r.phase === 'ready'
+  if (ready && r.t < 0) return { ...r, t: 0, clear: true, hand: true }
   const { track, ex } = r.items[r.n]
   let n = r.n
   while (n + 1 < r.items.length && r.items[n + 1].track === track && r.items[n + 1].ex.id === ex.id) n++
   const x = next({ ...kept(r), n })
-  return x.over ? x : { ...x, hand: true, left: { n: r.n, t: r.t, work: r.work } }
+  // nobody was in it yet: then there is no way out of it to be told
+  return x.over ? x : { ...x, ...(ready ? { t: 0, clear: true } : {}), hand: true, left: { n: r.n, t: r.t, work: r.work, ...(ready ? { ready } : {}) } }
 }
 
 /** Go on with other items from here: made easier, not here, another way at home, it hurts. */
 export function withItems(r: Run, items: PlayItem[]): Run {
   const x: Run = { ...kept(r), items }
   // nothing is left from here on: over, and the last one stays the last one
-  return items[r.n] ? { ...opened(x, true), over: false, hand: true } : { ...x, n: Math.max(items.length - 1, 0), over: true }
+  return items[r.n] ? { ...opened(x, true), over: false, hand: true, swap: true } : { ...x, n: Math.max(items.length - 1, 0), over: true }
 }
 
 /** Ladders that were worked on for at least half of the planned time. */

@@ -21,8 +21,10 @@ export interface View {
   line: string
   /** which side, always by its name */
   side?: string
-  /** the same exercise goes on: on the other side, or once more */
-  again?: 'Switch sides' | 'Once more'
+  /** the same exercise goes on: "Switch sides", or "Round 2" */
+  again?: string
+  /** she lies the other way round than just now */
+  turns?: boolean
   /** seconds that are left: of getting ready, or of the hold */
   seconds: number
   /** the count-in after a pause */
@@ -71,17 +73,20 @@ const then = (item: PlayItem, next?: PlayItem) => (!next ? 'Almost done' : next.
 
 /** `sessions` = trained so far: the first week stays gentle. */
 export function viewOf(r: Run, sessions = 99): View {
-  const item = r.items[r.n], { ex } = item, prior = r.items[r.n - 1], before = prior?.ex.id === ex.id ? prior : undefined
-  const again = before && (before.side !== item.side ? 'Switch sides' as const : 'Once more' as const), side = item.side === undefined ? undefined : ex.sides?.say[item.side]
-  const base = { ex, mirror: mirrored(item), name: ex.name, side, again, seconds: left(r), head: again === 'Switch sides' ? side! : ex.name, sub: again ?? side ?? (tells(item, prior) ? whatFor(ex, item.track) : '') }
+  const item = r.items[r.n], { ex } = item, prior = r.items[r.n - 1], before = !r.swap && prior?.ex.id === ex.id ? prior : undefined
+  const turns = !!before && before.side !== item.side, side = item.side === undefined ? undefined : ex.sides?.say[item.side]
+  let gone = 0
+  for (let k = r.n - 1; before && r.items[k]?.ex.id === ex.id; k--) if (r.items[k].side === item.side) gone++
+  const again = before && (turns && (item.side === 1 || !gone) ? 'Switch sides' : `Round ${gone + 1}`)
+  const base = { ex, mirror: mirrored(item), name: ex.name, side, again, turns, seconds: left(r), head: turns ? side! : ex.name, sub: again ?? side ?? (tells(item, prior) ? whatFor(ex, item.track) : '') }
 
   if (r.phase !== 'work') {
-    if (leaving(r)) return { ...base, ex: prior.ex, mirror: mirrored(prior), name: prior.ex.name, side: undefined, again: undefined, head: 'Come out', sub: '', line: prior.ex.out!, doing: 'out' }
+    if (leaving(r)) return { ...base, ex: prior.ex, mirror: mirrored(prior), name: prior.ex.name, side: undefined, again: undefined, turns: false, head: 'Come out', sub: '', line: prior.ex.out!, doing: 'out' }
     const warning = ex.risk ?? (ex.why && `${capital(ex.why)}.`)
     // the very first time what has to be ready, and the warning with the second go
     const second = before?.fresh && r.items[r.n - 2]?.ex.id !== ex.id
     // read already, while it stood still for a helper
-    const note = ex.care ? (before || (item.helper && !r.waits) ? undefined : warning) : !before && item.fresh ? ex.first ?? warning : second && ex.first ? warning : undefined
+    const note = item.soft && !ex.care ? undefined : ex.care ? (before || (item.helper && !r.waits) ? undefined : warning) : !before && item.fresh ? ex.first ?? warning : second && ex.first ? warning : undefined
     if (waiting(r)) return { ...base, line: SOMEBODY, note, care: true, waits: true, doing: 'get' }
     return { ...base, line: ex.how, note, ...(note && ex.care ? { care: true } : {}), doing: 'get' }
   }
@@ -123,7 +128,8 @@ export function asking(s: State, q: Question): Asking {
   // one leg after the other: the stiffer one decides
   const yes = now.sides ? 'Yes, both sides' : 'Yes'
   switch (q.kind) {
-    case 'next': return { ex: now, head: `Next step: ${name}`, text: q.ready, yes, no: 'Not yet' }
+    // about the picture that is there: what comes after it is said when it has come
+    case 'next': return { ex: now, head: capital(stepName(q.track, now)), text: q.ready, yes, no: 'Not yet' }
     case 'higher': return { ex: now, head: levels.at(-1)!.higher!.ask, text: q.ready, yes, no: 'Not yet' }
     case 'choice': return { ex: EX[q.next!], head: levels.find((l) => l.ex === q.next)!.choice!, text: `Add ${name}?`, yes: 'Yes', no: 'No' }
     case 'back': return { ex: EX[q.next!], head: q.ready, text: `Back to ${name}?`, yes: 'Yes', no: 'No, stay' }

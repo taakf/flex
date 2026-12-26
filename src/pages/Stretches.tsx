@@ -5,7 +5,7 @@ import { levelOf, nextRung, question, rungOf, trains } from '@/engine/plan'
 import { GOALS, TRACKS } from '@/engine/program'
 import type { State } from '@/engine/types'
 import { NEEDS, stepName, whatFor } from '@/engine/view'
-import { capital, CATALOGUE, muscleOf, small } from '@/app/words'
+import { capital, CATALOGUE, doseOf, muscleOf, small } from '@/app/words'
 import { Cap, Main, Pic } from '@/ui/bits'
 import { List } from '@/ui/List'
 import { Over } from '@/ui/Over'
@@ -21,7 +21,7 @@ const SECTIONS = GOALS.flatMap((g) => { const ids = CATALOGUE.find((c) => c.goal
 /** The names of the parts in one line that stays: a tap goes there, and the light one is where one is. */
 function Parts({ at, onGo }: { at: string; onGo: (id: string) => void }) {
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => { const e = box.current, b = e?.querySelector<HTMLElement>(`[data-part='${at}']`); if (e && b) e.scrollTo({ left: b.offsetLeft - 24, behavior: 'smooth' }) }, [at])
+  useEffect(() => { const e = box.current, b = e?.querySelector<HTMLElement>(`[data-part='${at}']`); if (e && b) e.scrollTo({ left: e.scrollLeft + b.getBoundingClientRect().left - e.getBoundingClientRect().left - 14, behavior: 'smooth' }) }, [at])
   return <div ref={box} className="flex overflow-x-auto px-[14px] [scrollbar-width:none]" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent)' }}>{SECTIONS.map((g) => <button key={g.id} type="button" data-part={g.id} aria-current={g.id === at || undefined} className={cn('press h-11 flex-none px-[10px] font-semibold whitespace-nowrap transition-colors duration-200', g.id === at ? 'text-ink' : 'text-ink3')} onClick={() => onGo(g.id)}>{g.title}</button>)}</div>
 }
 
@@ -45,7 +45,8 @@ export function Stretches({ onStretch }: { onStretch: (id: string) => void }) {
           const { ids } = g
           return (
             <section key={g.id} data-goal={g.id} className={n ? 'pt-9' : 'pt-2'}>
-              <h2 className="t22 mb-4">{g.title}</h2>
+              {/* the first one stands right above, in the line that stays */}
+              {n > 0 && <h2 className="t22 mb-4">{g.title}</h2>}
               <div className={cn('grid items-start gap-x-3 gap-y-6', s.land ? 'grid-cols-4' : 'grid-cols-2')}>
                 {ids.map((id) => (
                   <button key={id} type="button" data-ex={id} className="press min-w-0 text-left" onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.pic'), id); onStretch(id) }}>
@@ -64,28 +65,24 @@ export function Stretches({ onStretch }: { onStretch: (id: string) => void }) {
 
 /** The steps of a split have the same name: then the step is the name. */
 const twice = (id: string) => CATALOGUE.some((c) => c.ids.some((x) => x !== id && drawn(x) && EX[x].name === EX[id].name))
-const stepOf = (id: string) => { const h = twice(id) ? homeOf(id) : undefined, s = h && stepName(h.track, EX[id]); return s && s !== EX[id].name ? capital(s) : undefined }
+const stepOf = (id: string) => { if (Object.values(EX).some((e) => e.home?.blocks === id && e.name === EX[id].name)) return 'On blocks'; const h = twice(id) ? homeOf(id) : undefined, s = h && stepName(h.track, EX[id]); return s && s !== EX[id].name ? capital(s) : undefined }
 
 const end = (x: string) => (/[.?!]$/.test(x) ? x : `${x}.`)
-/** 1:30 a side */
-const long = (id: string) => { const items = single(id), one = items.filter((i) => !i.side).reduce((t, i) => t + i.seconds, 0); return `${Math.floor(one / 60)}:${String(one % 60).padStart(2, '0')}${items.some((i) => i.side) ? ' a side' : ''}` }
 
 export function Stretch({ id, state, grown, onBack, onDo, onLevel }: { id: string; state: State; grown?: boolean; onBack: () => void; onDo: () => void; onLevel: (track: string, lv: number) => void }) {
   const ex = EX[id], may = mayDo(state, id), home = homeOf(id)
   useScene({ id, lit: 0.85, high: true })
-  // what is said twice, once on the way in and once in the hold, stands here only once
-  const same = ex.how.toLowerCase().includes(ex.hold.toLowerCase().replace(/[.,]$/, ''))
-  const more = [same ? undefined : ex.hold, ex.mind ?? ex.deeper, ex.feel, ex.out && `Then ${small(ex.out)}`].filter((x): x is string => !!x)
+  // large: how it is done. Below it: where one feels it, what to watch out for, and how one gets out
+  const more = [ex.feel, ex.risk, ex.out && `Getting out: ${small(ex.out)}`, ex.need && `You need ${NEEDS[ex.need]}`].flatMap((x) => (x ? [end(capital(x))] : [])).join(' ')
+  const step = home?.lv === undefined ? undefined : stepName(home.track, ex)
   return (
-    <Over name={ex.name} grown={grown} onBack={onBack} foot={may ? <Main data-do="alone" right={long(id)} onClick={onDo}>Start</Main> : undefined}>
+    <Over name={ex.name} grown={grown} onBack={onBack} foot={may ? <Main data-do="alone" right={doseOf({ items: single(id), ex })} onClick={onDo}>Start</Main> : undefined}>
       <div data-ex={id}>
         <h1 className="t34">{ex.name}</h1>
-        <p className="mt-1 text-ink2">{home ? whatFor(ex, home.track) : muscleOf(ex)}</p>
+        <p className="mt-1 text-ink2">{step && step !== ex.name ? capital(step) : home ? whatFor(ex, home.track) : muscleOf(ex)}</p>
         <p className="t22 mt-6">{end(capital(ex.how))}</p>
-        {ex.risk && <p className="t22 mt-4 text-pretty" data-risk>{ex.risk}</p>}
-        {more.map((t) => <p key={t} className="mt-3 text-pretty">{end(capital(t))}</p>)}
-        {ex.need && <p className="mt-3 text-ink2">You need {NEEDS[ex.need]}.</p>}
-        {!may && home?.lv !== undefined && levelOf(state, home.track) < home.lv && <p className="mt-3 text-ink2" data-later>Comes later. You are on step {Math.max(levelOf(state, home.track), 0) + 1} of {TRACKS[home.track].levels.length}.</p>}
+        <p className="mt-3 text-pretty text-ink2" data-risk={ex.risk ? '' : undefined}>{more}</p>
+        {!may && home?.lv !== undefined && levelOf(state, home.track) < home.lv && nextRung(state, home.track) !== home.lv && <p className="mt-3 text-ink2" data-later>Comes later. Your step now: {small(stepName(home.track, EX[TRACKS[home.track].levels[levelOf(state, home.track)].ex]))}.</p>}
         {home?.lv !== undefined && <Place state={state} track={home.track} lv={home.lv} onLevel={onLevel} />}
       </div>
     </Over>
@@ -95,10 +92,12 @@ export function Stretch({ id, state, grown, onBack, onDo, onLevel }: { id: strin
 /** Where it stands on its ladder, and the one thing one can do about it. */
 function Place({ state, track, lv, onLevel }: { state: State; track: string; lv: number; onLevel: (track: string, lv: number) => void }) {
   const { levels } = TRACKS[track], on = trains(state, track), now = on ? levelOf(state, track) : -1, next = on ? nextRung(state, track) : 0, more = rungOf(state, track) - levelOf(state, track)
-  const [sure, setSure] = useState(false)
+  const [sure, setSure] = useState(false), [went, setWent] = useState(false)
   const q = on ? question(state, track) : undefined, top = lv === levels.length - 1 && !!levels[lv].higher
   const missing = (levels[lv].needs ?? []).find(([t, min]) => levelOf(state, t) < min)
   const mine = lv === now, coming = lv === next && !mine && !!q && q.next === levels[lv].ex, title = mine ? 'Your step now' : coming ? 'Your next step' : lv < now ? 'You are past this step' : undefined
+  // just now one went a step back from here: that can be taken back
+  if (went && lv > now) return <div className="mt-9" data-place="went"><h2 className="t22">One step back</h2><p className="mt-1 text-ink2">Next time: {small(stepName(track, EX[levels[now].ex]))}</p><div className="mt-4 flex"><Cap data-do="undo" onClick={() => { setWent(false); onLevel(track, lv) }}>Undo</Cap></div></div>
   if (!title && !missing) return null
   return (
     <div className="mt-9" data-place={mine ? 'now' : lv < now ? 'ok' : lv === next ? 'next' : 'far'}>
@@ -111,6 +110,7 @@ function Place({ state, track, lv, onLevel }: { state: State; track: string; lv:
           {q?.kind === 'higher' && <Cap data-do="higher" onClick={() => onLevel(track, rungOf(state, track) + 1)}>One higher</Cap>}
         </div>
       )}
+      {mine && lv > 0 && !more && <div className="mt-4 flex"><Cap data-do="easier" onClick={() => { setWent(true); onLevel(track, lv - 1) }}>Too hard? One step back</Cap></div>}
       {coming && (
         <>
           <p className="mt-1">{q.kind === 'choice' ? levels[lv].choice : q.ready}</p>

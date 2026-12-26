@@ -33,12 +33,12 @@ export function Layer({ on = true, children }: { on?: boolean; children: ReactNo
 }
 
 export function useScene(scene: Scene | undefined) {
-  const key = useRef({}), here = useIsPresent(), top = use(Top), on = here && top && !!scene, { id, mirror, stay, poster, size, lit, run, flash, high } = scene ?? {}
+  const key = useRef({}), here = useIsPresent(), top = use(Top), on = here && top && !!scene, { id, mirror, stay, poster, size, lit, ring, sun, run, flash, high } = scene ?? {}
   useLayoutEffect(() => {
-    if (on) scenes.set(key.current, { id, mirror, stay, poster, size, lit, run, flash, high })
+    if (on) scenes.set(key.current, { id, mirror, stay, poster, size, lit, ring, sun, run, flash, high })
     else scenes.delete(key.current)
     show()
-  }, [on, id, mirror, stay, poster, size, lit, run, flash, high])
+  }, [on, id, mirror, stay, poster, size, lit, ring, sun, run, flash, high])
   useLayoutEffect(() => { const k = key.current; return () => { scenes.delete(k); show() } }, [])
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import type { Flex } from '@/app/useFlex'
-import { alsoOf, coverOf, doseOf, leads, needLine, QUIET, restOf, rowsOf } from '@/app/words'
+import { countOf, coverOf, doseOf, leads, QUIET, restOf, rowsOf } from '@/app/words'
 import { askQuiet, exerciseOf, pains } from '@/engine/plan'
 import { toGo } from '@/engine/run'
 import { Main, Pic, Round } from '@/ui/bits'
@@ -10,10 +10,13 @@ import { pictureOf } from '@/ui/photos'
 import { ahead, dim, useScene } from '@/ui/Room'
 import { morph } from '@/ui/morph'
 import { lowOf, TABS, useSize } from '@/ui/size'
-import { Week } from '@/ui/Week'
+import { cn } from 'cn'
 
-/* The first page is a poster: on the wall what comes today, on the floor she, and one button. What it consists of is pulled up over her:
+/* The first page is a poster: on the wall what comes today, on the floor she, behind her the half circle, still dark, and one button. What it consists of is pulled up over her:
    then the title is small, and the room is dark. */
+
+/** a line of words one can tap: higher than it looks */
+const LINE = "press relative flex min-h-[22px] items-center gap-1 text-left before:absolute before:inset-x-0 before:-inset-y-[11px] before:content-[''] not-first:mt-[22px]"
 
 interface Props {
   flex: Flex
@@ -29,17 +32,19 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
   const soft = plan.light || plan.sore, ex = (soft ? plan.items[0]?.ex : coverOf(session, plan.items)) ?? exerciseOf(state, session.hero), rows = rowsOf(live ? live.run.items.slice(live.run.n) : plan.items)
   /** so much hurts that nothing is left */
   const none = !live && !plan.items.length
-  useScene({ id: none ? 'body' : pictureOf(ex.id, bed), high: true, poster: true })
+  const left = live ? Math.max(1, Math.round(toGo(live.run) / 60)) : plan.minutes, share = live ? Math.min(Math.max(1 - left / plan.minutes, 0.04), 1) : done ? 1 : 0
+  useScene({ id: none ? 'body' : pictureOf(ex.id, bed), high: true, poster: true, ring: none ? undefined : share, sun: share })
   // the first two are there before one starts
   const first = plan.items.slice(0, 1).concat(plan.items.find((i) => i.ex.id !== plan.items[0]?.ex.id) ?? []).map((i) => pictureOf(i.ex.id, bed)).join(' ')
   useEffect(() => { ahead(first.split(' ')) }, [first])
 
-  const left = live ? Math.max(1, Math.round(toGo(live.run) / 60)) : plan.minutes, needs = live || done || short ? [] : flex.needs.filter((x) => !flex.missing.includes(x))
-  const over = askQuiet(state, today), hurt = pains(state)[0]
-  const [line, act] = none ? ['Too much hurts to stretch today.', onHurts] as const : live ? ['You stopped halfway.', undefined] as const : done ? [`Tomorrow: ${session.title.toLowerCase()}, ${plan.minutes} minutes`, undefined] as const
-    : over ? [QUIET[over.spot], onHurts] as const : hurt ? [restOf(hurt, today), onHurts] as const
-      : needs.length ? [`${soft ? 'Soft today. ' : ''}${needLine(needs)}`, onSheet] as const
-        : [plan.light ? 'One easy round of everything' : plan.sore ? 'Soft where you are sore' : plan.early ? 'Easy on your back this early' : leads(session, plan.items) ? 'Stretches for it, without the split' : alsoOf(session, plan.items), undefined] as const
+  const needs = live || done || short ? [] : flex.needs.filter((x) => !flex.missing.includes(x))
+  const over = askQuiet(state, today), hurt = pains(state)[0], plainly = !none && !live && !done
+  /** always what the list is, and the way to it */
+  const line = none ? 'Too much hurts to stretch today.' : live ? `${Math.max(plan.minutes - left, 0)} of ${plan.minutes} minutes done` : done ? `Tomorrow: ${session.title.toLowerCase()}, ${plan.minutes} min` : countOf(rows, needs)
+  /** and only when something is different today */
+  const [note, act] = !plainly ? [] : over ? [QUIET[over.spot], onHurts] as const : hurt ? [restOf(hurt, today), onHurts] as const
+    : plan.light ? ['One easy round of everything'] as const : plan.sore ? ['Soft where you are sore', onHurts] as const : plan.early ? ['Easy on your back this early', onSheet] as const : leads(session, plan.items) ? ['Stretches for it, without the split'] as const : []
 
   const foot = lowOf(s.sb) + TABS + 8 + 60, title = none ? 'Rest day' : done ? 'Done for today' : session.title
   // pulled up, the list begins below the small title; before that it lies unseen a little lower
@@ -54,7 +59,7 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
     before.current = y
     page.style.setProperty('--o', `${Math.min(y / (full * 0.7), 1)}`)
     page.toggleAttribute('data-up', y > full * 0.35)
-    dim(s.land ? 0 : Math.min(y / (full * 0.8), 1) * 0.9)
+    dim(s.land ? 0 : Math.min(y / (full * 0.8), 1))
     settle()
   }
   useEffect(() => () => clearTimeout(rest.current), [])
@@ -75,16 +80,16 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
       </div>
       <i className="shade-top opacity-(--o)" style={s.land ? { width: s.bw + s.bx } : undefined} />
       <i className="shade-low opacity-(--o)" style={{ height: foot + 70, ...(s.land ? { width: s.bw + s.bx } : {}) }} />
-      <div className="pointer-events-none absolute" style={{ left: s.bx + 24, width: s.bw - 48, top: s.st + 14 }}>
-        <Week state={state} today={today} className="opacity-[calc(1-var(--o)*2)]" />
-        <h1 className="t64 mt-4 origin-top-left" style={{ transform: 'translateY(calc(var(--o) * -34px)) scale(calc(1 - var(--o) * 0.47))' }}>{title}</h1>
-        <button type="button" data-do="line" className="press pointer-events-auto relative mt-[10px] flex min-h-[22px] items-center gap-1 text-left text-ink opacity-[calc(1-var(--o)*2)] group-data-up:pointer-events-none before:absolute before:inset-x-0 before:-inset-y-3 before:content-['']" onClick={act ?? (() => pullTo(full))}>
-          <span className="text-balance">{line}</span><span className="grid size-5 flex-none place-items-center text-ink2">{act ? <span className="text-[15px]"><Go /></span> : <ChevronDown size={18} strokeWidth={2.2} />}</span>
-        </button>
-        <Round label="Back to the picture" data-do="down" className="pointer-events-none absolute -top-[11px] -right-1 opacity-(--o) group-data-up:pointer-events-auto" onClick={() => pullTo(0)}><ChevronDown size={22} strokeWidth={2.2} /></Round>
+      <div className="pointer-events-none absolute" style={{ left: s.bx + 24, width: s.bw - 48, top: s.st - 2 }}>
+        <h1 className="t64 origin-top-left" style={{ transform: 'translateY(calc(var(--o) * 5px)) scale(calc(1 - var(--o) * 0.47))' }}>{title}</h1>
+        <div className="mt-3 opacity-[calc(1-var(--o)*2)] group-data-up:pointer-events-none *:pointer-events-auto group-data-up:*:pointer-events-none">
+          {none ? <p>{line}</p> : <button type="button" data-do="line" className={LINE} onClick={() => pullTo(full)}><span className="text-balance">{line}</span><span className="grid size-5 flex-none place-items-center text-ink2"><ChevronDown size={18} strokeWidth={2.2} /></span></button>}
+          {note && (act ? <button type="button" data-do="note" className={cn(LINE, 'text-ink2')} onClick={act}><span className="text-balance">{note}</span><span className="grid size-5 flex-none place-items-center text-[15px]"><Go /></span></button> : <p className="mt-3 text-ink2">{note}</p>)}
+        </div>
+        <Round label="Back to the picture" data-do="down" className="pointer-events-none absolute top-[3px] right-0 opacity-(--o) group-data-up:pointer-events-auto" onClick={() => pullTo(0)}><ChevronUp size={22} strokeWidth={2.2} /></Round>
       </div>
       <div className="absolute flex gap-3" style={{ left: s.bx + 24, width: s.bw - 48, bottom: foot - 60 }}>
-        {none ? <Main data-do="rests" quiet onClick={onHurts}>Something is OK again</Main> : <Main data-do={live ? 'goon' : 'start'} quiet={done} right={`${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(short && !done) }}>{live ? 'Go on' : done ? 'Do it now' : 'Start'}</Main>}
+        {none ? <Main data-do="rests" quiet onClick={onHurts}>Something is OK again</Main> : <Main data-do={live ? 'goon' : 'start'} quiet={done} right={`${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(short && !done) }}>{live ? 'Go on' : done ? 'Do tomorrow’s now' : 'Start'}</Main>}
         <Round label="Change today" data-do="sheet" className="size-[60px]! bg-fill2 text-[22px]!" onClick={onSheet}><Tune /></Round>
       </div>
     </div>

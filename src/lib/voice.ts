@@ -83,8 +83,8 @@ export function news(before: Run | null, now: Run): string {
   if (v.doing === 'out') return was ? '' : sentence(v.line)
   if (!was || was.doing === 'out') {
     if (v.again) return sentence(v.again, v.side)
-    // a warning before something risky is always said, not only shown
-    return sentence(v.name, v.side, v.care ? v.note : undefined, v.line)
+    // first what to do; a warning before something risky is always said, too, not only shown
+    return sentence(v.name, v.side, v.line, v.care ? v.note : undefined)
   }
   // somebody is there now: the warning was said, what to do was not
   if (now.phase !== 'work') return was.waits && !v.waits ? sentence(v.line) : ''

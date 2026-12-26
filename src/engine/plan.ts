@@ -589,9 +589,9 @@ export function easier(state: State, p: Plan, n: number, now: Date, alone = fals
   // a hold with a time of its own keeps it
   const own = id ? rung(id)?.grow : undefined
   const rest = p.items.slice(n).filter((i) => i.slot === here.slot && (it || !alone || i.ex.id !== here.ex.id))
-  const calm = (i: PlayItem): PlayItem => ({ ...i, beats: i.ex.back ? reps(i.ex, i.seconds) : deeper(i.ex, i.seconds, !!i.feet) })
+  const calm = (i: PlayItem): PlayItem => ({ ...i, beats: i.ex.back ? reps(i.ex, i.seconds) : i.soft ? [] : deeper(i.ex, i.seconds, !!i.feet) })
   const changed: PlayItem[] = []
-  if (!it || it.ex.id === here.ex.id) for (const i of rest) changed.push(calm(i.ex.id === here.ex.id ? { ...i, helper: undefined, soft: true, ex: { ...i.ex, how: 'Come higher, softer', hold: 'Higher and softer' } } : i))
+  if (!it || it.ex.id === here.ex.id) for (const i of rest) changed.push(calm(i.ex.id === here.ex.id ? { ...i, helper: undefined, soft: true, ex: { ...i.ex, how: i.ex.ease ?? 'Come higher, softer', hold: 'Higher and softer' } } : i))
   else for (const i of rest) {
     if (i.ex.id !== here.ex.id) { changed.push(calm(i)); continue }
     const { ex } = it, time = (s: number) => round(own ? growth(own, 9) : s, ex)

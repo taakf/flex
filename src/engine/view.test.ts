@@ -65,7 +65,11 @@ describe('what the screen says', () => {
       expect(v.mirror).toBe(i.side === undefined ? false : i.ex.sides!.flip ? i.side === 0 : i.side === 1)
       expect(!!v.side, i.ex.id).toBe(!!i.ex.sides)
       const same = b?.ex.id === i.ex.id, other = same && i.side !== b.side
-      expect(v.again).toBe(!same ? undefined : other ? 'Switch sides' : 'Once more')
+      expect(v.turns).toBe(other)
+      // the other side for the first time is a change of sides; when both are done, a new round
+      let first = r.n; while (r.items[first - 1]?.ex.id === i.ex.id) first--
+      const before = r.items.slice(first, r.n).filter((k) => k.side === i.side).length
+      expect(v.again).toBe(!same ? undefined : other && (i.side === 1 || !before) ? 'Switch sides' : `Round ${before + 1}`)
       expect(v.head).toBe(other ? v.side : i.ex.name)
       if (!same && !i.ex.sides) expect(v.sub).toMatch(/^$|^[A-Z]/)
     }
@@ -160,9 +164,10 @@ describe('what is said out loud', () => {
     // out of the jackknife first, then what comes next
     expect(said).toContain('Hands on your thighs, come up slowly.')
     expect(said.indexOf('Hands on your thighs, come up slowly.')).toBeLessThan(said.findIndex((x) => x.startsWith('Lunge and reach')))
-    // the second round of a split begins on the first side again: that is a change of sides, too
-    expect(said.filter((x) => x === 'Switch sides. Left foot in front.').length).toBeGreaterThan(0)
-    expect(said).toContain('Once more.')
+    // the second round of a split begins on the first side again: a new round, not the third "Switch sides"
+    expect(said).toContain('Round 2. Left foot in front.')
+    expect(said).not.toContain('Switch sides. Left foot in front.')
+    expect(said).toContain('Round 2.')
     expect(said).toContain('Rock slowly in and out.')
     expect(said).toContain('Now hold still.')
     expect(said.at(-1)).toBe('Done.')
@@ -187,8 +192,8 @@ describe('the question', () => {
     // one leg after the other: the button names both, so that the stiffer one decides
     const sides = asking(fresh(), question(setLevel(fresh(), 'front', 0), 'front')!), both = asking(fresh(), question(setLevel(fresh(), 'middle', 0), 'middle')!)
     expect([sides.yes, both.yes, sides.no]).toEqual(['Yes, both sides', 'Yes', 'Not yet'])
-    // a step of the split is called by its own words
-    expect(asking(fresh(), question(setLevel(fresh(), 'front', 0), 'front')!).head).toBe('Next step: chest rising')
+    // it is about the picture that is there, and a step of the split is called by its own words
+    expect(asking(fresh(), question(setLevel(fresh(), 'front', 0), 'front')!).head).toBe('Hands on the floor')
   })
   it('says what the answer changed', () => {
     const s = { ...fresh(), tracks: { front: { lv: 0, n: 3 }, hipflex: { lv: 0, n: 4 } } }

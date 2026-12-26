@@ -891,7 +891,9 @@ describe('easier, in the middle of a session', () => {
     expect(easier(s, p, n, now)[n].ex.id).toBe('lungereach')
     const first = plan(fresh(), at(START))
     const soft = easier(fresh(), first, 0, at(START))[0]
-    expect(soft).toMatchObject({ ex: { id: 'jackknife', how: 'Come higher, softer' }, soft: true })
+    expect(soft).toMatchObject({ ex: { id: 'jackknife', how: EX.jackknife.ease }, soft: true })
+    // and nothing sends one deeper again
+    expect(soft.beats.some((b) => /deeper|further|more/.test(b.text))).toBe(false)
     // only for today: nothing is written down until the session is saved
     expect(plan(s, now)).toEqual(p)
   })

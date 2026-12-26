@@ -1,7 +1,7 @@
 import { Ellipsis, Share, SquarePlus } from 'lucide-react'
 import { Main, Round, Word } from '@/ui/bits'
 import { Back } from '@/ui/icons'
-import { Low, Top } from '@/ui/Question'
+import { Awake, Low, Top } from '@/ui/Question'
 import { useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
 
@@ -32,18 +32,18 @@ export function Install({ onHere }: { onHere: () => void }) {
 /** Before the very first session: what the light means, when to stop, and whether the phone should speak. The answer starts it. */
 export function Intro({ onStart, onBack }: { onStart: (speak: boolean) => void; onBack: () => void }) {
   const s = useSize()
-  useScene({ id: 'lungereach', lit: 1, high: true, poster: true })
+  useScene({ id: 'lungereach', lit: 1, high: true, poster: true, ring: 0 })
   return (
     <div className="absolute inset-0" data-screen="intro">
-      <Round label="Back" data-do="close" className="absolute" style={{ left: Math.max(s.sl, 20), top: s.st + 1 }} onClick={onBack}><Back /></Round>
+      <Round label="Back" data-do="close" className="absolute" style={{ left: Math.max(s.sl, 24), top: s.st + 1 }} onClick={onBack}><Back /></Round>
       <Top bar>
         <h1 className={s.land ? 't28' : 't34'}>The light shows where it should pull</h1>
-        <p className="t22 mt-2">Medium strong is enough. Pinching or tingling: stop.</p>
+        <p className="t22 mt-2">Medium strong is enough. Pinching or tingling: ease off.</p>
       </Top>
-      <Low>
+      <Awake time={0.9}><Low>
         <Main data-do="speak" onClick={() => onStart(true)}>Start with voice</Main>
-        <Main quiet data-do="silent" className="mt-[10px]" onClick={() => onStart(false)}>Start silent</Main>
-      </Low>
+        <Main quiet data-do="silent" className="mt-[10px]" onClick={() => onStart(false)}>Start without voice</Main>
+      </Low></Awake>
     </div>
   )
 }

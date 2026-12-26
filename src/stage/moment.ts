@@ -1,4 +1,4 @@
-import { comesOut, leaving, OUT, pressLeft, type Run } from '@/engine/run'
+import { comesOut, leaving, OUT, pressLeft, secondsOf, toGo, type Run } from '@/engine/run'
 import type { PlayItem } from '@/engine/types'
 import { mirrored } from '@/engine/view'
 import { feetOf, pictureOf } from '@/ui/photos'
@@ -16,7 +16,17 @@ const DIP = 6, LITTLE = 0.2
 /** From … to in seconds: something is pressed there, or one stays up. */
 export const pressesOf = (i: PlayItem): [number, number][] => i.ex.back ? i.beats.flatMap((b): [number, number][] => (b.sound === 'release' ? [[b.at - i.ex.stay!, b.at]] : [])) : i.beats.flatMap((b, k): [number, number][] => { const end = i.beats[k + 1]; return b.sound === 'press' && end ? [[b.at, end.at]] : [] })
 
+/** the least glow there is once it has begun */
+const EMBER = 0.12
+
 export function momentOf(r: Run, bed: boolean, paused: boolean, film = filmOf): Moment {
+  const { items, n } = r, item = items[n], m = pictureNow(r, bed, paused, film), all = secondsOf(items, 0)
+  // the half circle is there all along: before the hold it is empty, and it stands still with the clock
+  const ring = m.hold ? undefined : { t: r.phase === 'work' ? r.t : 0, all: item.seconds, parts: pressesOf(item), press: false }
+  return { ...m, ring, sun: EMBER + (1 - EMBER) * Math.min(Math.max(1 - toGo(r) / Math.max(all, 1), 0), 1) }
+}
+
+function pictureNow(r: Run, bed: boolean, paused: boolean, film: typeof filmOf): Moment {
   const item = r.items[r.n], prior = r.items[r.n - 1], { ex } = item, id = pictureOf(ex.id, bed), f = film(id), mirror = mirrored(item)
   if (r.phase === 'ready') {
     if (leaving(r)) { const was = pictureOf(prior.ex.id, bed); return { id: was, mirror: mirrored(prior), film: leave(film(was), r.t + OUT).at } }

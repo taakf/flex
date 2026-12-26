@@ -2,7 +2,7 @@ import { dayKey } from '@/lib/day'
 import { EX } from './exercises'
 import type { Plan, Question } from './plan'
 import { SESSIONS, TRACKS } from './program'
-import { didOf, type Run } from './run'
+import { again, didOf, type Run } from './run'
 import type { LogEntry } from './types'
 
 /* A session that was left in the middle, so that a phone call or a closed app loses nothing. */
@@ -21,8 +21,8 @@ export interface Live {
 }
 
 const KEY = 'flex.live'
-/** After that one is cold again: the session does not go on in the middle of the deepest hold, it is offered from its beginning. */
-const KEEP = 3600_000
+/** So long it goes on over midnight, too; else a session belongs to its day. After that one is cold again, and it goes on with something easy first. */
+export const KEEP = 3600_000
 
 export function saveLive(l: Live | null) {
   try {
@@ -44,12 +44,21 @@ function older(l: Live | null): Live | null {
 /** Written by an older version of the app that had other exercises, or damaged: it cannot go on. */
 const fits = (l: Live) => typeof l.plan?.session?.title === 'string' && Array.isArray(l.plan.items) && l.plan.items.every(Boolean) && l.run.items.every((i) => TRACKS[i.track] && EX[i.ex?.id] && i.slot !== undefined)
 
-/** The session that can go on; with `old` the one that was left too long ago for that. */
+/** The session that can go on: all day long. With `old` the one of a day before. */
 export function readLive(old = false, now = Date.now()): Live | null {
   try {
     const l = older(stored())
-    return !l || !Array.isArray(l.run?.items) || l.run.over || now - l.at > KEEP !== old || !fits(l) ? null : l
+    if (!l || !Array.isArray(l.run?.items) || l.run.over || !fits(l)) return null
+    return (now - l.at <= KEEP || dayKey(new Date(l.start)) === dayKey(new Date(now))) === old ? null : l
   } catch { return null }
+}
+
+/** Cold again after a long break: the first exercise of the day comes once more, one round, and then it goes on where it was. */
+export function warmed(l: Live): Live {
+  const { items, n } = l.run, here = items[n], [first] = items
+  if (here.slot === first.slot) return { ...l, run: again(l.run) }
+  const warm = items.filter((i) => i.slot === first.slot && i.set === first.set).map((i) => ({ ...i, slot: here.slot - 0.5, prep: true, fresh: undefined })), all = [...items.slice(0, n), ...warm, ...items.slice(n)]
+  return { ...l, plan: { ...l.plan, items: all }, run: { ...again(l.run), items: all } }
 }
 
 /** One finished exercise is enough for the day to count. */

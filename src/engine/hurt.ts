@@ -4,8 +4,8 @@ import type { Hurt, Muscle, Part, Spot } from './types'
 
 /** In the order of the list on the screen. */
 export const SPOTS: { id: Spot; name: string }[] = [
-  { id: 'sitbone', name: 'Under the butt' },
-  { id: 'hip', name: 'Front of the hip' },
+  { id: 'sitbone', name: 'Under butt' },
+  { id: 'hip', name: 'Hip' },
   { id: 'groin', name: 'Inner thigh' },
   { id: 'knee', name: 'Knee' },
   { id: 'back', name: 'Low back' },

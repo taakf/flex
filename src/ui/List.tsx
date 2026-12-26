@@ -14,7 +14,7 @@ export function List({ name, cover, children }: { name: string; /** nothing is s
         <div className="relative" style={{ paddingBottom: lowOf(s.sb) + LINE + 56 }}>{children}</div>
       </div>
       {cover && <i className="absolute inset-x-0 top-0 bg-bg" style={{ height: s.st }} />}
-      <i className="shade-low" style={{ height: lowOf(s.sb) + LINE + 58 }} />
+      <i data-wide className="shade-low" style={{ height: lowOf(s.sb) + LINE + 58 }} />
     </div>
   )
 }

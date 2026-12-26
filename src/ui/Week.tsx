@@ -1,23 +1,13 @@
-import { motion } from 'motion/react'
 import type { State } from '@/engine/types'
 import { week } from '@/lib/day'
 import { cn } from 'cn'
-import { SOFT } from './ease'
 
-/** Monday to Sunday: a light dot is a day with training, the ring is today. Nothing is counted and nothing is missing: the first week begins with the first day.
-    `grow`: the dot of today comes in on the page. */
-export function Week({ state, today, grow, className }: { state: State; today: string; grow?: boolean; className?: string }) {
-  const days = new Set(state.log.map((e) => e.d)), first = state.log[0]?.d ?? today, all = week(today).filter((d) => d >= first)
+/** Monday to Sunday by their letters: a dot below a day with training, today in the colour of the light. Nothing is counted, and nothing is missing. */
+export function Week({ state, today, className }: { state: State; today: string; className?: string }) {
+  const days = new Set(state.log.map((e) => e.d)), all = week(today)
   return (
-    <div role="img" aria-label={`This week: ${all.filter((d) => days.has(d)).length} days trained`} className={cn('flex gap-[13px]', className)}>
-      {all.map((d) => {
-        const did = days.has(d), now = d === today
-        return (
-          <i key={d} className="relative block size-2 rounded-full" style={now ? { boxShadow: 'inset 0 0 0 1.8px var(--acc)' } : { background: did ? 'var(--ink)' : 'var(--fill2)' }}>
-            {now && did && <motion.i className="absolute inset-0 rounded-full bg-acc" initial={grow ? { scale: 0 } : false} animate={{ scale: 1 }} transition={{ duration: 0.6, delay: 1.1, ease: SOFT }} />}
-          </i>
-        )
-      })}
+    <div role="img" aria-label={`This week: ${all.filter((d) => days.has(d)).length} days trained`} className={cn('s13 flex gap-1 text-center font-medium', className)}>
+      {all.map((d, i) => <span key={d} className={cn('grid w-[17px] justify-items-center gap-[3px]', d === today ? 'text-acc' : days.has(d) ? 'text-ink' : 'text-ink3')}>{'MTWTFSS'[i]}<i className={cn('size-[5px] rounded-full', days.has(d) ? 'bg-current' : 'bg-transparent')} /></span>)}
     </div>
   )
 }

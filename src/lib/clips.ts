@@ -11,6 +11,7 @@ const there = new Set(have)
     meaning is said in their place, and '' = this one is only read. When a recording is there, its line here goes. */
 const SAYS: Record<string, string> = {
   'is-somebody-there-to-help-you-q': '',
+  ...Object.fromEntries([2, 3, 4, 5, 6].map((n) => [`round-${n}`, 'once-more'])),
   ...Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`${i + 2}-folded-towels-under-each-leg-sink-slowly`, `${i + 2}-layers-under-each-leg-sink-slowly`])),
   'back-kneecap-down-sink': 'dont-twist-sink',
   'hurts-under-your-butt-or-foot-tingles-q': 'hurts-high-up-under-your-butt-q',
@@ -23,6 +24,11 @@ const SAYS: Record<string, string> = {
   'knee-or-groin-hurts-neck-or-arm-tingles-q': 'knee-hurts-neck-or-arm-tingles-q',
   'less-deep-butt-tight': 'squeeze-your-butt-go-less-deep',
   'only-one-side-q': '', 'stop-today': '',
+  'hard-on-the-hip-joint': 'can-wear-the-hip-joint', 'deep-splits-are-hard-on-the-hip': 'deep-splits-can-wear-the-hip-joint',
+  // easier, in the words of the exercise
+  ...Object.fromEntries(['bend-your-knees-more-chest-stays-on', 'come-higher-both-hands-on-your-knee', 'come-up-more-weight-on-your-hands', 'hands-wider-chest-higher', 'slide-back-less-over-the-edge', 'one-foot-down-push-the-floor-away',
+    'knees-closer-hips-a-little-forward', 'feet-closer-more-weight-on-your-hands', 'hands-on-your-thighs-back-flat', 'bend-your-knees-pull-less', 'hips-higher-arms-straight', 'pull-less-let-your-leg-down-a-little', 'come-higher-chest-up-a-little',
+    'lean-forward-less-weight-on-your-feet'].map((x) => [x, ''])),
   'ankle-hurts-q': 'ankle-hurts-front-or-back-q',
   'lift-your-hips': 'lift-your-hips-a-little',
   'still-pinches-q': '', 'skip-it': '',
@@ -103,11 +109,11 @@ const upper = (x: string) => x.replace(/^./, (c) => c.toUpperCase())
 
 /** Everything that can be said about an exercise. */
 export const wordsOf = (e: Exercise) =>
-  [e.name, e.how, e.hold, e.back, e.mind, e.feel, e.risk, e.first, e.out, e.why && upper(e.why), ...(e.press ?? []), e.deeper, ...(e.sides?.say ?? [])].filter((x): x is string => !!x)
+  [e.name, e.how, e.ease, e.hold, e.back, e.mind, e.feel, e.risk, e.first, e.out, e.why && upper(e.why), ...(e.press ?? []), e.deeper, ...(e.sides?.say ?? [])].filter((x): x is string => !!x)
 
 /** What is said in every session, whatever is in it. */
 export const COMMON = [
-  'Switch sides', 'Once more', 'Rock slowly in and out', 'Now hold still', 'Now hold still, toes long', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
+  'Switch sides', 'Round 2', 'Round 3', 'Round 4', 'Round 5', 'Round 6', 'Rock slowly in and out', 'Now hold still', 'Now hold still, toes long', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
   'Up a little, breathe, sink deeper', 'Come higher, softer', 'Is somebody there to help you?', 'One question', 'Done',
 ]
 

@@ -77,7 +77,7 @@ export default function App() {
     <MotionConfig reducedMotion="user"><Paint value={colour}>
       <main className="fixed inset-0 overflow-hidden bg-bg text-ink" onClickCapture={oneTap}>
         <AnimatePresence initial={false}>
-          {home && home !== 'today' && <motion.div key={home} className="absolute inset-0" inert={covered} {...page}><motion.div className="absolute inset-0" style={{ opacity: under }}>{home === 'goals' ? <Goals state={state} onGoal={(id) => push({ page: 'goal', id, grown: true })} /> : <Stretches onStretch={(id) => stretch(id, true)} />}</motion.div></motion.div>}
+          {home && home !== 'today' && <motion.div key={home} className="absolute inset-0" inert={covered} {...page}><motion.div className="absolute inset-0" style={{ opacity: under }}>{home === 'goals' ? <Goals state={state} today={today} onGoal={(id) => push({ page: 'goal', id, grown: true })} /> : <Stretches onStretch={(id) => stretch(id, true)} />}</motion.div></motion.div>}
         </AnimatePresence>
         <Room size={size} dark={night} colour={colour} />
         {size.bar && <i aria-hidden className="bar-fade" data-off={(home && home !== 'today' && !open.length) || undefined} />}
@@ -87,7 +87,7 @@ export default function App() {
             <Layer key={`${i}${o.page}${o.id}`} on={i === open.length - 1}>
               {o.page === 'goal' ? <Goal state={state} goal={o.id} grown={o.grown} onBack={back} onStretch={stretch} />
                 : o.page === 'stretch' ? <Stretch id={o.id} state={state} grown={o.grown} onBack={back} onDo={() => flex.alone(o.id)} onLevel={flex.choose} />
-                  : <Hurts hurt={pains(state)} sore={state.sore === today} soreAt={state.soreAt} onBack={back} onPick={flex.hurts} onSore={flex.sore} onGone={(spot) => flex.quiet(true, spot)} />}
+                  : <Hurts hurt={pains(state)} sore={state.sore === today} soreAt={state.soreAt} onBack={back} onPick={flex.hurts} onSore={flex.sore} onGone={(spot, yes) => flex.quiet(yes, spot)} />}
             </Layer>
           ))}
           {full && <Layer key={full.key}>{full}</Layer>}

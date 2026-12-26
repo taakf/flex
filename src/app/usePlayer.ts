@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionGlobalConfig } from 'motion/react'
 import { answer, asked, canHarder, chooseWay, goBack, harder, itHurts, makeEasier, notHere, type Now } from '@/engine/session'
-import { advance, helped, LEAD, left, skip, toGo, waiting, type Run } from '@/engine/run'
+import { advance, go, helped, LEAD, left, skip, toGo, waiting, type Run } from '@/engine/run'
 import { pains, practice } from '@/engine/plan'
 import { asking, viewOf, type Asking, type View } from '@/engine/view'
 import type { Exercise, Hurt, Kit, Need, PlayItem, Spot } from '@/engine/types'
@@ -45,8 +45,10 @@ export interface Player {
   answer: (yes: boolean) => void
   /** exactly back after "next"; else this hold once more, or the one before when it has just begun */
   back: () => void
-  /** the hold right now, or on to the next exercise */
+  /** on to the next exercise */
   next: () => void
+  /** into the hold right now, without the rest of the count */
+  now: () => void
   easier: () => void
   /** "Too easy"; left out where the next picture keeps its own time */
   harder?: () => void
@@ -183,10 +185,12 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
     goOn: change((n) => n),
     answer: (yes) => on(answer(at.current, yes)),
     back: change(goBack),
-    next: () => {
-      const n = put(skip(at.current.live.run)), r = n.live.run
-      if (r.phase === 'work' && at.current.live.run.phase === 'ready') play('start')
-      on(n)
+    next: () => on(put(skip(at.current.live.run))),
+    now: () => {
+      const was = at.current.live.run, n = put(go(was))
+      if (n.live.run === was) return
+      play('start')
+      if (was.lead > 0) { wakeSound(); set(n) } else on(n)
     },
     easier: change(makeEasier),
     harder: paused && canHarder(shown) ? change(harder) : undefined,

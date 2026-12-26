@@ -21,6 +21,8 @@ uniform float her, moving, breathing, reach;
 uniform float part;
 // the lamp, the dark that comes down for a hold, the shade above (top: where the buttons there end), beside, and over everything
 uniform float bright, veil, high, top, side, dim;
+// how far the session is: from nothing over a low glow behind her to a whole sunrise. dusk: in bed at night the room is darker than she is
+uniform float sun, dusk;
 // the colour of the room, and how much of it there is: the wall and the floor take it on, she does not
 uniform vec3 tone;
 uniform float toned;
@@ -86,7 +88,10 @@ void main() {
 
   // the empty room goes on to all sides; she has her place in it. The floor of both is the same line
   vec2 r = (p - room.xy) / room.zw, q = (p - film.xy) / film.zw;
-  if (flip > .5) { r.x = 1. - r.x; q.x = 1. - q.x; }
+  // she can lie the other way round; the room never does. f: the same place in the room of her photograph
+  vec2 f = vec2(flip > .5 ? 1. - r.x : r.x, r.y);
+  if (flip > .5) q.x = 1. - q.x;
+  if (whole > .5) r = f;
   vec3 c = painted(empty(r)), deep = painted(vec3(.0235, .0157, .0118));
   bool inside = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.;
   // the wall she leans on goes on beside her picture, softer the further away
@@ -99,12 +104,14 @@ void main() {
     vec2 k = q - b * 2. * reach * breathing / vec2(1248., 1872.);
     vec3 she = texture(photo, k).rgb;
     if (moving > 0.) she = mix(she, texture(reel, vec2(q.x, min(q.y, .999) * part)).rgb, moving);
-    if (toned > 0.) she = mix(painted(she), she, smoothstep(.18, .78, shade(q, k, .4)));
+    float hers = smoothstep(.18, .78, shade(q, k, .4));
+    if (flip > .5 && whole < .5) she = max(she + (empty(r) - empty(f)) * (1. - hers), 0.);
+    if (toned > 0.) she = mix(painted(she), she, hers);
     // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
     vec2 e = min(q, 1. - q);
-    c = mix(c, she, her * max(whole, max(same * smoothstep(0., .05, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)))));
+    c = mix(c, she, her * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)))));
     // the dark for a hold; the same line stands below for the wall beside her picture
-    c = mix(c, deep, veil * mix(.55, .22, shade(q, k, 3.)));
+    c = mix(c, deep, veil * mix(.55, .22, shade(q, k, 1.3)));
 
     if (glow > 0.) {
       // a warm light from inside, on skin only: cloth and wool stay as they are
@@ -118,7 +125,15 @@ void main() {
     }
   }
   else c = mix(c, deep, veil * .55);
-  c *= bright;
+  // the sun comes up where the wall meets the floor, behind her, and the floor mirrors it
+  if (sun > 0.) {
+    vec2 d = vec2(p.x - arc.x, room.y + line * room.w - p.y) / arc.z;
+    float behind = 1. - (inside ? smoothstep(.1, .8, shade(q, q, .6)) * her : 0.), wall = smoothstep(-.03, .03, d.y), far = dot(d, d);
+    vec3 s = (vec3(1., .50, .20) * exp(-far * mix(3.4, 1.0, sun)) * .50 + vec3(1., .74, .42) * exp(-far * mix(9., 4.2, sun)) * .34) * wall
+      + vec3(1., .50, .22) * exp(-d.x * d.x * 1.9 + min(d.y, 0.) * 3.2) * (1. - wall) * .24;
+    c = screen(c, s * sun * behind * (1. - veil * .4));
+  }
+  c *= bright * (dusk > 0. ? mix(.78, 1.25, inside ? shade(q, q, .8) * her : 0.) : 1.);
 
   if (arc.w > 0.) {
     float free = 1. - smoothstep(.04, .42, inside ? shade(q, q, 1.2) * her : 0.);
@@ -131,7 +146,7 @@ void main() {
     }
     // and a breath of light around the lit ones
     float d = length(vec2(p.x - arc.x, arc.y - p.y)) - arc.z + marks.z * .5, u = (PI - atan(max(arc.y - p.y, 0.), p.x - arc.x)) / PI * marks.x;
-    if (p.y < arc.y + 6.) c += lit * exp(-d * d / 110.) * .05 * marks.w * smoothstep(0., 2., marks.y - u) * free;
+    c += lit * exp(-d * d / 110.) * .05 * marks.w * smoothstep(0., 2., marks.y - u) * free * (1. - smoothstep(-10., 12., p.y - arc.y));
   }
 
   // into the ground: below her, above for the clock of the phone, beside her when the phone lies on its side

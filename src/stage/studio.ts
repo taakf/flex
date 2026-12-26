@@ -9,7 +9,7 @@ import { poseOf } from './score'
 /* The one room of the app. It is there from the first moment to the last; pages only say who is in it and how the light is.
    Three rules hold everywhere:
    - never two of her at once: what does not look alike does not melt. She goes, the room stays, she comes
-   - whatever changes sides changes in the dark, because the lamp changes sides, too
+   - the room stays as it is when she turns round. Only where she needs a wall it changes sides with her, and that in the dark
    - the clock of the session decides what is seen. Nothing here keeps a time of its own but her breath */
 
 /** the hold on the screen */
@@ -31,6 +31,10 @@ export interface Moment {
   /** no clock runs: the light only says where it is going to pull */
   hint?: boolean
   hold?: Hold
+  /** the half circle while no hold runs: that of the one that comes, or as it stood when the clock was stopped */
+  ring?: Hold
+  /** how far the session is, 0 to 1 */
+  sun?: number
 }
 export interface Scene {
   /** nobody: the empty room */
@@ -44,6 +48,10 @@ export interface Scene {
   size?: number
   /** the light in the muscle without a clock, 0 to 1 */
   lit?: number
+  /** the half circle without a clock: how much of it is lit, 0 to 1 */
+  ring?: number
+  /** the glow behind her: how much of the day is done, 0 to 1 */
+  sun?: number
   /** the clock of a session: asked for every picture */
   run?: () => Moment
   /** the end of a session: the light flares up once and goes out */
@@ -60,10 +68,13 @@ export interface Tile { film: Rect; clip: Rect; corner: number }
 type Ease = (x: number) => number
 const soft: Ease = (x) => 1 - (1 - x) ** 3.4, both: Ease = (x) => x * x * (3 - 2 * x), late: Ease = (x) => x * x, even: Ease = (x) => x
 interface Value { v: number; from: number; to: number; t: number; time: number; ease: Ease }
-const NAMES = ['her', 'moving', 'alive', 'bright', 'veil', 'glow', 'press', 'arc', 'marks', 'flare', 'grow', 'dim', 'high', 'low', 'paint', 'line', 'stand', 'near'] as const
+const NAMES = ['her', 'moving', 'alive', 'bright', 'veil', 'glow', 'press', 'marks', 'flare', 'grow', 'dim', 'high', 'low', 'paint', 'line', 'stand', 'near'] as const
 type Name = (typeof NAMES)[number]
 
 interface Picture { photo?: WebGLTexture; maps?: WebGLTexture; state: 'comes' | 'there' | 'none' }
+
+/** the press that runs right now: from … to */
+const partOf = (h: Hold) => h.parts.find(([a, z]) => h.t >= a && h.t < z)
 
 const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 /** pictures that stay on the graphics chip: the one that is seen, the one before, and what comes next */
@@ -114,6 +125,10 @@ export class Studio {
   private share = 0
   /** the share that is seen: it follows, it never jumps */
   private seenShare = 0
+  /** the same for the glow behind her */
+  private sun = 0
+  /** which half circle it is: another one does not grow out of it, it goes and comes */
+  private kind = ''
   private paints: [Paint, Paint] = [{ tone: [1, 1, 1], on: 0, ground: [0.043, 0.035, 0.031] }, { tone: [1, 1, 1], on: 0, ground: [0.043, 0.035, 0.031] }]
   private raf = 0
   private last = 0
@@ -336,7 +351,10 @@ export class Studio {
     if (this.opening) return this.grows(dt)
     const m = this.scene?.run?.(), before = this.values.grow.t
     let moves = this.follow(m, dt)
-    this.lights(m?.hold, m?.hint)
+    this.lights(m)
+    const sun = m?.sun ?? this.scene?.sun ?? 0, far = sun - this.sun
+    this.sun = Math.abs(far) < 0.003 ? sun : this.sun + far * (1 - Math.exp(-dt * (m ? 1.6 : 2.6)))
+    if (this.sun !== sun) moves = true
     this.seenShare = Math.abs(this.share - this.seenShare) < 0.004 ? this.share : this.seenShare + (this.share - this.seenShare) * (1 - Math.exp(-dt * 2.4))
     this.sighs += dt
     for (const n of NAMES) {
@@ -396,7 +414,8 @@ export class Studio {
     }
 
     // somebody else, or she herself somewhere else: first she goes
-    const turns = !!on?.id && !!id && on.mirror !== mirror, other = !turns || on.id !== id || on.size !== size || Math.abs(on.pose - pose) >= 0.14
+    // the room that belongs to her changes sides in the dark; else only she does
+    const turns = !!on?.id && !!id && on.mirror !== mirror && (wholeOf(id) > 0.5 || wholeOf(on.id) > 0.5), other = !turns || on.id !== id || on.size !== size || Math.abs(on.pose - pose) >= 0.14
     if (on?.id && her.v > 0) {
       if (turns) this.to('bright', 0.04 * day, 0.2, late)
       if (other) this.to('her', 0, 0.14, soft)
@@ -422,33 +441,34 @@ export class Studio {
     return true
   }
 
-  private lights(h: Hold | undefined, hint?: boolean) {
-    const lit = this.scene?.lit
+  private lights(m: Moment | undefined) {
+    const h = m?.hold, hint = m?.hint, lit = this.scene?.lit, still = this.scene?.ring
+    const ring = h ?? m?.ring ?? (still === undefined ? undefined : { t: still * 60, all: 60, parts: [], press: false })
+    if (ring) {
+      const kind = `${ring.all} ${ring.press ? partOf(ring)?.[0] : ''}`
+      if (kind !== this.kind || ring.t < (this.hold?.t ?? 0) - 1.5) this.set('marks', 0)
+      this.kind = kind
+      this.to('marks', 1, 0.4)
+    } else this.to('marks', 0, 0.2)
+    this.hold = ring
+    if (ring) this.lastHold = ring
     if (h) {
-      // after a pause the seconds that are over are there at once
-      if (!this.hold) this.set('arc', h.t > 1.5 ? 1 : 0)
       if (h.all - h.t < 0.8) this.to('flare', 1, 0.8, both)
-      this.hold = h
       this.share = 0.3 + 0.7 * h.t / h.all
       this.to('veil', 1, 1.8)
       this.to('glow', 1, 1.8)
-      this.to('arc', 1, 0.9, even)
-      this.to('marks', 1, 0.3)
       if (h.press) this.to('press', 1, 0.25)
       else this.to('press', 0, 1.2)
     } else {
-      this.hold = undefined
       if (lit !== undefined) this.share = lit
       else if (hint) this.share = 0.42
       const end = this.scene?.flash
       this.to('veil', lit === undefined ? 0 : 0.55, end ? 1.2 : 0.5)
       this.to('glow', lit !== undefined ? 1 : hint ? 0.85 : 0, end ? 1.2 : lit === undefined && !hint ? 0.5 : 1.2)
-      this.to('marks', 0, end ? 0.8 : 0.14)
       this.to('flare', 0, 0.16)
       this.to('press', 0, 0.3)
     }
     this.to('high', this.scene?.high ? 1 : 0, 0.3)
-    if (h) this.lastHold = h
   }
   private lastHold?: Hold
 
@@ -478,7 +498,8 @@ export class Studio {
     const night = this.scene?.night, paint = blend(...this.paints, v.paint.v), h = this.hold ?? this.lastHold, floor = room[1] + 0.735 * room[3]
     const press = v.press.v, x = Math.max(this.seenShare, press) * (1 - press) + press, k1 = 0.15 + 0.85 * Math.min(x / 0.45, 1), k2 = Math.min(Math.max((x - 0.15) / 0.85, 0), 1)
     const b = breath(this.still ?? this.sighs), glows = calm ? 1 : press > 0.02 ? 1 - press * 0.12 + press * 0.24 * Math.cos((h?.t ?? 0) * Math.PI) ** 2 : 0.95 + 0.1 * b
-    const step = h ? Math.ceil(h.all / 60) : 1, n = h ? Math.max(Math.round(h.all / step), 1) : 1
+    // while something is pressed the whole half circle is only that: a few large pieces
+    const part = h?.press ? partOf(h) : undefined, all = part ? part[1] - part[0] : h?.all ?? 1, over = h ? h.t - (part?.[0] ?? 0) : 0, step = Math.ceil(all / 60), n = Math.max(Math.round(all / step), 1)
     const p = this.on?.id ? this.pictures.get(this.on.id) : undefined
     gl.viewport(0, 0, this.canvas.width, this.canvas.height)
     ;[p?.photo, p?.maps, this.strip].forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex ?? null) })
@@ -490,9 +511,10 @@ export class Studio {
     one('her', p?.photo ? v.her.v : 0); one('moving', this.strip ? v.moving.v : 0); one('part', this.part); one('breathing', calm ? 0 : b * v.alive.v); one('reach', this.on?.id ? reachOf(this.on.id) : 0)
     one('bright', v.bright.v * (this.scene?.night && this.on === undefined ? 0.5 : 1)); one('veil', v.veil.v); one('high', v.high.v * g); one('foot', g); one('top', s.st + 45); one('side', s.land ? 0.86 * g : 0); one('dim', v.dim.v)
     one('glow', v.glow.v * glows * (v.alive.v + (1 - v.alive.v) * (this.on?.pose ?? 1) ** 3)); one('early', k1); one('late', k2); one('flare', v.flare.v)
-    four('arc', [s.fx + s.fw / 2, floor, 0.464 * s.fw, v.arc.v]); four('marks', [n, h ? h.t / step : 0, 8 * s.k, v.marks.v])
+    four('arc', [s.fx + s.fw / 2, floor, 0.464 * s.fw, 1]); four('marks', [n, over / step, 8 * s.k * (part ? 1.9 : 1), v.marks.v])
+    one('sun', this.sun); one('dusk', night ? 1 : 0)
     const parts = new Float32Array(16)
-    h?.parts.slice(0, 8).forEach(([a, z], i) => { parts[i * 2] = a / step; parts[i * 2 + 1] = z / step })
+    if (!part) h?.parts.slice(0, 8).forEach(([a, z], i) => { parts[i * 2] = a / step; parts[i * 2 + 1] = z / step })
     gl.uniform2fv(at.press, parts)
     three('lit', night ? NIGHT.lit : LIT); three('ground', night ? NIGHT.ground : paint.ground); three('faint', INK)
     three('tone', paint.tone); one('toned', paint.on)

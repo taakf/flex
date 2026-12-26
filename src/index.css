@@ -17,6 +17,8 @@
   --dark: #17110c;
   --sheet: #1d1612;
   --acc: #ffb680;
+  /* only for what hurts: the light that shows where it should pull has the other one */
+  --pain: #ff7468;
   --main: #f8f3ed;
   --soft: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* one point on a phone 393 wide; set in ui/size.ts, like the place of the words */
@@ -38,6 +40,7 @@
   --dark: #0d0906;
   --sheet: #120d0a;
   --acc: #d58d5a;
+  --pain: #cf665b;
   --main: #cdb9a7;
 }
 
@@ -51,6 +54,7 @@
   --color-fill2: var(--fill2);
   --color-dark: var(--dark);
   --color-acc: var(--acc);
+  --color-pain: var(--pain);
   /* the names the ready-made parts use */
   --color-background: var(--bg);
   --color-foreground: var(--ink);
@@ -125,34 +129,35 @@
   .shade-top { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--st) + 76px); background: linear-gradient(var(--bg) calc(var(--st) + 30px), transparent); pointer-events: none; }
   .shade-low { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 58%, transparent) 32px, color-mix(in srgb, var(--bg) 95%, transparent) 54px, var(--bg) 62px); pointer-events: none; }
   /* on its side the words end where she begins: no hard edge through her hand */
-  [data-lies="side"] :is(.shade-top, .shade-low) { -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent); mask-image: linear-gradient(90deg, #000 78%, transparent); }
+  [data-lies="side"] :is(.shade-top, .shade-low):not([data-wide]) { -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent); mask-image: linear-gradient(90deg, #000 78%, transparent); }
   .pic { display: block; flex: none; border-radius: 16px; object-fit: cover; background: var(--sheet); }
   .night .pic, .night .tall > img { filter: brightness(0.5); }
 
-  /* ── the session: everything stands below her floor, in the middle between it and the buttons ── */
-  .low { position: absolute; left: var(--bx); width: var(--bw); top: var(--by); text-align: center; --gap: calc(var(--u) * 18); }
+  /* ── the session: everything stands below her floor, and what is said begins at the same height every time ── */
+  .low { position: absolute; left: var(--bx); width: var(--bw); top: var(--by); text-align: center; }
   .low > * { position: absolute; left: 24px; right: 24px; }
-  .low .stack { top: calc(var(--u) * 40); bottom: calc(var(--u) * 78); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .low .stack[data-block='hold'] { bottom: 0; }
+  .low .stack { top: calc(var(--u) * 52); bottom: calc(var(--u) * 78); display: flex; flex-direction: column; align-items: center; }
+  .low .stack[data-block='hold'] { top: calc(var(--u) * 100); bottom: 0; }
   .low .head { font-size: calc(var(--u) * 34); line-height: calc(var(--u) * 40); font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; }
-  .low .sub { margin-top: calc(var(--u) * 6); font-size: max(15px, calc(var(--u) * 17)); line-height: 1.3; color: var(--ink2); }
-  .low .sub[data-strong] { font-size: max(20px, calc(var(--u) * 28)); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); }
+  .low .sub { margin-top: calc(var(--u) * 2); font-size: max(17px, calc(var(--u) * 22)); line-height: 1.27; font-weight: 500; color: var(--ink2); }
   .low .num { font-size: calc(var(--u) * 160); line-height: 0.98; font-weight: 300; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .low .count { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin-top: calc(var(--u) * 10); }
-  .low .count .word { height: auto; font-size: max(16px, calc(var(--u) * 22)); font-weight: 500; color: var(--ink2); }
-  .low .count .digits { display: inline-block; font-size: calc(var(--u) * 72); line-height: 1; font-weight: 300; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; text-align: left; white-space: nowrap; transition: width 0.3s var(--soft); }
-  /* read from the floor, two metres away: what to do now is large, and nothing that matters is grey */
-  .low .say { font-size: max(19px, calc(var(--u) * 28)); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
-  .low .say[data-large] { margin-top: calc(var(--u) * 6); font-size: max(22px, calc(var(--u) * 34)); line-height: 1.16; letter-spacing: -0.022em; }
-  .low .care { font-size: max(18px, calc(var(--u) * 24)); line-height: 1.24; font-weight: 600; letter-spacing: -0.012em; text-wrap: balance; }
-  .low .note { margin-top: calc(var(--u) * 6); font-size: max(16px, calc(var(--u) * 22)); line-height: 1.27; font-weight: 600; text-wrap: balance; }
-  .low .answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin-top: var(--gap); }
+  /* read from the floor, two metres away: as large as its length allows, and never grey */
+  .low .say { margin-top: calc(var(--u) * 14); font-size: max(24px, calc(var(--u) * 46)); line-height: 1.08; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
+  .low .say[data-len='b'] { font-size: max(22px, calc(var(--u) * 39)); }
+  .low .say[data-len='c'] { font-size: max(20px, calc(var(--u) * 32)); line-height: 1.12; letter-spacing: -0.025em; }
+  .low .say[data-len='d'] { margin-top: calc(var(--u) * 10); font-size: max(18px, calc(var(--u) * 26)); line-height: 1.2; letter-spacing: -0.015em; }
+  .low .stack[data-block='hold'] .say { margin-top: calc(var(--u) * 6); }
+  .low .note { margin-top: calc(var(--u) * 6); font-size: max(17px, calc(var(--u) * 26)); line-height: 1.27; font-weight: 600; color: var(--ink2); }
+  .low .answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin-top: auto; }
   .low .answers .cap { height: max(46px, calc(var(--u) * 56)); padding: 0 6px; font-size: max(16px, calc(var(--u) * 18)); }
   .low .helper { display: flex; gap: 10px; }
   .low .helper .cap { height: max(48px, calc(var(--u) * 60)); }
-  .keys { display: flex; justify-content: center; gap: calc(var(--u) * 24); }
+  .keys { display: flex; gap: 12px; }
   .keys .round { width: max(48px, calc(var(--u) * 60)); height: max(48px, calc(var(--u) * 60)); font-size: calc(var(--u) * 22); }
-  .keys .round.go { background: var(--main); color: var(--dark); font-size: calc(var(--u) * 25); }
+  .keys .main { flex: 1; width: auto; min-width: 0; height: max(48px, calc(var(--u) * 60)); padding: 0 clamp(16px, calc(var(--u) * 24), 26px); font-size: max(17px, calc(var(--u) * 19)); gap: 8px; }
+  .keys .main > .right { font-size: max(22px, calc(var(--u) * 30)); font-weight: 400; letter-spacing: -0.03em; }
+  /* in bed at night the seconds are not the brightest thing in the room */
+  .night .low .stack[data-block='hold'] { color: #a3917f; }
 
   /* ── the sheet ── */
   .sheet { background: var(--sheet) !important; }

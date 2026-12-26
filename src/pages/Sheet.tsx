@@ -4,7 +4,7 @@ import { Download, Upload } from 'lucide-react'
 import { shareCopy, type Flex } from '@/app/useFlex'
 import { THING } from '@/app/things'
 import { pains } from '@/engine/plan'
-import type { Kit, Place } from '@/engine/types'
+import type { Kit } from '@/engine/types'
 import { isMorning } from '@/lib/day'
 import { play } from '@/lib/sound'
 import { say } from '@/lib/voice'
@@ -49,12 +49,12 @@ export function Sheet({ flex, short, onShort, open, onOpen, onHurts }: Props) {
 /** What is different today. */
 function Now({ flex, short, onShort, onHurts, onSettings, onEnd }: { flex: Flex; short: boolean; onShort: (yes: boolean) => void; onHurts: () => void; onSettings: () => void; onEnd: () => void }) {
   const { state, live, done, place, today } = flex, free = !live && !done, morning = isMorning(flex.now), early = morning && !state.up?.match(`always|${today}`), [sure, setSure] = useState(false)
-  const places: [Place, string][] = [['anywhere', 'On the floor'], ...(state.kit.length > 0 || place === 'home' ? [['home', 'With my gear'] as [Place, string]] : []), ['bed', 'In bed']]
+  const places: ['floor' | 'bed', string][] = [['floor', 'On the floor'], ['bed', 'In bed']], kits = KITS.filter(([k]) => state.kit.includes(k)), here = free && !short && place !== 'bed' && !!flex.plan.items.length
   return (
     <>
       {free && !!flex.plan.items.length && <Seg name="How long" all={[['full', `${flex.plan.minutes} min`], ['short', `${flex.short.minutes} min`]]} on={short ? 'short' : 'full'} onPick={(x) => onShort(x === 'short')} />}
-      {free && !!flex.plan.items.length && <Seg name="Where" className="mt-[10px]" all={places} on={place} onPick={flex.setPlace} />}
-      {free && !short && flex.needs.length > 0 && <div className="mt-5" data-needs><p className="text-ink2">What do you have?</p><div className="set">{flex.needs.map((n) => <Row key={n} name={THING[n]}><Switch size="ios" checked={!flex.missing.includes(n)} data-need={n} aria-label={THING[n]} onCheckedChange={(on: boolean) => flex.notHere(n, !on)} /></Row>)}</div></div>}
+      {free && !!flex.plan.items.length && <Seg name="Where" className="mt-[10px]" all={places} on={place === 'bed' ? 'bed' : 'floor'} onPick={(x) => flex.setPlace(x === 'bed' ? 'bed' : state.place ?? 'anywhere')} />}
+      {here && (flex.needs.length > 0 || kits.length > 0) && <div className="mt-5" data-needs><p className="text-ink2">What is here today?</p><div className="set">{kits.length > 0 && <Row name={kits.length > 1 ? 'Blocks and split machine' : kits[0][1]}><Switch size="ios" checked={place === 'home'} data-do="gear" aria-label="My gear" onCheckedChange={(on: boolean) => flex.setPlace(on ? 'home' : 'anywhere')} /></Row>}{flex.needs.map((n) => <Row key={n} name={THING[n]}><Switch size="ios" checked={!flex.missing.includes(n)} data-need={n} aria-label={THING[n]} onCheckedChange={(on: boolean) => flex.notHere(n, !on)} /></Row>)}</div></div>}
       <div className={free ? 'set mt-3' : 'set'}>
         {/* the back is stiff and full of water in the first hour: what bends it far waits until then */}
         {free && morning && <Row name="Just got up"><Switch size="ios" checked={early} data-do="early" aria-label="Just got up" onCheckedChange={(on: boolean) => flex.early(on)} /></Row>}

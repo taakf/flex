@@ -16,6 +16,8 @@ export interface Exercise {
   name: string
   /** getting into it: one thing to do, at most 8 words */
   how: string
+  /** the same, easier: said when it was too hard and there is no easier exercise */
+  ease?: string
   /** during the hold: at most 4 everyday words */
   hold: string
   /** where it should pull, at most 8 words: early in the first hold of the day */

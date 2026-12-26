@@ -145,9 +145,15 @@ describe('out of the one before', () => {
 
 describe('next and back', () => {
   const { items } = plan(fresh(), evening(START)), n = items.findIndex((i) => i.track === 'front')
-  it('"next" while getting ready begins the hold at once', () => {
-    expect(skip(pass(begin(items), 3))).toMatchObject({ n: 0, phase: 'work', t: 0 })
+  it('"start now" begins the hold at once, and goes on without the count-in', () => {
     expect(go(begin(items))).toMatchObject({ phase: 'work', t: 0 })
+    expect(go({ ...begin(items), phase: 'work', t: 9, lead: 3 })).toMatchObject({ phase: 'work', t: 9, lead: 0 })
+  })
+  it('"next" while getting ready leaves the exercise out, too, and "back" brings it back', () => {
+    const r = pass(begin(items), 3), x = skip(r)
+    expect(x.items[x.n]).toBe(items.find((i) => i.ex.id !== items[0].ex.id))
+    expect(x).toMatchObject({ phase: 'ready', t: 0, work: {} })
+    expect(back(pass(x, 2))).toMatchObject({ n: 0, phase: 'ready', t: r.t, lead: 0 })
   })
   it('"next" while coming out goes on to the next one', () => {
     const r: Run = { ...begin(items), n: 1, phase: 'ready', t: -4 }

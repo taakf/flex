@@ -21,11 +21,23 @@ async function leftAfter(track?: string) {
   return { ...live, ...session, l, store, log: () => store.getState().log, next: () => nextSession(store.getState()).id }
 }
 
-it('can go on for an hour, not into the deepest hold when one is cold again', async () => {
+it('can go on all day; after more than an hour something easy comes first, and the next day it is over', async () => {
   const x = await leftAfter('front')
   expect(x.readLive(false, start + HOUR)).not.toBeNull()
   expect(x.countLeft(start + HOUR)).toBe(false)
-  expect(x.readLive(false, start + 2 * HOUR)).toBeNull()
+  // the same evening: still offered, and warm again before the deep hold it stopped in
+  const late = x.readLive(false, start + 1.5 * HOUR)
+  expect(late).not.toBeNull()
+  const w = x.warmed(late!), was = late!.run.items[late!.run.n], now = w.run.items[w.run.n]
+  expect([now.ex.id, now.prep]).toEqual([late!.run.items[0].ex.id, true])
+  const n = w.run.items.findIndex((i, k) => k >= w.run.n && !i.prep)
+  expect(w.run.items[n]).toBe(was)
+  expect(w.run.items.length - late!.run.items.length).toBe(n - w.run.n)
+  expect(w.plan.items).toEqual(w.run.items)
+  // after midnight it goes on for an hour, then it belongs to yesterday
+  expect(x.readLive(false, start + 1.2 * HOUR)).not.toBeNull()
+  expect(x.readLive(false, start + 10 * HOUR)).toBeNull()
+  expect(x.readLive(true, start + 10 * HOUR)).not.toBeNull()
 })
 it('a damaged one is not taken up', async () => {
   for (const spoil of [{ plan: 'x' }, { plan: { items: [null], session: { title: 'A' }, asks: [] } }, { plan: { items: [], session: {}, asks: [] } }, { run: null }]) {

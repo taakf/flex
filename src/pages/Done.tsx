@@ -7,16 +7,15 @@ import { exerciseOf, rungOf, type Question as Q } from '@/engine/plan'
 import { unsaved } from '@/engine/store'
 import { mayStep, onceLine, type Small } from '@/engine/session'
 import { answerText, asking, stepName } from '@/engine/view'
-import { Cap, Main, Round } from '@/ui/bits'
+import { Cap, Main, Round, Word } from '@/ui/bits'
 import { fresh, SOFT } from '@/ui/ease'
 import { Close } from '@/ui/icons'
 import { pictureOf } from '@/ui/photos'
-import { Low, Question, Top } from '@/ui/Question'
+import { Awake, Low, Question, Top } from '@/ui/Question'
 import { useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
-import { Week } from '@/ui/Week'
 
-/* The end. The light in the muscle flares up once and goes out, the room comes back, and the dot of today joins the week.
+/* The end. The light in the muscle flares up once and goes out, and the room is as bright as it gets: the half circle is whole, the sun is up behind her.
    It stays until somebody taps. At most two questions wait behind a button, each with one tap; after the last answer it goes home by itself. */
 
 const HOW: [Felt, string][] = [['easy', 'Too easy'], ['right', 'Just right'], ['hard', 'Too hard']]
@@ -38,15 +37,9 @@ type Card = { kind: 'done' } | { kind: 'ask'; q: Q; sure?: boolean } | { kind: '
 
 /** One after the other. */
 const card = { initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.3, delay: 0.14, ease: SOFT } }, exit: { opacity: 0, transition: { duration: 0.12 } } }
-/** What has just come up takes no tap in its first moment: that one was meant for what stood there before. */
-function Awake({ children }: { children: ReactNode }) {
-  const [awake, setAwake] = useState(false)
-  useEffect(() => { const t = setTimeout(() => setAwake(true), 320); return () => clearTimeout(t) }, [])
-  return <div className="absolute inset-0" style={awake ? undefined : { pointerEvents: 'none' }}>{children}</div>
-}
 
 export function Done({ flex, onClose }: { flex: Flex; onClose: (read?: string) => void }) {
-  const s = useSize(), { state, today } = flex
+  const s = useSize(), { state } = flex
   // what there is to ask is settled when the page comes up: every answer changes the state
   const [{ ended, hint }] = useState(() => { const e = flex.ended!; return { ended: e, hint: e.asks.length || e.hero || flex.small ? undefined : onceLine(e.state) } })
   const [cards, setCards] = useState((): Card[] => [{ kind: 'done' }, ...ended.asks.map((q): Card => ({ kind: 'ask', q })), ...(ended.asks.length < 2 && flex.small ? [{ kind: 'small', small: flex.small } as Card] : [])])
@@ -68,7 +61,10 @@ export function Done({ flex, onClose }: { flex: Flex; onClose: (read?: string) =
   const about = c.kind === 'ask' ? c.q.track : c.kind === 'stops' ? c.track : c.kind === 'small' && c.small.kind === 'stall' ? c.small.track : undefined
   const moved = !!about && c.kind === 'ask' && rungOf(state, about) > rungOf(ended.before, about)
   const her = c.kind === 'ask' && !moved ? asking(ended.before, c.q).ex : about ? exerciseOf(state, about) : was
-  useScene(flare ? { stay: true, flash: true, high: true, poster: true } : { id: pictureOf(her.id, bed), high: true, poster: true })
+  useScene(flare ? { stay: true, flash: true, high: true, poster: true, ring: 1, sun: 1 } : { id: pictureOf(her.id, bed), high: true, poster: true, ring: 1, sun: 1 })
+  // a new step stays until one has seen it
+  useEffect(() => { if (moved) clearTimeout(timer.current) }, [moved])
+  const last1 = n === cards.length - 1
 
   const all = ended.minutes
   return (
@@ -78,9 +74,8 @@ export function Done({ flex, onClose }: { flex: Flex; onClose: (read?: string) =
           {c.kind === 'done' ? (
             <>
               <Top>
-                <Week state={state} today={today} grow />
-                <h1 className="t64 mt-4">Done</h1>
-                <p className="t22 mt-[10px]">{unsaved() ? 'Not saved. Is the storage of your phone full?' : `${all} ${all > 1 ? 'minutes' : 'minute'}. Tomorrow the ${ended.next.title.toLowerCase()}.`}</p>
+                <h1 className="t64">Done</h1>
+                {unsaved() ? <p className="t22 mt-3">Not saved. Is the storage of your phone full?</p> : <><p className="t22 mt-3">{all} {all > 1 ? 'minutes' : 'minute'}</p><p className="t22 text-ink2">Tomorrow: {ended.next.title.toLowerCase()}</p></>}
               </Top>
               <Low>
                 <Late>
@@ -91,24 +86,24 @@ export function Done({ flex, onClose }: { flex: Flex; onClose: (read?: string) =
                     next(q ? 0.7 : 1.8)
                   }} /> : <>
                     {hint && <p className="mb-5 text-pretty text-ink2">{hint.say}</p>}
-                    <Main data-do={cards.length > 1 ? 'questions' : 'close'} onClick={() => (cards.length > 1 ? setAt(1) : onClose(hint?.id))}>{cards.length > 2 ? 'Two questions' : cards.length > 1 ? 'One question' : 'Close'}</Main>
+                    <Main data-do={cards.length > 1 ? 'questions' : 'close'} onClick={() => (cards.length > 1 ? setAt(1) : onClose(hint?.id))}>{cards.length > 1 ? 'Continue' : 'Close'}</Main>
                   </>}
                 </Late>
               </Low>
             </>
-          ) : c.kind === 'ask' ? <Step flex={flex} before={ended.before} q={c.q} moved={moved} onSay={(yes) => { flex.say(c.q, yes, c.sure); next(yes ? 2.6 : 1.5) }} onUndo={() => { flex.takeBack(c.q.track); next(0.9) }} />
+          ) : c.kind === 'ask' ? <Step flex={flex} before={ended.before} q={c.q} moved={moved} then={last1 ? 'Close' : 'Continue'} onNext={() => setAt(n + 1)} onSay={(yes) => { flex.say(c.q, yes, c.sure); next(yes ? 2.6 : 1.5) }} onUndo={() => { flex.takeBack(c.q.track); next(0.9) }} />
             : c.kind === 'small' ? <Little flex={flex} small={c.small} onSaid={(track) => { if (track) more({ kind: 'stops', track }); next(track ? 0.4 : 1) }} />
               : <Stops track={c.track} onPick={(w) => { flex.stalled(w); next(3) }} />}
         </Awake></motion.div>
       </AnimatePresence>
-      {(ended.hero || cards.length > 1) && <Round label="Close" data-do="cross" className="absolute" style={{ right: s.land ? s.W - s.bx - s.bw : 20, top: s.st + 1 }} onClick={() => onClose(hint?.id)}><Close /></Round>}
+      {(ended.hero || cards.length > 1) && <Round label="Close" data-do="cross" className="absolute" style={{ right: s.W - s.bx - s.bw + 24, top: s.st + 1 }} onClick={() => onClose(hint?.id)}><Close /></Round>}
     </div>
   )
 }
 
 /** After one stretch on its own: the light flares up, one word, and back to its page. */
 export function Just({ onClose }: { onClose: () => void }) {
-  useScene({ stay: true, flash: true, high: true, poster: true })
+  useScene({ stay: true, flash: true, high: true, poster: true, ring: 1, sun: 1 })
   useEffect(() => { const t = setTimeout(onClose, 3000); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return <button type="button" className="absolute inset-0" data-screen="just" onClick={onClose}><Top><h1 className="t64">Done</h1></Top></button>
 }
@@ -127,14 +122,15 @@ function Felt3({ split, onPick }: { split: string; onPick: (f: Felt) => void }) 
 }
 
 /** The question about the next step; with a yes she takes the new position, and its name is the title. */
-function Step({ flex, before, q, moved, onSay, onUndo }: { flex: Flex; before: State; q: Q; moved: boolean; onSay: (yes: boolean) => void; onUndo: () => void }) {
+function Step({ flex, before, q, moved, then, onNext, onSay, onUndo }: { flex: Flex; before: State; q: Q; moved: boolean; then: string; onNext: () => void; onSay: (yes: boolean) => void; onUndo: () => void }) {
   const [said, setSaid] = useState<boolean>(), a = asking(before, q)
   return <AnimatePresence mode="wait" initial={false}><motion.div key={moved ? 'new' : 'ask'} className="absolute inset-0" {...fresh(0.1)}>{moved ? <>
     <Top bar>
       <p className="text-ink2">New step</p>
       <h2 className="t44 mt-1" data-moved={q.track}>{capital(stepName(q.track, exerciseOf(flex.state, q.track)))}</h2>
+      <Word data-do="takeback" className="mt-1 text-ink2" onClick={() => { setSaid(false); onUndo() }}>Undo</Word>
     </Top>
-    <Low><div className="flex"><Cap data-do="takeback" onClick={() => { setSaid(false); onUndo() }}>Undo</Cap></div></Low>
+    <Awake time={0.9}><Low><Main data-do="next" onClick={onNext}>{then}</Main></Low></Awake>
   </> : <Question bar {...a} head={said === undefined ? a.head : answerText(before, flex.state, q, said)} said={said} onAnswer={(yes) => { setSaid(yes); onSay(yes) }} />}</motion.div></AnimatePresence>
 }
 

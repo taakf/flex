@@ -42,7 +42,7 @@ export function Over({ name, onBack, grown, foot, children }: Props) {
         </motion.div>
         {foot && <div className={cn('absolute', s.land ? '' : 'inset-x-0')} style={{ bottom: 0, height: Math.max(s.sb, 20) + 60, ...(s.land ? { left: s.bx, width: s.bw } : {}) }}><i className="shade-low" style={{ height: Math.max(s.sb, 20) + 60 + 66 }} /><div className="absolute inset-x-6 top-0">{foot}</div></div>}
       </motion.div>
-      <Round label="Back" data-do="back" className="absolute z-20" style={{ left: Math.max(s.sl, 20), top: s.st + 1 }} onClick={onBack}><Back /></Round>
+      <Round label="Back" data-do="back" className="absolute z-20" style={{ left: s.bx + 24, top: s.st + 1 }} onClick={onBack}><Back /></Round>
       {edge}
     </section>
   )

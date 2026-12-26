@@ -2,6 +2,7 @@ import { EX } from '@/engine/exercises'
 import { GOALS, TRACKS } from '@/engine/program'
 import type { Exercise, Hurt, Muscle, Need, PlayItem, Session, Spot, State } from '@/engine/types'
 import { levelOf } from '@/engine/plan'
+import { homeOf } from '@/engine/single'
 import { NEEDS } from '@/engine/view'
 import { daysBetween } from '@/lib/day'
 
@@ -22,8 +23,11 @@ export function rowsOf(items: PlayItem[]): Row[] {
 }
 
 const time = (s: number) => (s >= 60 && s % 60 === 0 ? `${s / 60} min` : s > 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min` : `${s} s`)
-/** "2 min a side": all of it together */
-export const doseOf = ({ items, ex }: Row): string => `${time(items.reduce((t, i) => (i.side === 1 ? t : t + i.seconds), 0))}${ex.sides ? ' a side' : ''}`
+/** "2 × 1 min a side": each round, or all of it together when they are not the same */
+export function doseOf({ items, ex }: Pick<Row, 'items' | 'ex'>): string {
+  const one = items.filter((i) => i.side !== 1).map((i) => i.seconds), same = one.length > 1 && one.every((s) => s === one[0])
+  return `${same ? `${one.length} × ${time(one[0])}` : time(one.reduce((t, s) => t + s, 0))}${ex.sides ? ' a side' : ''}`
+}
 
 /** In bed, or when something hurts, the split itself may be missing: then the first page says so. */
 export const leads = (s: Session, items: PlayItem[]) => !items.some((i) => i.track === s.hero && !i.prep && !i.standIn)
@@ -34,14 +38,7 @@ export function coverOf(s: Session, items: PlayItem[]): Exercise | undefined {
   return [s.hero, ...help].map((t) => items.find((i) => i.track === t && !i.prep)?.ex).find(Boolean) ?? items[0]?.ex
 }
 
-const ALSO: Record<string, string> = { fold: 'hamstrings', lying: 'hamstrings', hipflex: 'hips', instep: 'feet', shoulders: 'shoulders', back: 'back', stand: 'back', frog: 'hips', straddle: 'inner thighs', lizard: 'hips', hips: 'legs behind you', knot: 'legs behind you', front: 'front split', middle: 'middle split' }
 const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)
-/** What else is in it, in a few words: "With hips, feet and back". On the day of the middle split nobody has to be told about the inner thighs. */
-export function alsoOf(s: Session, items: PlayItem[]): string {
-  const words = [...new Set(items.filter((i) => i.track !== s.hero && !i.prep).map((i) => ALSO[i.track]))].filter((w) => w && !(s.hero === 'middle' && w === 'inner thighs')).slice(0, 3)
-  return words.length ? `With ${list(words)}` : ''
-}
-
 const MUSCLES: Record<Muscle, string> = {
   ham: 'Back of the thigh', hipflex: 'Front of the hip', quad: 'Front of the thigh', add: 'Inner thigh', hip: 'Outer hip', round: 'Whole back', instep: 'Top of the foot', calf: 'Calf',
   back: 'Low back', upback: 'Upper back', shoulder: 'Shoulders', chest: 'Chest', neck: 'Neck', side: 'Side', twist: 'Back, turning', wrist: 'Wrists', strong: 'Strength',
@@ -58,8 +55,8 @@ export function restOf({ spot, from, until }: Hurt, today: string): string {
 }
 export const QUIET = Object.fromEntries(Object.entries(PLACE).map(([k, x]) => [k, `Is ${small(x)} OK again?`])) as Record<Spot, string>
 
-/** "You need a wall and a folded blanket." */
-export const needLine = (needs: Need[]) => `You need ${list(needs.map((n) => NEEDS[n]))}.`
+/** "9 stretches, with a wall and a bed" */
+export const countOf = (rows: Row[], needs: Need[] = []) => `${rows.length} ${rows.length > 1 ? 'stretches' : 'stretch'}${needs.length ? `, with ${list(needs.map((n) => NEEDS[n]))}` : ''}`
 
 /** The ladder of a goal that one is on: the last one that has begun. */
 export const trackOf = (s: State, goal: string) => { const { way } = GOALS.find((x) => x.id === goal)!; return way.findLast((k) => s.tracks[k] && (levelOf(s, k) || s.tracks[k].n)) ?? way[0] }
@@ -70,5 +67,9 @@ export const CATALOGUE: { goal: string; ids: string[] }[] = (() => {
   return GOALS.map((g) => {
     const ids = [...g.way, ...g.help].flatMap((t) => TRACKS[t].levels.flatMap((l) => [l.ex, l.first, l.rest, l.last, l.prep])).filter((x): x is string => !!x && !!EX[x])
     return { goal: g.id, ids: ids.filter((x) => { if (had.has(x)) return false; had.add(x); return true }) }
+  }).map((c, _, all) => {
+    // and what only stands in for one of them: on the blocks, on the machine, without the wall
+    const g = GOALS.find((x) => x.id === c.goal)!, mine = Object.keys(EX).filter((x) => { const t = homeOf(x)?.track; return !had.has(x) && !!t && [...g.way, ...g.help].includes(t) && all.find((y) => { const z = GOALS.find((k) => k.id === y.goal)!; return [...z.way, ...z.help].includes(t) }) === c })
+    return { ...c, ids: [...c.ids, ...mine] }
   })
 })()

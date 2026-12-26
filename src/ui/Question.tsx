@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { cn } from 'cn'
 import { Cap } from './bits'
@@ -7,10 +7,17 @@ import { useSize } from './size'
 
 /* The pages that stand like a poster: words on the wall above her, she on her floor, and the buttons below, in reach of the thumb. */
 
+/** What has just come up takes no tap in its first moment: that one was meant for what stood there before. */
+export function Awake({ time = 0.65, children }: { time?: number; children: ReactNode }) {
+  const [awake, setAwake] = useState(false)
+  useEffect(() => { const t = setTimeout(() => setAwake(true), time * 1000); return () => clearTimeout(t) }, [time])
+  return <div inert={!awake} className="pointer-events-none absolute inset-0 [&_button]:pointer-events-auto">{children}</div>
+}
+
 /** The words above her. `bar`: they begin below the round button of the page. */
 export function Top({ bar, className, children }: { bar?: boolean; className?: string; children: ReactNode }) {
   const s = useSize()
-  return <div className={cn('absolute', className)} style={{ left: s.bx + 24, width: s.bw - 48, top: s.st + (bar ? 58 : 14) }}>{children}</div>
+  return <div className={cn('absolute', className)} style={{ left: s.bx + 24, width: s.bw - 48, top: s.st + (bar ? 58 : -2) }}>{children}</div>
 }
 
 /** What one can tap below her. */
