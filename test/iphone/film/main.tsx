@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { FilmPlayer, type Film, type Want } from '../../../src/film/FilmPlayer'
 import { total } from '../../../src/film/order'
 import { keepFilms, loadTape } from '../../../src/film/store'
+import { readTape } from '../../../src/film/tape'
 import films from './films.json'
 
 /* Plays a drawn film in every way an app can ask for, reads which picture stands on the screen, and writes down what was wrong.
@@ -45,7 +46,16 @@ async function ways() {
     } catch (e) { bad += ` ${e}` }
     out.push(`${how} ${said}${bad}`)
   }
-  return `${t.codec}: ${out.join(' | ')}`
+  // a small film of the plainest kind: does this phone decode anything at all?
+  let plain = 0, bad = ''
+  try {
+    const s = readTape(await (await fetch(import.meta.env.BASE_URL + 'plain.mp4')).arrayBuffer()), d = new VideoDecoder({ output: (x) => { plain++; x.close() }, error: (e) => { bad = ` ${e}` } })
+    d.configure({ codec: s.codec, description: s.description })
+    for (let i = 0; i < 10; i++) d.decode(new EncodedVideoChunk({ type: s.key[i] ? 'key' : 'delta', timestamp: i, data: s.data.subarray(s.at[i], s.at[i] + s.size[i]) }))
+    await new Promise((r) => setTimeout(r, 1500))
+    if (d.state !== 'closed') d.close()
+  } catch (e) { bad += ` ${e}` }
+  return `${t.codec}: ${out.join(' | ')} | plain film ${plain}${bad}`
 }
 
 function Test() {

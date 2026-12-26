@@ -38,6 +38,8 @@ final class FlexOnIPhone: XCTestCase {
   func closeTip(wait: Int = 12) {
     let tip = safari.otherElements["TipView"]
     for _ in 0..<wait where !tip.exists { sleep(1) }
+    let x = tip.buttons["Close"].firstMatch
+    if tip.exists, x.exists, x.isHittable { x.tap(); sleep(2) }
     if tip.exists { safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap(); sleep(2) }
   }
 

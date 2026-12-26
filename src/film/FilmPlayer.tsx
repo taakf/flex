@@ -12,7 +12,7 @@
    9. film.body and film.go say where she is in the picture (shares), to lay words around her. small(film) is a picture for lists.
    10. New film: python scripts/film.py ID --film ALL.mp4 --masks FOLDER --parts 160,128,129   (see there) */
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import { light } from './light'
+import { light, type Light } from './light'
 import { depthAt, first, partAt, total, type Want } from './order'
 import { canPlay, Reel } from './reel'
 import { loadPictures, loadTape, type Film, type Reels } from './store'
@@ -80,31 +80,43 @@ export function FilmPlayer({ film: f, want, room, label, mirror, paused, glow = 
     if (still || !box || !behind) return
     let stop = false, raf = 0, last = 0, melt = 1, shown = false, before = -1
     const paper = () => { const c = document.createElement('canvas'); Object.assign(c.style, FULL, { opacity: '0' }); return c }
-    let canvas = paper(), chip = light(canvas, f)
-    if (!chip) return
-    box.append(canvas)
+    let canvas: HTMLCanvasElement | undefined, chip: Light | undefined, asked = 0, rest = 0
+    // a phone that is busy can refuse the chip for a moment, or take it away in the background: ask again, not without end
+    const ask = () => {
+      const c = paper(), got = light(c, f)
+      asked++
+      if (!got) return
+      canvas?.remove()
+      box.append(c)
+      canvas = c
+      chip = got
+    }
+    const give = (why: string) => { box.dataset.trouble = why; setDead(f) }
+    ask()
     const tick = (now: number) => {
       if (stop) return
       raf = requestAnimationFrame(tick)
       const r = reel.current, l = live.current, dt = Math.min((now - last) / 1000, 0.1)
       last = now
       if (!r) return
-      if (chip!.lost()) {
-        // the phone took the chip away in the background
-        const c = paper(), again = light(c, f)
-        if (!again) return
-        chip = again
-        canvas.replaceWith(c)
-        canvas = c
+      if (!chip || !canvas || chip.lost()) {
+        chip = undefined
         behind.style.opacity = '1'
         shown = false
+        rest += dt
+        if (rest < 0.4) return
+        rest = 0
+        if (asked > 6) { give('no chip'); return }
+        ask()
+        if (!chip || !canvas) return
       }
       const due = l.paused && shown ? undefined : r.tick(dt)
       if (r.trouble) box.dataset.trouble = r.trouble
       if (r.dead) { setDead(f); return }
       if (due) {
         if (due.cut && shown) melt = 0
-        chip!.show(due.frame, !!due.cut)
+        asked = 0
+        chip.show(due.frame, !!due.cut)
         due.frame.close()
         canvas.dataset.src = String(due.src)
         canvas.dataset.late = String(r.late)
@@ -115,7 +127,7 @@ export function FilmPlayer({ film: f, want, room, label, mirror, paused, glow = 
       if (!shown && !due) return
       melt = Math.min(melt + dt / MELT, 1)
       const g = typeof l.glow === 'number' ? l.glow : l.glow.current
-      chip!.draw(melt * melt * (3 - 2 * melt), depthAt(f, r.at) ** 3 * Math.min(Math.max(g, 0), 1))
+      chip.draw(melt * melt * (3 - 2 * melt), depthAt(f, r.at) ** 3 * Math.min(Math.max(g, 0), 1))
       if (!shown) { shown = true; canvas.style.opacity = '1'; behind.style.opacity = '0' }
     }
     loadTape(f).then((tape) => {
@@ -125,14 +137,14 @@ export function FilmPlayer({ film: f, want, room, label, mirror, paused, glow = 
       reel.current.last(l.holdFor)
       last = performance.now()
       raf = requestAnimationFrame(tick)
-    }, () => { /* never loaded, and no network: she stands in the position */ })
+    }, (e) => { if (!stop) give(`film: ${e}`) }) // never loaded, and no network: she stands in the position
     return () => {
       stop = true
       cancelAnimationFrame(raf)
       reel.current?.close()
       reel.current = undefined
       behind.style.opacity = '1'
-      canvas.remove()
+      canvas?.remove()
       chip?.close()
     }
   }, [f, still])
