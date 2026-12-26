@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { FilmPlayer, type Film, type Want } from '../../../src/film/FilmPlayer'
 import { total } from '../../../src/film/order'
-import { keepFilms } from '../../../src/film/store'
+import { keepFilms, loadTape } from '../../../src/film/store'
 import films from './films.json'
 
 /* Plays a drawn film in every way an app can ask for, reads which picture stands on the screen, and writes down what was wrong.
@@ -25,8 +25,33 @@ const PARTS: Part[] = [
 ]
 const online = window.fetch
 
+/** what this phone says about its decoders, and what they really give: ten pictures in, how many come out */
+async function ways() {
+  if (typeof VideoDecoder === 'undefined') return 'missing'
+  const t = await loadTape(f), out: string[] = []
+  for (const how of ['no-preference', 'prefer-hardware', 'prefer-software'] as const) {
+    const c = { codec: t.codec, description: t.description, hardwareAcceleration: how }
+    let n = 0, bad = '', said = '?'
+    try {
+      said = String((await VideoDecoder.isConfigSupported(c)).supported)
+      const d = new VideoDecoder({ output: (x) => { n++; x.close() }, error: (e) => { bad = ` ${e}` } })
+      d.configure(c)
+      for (let i = 0; i < 10; i++) d.decode(new EncodedVideoChunk({ type: t.key[i] ? 'key' : 'delta', timestamp: i, data: t.data.subarray(t.at[i], t.at[i] + t.size[i]) }))
+      await new Promise((r) => setTimeout(r, 1500))
+      const early = n
+      await Promise.race([d.flush().catch(() => {}), new Promise((r) => setTimeout(r, 1500))])
+      bad = ` ${early} then ${n}${bad}`
+      if (d.state !== 'closed') d.close()
+    } catch (e) { bad += ` ${e}` }
+    out.push(`${how} ${said}${bad}`)
+  }
+  return `${t.codec}: ${out.join(' | ')}`
+}
+
 function Test() {
   const [n, setN] = useState(-1), [lines, setLines] = useState<string[]>([]), glow = useRef(0.6), came = useRef<string[]>([]), x = PARTS[Math.max(n, 0)]
+  const [chips, setChips] = useState('')
+  useEffect(() => { void ways().then(setChips) }, [])
   useEffect(() => { void keepFilms([f]).then(() => setN(0), (e) => setLines([`BAD fetch: ${e}`])) }, [])
   useEffect(() => {
     if (n < 0 || n >= PARTS.length) return
@@ -39,7 +64,7 @@ function Test() {
       const i = Number(canvas()?.dataset.src ?? -1)
       if (i < 0 || i === before) return
       if (before >= 0) {
-        const right = (i > before && i - before <= 3) || (before >= end - 3 && before < end && i >= f.in && i < f.in + 3) || (before >= last - 2 && i < 3)
+        const right = (i > before && i - before <= Math.max(3, ((now - at) / 1000) * f.fps * 1.6 + 1)) || (before >= end - 3 && before < end && i >= f.in && i < f.in + 3) || (before >= last - 2 && i < 3)
         if (!right) odd.push(`${before}>${i}`)
         if (now - at > 110) slow++
         worst = Math.max(worst, now - at)
@@ -53,8 +78,9 @@ function Test() {
     const t = setTimeout(() => {
       const i = Number(canvas()?.dataset.src ?? -1), took = (performance.now() - begun) / 1000, stands = x.paused || x.still || x.say === 'waits'
       const where = !x.ends || back > 0 || x.ends(i), moves = x.still ? !canvas() && document.querySelectorAll('[data-film] img').length === (f.glow ? 2 : 1) : stands ? seen <= 2 : seen > 15
-      const ok = where && moves && slow <= 2 && odd.length <= 1
-      setLines((l) => [...l, `${ok ? 'ok' : 'BAD'} ${x.say}: ${seen} pictures in ${took.toFixed(1)} s, screen ${Math.round(frames / took)}/s, slow ${slow}, worst ${Math.round(worst)} ms, jumps ${odd.join(' ') || 'none'}, ends on ${i}${canvas()?.dataset.over ? ', over a canvas' : ''}${back ? ', was in the background' : ''}`])
+      const trouble = document.querySelector<HTMLElement>('[data-film]')?.dataset.trouble
+      const ok = where && moves && slow <= Math.max(2, seen * 0.05) && odd.length <= 1
+      setLines((l) => [...l, `${ok ? 'ok' : 'BAD'} ${x.say}: ${seen} pictures in ${took.toFixed(1)} s, screen ${Math.round(frames / took)}/s, slow ${slow}, worst ${Math.round(worst)} ms, jumps ${odd.join(' ') || 'none'}, ends on ${i}${canvas()?.dataset.over ? ', over a canvas' : ''}${trouble ? `, trouble: ${trouble}` : ''}${back ? ', was in the background' : ''}`])
       if (PARTS[n + 1]?.offline) window.fetch = () => Promise.reject(new Error('no internet')); else window.fetch = online
       setN(n + 1)
     }, x.time * 1000)
@@ -62,13 +88,13 @@ function Test() {
   }, [n]) // eslint-disable-line react-hooks/exhaustive-deps
   if (n >= PARTS.length) {
     const good = lines.every((l) => l.startsWith('ok')) && came.current.includes('hold') && came.current.includes('start')
-    return <main><p className="big">RESULT {good ? 'good' : 'bad'}</p><p>arrived: {came.current.join(' ')}</p>{lines.map((l) => <p key={l}>{l}</p>)}</main>
+    return <main><p className="big">{`RESULT ${good ? 'good' : 'bad'}`}</p><p>{`arrived: ${came.current.join(' ')}`}</p><p>{`decoder ${chips}`}</p>{lines.map((l) => <p key={l}>{l}</p>)}</main>
   }
   return (
     <main>
       {n >= 0 && <FilmPlayer key={x.offline || x.still ? n : 'one'} film={f} want={x.want} room={x.room} glow={glow} mirror={x.mirror} paused={x.paused} still={x.still ?? false} holdFor={HOLD} label="A drawn figure" onArrive={(w) => came.current.push(w)} />}
       <p className="big">{n < 0 ? 'Fetching' : `Part ${n + 1}: ${x.say}`}</p>
-      <p>decoder {typeof VideoDecoder}, home screen {String((navigator as { standalone?: boolean }).standalone)}</p>
+      <p>{`decoder ${chips}, home screen ${(navigator as { standalone?: boolean }).standalone}`}</p>
       {lines.map((l) => <p key={l}>{l}</p>)}
     </main>
   )

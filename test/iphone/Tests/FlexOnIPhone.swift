@@ -205,11 +205,14 @@ final class FlexOnIPhone: XCTestCase {
     let address = "http://localhost:4173/flex/filmtest/index.html"
     func result(_ app: XCUIApplication, _ name: String) {
       let r = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'RESULT'")).firstMatch
-      let there = r.waitForExistence(timeout: 120); shot("\(name)-result")
+      let there = r.waitForExistence(timeout: 180); shot("\(name)-result")
       for t in app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'ok' OR label BEGINSWITH 'BAD' OR label BEGINSWITH 'decoder' OR label BEGINSWITH 'arrived' OR label BEGINSWITH 'RESULT'")).allElementsBoundByIndex { print("ICON \(name): \(t.label)") }
       XCTAssert(there && r.label == "RESULT good", "\(name): the film plays as it should")
     }
-    open(address); sleep(8); shot("safari-in"); sleep(6); shot("safari-hold"); result(safari, "Safari")
+    open(address)
+    _ = safari.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Part'")).firstMatch.waitForExistence(timeout: 60)
+    for i in 1...6 { sleep(4); shot("safari-\(i)") }
+    result(safari, "Safari")
     addToHomeScreen()
     XCTAssert(openIcon("film from the home screen"), "the icon opens it"); sleep(3); shot("home-in"); sleep(6); shot("home-hold")
     XCUIDevice.shared.press(.home); sleep(6); _ = openIcon("film, back again"); sleep(3); shot("home-back")

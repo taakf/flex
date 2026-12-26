@@ -7,9 +7,14 @@ import { keyOf, type Tape } from './tape'
 
 /** pictures ready before their time: enough for a hiccup, few enough for the memory of a phone */
 const AHEAD = 8
+/** seconds without a single picture from the decoder: it has gone silent. Some do, without a word */
+const SILENT = 2
 
 interface Step { src: number; /** begins elsewhere: melt into it */ cut?: boolean }
 export interface Shown extends Step { frame: VideoFrame }
+
+/** what the last film found out: the next one begins that way at once */
+let found = false
 
 export const canPlay = () => typeof VideoDecoder !== 'undefined' && typeof EncodedVideoChunk !== 'undefined'
 
@@ -18,6 +23,10 @@ export class Reel {
   at: number
   /** times it had nothing to show when a picture was due */
   late = 0
+  /** no decoder of this phone gives pictures: show her standing instead */
+  dead = false
+  /** what went wrong last, for the test */
+  trouble = ''
   private readonly tape: Tape
   private readonly f: Parts
   private want: Want
@@ -34,6 +43,9 @@ export class Reel {
   private hurry = 1
   private steady = 1
   private tries = 0
+  private silent = 0
+  /** the second way: decoded without the chip, and with more pictures under way, for a decoder that holds some back */
+  private slow = found
 
   constructor(tape: Tape, f: Parts, start: number, want: Want) {
     this.tape = tape
@@ -52,23 +64,30 @@ export class Reel {
     this.asked.clear()
     const decoder: VideoDecoder = new VideoDecoder({
       output: (frame) => {
+        this.silent = 0
+        found = this.slow
         const n = frame.timestamp, step = this.asked.get(n)
         this.asked.delete(n)
         if (step && this.decoder === decoder) this.ready.push({ ...step, frame })
         else frame.close()
       },
       // the phone takes the decoder away while the app is in the background: begin anew at the picture that is shown
-      error: () => { if (this.decoder === decoder) this.again() },
+      error: (e) => { if (this.decoder === decoder) { this.trouble = String(e); this.again() } },
     })
     this.decoder = decoder
-    decoder.configure({ codec: this.tape.codec, description: this.tape.description, optimizeForLatency: true })
+    decoder.configure({ codec: this.tape.codec, description: this.tape.description, optimizeForLatency: true, ...(this.slow ? { hardwareAcceleration: 'prefer-software' as const } : {}) })
   }
 
   private again() {
     this.drop()
     if (this.decoder?.state !== 'closed') try { this.decoder?.close() } catch { /* already gone */ }
     this.decoder = undefined
-    if (++this.tries > 6) return
+    this.silent = 0
+    if (++this.tries > 3) {
+      if (this.slow) { this.dead = true; return }
+      this.slow = true
+      this.tries = 0
+    }
     this.open()
     this.cursor = this.at
     this.feed()
@@ -85,7 +104,7 @@ export class Reel {
 
   private feed() {
     if (this.decoder?.state !== 'configured') { if (this.decoder?.state === 'closed') this.again(); return }
-    while (this.waiting() < AHEAD) {
+    while (this.waiting() < (this.slow ? AHEAD * 2 : AHEAD)) {
       const next = this.jump ? this.cursor : after(this.f, this.cursor, this.want)
       if (next === this.cursor && !this.jump) return
       if (next !== this.fed + 1 || this.fed < 0) for (let k = keyOf(this.tape, next); k < next; k++) this.ask(undefined, k)
@@ -126,6 +145,9 @@ export class Reel {
   /** `dt` seconds later: the picture that is due now, if it is a new one. Whoever takes it closes it. */
   tick(dt: number): Shown | undefined {
     this.feed()
+    if (this.dead) return undefined
+    this.silent = this.asked.size && !this.ready.length ? this.silent + dt : 0
+    if (this.silent > SILENT) { this.trouble = this.slow ? 'silent, also without the chip' : 'silent'; this.tries = 3; this.again() }
     this.clock = Math.min(this.clock + dt * this.f.fps * (partAt(this.f, this.at) === 'hold' ? (this.hurry > 1 ? this.hurry : this.steady) : 1), AHEAD)
     if (this.clock < 1) return undefined
     if (!this.ready.length) { if (this.waiting() || this.jump) this.late++; this.clock = 1; return undefined }

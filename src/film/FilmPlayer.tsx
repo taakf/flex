@@ -7,7 +7,8 @@
    5. glow = how much the working muscle lights up, 0 to 1, a number or a ref that is read for every picture (no rendering).
    6. holdFor = seconds the hold will last: it comes round exactly at the end, so she leaves without a hurry.
    7. Offline: await keepFilms([today, tomorrow]) from './store' while there is internet. No service worker needed.
-   8. Reduced motion, or a phone without a decoder: she stands in the position, the muscle still lights up. Force it with still.
+   8. Reduced motion, or a phone whose decoder is missing or silent: she stands in the position, the muscle still lights up,
+      and onArrive comes after the same time as in the film. Force it with still.
    9. film.body and film.go say where she is in the picture (shares), to lay words around her. small(film) is a picture for lists.
    10. New film: python scripts/film.py ID --film ALL.mp4 --masks FOLDER --parts 160,128,129   (see there) */
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
@@ -39,10 +40,10 @@ const MELT = 0.24
 const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const FULL: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
-export function FilmPlayer({ film: f, want, room, label, mirror, paused, glow = 0, holdFor, still = calm() || !canPlay(), onArrive, className, style }: FilmPlayerProps) {
+export function FilmPlayer({ film: f, want, room, label, mirror, paused, glow = 0, holdFor, still: asStill = calm() || !canPlay(), onArrive, className, style }: FilmPlayerProps) {
   const place = useRef<HTMLDivElement>(null), stands = useRef<HTMLDivElement>(null), lit = useRef<HTMLImageElement>(null), reel = useRef<Reel>(undefined)
   const [got, setGot] = useState<{ of: Film; p: Reels }>(), p = got?.of === f ? got.p : undefined
-  const [from] = useState(want)
+  const [from] = useState(want), [dead, setDead] = useState<Film>(), still = asStill || dead === f
   const live = useRef({ want, paused, glow, onArrive, holdFor })
   useEffect(() => {
     const l = live.current
@@ -60,11 +61,19 @@ export function FilmPlayer({ film: f, want, room, label, mirror, paused, glow = 
   // she stands: the picture of the position, and over it the same one with the muscle lit
   useEffect(() => {
     if (!still) return
-    let raf = 0
-    const tick = () => { raf = requestAnimationFrame(tick); const g = live.current.glow; if (lit.current) lit.current.style.opacity = String(typeof g === 'number' ? g : g.current) }
+    let raf = 0, last = performance.now(), gone = 0, on = live.current.want, told = false
+    const tick = (now = last) => {
+      raf = requestAnimationFrame(tick)
+      const l = live.current, g = l.glow
+      if (l.want !== on) { on = l.want; gone = 0; told = false }
+      if (!l.paused) gone += Math.min((now - last) / 1000, 0.1)
+      last = now
+      if (!told && (on === 'in' || on === 'out') && gone >= (on === 'in' ? f.in : f.out) / f.fps) { told = true; l.onArrive?.(on === 'in' ? 'hold' : 'start') }
+      if (lit.current) lit.current.style.opacity = String(typeof g === 'number' ? g : g.current)
+    }
     tick()
     return () => cancelAnimationFrame(raf)
-  }, [still])
+  }, [f, still])
 
   useEffect(() => {
     const box = place.current, behind = stands.current
@@ -91,6 +100,8 @@ export function FilmPlayer({ film: f, want, room, label, mirror, paused, glow = 
         shown = false
       }
       const due = l.paused && shown ? undefined : r.tick(dt)
+      if (r.trouble) box.dataset.trouble = r.trouble
+      if (r.dead) { setDead(f); return }
       if (due) {
         if (due.cut && shown) melt = 0
         chip!.show(due.frame, !!due.cut)
