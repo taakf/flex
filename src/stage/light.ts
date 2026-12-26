@@ -13,6 +13,8 @@ uniform float dpr, corner, flip;
 uniform vec4 film, clip, room;
 // how much of her is there, how much of that is the film, how far she has breathed in, and how far that moves her
 uniform float her, moving, breathing, reach;
+// the share of a film picture that is the picture; below it lies her outline, a quarter of the size. 1: an older film without it
+uniform float part;
 // the lamp, the dark that comes down for a hold, the shade above, beside, and over everything
 uniform float bright, veil, high, side, dim;
 // the light in the muscle: is it on, its two stages, and one flash at the end
@@ -31,6 +33,16 @@ vec3 screen(vec3 b, vec3 s) { return b + s - b * s; }
 // one grey picture holds five: her outline on the left, on the right the muscle, the light around it, and the two directions of her breath
 vec2 at(vec2 q, vec2 tile) { return vec2(.5, 0.) + (tile + clamp(q, .003, .997) * vec2(.25, .5)); }
 float outline(vec2 q, float blur) { return textureLod(maps, clamp(q, .002, .998) * vec2(.5, 1.), blur).r; }
+
+// her outline at q (k: the same place in the photograph, that breathes), softer the larger blur. While she moves the film knows better where she is
+float shade(vec2 q, vec2 k, float blur) {
+  float still = outline(k, blur);
+  if (moving <= 0. || part > .99) return still;
+  vec2 d = vec2(.0028, .0019) * exp2(blur);
+  float film = 0.;
+  for (int i = 0; i < 4; i++) film += texture(reel, vec2(0., part) + clamp(q + d * vec2(i % 2 == 0 ? -1. : 1., i < 2 ? -1. : 1.), .004, .996) * vec2(.25, 1. - part)).r;
+  return mix(still, film * .25, moving);
+}
 
 // marks at p: x = how much of one is here, y = how much of it is lit
 vec2 ticks(vec2 p, float soft) {
@@ -55,7 +67,6 @@ void main() {
   vec2 r = (p - room.xy) / room.zw, q = (p - film.xy) / film.zw;
   if (flip > .5) { r.x = 1. - r.x; q.x = 1. - q.x; }
   vec3 c = texture(wall, clamp(r, .001, .999)).rgb;
-  float on = 0., soft = 0.;
   bool inside = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.;
   // beside and above her picture its own wall and floor go on, softer the further away
   if (!inside && her > 0.) {
@@ -66,18 +77,16 @@ void main() {
     vec2 b = vec2(textureLod(maps, at(q, vec2(0., .5)), 0.).r, textureLod(maps, at(q, vec2(.25, .5)), 0.).r) - .498;
     vec2 k = q - b * 2. * reach * breathing / vec2(1248., 1872.);
     vec3 she = texture(photo, k).rgb;
-    soft = outline(k, 3.);
-    on = outline(k, .6) * her;
-    if (moving > 0.) { she = mix(she, texture(reel, q).rgb, moving); }
+    if (moving > 0.) she = mix(she, texture(reel, vec2(q.x, min(q.y, .999) * part)).rgb, moving);
     c = mix(c, she, her);
     // the dark for a hold; the same line stands below for the wall beside her picture
-    c = mix(c, vec3(.0235, .0157, .0118), veil * mix(.55, .22, soft));
+    c = mix(c, vec3(.0235, .0157, .0118), veil * mix(.55, .22, shade(q, k, 3.)));
 
     if (glow > 0.) {
       // on skin a warm light from inside, under cloth only embers, and a rim that spills onto the skin beside the cloth
-      float lum = dot(textureLod(photo, k, 2.).rgb, vec3(.3, .59, .11)), skin = clamp((lum - .10) / .16, 0., 1.) * outline(k, .6);
+      float here = min(outline(k, .6), shade(q, k, .6)), lum = dot(textureLod(photo, k, 2.).rgb, vec3(.3, .59, .11)), skin = clamp((lum - .10) / .16, 0., 1.) * here;
       float m = texture(maps, at(k, vec2(0.))).r, w = texture(maps, at(k, vec2(.25, 0.))).r;
-      float wide = pow(max(m, .75 * w) * skin, 1.15), core = pow(max(m, .55 * w) * skin, 2.4), embers = pow(m * outline(k, .6) * (1. - skin), 1.7);
+      float wide = pow(max(m, .75 * w) * skin, 1.15), core = pow(max(m, .55 * w) * skin, 2.4), embers = pow(m * here * (1. - skin), 1.7);
       float g = glow * her;
       c = mix(c, dodge(c, vec3(.643, .361, .157)), clamp(max(core * early, wide * late) * g * (1. + flare * .5), 0., 1.));
       c = screen(c, vec3(1., .478, .188) * clamp(wide * (.46 * late + .22 * flare) * g, 0., 1.));
@@ -89,7 +98,7 @@ void main() {
   c *= bright;
 
   if (arc.w > 0.) {
-    float free = 1. - smoothstep(.04, .42, inside ? outline(q, 1.2) * her : 0.);
+    float free = 1. - smoothstep(.04, .42, inside ? shade(q, q, 1.2) * her : 0.);
     vec2 t = ticks(p, 1. / dpr);
     c = mix(c, mix(faint, lit, t.y), t.x * marks.w * mix(.2, 1., t.y) * free);
     // a trace of it on the polished floor

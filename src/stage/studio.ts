@@ -85,6 +85,8 @@ export class Studio {
   private at: Record<string, WebGLUniformLocation | null> = {}
   private wall?: WebGLTexture
   private strip?: WebGLTexture
+  /** the share of a film picture that is the picture: below it lies her outline */
+  private part = 1
   private pen?: CanvasRenderingContext2D
   private pictures = new Map<string, Picture>()
   private size?: Size
@@ -398,6 +400,7 @@ export class Studio {
 
   private strike(frame: VideoFrame) {
     this.strip ??= this.texture()
+    this.part = Math.min((filmOf(this.reelId ?? '')?.size[1] ?? frame.displayHeight) / frame.displayHeight, 1)
     try {
       if (!this.pen) {
         this.fill(this.strip, frame)
@@ -427,7 +430,7 @@ export class Studio {
     gl.uniform2f(at.page, s.W, s.H)
     one('dpr', this.dpr); one('corner', t ? t.corner * (1 - g) : 0); one('flip', this.on?.mirror ? 1 : 0);
     four('film', film); four('clip', clip); four('room', room)
-    one('her', p?.photo ? v.her.v : 0); one('moving', this.strip ? v.moving.v : 0); one('breathing', calm ? 0 : b * v.alive.v); one('reach', this.on?.id ? reachOf(this.on.id) : 0)
+    one('her', p?.photo ? v.her.v : 0); one('moving', this.strip ? v.moving.v : 0); one('part', this.part); one('breathing', calm ? 0 : b * v.alive.v); one('reach', this.on?.id ? reachOf(this.on.id) : 0)
     one('bright', v.bright.v * (this.scene?.night && this.on === undefined ? 0.5 : 1)); one('veil', v.veil.v); one('high', v.high.v * g); one('side', s.land ? 0.86 * g : 0); one('dim', v.dim.v)
     one('glow', v.glow.v * glows * (v.alive.v + (1 - v.alive.v) * (this.on?.pose ?? 1) ** 3)); one('early', k1); one('late', k2); one('flare', v.flare.v)
     four('arc', [s.fx + s.fw / 2, floor, 0.464 * s.fw, v.arc.v]); four('marks', [n, h ? h.t / step + (h.t > 0 ? 1 : 0) : 0, 10 / step, v.marks.v])
