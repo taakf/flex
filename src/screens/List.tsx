@@ -37,12 +37,14 @@ export const doseOf = ({ items, ex }: Row): string[] => {
 
 export function List({ plan, onBack }: { plan: Plan; onBack: () => void }) {
   const g = useGeo(), k = g.k, box = useRef<HTMLDivElement>(null)
+  // upright the five pages stand in the bar at the bottom; on its side the page scrolls and ends with the way back
+  const low = g.read ? g.low : g.tabs
   const [open, setOpen] = useState(-1)
   const rows = rowsOf(plan.items), bed = plan.place === 'bed'
-  const top = g.st + g.lg + 14, A = g.H - g.low - top, rh = Math.min(98 * Math.max(1, k), (A - 8) / Math.max(rows.length, 5)), least = Math.max(rh, 60)
+  const top = g.st + g.lg + 14, A = g.H - low - top, rh = Math.min(98 * Math.max(1, k), (A - 8) / Math.max(rows.length, 5)), least = Math.max(rh, 60)
   const text = g.md * 1.2 + g.tx * 2.4 + g.sm * 1.4 + (g.small ? 34 : 46 * k)
   const beside = Math.min(3, Math.max(0, Math.floor((A - text - (g.small ? 180 : 230 * k)) / least))), big = A - beside * least
-  const page = tall(g, top + rows.length * least + (open < 0 ? 0 : big - least) + 8 + g.low)
+  const page = tall(g, top + rows.length * least + (open < 0 ? 0 : big - least) + 8 + low)
 
   const toggle = (i: number) => {
     const to = open === i ? -1 : i, el = box.current
@@ -54,13 +56,13 @@ export function List({ plan, onBack }: { plan: Plan; onBack: () => void }) {
   }
 
   return (
-    <Page g={page} name="list" floor={page.H - g.low}>
-      <Title g={g} lines={['Today']} />
+    <Page g={page} name="list" floor={page.H - low}>
+      <Title g={g} lines={['Exercises']} />
       <Line b={g.st + 8 + g.lg * 0.7} size={g.sm} right={g.m} quiet>{plan.minutes} minutes</Line>
-      <div ref={box} className={g.read ? 'absolute inset-x-0' : 'rows absolute inset-x-0'} style={{ top, bottom: g.read ? undefined : g.low }}>
+      <div ref={box} className={g.read ? 'absolute inset-x-0' : 'rows absolute inset-x-0'} style={{ top, bottom: g.read ? undefined : low }}>
         {rows.map((r, i) => <One key={r.key} g={g} r={r} bed={bed} open={i === open} h={i === open ? big : least} rh={least} text={text} onClick={() => toggle(i)} />)}
       </div>
-      <Door g={page} label="Back" onClick={onBack} />
+      {g.read && <Door g={page} label="Back" onClick={onBack} />}
     </Page>
   )
 }

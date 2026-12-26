@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
+import { Circle, CircleCheck } from 'lucide-react'
 import { shareCopy, type Flex } from '@/app/useFlex'
 import type { Kit, Room, SoundMode } from '@/engine/types'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -17,12 +18,14 @@ const KITS: [Kit, string][] = [['blocks', 'Two yoga blocks'], ['machine', 'Split
 
 export function Settings({ flex, onBack }: { flex: Flex; onBack: () => void }) {
   const g = useGeo(), k = g.k, { state } = flex, input = useRef<HTMLInputElement>(null)
+  // upright the five pages stand in the bar at the bottom; on its side the page scrolls and ends with the way back
+  const low = g.read ? g.low : g.tabs
   const [said, setSaid] = useState('')
   const group = { orientation: 'vertical' as const, className: '-my-[calc((44px-1.2em)/2)]' }
   return (
-    <Page g={g} name="settings" floor={g.H - g.low}>
+    <Page g={g} name="settings" floor={g.H - low}>
       <Title g={g} lines={['Settings']} />
-      <div className={g.read ? 'absolute' : 'absolute overflow-y-auto overscroll-contain'} style={{ left: g.m, right: g.m, top: g.st + g.lg + (g.small ? 6 : 28 * k), bottom: g.read ? undefined : g.low, paddingTop: 18 * k, fontSize: g.tx }}>
+      <div className={g.read ? 'absolute' : 'absolute overflow-y-auto overscroll-contain'} style={{ left: g.m, right: g.m, top: g.st + g.lg + (g.small ? 6 : 28 * k), bottom: g.read ? undefined : low, paddingTop: 18 * k, fontSize: g.tx }}>
         <Part g={g} name="Room">
           <div role="radiogroup" aria-label="Room" className="-my-2.5 flex" style={{ gap: 6 * k, marginLeft: -5 }}>
             {ROOMS.map(([r, name, colour]) => (
@@ -41,7 +44,7 @@ export function Settings({ flex, onBack }: { flex: Flex; onBack: () => void }) {
         </Part>
         <Part g={g} name={<>At home<br />I have</>}>
           <ToggleGroup {...group} multiple aria-label="At home I have" value={state.kit} onValueChange={(v) => KITS.forEach(([id]) => { if (v.includes(id) !== state.kit.includes(id)) flex.setKit(id, v.includes(id)) })}>
-            {KITS.map(([v, t]) => <ToggleGroupItem key={v} value={v} data-kit={v}>{t}</ToggleGroupItem>)}
+            {KITS.map(([v, t]) => <ToggleGroupItem key={v} value={v} data-kit={v}>{state.kit.includes(v) ? <CircleCheck aria-hidden size={g.tx} strokeWidth={1.8} /> : <Circle aria-hidden size={g.tx} strokeWidth={1.6} />}{t}</ToggleGroupItem>)}
           </ToggleGroup>
         </Part>
         <Part g={g} name={<>My<br />progress</>}>
@@ -53,7 +56,7 @@ export function Settings({ flex, onBack }: { flex: Flex; onBack: () => void }) {
           <input ref={input} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void file.text().then((t) => setSaid(flex.load(t) ? 'Your progress is back.' : 'This file is not from Flex.')) }} />
         </Part>
       </div>
-      <Door g={g} label="Back" onClick={onBack} />
+      {g.read && <Door g={g} label="Back" onClick={onBack} />}
     </Page>
   )
 }

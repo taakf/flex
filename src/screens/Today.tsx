@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChartNoAxesColumnIncreasing, ChevronDown, PersonStanding, Rows3, SlidersHorizontal, type LucideIcon } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { shareCopy, type Flex } from '@/app/useFlex'
 import { exerciseOf } from '@/engine/plan'
 import { GOALS } from '@/engine/program'
@@ -22,7 +22,7 @@ import { Week } from '@/look/Week'
 
 export type To = 'list' | 'progress' | 'hurts' | 'settings' | 'stalled'
 const PLACES: [Place, string][] = [['anywhere', 'Anywhere'], ['home', 'At home'], ['bed', 'In bed']]
-const DOORS: [To, string, LucideIcon][] = [['list', 'Exercises', Rows3], ['progress', 'Progress', ChartNoAxesColumnIncreasing], ['hurts', 'It hurts', PersonStanding], ['settings', 'Settings', SlidersHorizontal]]
+const DOORS: [To, string][] = [['list', 'Exercises'], ['progress', 'Progress'], ['hurts', 'It hurts'], ['settings', 'Settings']]
 const QUIET: Record<Spot, string> = {
   sitbone: 'Is it quiet under your butt again?', hip: 'Is the front of your hip quiet again?', groin: 'Is your inner thigh quiet again?', knee: 'Is your knee quiet again?',
   back: 'Is your low back quiet again?', neck: 'Is your neck quiet again?', shoulder: 'Is your shoulder quiet again?', wrist: 'Is your wrist quiet again?', foot: 'Is your foot quiet again?',
@@ -110,15 +110,6 @@ export function Today({ flex, short, onShort, go }: { flex: Flex; short: boolean
         </nav>
       ) : null}
       {!done && <Band g={g} y={c.field} end={g.land ? undefined : g.H - g.tabs} name={live ? 'goon' : 'start'} label={live ? 'Go on' : 'Start'} side={<Trade key={minutes} from={-18}>{minutes}</Trade>} onClick={() => (live ? flex.goOn() : flex.start(short))} />}
-      {!g.land && (
-        <nav className="absolute inset-x-0 bottom-0 flex bg-page" style={{ height: g.tabs, paddingInline: g.m - 14 }}>
-          {DOORS.map(([to, t, Icon]) => (
-            <button key={to} data-do={to} aria-current={rests(to) || undefined} className={`press flex min-w-0 flex-1 flex-col items-center ${rests(to) ? 'text-ink' : 'text-quiet'}`} style={{ paddingTop: g.small ? 8 : 10, gap: 4 }} onClick={() => go(to)}>
-              <Icon aria-hidden size={22} strokeWidth={1.7} /><span className="leading-none whitespace-nowrap" style={{ fontSize: 13 }}>{t}</span>
-            </button>
-          ))}
-        </nav>
-      )}
     </Page>
   )
 }
@@ -164,7 +155,7 @@ function One({ g, need, place, items, y0, y1, gone, onGone }: { g: Geo; need: Ne
         <svg className="pointer-events-none absolute inset-0 overflow-visible" width={g.W} height={g.H} aria-hidden><Thread d={t.d} /></svg>
         <p className="absolute leading-[1.16] whitespace-nowrap" style={{ ...t.style, fontSize: t.size }}><Broken lines={t.lines} /></p>
       </div>
-      <div className="absolute" style={{ left: g.m, top: at[1] - 4, fontSize: g.sm }}><Word data-need={need} on={gone || undefined} onClick={() => onGone(!gone)}>Without</Word></div>
+      <div className="absolute" style={{ left: g.m, top: at[1] - 4, fontSize: g.sm }}><Word data-need={need} on={gone || undefined} onClick={() => onGone(!gone)}>I have none</Word></div>
     </>
   )
 }

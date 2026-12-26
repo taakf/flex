@@ -140,7 +140,7 @@ final class FlexOnIPhone: XCTestCase {
     XCTAssert(over.exists, "the session ends with what comes tomorrow")
     tap([safari.buttons["Back"]], "back", wait: 8); sleep(2)
     for (word, name) in [("Exercises", "list"), ("Progress", "progress"), ("It hurts", "hurts"), ("Settings", "settings")] {
-      tap([safari.buttons[word]], name, wait: 8); sleep(2); shot(name); tap([safari.buttons["Back"]], "back from \(name)", wait: 8); sleep(2)
+      tap([safari.buttons[word]], name, wait: 8); sleep(2); shot(name); tap([safari.buttons["Today"]], "back from \(name)", wait: 8); sleep(2)
     }
   }
 

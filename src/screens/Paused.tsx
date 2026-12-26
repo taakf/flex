@@ -67,9 +67,9 @@ export function Paused({ g, item, bed, id, sound, voice, onSound, onVoice, playe
         {act('easier', 'Easier', player.easier)}
         {act('hurts', 'It hurts', onHurts)}
         {act('end', 'Leave', player.leave)}
-        <span className="flex" style={{ fontSize: g.sm, gap: 26 * k }}>
-          <Word data-do="sound" on={sound} onClick={onSound}>Sound</Word>
-          <Word data-do="voice" on={voice} onClick={onVoice}>Voice</Word>
+        <span className="flex" style={{ fontSize: g.sm, gap: (g.W < 390 ? 14 : 18) * k }}>
+          <Word data-do="sound" quiet={!sound} onClick={onSound}>{sound ? 'Sound on' : 'Sound off'}</Word>
+          <Word data-do="voice" quiet={!voice} onClick={onVoice}>{voice ? 'Voice on' : 'Voice off'}</Word>
         </span>
         {ex.need && <span className="col-span-2">{act('nothere', NONE[ex.need], () => player.notHere(ex.need!))}</span>}
       </div>

@@ -17,12 +17,14 @@ export const trackOf = (s: State, goal: string) => { const { way } = GOALS.find(
 
 export function Progress({ state, onBack, onGoal }: { state: State; onBack: () => void; onGoal: (id: string) => void }) {
   const g = useGeo(), k = g.k, days = daysTrained(state)
-  const top = g.st + g.lg + (days ? (g.small ? 34 : 44 * k) : 14), rh = Math.max(84, (g.H - g.low - top - 10) / GOALS.length), w = (106 * g.W) / 393, h = rh - 38, by = rh - 30, y = by - 9 * k
+  // upright the five pages stand in the bar at the bottom; on its side the page scrolls and ends with the way back
+  const low = g.read ? g.low : g.tabs
+  const top = g.st + g.lg + (days ? (g.small ? 34 : 44 * k) : 14), rh = Math.max(84, (g.H - low - top - 10) / GOALS.length), w = (106 * g.W) / 393, h = rh - 38, by = rh - 30, y = by - 9 * k
   return (
-    <Page g={g} name="progress" floor={g.H - g.low}>
+    <Page g={g} name="progress" floor={g.H - low}>
       <Title g={g} lines={['Progress']} />
       {days > 0 && <Line b={g.st + g.lg + (g.small ? 22 : 26 * k)} size={g.sm} left={g.m} quiet>{days} {days > 1 ? 'days' : 'day'}</Line>}
-      <Rows top={top} bottom={g.low} read={g.read}>
+      <Rows top={top} bottom={low} read={g.read}>
         {GOALS.map((o) => {
           const now = exerciseOf(state, trackOf(state, o.id)), to = EX[o.picture], [reached, all] = wayOf(state, o.id), steps = all - Math.max(reached, 1)
           const a = put(now.id, { x: g.m, w, bottom: by, h, of: 'mat', align: 'left', mirror: asFirst(now) }), b = put(to.id, { x: g.W - g.m - w, w, bottom: by, h, of: 'mat', align: 'right', mirror: asFirst(to) })
@@ -39,7 +41,7 @@ export function Progress({ state, onBack, onGoal }: { state: State; onBack: () =
           )
         })}
       </Rows>
-      <Door g={g} label="Back" onClick={onBack} />
+      {g.read && <Door g={g} label="Back" onClick={onBack} />}
     </Page>
   )
 }

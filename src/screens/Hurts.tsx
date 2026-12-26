@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Hurt, Part, Spot } from '@/engine/types'
 import { fit, put, type Geo, useGeo, on } from '@/look/geo'
@@ -35,11 +35,15 @@ interface Props {
   onSore?: (yes: boolean, where?: Part[]) => void
   onGone?: (spot: Spot) => void
   onUndo?: () => void
+  /** one of the pages of the bar: the way back is there, until the second question is asked */
+  tabbed?: boolean
+  onAsk?: (asks: boolean) => void
 }
 
-export function Hurts({ onBack, onPick, hurt: all = [], sore, soreAt = [], onSore, onGone, onUndo }: Props) {
+export function Hurts({ onBack, onPick, hurt: all = [], sore, soreAt = [], onSore, onGone, onUndo, tabbed, onAsk }: Props) {
   const g = useGeo(), k = g.k
   const [spot, setSpot] = useState<Spot>()
+  useEffect(() => { onAsk?.(!!spot); return () => onAsk?.(false) }, [spot]) // eslint-disable-line react-hooks/exhaustive-deps
   const [now, setNow] = useState(false)
   const [at, setAt] = useState<Spot>()
   // a place that rests already: a tap on it shows until when
@@ -52,7 +56,7 @@ export function Hurts({ onBack, onPick, hurt: all = [], sore, soreAt = [], onSor
   const said = spot ? { text: 'Did it come suddenly, or with a pop?', acts: [['No', 'slow', () => pick(false)], ['Yes', 'sudden', () => pick(true)]] as const }
     : hurt ? { text: `${nameOf(hurt.spot)}: rests until ${dayName(hurt.until, dayKey())}.`, acts: [['It is gone', 'gone', () => onGone!(hurt.spot)], ...(now ? [['Undo', 'undo', () => { setNow(false); onUndo!() }] as const] : [])] as const }
       : sore ? { text: soreAt.length ? 'Softer there today.' : tiny ? '' : 'Sore where?', acts: [...PARTS.map((p) => [p.name, `sore-${p.id}`, () => onSore!(true, soreAt.includes(p.id) ? soreAt.filter((x) => x !== p.id) : [...soreAt, p.id])] as const), ['Undo', 'unsore', () => onSore!(false)]] as const }
-        : onSore ? { text: '', acts: [['Only sore', 'sore', () => onSore(true)]] as const } : undefined
+        : onSore ? { text: '', acts: [["I'm only sore", 'sore', () => onSore(true)]] as const } : undefined
   function pick(sudden: boolean) { const s = spot!; setSpot(undefined); setNow(true); onPick(s, sudden) }
   const t = said?.text ? fit(said.text, { width: g.W - 2 * g.m, size: g.how, lines: 2 }) : undefined
 
@@ -78,7 +82,7 @@ export function Hurts({ onBack, onPick, hurt: all = [], sore, soreAt = [], onSor
           </motion.div>
         )}
       </AnimatePresence>
-      <Door g={g} label="Back" onClick={() => (spot ? setSpot(undefined) : onBack())} />
+      {(!tabbed || g.read || !!spot) && <Door g={g} label="Back" onClick={() => (spot ? setSpot(undefined) : onBack())} />}
     </Page>
   )
 }

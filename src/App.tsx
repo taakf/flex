@@ -7,6 +7,7 @@ import type { SoundMode } from '@/engine/types'
 import { Ground } from '@/look/Ground'
 import { Hero } from '@/look/Hero'
 import { readInk } from '@/look/geo'
+import { Tabs, type Tab } from '@/look/Tabs'
 import { Ask } from '@/screens/Ask'
 import { Done } from '@/screens/Done'
 import { Hurts } from '@/screens/Hurts'
@@ -53,6 +54,8 @@ function Pages() {
   const [goal, setGoal] = useState('front')
   const [q, setQ] = useState<Question>()
   const [stall, setStall] = useState('front')
+  /** the page "It hurts" has asked its second question: one thing at a time, so the bar steps aside */
+  const [asks, setAsks] = useState(false)
   const loud = useRef<SoundMode>('on')
   useEffect(() => { if (state.sound !== 'off') loud.current = state.sound }, [state.sound])
 
@@ -90,12 +93,15 @@ function Pages() {
               : at === 'next' && q ? <Ask key="next" ask={asking(state, q)} bed={false} onAnswer={(yes) => { const to = nextRung(state, q.track); if (yes && to !== undefined) flex.choose(q.track, to); setAt('ladder') }} />
                 : at === 'settings' ? <Settings key="settings" flex={flex} onBack={home} />
                   : at === 'stalled' ? <Stalled key="stalled" state={state} track={stall} onPick={flex.stalled} onBack={home} />
-                    : at === 'hurts' ? <Hurts key="hurts" hurt={pains(state)} sore={state.sore === today} soreAt={state.soreAt} onBack={home} onPick={flex.hurts} onSore={flex.sore} onGone={(spot) => flex.quiet(true, spot)} onUndo={flex.notHurt} />
+                    : at === 'hurts' ? <Hurts key="hurts" tabbed onAsk={setAsks} hurt={pains(state)} sore={state.sore === today} soreAt={state.soreAt} onBack={home} onPick={flex.hurts} onSore={flex.sore} onGone={(spot) => flex.quiet(true, spot)} onUndo={flex.notHurt} />
                       : <Today key="today" flex={flex} short={short} onShort={setShort} go={(to) => { if (to === 'stalled' && flex.small?.kind === 'stall') setStall(flex.small.track); setAt(to) }} />
+
+  const main = here && screen !== 'play' && screen !== 'done' && !flex.intro && !(at === 'hurts' && asks)
+  const tab = main && (['today', 'list', 'progress', 'hurts', 'settings'] as string[]).includes(at) ? (at as Tab) : undefined
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-page text-ink" onClickCapture={oneTap}>
-      <Ground><Hero><AnimatePresence initial={false}>{page}</AnimatePresence></Hero></Ground>
+      <Ground><Hero><AnimatePresence initial={false}>{page}</AnimatePresence><Tabs at={tab} dot={!!state.hurt || state.sore === today} onGo={setAt} /></Hero></Ground>
     </main>
   )
 }
