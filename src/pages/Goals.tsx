@@ -14,6 +14,7 @@ import { Over } from '@/ui/Over'
 import { boxOf, drawn } from '@/ui/photos'
 import { ahead, openFrom, useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
+import { LINE, lowOf } from '@/ui/Tabs'
 import { cn } from 'cn'
 
 /* Where it all leads: seven goals, one large picture each, and how far one is. Behind each: where one stands, what comes next, what is done. */
@@ -33,11 +34,16 @@ export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) =>
         {GOALS.map((g, i) => {
           const [reached, all] = wayOf(state, g.id), id = pictureFor(g), top = s.land ? LOW - 0.52 : topOf(g.id, id)
           return (
-            <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, step ${Math.max(reached, 1)} of ${all}`} className={cn('relative block w-full overflow-hidden text-left', i && !s.land && 'mt-0.5')} style={{ height: (LOW - top) * 1.5 * W }}
+            <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, step ${Math.max(reached, 1)} of ${all}`} className={cn('relative block w-full text-left', i && !s.land && 'mt-0.5')} style={{ height: (LOW - top) * 1.5 * W }}
               onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.tall'), id, true); onGoal(g.id) }}>
               <span className="tall absolute inset-0 overflow-hidden" data-top={top}><Painted id={id} rows={[top, LOW]} alt="" draggable={false} loading={i > 2 ? 'lazy' : undefined} decoding="async" className="absolute left-0 w-full" style={{ top: -top * 1.5 * W }} /></span>
-              <i className="absolute inset-x-0 bottom-0 h-[150px] bg-linear-to-t from-bg/85 to-transparent" />
-              <span className={cn('absolute flex items-end justify-between', s.land ? 'inset-x-4 bottom-3 gap-2' : 'inset-x-6 bottom-4 gap-4')}><span className={s.land ? 't22' : 't28'}>{g.title}</span><Steps step={Math.max(reached, 1)} all={all} className={s.land ? 'text-[22px] leading-7' : 'text-[28px] leading-[34px]'} /></span>
+              {/* while the end of a picture lies under the three words, its title waits above them */}
+              <span className="absolute inset-0 flex flex-col justify-end overflow-clip" style={{ paddingTop: (LOW - top) * 1.5 * W * 0.36 }}>
+                <span className="sticky block" style={s.land ? undefined : { bottom: lowOf(s.sb) + LINE + 42 }}>
+                  <i className="absolute inset-x-0 -top-[100px] h-[400px]" style={{ background: 'linear-gradient(transparent, color-mix(in srgb, var(--bg) 85%, transparent) 150px)' }} />
+                  <span className={cn('relative flex items-end justify-between', s.land ? 'gap-2 px-4 pb-3' : 'gap-4 px-6 pb-4')}><span className={s.land ? 't22' : 't28'}>{g.title}</span><Steps step={Math.max(reached, 1)} all={all} className={s.land ? 'text-[22px] leading-7' : 'text-[28px] leading-[34px]'} /></span>
+                </span>
+              </span>
             </button>
           )
         })}
