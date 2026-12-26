@@ -6,7 +6,7 @@ import { pains, practice } from '@/engine/plan'
 import { asking, viewOf, type Asking, type View } from '@/engine/view'
 import type { Exercise, Hurt, Kit, Need, PlayItem, Spot } from '@/engine/types'
 import { play, sleepSound, wakeSound } from '@/lib/sound'
-import { hush, news, say } from '@/lib/voice'
+import { hush, news, returns, say } from '@/lib/voice'
 import { keepAwake } from '@/lib/wake'
 import { momentOf } from '@/stage/moment'
 import type { Moment } from '@/stage/studio'
@@ -147,6 +147,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
     const r = n.live.run, was = at.current.live.run
     if (!r.over && r !== was) say(news(r.n === was.n && r.phase === 'work' && was.phase === 'ready' ? was : null, r))
     else if (!r.over && r.phase === 'ready') say(news(null, r))
+    else if (!r.over && r.phase === 'work' && paused) say(returns(r))
     set(r.phase === 'work' && !r.over && paused ? { ...n, live: { ...n.live, run: { ...r, lead: far ? FAR : LEAD } } } : n)
     setPaused(false)
   }
@@ -157,7 +158,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
     const later = asks || waits ? setTimeout(() => keepAwake(false), PATIENCE * 60_000) : undefined
     return () => { clearTimeout(later); keepAwake(false) }
   }, [paused, asks, waits])
-  useEffect(() => { if (at.current.live.run.phase === 'ready') say(news(null, at.current.live.run)) }, [])
+  useEffect(() => { const r = at.current.live.run; if (r.phase === 'ready') say(news(null, r)); else if (r.lead > 0) say(returns(r)) }, [])
   useEffect(() => {
     // leaving or locking the phone pauses. The sound is let go: iPhones can leave an interrupted one silent for good; going on starts a new one.
     const hide = () => { if (document.visibilityState === 'hidden') { pause(); sleepSound() } }

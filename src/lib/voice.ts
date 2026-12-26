@@ -74,6 +74,9 @@ export const hush = silence
 
 const sentence = (...parts: (string | undefined)[]) => parts.filter(Boolean).map((p) => p!.replace(/[.?!]?$/, (x) => x || '.')).join(' ')
 
+/** Back into the position after a pause: which side, and what to do. */
+export const returns = (r: Run) => sentence(viewOf(r).side, r.items[r.n].ex.how)
+
 /** What there is to say when the clock went from `before` to `now`. */
 export function news(before: Run | null, now: Run): string {
   if (now.over) return 'Done.'

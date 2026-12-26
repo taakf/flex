@@ -90,7 +90,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
         <AnimatePresence initial={false}>
           {block && (
             <motion.div key={block} className="stack" data-block={block.replace(/\d+$/, '')} {...fresh(turns ? 0.26 : holds ? 0.12 : 0.1)}>
-              {waits && !paused ? <><h2 className="head">{view.head}</h2><p className="say">{view.line}</p>{view.note && <p className="say" data-len="c" data-care>{view.note}</p>}</>
+              {waits && !paused ? <><h2 className="head">{view.head}</h2><p className="say">{view.line}</p>{view.note && <p className="say" data-len={view.note.length > 45 ? 'd' : 'c'} data-care>{view.note}</p>}</>
                 : paused ? <Stopped pl={pl} solo={solo} lacks={lacks} few={few} onHurts={() => setHurting(true)} />
                   : out ? <><h2 className="head">{view.head}</h2><Say text={view.line} /></>
                     : view.lead !== undefined ? <><h2 className="name">{view.name}</h2>{view.side && <p className="head">{view.side}</p>}<Say text={ex.how} below={!!view.side} />{far && <div role="timer" aria-live="off" className="count">{view.lead}</div>}</>
@@ -107,7 +107,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
         </motion.div>
         {/* the neck and the spine: nothing begins before somebody is there */}
         <AnimatePresence initial={false}>{waits && !paused && <motion.div key="helper" className="helper pointer-events-auto" style={{ top: u(324) }} {...fresh(0.1)}><Cap data-do="helper" onClick={pl.helperHere}>Yes</Cap><Cap data-do="easier" onClick={pl.easier}>Easier one</Cap></motion.div>}</AnimatePresence>
-        <AnimatePresence>{told && <motion.p key="told" className="t22 text-ink2" style={{ top: u(352) }} {...fresh(0.7, 0.4)}>Tap anywhere to pause</motion.p>}</AnimatePresence>
+        <AnimatePresence>{told && <motion.p key="told" className="t22 text-ink2" style={{ top: u(361) }} {...fresh(0.7, 0.4)}>Tap anywhere to pause</motion.p>}</AnimatePresence>
       </div>
       <AnimatePresence>{pl.ask && <motion.div key="ask" className="absolute inset-0" data-ask={pl.ask.ex.id} {...fresh(0.16)}><Question bar {...pl.ask} onAnswer={pl.answer} /></motion.div>}</AnimatePresence>
       {/* above everything, also above a question: one can always leave, and always make it quiet */}
