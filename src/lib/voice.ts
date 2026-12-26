@@ -114,9 +114,10 @@ export function news(before: Run | null, now: Run): string {
     // a warning before something risky is always said, not only shown
     return sentence(v.name, v.side, v.line, v.care ? v.note : undefined)
   }
-  if (now.phase !== 'work') return ''
+  // somebody is there now: the warning was said, what to do was not
+  if (now.phase !== 'work') return was.waits && !v.waits ? sentence(v.line) : ''
   // nobody looks at the phone when the hold begins
-  if (before!.phase !== 'work') return v.doing === 'feet' || v.doing === 'rock' ? sentence(v.line) : ''
+  if (before!.phase !== 'work') return v.doing === 'feet' || v.doing === 'rock' || v.doing === 'press' ? sentence(v.line) : ''
   const beat = beatNow(now)
   if (beat && beat !== beatNow(before!)) return sentence(beat.text)
   return v.line !== was.line && v.line.startsWith(STILL) ? sentence(v.line) : ''

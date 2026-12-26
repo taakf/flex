@@ -10,6 +10,8 @@ const there = new Set(have)
 /** Sentences that are newer than the recordings, by the name their file would have: until they are recorded an older sentence with the same
     meaning is said in their place, and '' = this one is only read. When a recording is there, its line here goes. */
 const SAYS: Record<string, string> = {
+  'is-somebody-there-to-help-you-q': '',
+  ...Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`${i + 2}-folded-towels-under-each-leg-sink-slowly`, `${i + 2}-layers-under-each-leg-sink-slowly`])),
   'back-kneecap-down-sink': 'dont-twist-sink',
   'hurts-under-your-butt-or-foot-tingles-q': 'hurts-high-up-under-your-butt-q',
   'low-back-pinches-thigh-tingles-q': 'low-back-pinches-q',
@@ -26,20 +28,19 @@ const SAYS: Record<string, string> = {
   'still-pinches-q': '', 'skip-it': '',
   // plainer words for the clock
   'rock-slowly-in-and-out': 'slowly-in-and-out', 'now-hold-still': 'now-stay', 'now-hold-still-toes-long': 'now-stay-toes-long',
-  'stop-pulling-hips-forward': 'let-go-hips-forward',
-  'stop-pushing-hips-forward': 'let-go-hips-forward',
-  'stop-pushing-reach-back': 'let-go-reach-back',
-  'stop-pushing-chest-forward': 'let-go-chest-forward',
-  'stop-pushing-sink': 'let-go-sink',
-  'stop-pushing-grow-tall': 'let-go-grow-tall',
-  'stop-pushing-sink-back': 'let-go-sink-back',
-  'stop-pushing-sink-wider': 'let-go-sink-wider',
-  'stop-pushing-get-heavy': 'let-go-get-heavy',
-  'stop-pushing-belly-forward': 'let-go-belly-forward',
-  'stop-pushing-hips-higher': 'let-go-hips-higher',
-  'stop-pushing-sink-lower': 'let-go-sink-lower',
-  'stop-pushing-pull-closer': 'let-go-pull-closer',
-  'stop-pushing-hug-closer': 'let-go-hug-closer',
+  'relax-hips-forward': 'let-go-hips-forward',
+  'relax-reach-back': 'let-go-reach-back',
+  'relax-chest-forward': 'let-go-chest-forward',
+  'relax-sink': 'let-go-sink',
+  'relax-grow-tall': 'let-go-grow-tall',
+  'relax-sink-back': 'let-go-sink-back',
+  'relax-sink-wider': 'let-go-sink-wider',
+  'relax-get-heavy': 'let-go-get-heavy',
+  'relax-belly-forward': 'let-go-belly-forward',
+  'relax-hips-higher': 'let-go-hips-higher',
+  'relax-sink-lower': 'let-go-sink-lower',
+  'relax-pull-closer': 'let-go-pull-closer',
+  'relax-hug-closer': 'let-go-hug-closer',
   'hurts-under-butt-or-groin-q': 'groin-pinch-q',
   'butt-hurts-or-foot-tingles-q': 'hurts-high-up-under-your-butt-q',
   'groin-pinches-q': '', 'legs-apart': '',
@@ -51,6 +52,10 @@ const SAYS: Record<string, string> = {
   'numb-tingling-knee-pulls-or-hip-pinches-q': 'knee-pulls-inside-or-hip-pinches-q',
   'turn-it-back-now': 'turn-it-back',
   'open-a-little-then-turn-it-back-once': '', 'breathe-out-turn-the-wheel-a-little': '',
+  // up and down in one's own rhythm
+  'slowly-down': 'chin-to-your-chest-lower-slowly', 'push-up-legs-straight': 'push-up-and-stay', 'push-up-hands-closer': 'push-up-and-stay', 'walk-down-slowly': 'slowly-down-and-up',
+  'walk-back-up': '', 'hips-forward-reach-back': '', 'push-back-up': '', 'stand-up': '', 'a-little-lower': '', 'bend-it-again': '', 'left-foot-behind': 'left-foot', 'right-foot-behind': 'right-foot',
+  'low-lunge-on-your-fists-or-forearms': '',
   // the new exercises of the seventh version
   'bend-it-a-little': 'bend-that-knee',
   'knee-out-chest-sinks': 'let-your-chest-sink',
@@ -98,16 +103,16 @@ const upper = (x: string) => x.replace(/^./, (c) => c.toUpperCase())
 
 /** Everything that can be said about an exercise. */
 export const wordsOf = (e: Exercise) =>
-  [e.name, e.how, e.hold, e.mind, e.feel, e.risk, e.first, e.out, e.why && upper(e.why), ...(e.press ?? []), e.deeper, ...(e.sides?.say ?? [])].filter((x): x is string => !!x)
+  [e.name, e.how, e.hold, e.back, e.mind, e.feel, e.risk, e.first, e.out, e.why && upper(e.why), ...(e.press ?? []), e.deeper, ...(e.sides?.say ?? [])].filter((x): x is string => !!x)
 
 /** What is said in every session, whatever is in it. */
 export const COMMON = [
   'Switch sides', 'Once more', 'Rock slowly in and out', 'Now hold still', 'Now hold still, toes long', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
-  'Up a little, breathe, sink deeper', 'Come higher, softer', 'One question', 'Done',
+  'Up a little, breathe, sink deeper', 'Come higher, softer', 'Is somebody there to help you?', 'One question', 'Done',
 ]
 
-/** The highest oversplits count the folded layers. */
-export const LAYERS = Array.from({ length: 24 }, (_, i) => `${i + 2} layers under each leg, sink slowly`)
+/** The highest oversplits count the folded towels. */
+export const LAYERS = Array.from({ length: 24 }, (_, i) => `${i + 2} folded towels under each leg, sink slowly`)
 
 const filesOf = (texts: string[]) => [...new Set(texts.flatMap(sentences).flatMap((x) => recorded(x) ?? []))]
 

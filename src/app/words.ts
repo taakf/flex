@@ -1,8 +1,9 @@
 import { EX } from '@/engine/exercises'
 import { GOALS, TRACKS } from '@/engine/program'
-import type { Exercise, Muscle, Need, PlayItem, Session, Spot, State } from '@/engine/types'
+import type { Exercise, Hurt, Muscle, Need, PlayItem, Session, Spot, State } from '@/engine/types'
 import { levelOf } from '@/engine/plan'
 import { NEEDS } from '@/engine/view'
+import { daysBetween } from '@/lib/day'
 
 /* The words of the pages, apart from the sentences of the exercises themselves. */
 
@@ -27,6 +28,9 @@ export function doseOf({ items, ex }: Row): string {
   return `${sets > 1 ? `${sets} × ` : ''}${time(items.at(-1)!.seconds)}${ex.sides ? ' a side' : ''}`
 }
 
+/** What stands large on the first page. In bed, or when something hurts, the split itself may be missing: then the title does not promise it. */
+export const titleOf = (s: Session, items: PlayItem[]) => (items.some((i) => i.track === s.hero && !i.prep && !i.standIn) ? s.title : `For the ${small(s.title)}`)
+
 /** The picture of a day: the split itself, or what comes in its place. */
 export function coverOf(s: Session, items: PlayItem[]): Exercise | undefined {
   const help = GOALS.find((g) => g.way.includes(s.hero))?.help ?? []
@@ -50,6 +54,11 @@ export const muscleOf = (ex: Exercise) => MUSCLES[(Object.entries(ex.works) as [
 
 /** What hurts, at the beginning of a sentence. */
 export const PLACE: Record<Spot, string> = { sitbone: 'The spot under your butt', hip: 'Your hip', groin: 'Your inner thigh', knee: 'Your knee', back: 'Your low back', neck: 'Your neck', shoulder: 'Your shoulder', wrist: 'Your wrist', foot: 'Your foot' }
+/** "Your knee rests for 7 days" on the day it began, then "rests 5 more days". */
+export function restOf({ spot, from, until }: Hurt, today: string): string {
+  const n = daysBetween(today, until)
+  return `${PLACE[spot]} rests ${n <= 1 ? 'until tomorrow' : from === today ? `for ${n} days` : `${n} more days`}`
+}
 export const QUIET = Object.fromEntries(Object.entries(PLACE).map(([k, x]) => [k, `Is ${small(x)} OK again?`])) as Record<Spot, string>
 
 /** "You need a wall and a folded blanket." */

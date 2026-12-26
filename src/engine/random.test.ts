@@ -5,7 +5,7 @@ import { EX } from './exercises'
 import { OUT, SPOTS } from './hurt'
 import { levelOf, notHurt, placeOf, pains, plan, quiet, rungOf, setLevel, stalled, trains } from './plan'
 import { SESSIONS, TRACKS } from './program'
-import { advance, go, skip } from './run'
+import { advance, go, helped, skip, waiting } from './run'
 import { answer, asked, canHarder, chooseWay, copied, end, goBack, harder, itHurts, makeEasier, mayStep, notHere, rate, say, smallQuestion, start, takeBack, type Now } from './session'
 import { fresh, parse } from './store'
 import type { Kit, Need, State } from './types'
@@ -104,7 +104,7 @@ function live(seed: number, days: number) {
         else if (tap < 0.0050) x = itHurts(x, one(SPOTS).id, r() < 0.2)
         else if (tap < 0.0056 && place === 'home') x = chooseWay(x, run.items[run.n].ex.id, one<Kit | 'none'>(['blocks', 'machine', 'none']))
         else if (tap < 0.0064 && canHarder(x)) { count.easy++; x = harder(x) }
-        else put(advance(run, 0.4 + r() * 1.2).run)
+        else put(advance(waiting(run) ? helped(run) : run, 0.4 + r() * 1.2).run)
         if (tap < 0.0056) { count.taps++; if (!x.live.run.over) check(x, day, place) }
       }
       if (NECK.filter((f) => x.live.run.items.some((k) => f.includes(k.ex.id))).length > 1) throw new Error('two things on the neck after a change')

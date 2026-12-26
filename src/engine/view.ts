@@ -1,7 +1,7 @@
 import { EX } from './exercises'
 import { exerciseOf, rungOf, type Question } from './plan'
 import { TRACKS } from './program'
-import { beatNow, leaving, left, pressLeft, type Run } from './run'
+import { beatNow, leaving, left, pressLeft, waiting, type Run } from './run'
 import type { Exercise, Need, PlayItem, State } from './types'
 
 /* What the screen says at every moment of a session. Only words and numbers: how it looks is decided elsewhere. */
@@ -27,11 +27,15 @@ export interface View {
   seconds: number
   /** the count-in after a pause */
   lead?: number
-  /** seconds of a press that are left */
+  /** seconds of a press that are left, or of staying up */
   press?: number
+  /** on the way down: how many times more */
+  more?: number
   /** while getting ready: what to watch out for. The first time, and before something risky every time: then it is said aloud, too */
   note?: string
   care?: boolean
+  /** the clock stands until somebody has said that a helper is there */
+  waits?: boolean
 }
 
 /** Seconds a line stays before the usual one is back. */
@@ -46,6 +50,8 @@ const GENTLE = 6
 
 export const ROCK = 'Rock slowly in and out'
 export const STILL = 'Now hold still'
+/** before what can hurt a neck or a spine */
+export const SOMEBODY = 'Is somebody there to help you?'
 /** What the feet do at the start of a wide sit: first with a stop at the full point, later without one. */
 const pointing = (f: NonNullable<PlayItem['feet']>) => (f.stay ? 'Point, hold three seconds, flex' : 'Point and flex, keep moving')
 
@@ -54,24 +60,29 @@ const capital = (x: string) => x.replace(/^./, (c) => c.toUpperCase()), small = 
 /** What it is for, in a few words: "For the front split". What is not a stretch says why it is there. */
 export const whatFor = (ex: Exercise, track: string) => (ex.why ? capital(ex.why) : `For ${TRACKS[track].goal}`)
 
+/** Said only where it is new: not under the split itself, and not twice in a row for the same goal. */
+const tells = ({ ex, track }: PlayItem, prior?: PlayItem) => !!ex.why || (!ex.name.toLowerCase().includes(TRACKS[track].goal.replace(/^(the|a) /, '')) && (!prior || TRACKS[prior.track].goal !== TRACKS[track].goal))
+
 /** Left and right are the same picture, mirrored. */
 export const mirrored = (i: PlayItem) => i.side !== undefined && (i.side === 1) !== !!i.ex.sides?.flip
 
 /** What comes after this hold. */
-const then = (item: PlayItem, next?: PlayItem) => (!next ? 'Then you are done' : next.ex.id !== item.ex.id ? `Then ${small(next.ex.name)}` : next.side !== item.side ? 'Then the other side' : 'Then once more')
+const then = (item: PlayItem, next?: PlayItem) => (!next ? 'Almost done' : next.ex.id !== item.ex.id ? `Next: ${small(next.ex.name)}` : next.side !== item.side ? 'Next: the other side' : 'Next: once more')
 
 /** `sessions` = trained so far: the first week stays gentle. */
 export function viewOf(r: Run, sessions = 99): View {
   const item = r.items[r.n], { ex } = item, prior = r.items[r.n - 1], before = prior?.ex.id === ex.id ? prior : undefined
   const again = before && (before.side !== item.side ? 'Switch sides' as const : 'Once more' as const), side = item.side === undefined ? undefined : ex.sides?.say[item.side]
-  const base = { ex, mirror: mirrored(item), name: ex.name, side, again, seconds: left(r), head: again === 'Switch sides' ? side! : ex.name, sub: again ?? side ?? whatFor(ex, item.track) }
+  const base = { ex, mirror: mirrored(item), name: ex.name, side, again, seconds: left(r), head: again === 'Switch sides' ? side! : ex.name, sub: again ?? side ?? (tells(item, prior) ? whatFor(ex, item.track) : '') }
 
   if (r.phase !== 'work') {
     if (leaving(r)) return { ...base, ex: prior.ex, mirror: mirrored(prior), name: prior.ex.name, side: undefined, again: undefined, head: 'Come out', sub: '', line: prior.ex.out!, doing: 'out' }
     const warning = ex.risk ?? (ex.why && `${capital(ex.why)}.`)
     // the very first time what has to be ready, and the warning with the second go
     const second = before?.fresh && r.items[r.n - 2]?.ex.id !== ex.id
-    const note = ex.care ? (before ? undefined : warning) : !before && item.fresh ? ex.first ?? warning : second && ex.first ? warning : undefined
+    // read already, while it stood still for a helper
+    const note = ex.care ? (before || (item.helper && !r.waits) ? undefined : warning) : !before && item.fresh ? ex.first ?? warning : second && ex.first ? warning : undefined
+    if (waiting(r)) return { ...base, line: SOMEBODY, note, care: true, waits: true, doing: 'get' }
     return { ...base, line: ex.how, note, ...(note && ex.care ? { care: true } : {}), doing: 'get' }
   }
 
@@ -79,6 +90,8 @@ export function viewOf(r: Run, sessions = 99): View {
   const beat = beatNow(r), press = pressLeft(r)
   if (beat && press !== undefined) return { ...base, ...count, press, line: beat.text, doing: 'press' }
   const doing = ex.tempo ? 'reps' as const : r.t < item.move ? (item.feet ? 'feet' as const : 'rock' as const) : 'hold' as const
+  // up and down: on the way down the way back, and how often it still comes
+  if (beat && ex.back) { const more = item.beats.filter((b) => b.sound === 'press' && b.at > r.t).length; if (more || r.lead) return { ...base, ...count, line: beat.text, ...(more ? { more } : {}), doing: 'reps' } }
   if (!r.lead && left(r) <= Math.min(SOON, item.seconds / 3)) return { ...base, line: then(item, r.items[r.n + 1]), doing }
   if (doing === 'reps') return { ...base, ...count, line: usual, doing }
   if (doing !== 'hold') return { ...base, ...count, line: item.feet ? pointing(item.feet) : ROCK, doing }
@@ -137,5 +150,5 @@ export const NEEDS: Record<Need, string> = {
   towels: 'two folded towels',
   wall: 'a wall',
   bed: 'a bed',
-  lift: 'a folded blanket',
+  lift: 'folded towels',
 }

@@ -17,7 +17,7 @@ import { useSize } from '@/ui/size'
 import { Week } from '@/ui/Week'
 
 /* The end. The light in the muscle flares up once and goes out, the room comes back, and the dot of today joins the week.
-   Then at most two questions, one after the other, each with one tap; after the last one it goes home by itself. */
+   It stays until somebody taps. At most two questions wait behind a button, each with one tap; after the last answer it goes home by itself. */
 
 const HOW: [Felt, string][] = [['easy', 'Too easy'], ['right', 'Just right'], ['hard', 'Too hard']]
 const THEN: Record<Felt, string> = { easy: 'Then go a little deeper next time.', right: 'Good. More of the same.', hard: 'Then stay a little higher next time.' }
@@ -56,8 +56,6 @@ export function Done({ flex, onClose }: { flex: Flex; onClose: (read?: string) =
     const t = setTimeout(() => setFlare(false), 1300)
     return () => { clearTimeout(t); clearTimeout(timer.current) }
   }, [])
-  const waits = !!ended.hero || !!hint
-  useEffect(() => { if (!waits) next(cards.length > 1 ? 2.8 : 5) }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // the picture of what was done: the split of the day as it stood on its ladder
   const last = ended.before.log.at(-1), bed = !!last?.bed, was = exerciseOf(ended.before, last?.s === 'B' ? 'middle' : 'front')
@@ -82,6 +80,7 @@ export function Done({ flex, onClose }: { flex: Flex; onClose: (read?: string) =
                 if (q) more({ kind: 'ask', q, sure: true })
                 next(q ? 0.7 : 1.8)
               }} /></Late>}
+              {!ended.hero && !hint && <Late><Main quiet={cards.length === 1} data-do={cards.length > 1 ? 'questions' : 'close'} className="mt-8" onClick={() => (cards.length > 1 ? setAt(1) : onClose())}>{cards.length > 2 ? 'Two questions' : cards.length > 1 ? 'One question' : 'Good'}</Main></Late>}
               {hint && <Late><p className="t22 mt-8">{hint.say}</p><Main quiet data-do="close" className="mt-6" onClick={() => onClose(hint.id)}>Good</Main></Late>}
             </Low>
           ) : c.kind === 'ask' ? <Step flex={flex} before={ended.before} q={c.q} moved={moved} onSay={(yes) => { flex.say(c.q, yes, c.sure); next(yes ? 2.6 : 1.5) }} onUndo={() => { flex.takeBack(c.q.track); next(0.9) }} />

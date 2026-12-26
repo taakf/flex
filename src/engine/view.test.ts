@@ -4,10 +4,10 @@ import { news } from '@/lib/voice'
 import { EX } from './exercises'
 import { finish, plan, question, reply, setLevel } from './plan'
 import { TRACKS } from './program'
-import { advance, begin, comesOut, go, left, OUT, type Run } from './run'
+import { advance, begin, comesOut, go, helped, left, OUT, waiting, type Run } from './run'
 import { simulate } from './simulate'
 import { fresh } from './store'
-import { answerText, asking, NEEDS, ROCK, STILL, viewOf, type View } from './view'
+import { SOMEBODY, answerText, asking, NEEDS, ROCK, STILL, viewOf, type View } from './view'
 
 const START = '2027-01-04'
 const evening = (key: string) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, 20) }
@@ -20,7 +20,7 @@ function moments(r: Run, dt = 0.25) {
   const seen: { r: Run; v: View }[] = [], said: string[] = [news(null, r)]
   for (let k = 0; !r.over && k < 1e5; k++) {
     seen.push({ r, v: viewOf(r) })
-    const next = advance(r, dt).run, x = news(r, next)
+    const next = advance(waiting(r) ? helped(r) : r, dt).run, x = news(r, next)
     if (x) said.push(x)
     r = next
   }
@@ -67,33 +67,38 @@ describe('what the screen says', () => {
       const same = b?.ex.id === i.ex.id, other = same && i.side !== b.side
       expect(v.again).toBe(!same ? undefined : other ? 'Switch sides' : 'Once more')
       expect(v.head).toBe(other ? v.side : i.ex.name)
-      if (!same && !i.ex.sides) expect(v.sub).toMatch(/^[A-Z]/)
+      if (!same && !i.ex.sides) expect(v.sub).toMatch(/^$|^[A-Z]/)
     }
   })
   it('counts down the press, then says to stop', () => {
-    const v = moments(begin(all[3].items)).seen, press = v.filter((x) => x.v.doing === 'press')
+    const v = moments(begin(all[3].items)).seen.filter((x) => !x.v.ex.back), press = v.filter((x) => x.v.doing === 'press')
     expect(press.length).toBeGreaterThan(0)
     for (const x of press) { expect(x.v.press).toBeLessThanOrEqual(10); expect(x.v.press).toBeGreaterThanOrEqual(1); expect(x.v.line).toMatch(/^(Press|Push|Pull) /) }
     for (const x of v.filter((k) => k.v.doing !== 'press')) expect(x.v.press).toBeUndefined()
     const after = v.filter((x, k) => k && v[k - 1].v.doing === 'press' && x.v.doing !== 'press')
     expect(after.length).toBeGreaterThan(0)
-    for (const x of after) expect(x.v.line).toMatch(/^Stop (pushing|pulling|pressing)/)
+    for (const x of after) expect(x.v.line).toMatch(/^Relax, /)
   })
   it('says in the last ten seconds what comes next, and not before', () => {
     for (const { seen } of runs) for (const { r, v } of seen) {
       if (r.phase !== 'work' || v.doing === 'press') continue
+      // on the way down in between the way up is what comes next
+      if (v.more) continue
       const i = r.items[r.n], b = r.items[r.n + 1], soon = left(r) <= Math.min(10, i.seconds / 3)
-      expect(/^Then /.test(v.line), `${i.ex.id} ${r.t} ${v.line}`).toBe(soon)
-      if (soon) expect(v.line).toBe(!b ? 'Then you are done' : b.ex.id !== i.ex.id ? `Then ${b.ex.name.replace(/^./, (c) => c.toLowerCase())}` : b.side !== i.side ? 'Then the other side' : 'Then once more')
+      expect(/^(Next: |Almost done$)/.test(v.line), `${i.ex.id} ${r.t} ${v.line}`).toBe(soon)
+      if (soon) expect(v.line).toBe(!b ? 'Almost done' : b.ex.id !== i.ex.id ? `Next: ${b.ex.name.replace(/^./, (c) => c.toLowerCase())}` : b.side !== i.side ? 'Next: the other side' : 'Next: once more')
     }
   })
   it('a warning comes the first time, and every time before what is risky', () => {
     const met = new Set<string>()
     for (const p of [...trained.plans, ...long.plans.slice(0, 500)].map((x) => x.plan)) p.items.forEach((i, n) => {
-      const r = { ...begin(p.items), n, phase: 'ready' as const, t: 6 }, v = viewOf(r)
+      const r = { ...begin(p.items), n, phase: 'ready' as const, t: i.helper ? 0 : 6, waits: i.helper }, v = viewOf(r)
       const b = p.items[n - 1], first = b?.ex.id !== i.ex.id
       if (i.ex.care && first) { expect(v.note, i.ex.id).toBe(i.ex.risk); expect(v.care).toBe(true) }
       else expect(v.care).toBeFalsy()
+      // while it stands still for a helper: the question first, what to do after the yes
+      if (i.helper) { expect([v.waits, v.line]).toEqual([true, SOMEBODY]); expect(viewOf(helped(r))).toMatchObject({ line: i.ex.how }); expect(viewOf(helped(r)).note).toBeUndefined() }
+      else expect(v.waits).toBeUndefined()
       if (i.fresh && first && (i.ex.risk || i.ex.why)) { expect(v.note, i.ex.id).toBeTruthy(); met.add(i.ex.id) }
       // one thing at a time: what is said before the very first time comes first, the warning on the second go
       if (first && i.fresh && i.ex.first) { expect(v.note).toBe(i.ex.first); expect(viewOf({ ...r, n: n + 1 }).note, i.ex.id).toBe(i.ex.risk) }
@@ -161,7 +166,7 @@ describe('what is said out loud', () => {
     expect(said).toContain('Rock slowly in and out.')
     expect(said).toContain('Now hold still.')
     expect(said.at(-1)).toBe('Done.')
-    expect(moments(begin(all[3].items)).said.filter((x) => /^Stop /.test(x)).length).toBeGreaterThan(0)
+    expect(moments(begin(all[3].items)).said.filter((x) => /^Relax, /.test(x)).length).toBeGreaterThan(0)
     for (const x of said) expect(words(x), x).toBeLessThanOrEqual(24)
   })
   it('the warning of a risky one is said every time', () => {

@@ -1,6 +1,6 @@
 import { addDays, dayKey, daysBetween, isMorning } from '@/lib/day'
 import { EX } from './exercises'
-import { HIGHER, INSTEAD, LONGREST, NOPUSH, OUT, PARTS, REST, SAY, TWICE } from './hurt'
+import { HIGHER, INSTEAD, LONGREST, NOPUSH, PARTS, REST, restsFor, SAY, TWICE } from './hurt'
 import { GOALS, SESSIONS, TRACKS, growth } from './program'
 import { secondsOf } from './run'
 import type { Felt, Beat, Exercise, Hurt, Kit, Level, Need, Part, Place, PlayItem, Session, Slot, Spot, State, TrackState } from './types'
@@ -168,8 +168,9 @@ interface Context {
   short: boolean
   light: boolean
   sore: boolean
-  /** every place that rests now */
+  /** every place that rests now, and what it hurt in */
   hurt: Spot[]
+  pains: Hurt[]
   /** how much has to give way because it gets too long, see MOST */
   plain: number
   /** just up; and whether that changed anything */
@@ -200,7 +201,7 @@ function pick(id: string, c: Context): { ex: Exercise; same: boolean } | null {
   let same = true
   const missing = c.s.missing?.d === c.today ? c.s.missing.needs : []
   for (let k = 0; k < 5; k++) {
-    const spot = c.hurt.find((x) => OUT[x].includes(ex.id))
+    const spot = restsFor(c.pains, ex.id)
     const next = spot ? INSTEAD[spot]?.[ex.id] ?? '-'
       : c.early && ex.am ? ex.am
       : ex.need && missing.includes(ex.need) ? ex.without
@@ -212,11 +213,11 @@ function pick(id: string, c: Context): { ex: Exercise; same: boolean } | null {
     if (!(c.early && next === ex.am && next !== 'cradle')) same = false
     ex = EX[next]
   }
-  // what comes instead for one place may pull at another one
-  if (c.hurt.some((x) => OUT[x].includes(ex.id))) return null
+  // what comes instead for one place may pull at another one, or need what is not here
+  if (restsFor(c.pains, ex.id) || (ex.need && missing.includes(ex.need))) return null
   if (c.place === 'home') {
     const way = kitOf(c.s, ex.id)
-    if (way && way !== 'none' && !(way === 'machine' && (c.light || softer(ex, c)))) {
+    if (way && way !== 'none' && !restsFor(c.pains, ex.home![way]!) && !(way === 'machine' && (c.light || softer(ex, c)))) {
       // the machine shows nothing of what the next picture asks for
       if (way === 'machine') same = false
       ex = EX[ex.home![way]!]
@@ -230,6 +231,9 @@ const round = (seconds: number, ex: Exercise) =>
 
 export const DEEPER = 'Up a little, breathe, sink deeper'
 
+/** So many times somebody has to be there first, before the clock of a risky one starts. */
+const HELPED = 8
+
 /** The first hold of a wide sit begins with the feet. Not when a foot hurts. */
 const feetFor = (ex: Exercise, seconds: number, set: number, c: Context): PlayItem['feet'] =>
   ex.feet && !set && seconds >= 60 && !c.hurt.includes('foot') ? (c.all < FEET.after ? FEET.slow : FEET.quick) : undefined
@@ -239,6 +243,12 @@ function deeper(ex: Exercise, seconds: number, feet = false): Beat[] {
   const beats: Beat[] = []
   if (!ex.tempo && (!ex.still || ex.deeper)) for (let t = feet ? 60 : 30; t <= seconds - 20; t += 30) beats.push({ at: t, text: ex.deeper ?? DEEPER, sound: 'deeper' })
   return beats
+}
+
+/** Up and down in one's own rhythm: nobody sees the phone upside down, so each way has its tone, and the seconds up there count down. */
+export function reps(ex: Exercise, seconds: number): Beat[] {
+  const n = Math.round(seconds / ex.tempo!), down = (ex.tempo! + ex.stay!) / 2
+  return Array.from({ length: n }, (_, k): Beat[] => [{ at: k * ex.tempo!, text: ex.hold, sound: 'press' }, { at: k * ex.tempo! + down, text: ex.back!, sound: 'release' }]).flat()
 }
 
 /** Twenty seconds to settle, ten to press at half strength, then let go and sink; in a long hold a second time. */
@@ -327,11 +337,12 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
       items.push({
         ex: e, track: track.id, slot: index, side, set, seconds: time, move,
         ready: same ? READY.same : readyFor(e, fresh),
-        beats: push && set > 0 ? presses(e, time) : deeper(e, time, !!feet),
+        beats: e.back ? reps(e, time) : push && set > 0 ? presses(e, time) : deeper(e, time, !!feet),
         ...(feet ? { feet } : {}),
         ...(fresh ? { fresh } : {}),
         ...(o.prep ? { prep: true } : {}),
         ...(o.standIn ? { standIn: true } : {}),
+        ...(e.helper && !same && t.n < HELPED ? { helper: true } : {}),
       })
     }
     set++
@@ -378,7 +389,7 @@ function bedItems(c: Context): PlayItem[] {
         ex, track: b.track, slot: index, side, set, seconds, standIn: true,
         move: ex.tempo ? seconds : feet ? FEET.seconds : set > 0 || ex.still ? 0 : 15,
         ready: set > 0 || side ? READY.same : readyFor(ex, fresh),
-        beats: deeper(ex, seconds, !!feet),
+        beats: ex.back ? reps(ex, seconds) : deeper(ex, seconds, !!feet),
         ...(feet ? { feet } : {}),
         ...(fresh && !set && !side ? { fresh } : {}),
       }
@@ -398,13 +409,14 @@ function contextOf(state: State, now: Date, short: boolean): Context {
   const done = full(s, session).length
   // after four weeks away the dose climbs once more, only faster
   const n = since(s, today, (e) => e.s === session.id && !e.short && !e.part)
-  return { s, session, now, today, done, all: s.log.filter((e) => !e.short && !e.part).length, stage: stageOf(n === undefined ? done : Math.min(done, BORDERS[1] - BACK + n)), place: placeOf(s, today), short, light: !!last && missed(last.d, today) >= BREAK, sore: s.sore === today, hurt: pains(s).map((x) => x.spot), plain: 0, early: isMorning(now) && s.up !== today && s.up !== 'always', swapped: false }
+  return { s, session, now, today, done, all: s.log.filter((e) => !e.short && !e.part).length, stage: stageOf(n === undefined ? done : Math.min(done, BORDERS[1] - BACK + n)), place: placeOf(s, today), short, light: !!last && missed(last.d, today) >= BREAK, sore: s.sore === today, hurt: pains(s).map((x) => x.spot), pains: pains(s), plain: 0, early: isMorning(now) && s.up !== today && s.up !== 'always', swapped: false }
 }
 
 /** Has a place left the session? In the short version what opens the split stays. */
 const gone = (s: State, slot: Slot) => !!slot.until && levelOf(s, slot.until[0]) >= slot.until[1]
 
-export function plan(state: State, now = new Date(), short = false): Plan {
+/** `from`: the places before that one are over already, and do not count when the same exercise would come twice. */
+export function plan(state: State, now = new Date(), short = false, from = 0): Plan {
   const c = contextOf(state, now, short)
   const { s, session } = c
   const raw = () => {
@@ -426,8 +438,13 @@ export function plan(state: State, now = new Date(), short = false): Plan {
     // one preparation is enough for two exercises that need the same one
     const had = new Set<string>()
     const one = raw().filter((x) => { if (!x.ex.why || !x.prep) return true; const dup = had.has(x.ex.id); had.add(x.ex.id); return !dup })
+    // two exercises that rest can have the same one in their place, or one that is in the session anyway: it comes once, where it gets the most time
+    const time = new Map<string, number>(), key = (x: PlayItem) => `${x.ex.id} ${x.slot}`
+    for (const x of one) time.set(key(x), (time.get(key(x)) ?? 0) + x.seconds)
+    const most = (x: PlayItem) => one.every((y) => y.ex.id !== x.ex.id || y.slot === x.slot || y.slot < from || time.get(key(y))! < time.get(key(x))! || (time.get(key(y)) === time.get(key(x)) && y.slot > x.slot))
+    const all = c.hurt.length ? one.filter(most) : one
     // after the tap on Start the phone has to be put down first
-    return one.map((x, n) => (n ? x : { ...x, ready: Math.max(x.ready, READY.first) }))
+    return all.map((x, n) => (n ? x : { ...x, ready: Math.max(x.ready, READY.first) }))
   }
   let items = build()
   while (minutesOf(items) > MOST && c.plain < 5) { c.plain++; items = build() }
@@ -552,32 +569,37 @@ export function takeOut(s: State, track: string): State {
 /** The rest of the session once more, after something changed: not here, another way at home, it hurts. */
 export function rebuilt(state: State, p: Plan, n: number, now: Date): PlayItem[] {
   const here = p.items[n]
-  const items = plan(state, now, p.short).items.filter((i) => i.slot > here.slot || (i.slot === here.slot && i.set >= here.set))
+  const items = plan(state, now, p.short, here.slot).items.filter((i) => i.slot > here.slot || (i.slot === here.slot && i.set >= here.set))
   return [...p.items.slice(0, n), ...items]
 }
 
-/** For today only: from here on, this exercise goes on with an easier picture, or softer where there is none. */
-export function easier(state: State, p: Plan, n: number, now: Date): PlayItem[] {
+/** For today only: from here on, this exercise goes on with an easier picture, or softer where there is none.
+    `alone`: it asks for a helper and nobody is there. Then only one that needs nobody will do, however far down it is, and without any it is left out. */
+export function easier(state: State, p: Plan, n: number, now: Date, alone = false): PlayItem[] {
   const here = p.items[n]
   const c = contextOf(state, now, p.short)
   const track = TRACKS[here.track]
   const lv = levelOf(c.s, here.track)
   const level = track.levels[lv]
   const mine = here.ex.id === level.ex || Object.values(EX[level.ex].home ?? {}).includes(here.ex.id)
-  const id = p.place === 'bed' || here.prep || here.standIn || !mine ? undefined : level.rest ?? track.levels[lv - 1]?.ex
+  // down the ladder: not to one that is as deep itself, and to one with a helper only from another one
+  const under = [level.rest, ...track.levels.slice(0, lv).map((x) => x.ex).reverse()].filter((x) => x !== undefined), rung = (x: string) => track.levels.find((l) => l.ex === x)
+  const id = alone ? under.find((x) => { const q = pick(x, c); return q && !q.ex.helper }) : p.place === 'bed' || here.prep || here.standIn || !mine ? undefined : under.find((x) => !rung(x)?.rest && (here.ex.helper || !EX[x].helper))
   const it = id ? pick(id, c) : null
-  const rest = p.items.slice(n).filter((i) => i.slot === here.slot)
-  const calm = (i: PlayItem): PlayItem => ({ ...i, beats: deeper(i.ex, i.seconds, !!i.feet) })
+  // a hold with a time of its own keeps it
+  const own = id ? rung(id)?.grow : undefined
+  const rest = p.items.slice(n).filter((i) => i.slot === here.slot && (it || !alone || i.ex.id !== here.ex.id))
+  const calm = (i: PlayItem): PlayItem => ({ ...i, beats: i.ex.back ? reps(i.ex, i.seconds) : deeper(i.ex, i.seconds, !!i.feet) })
   const changed: PlayItem[] = []
-  if (!it || it.ex.id === here.ex.id) for (const i of rest) changed.push(calm(i.ex.id === here.ex.id ? { ...i, soft: true, ex: { ...i.ex, how: 'Come higher, softer', hold: 'Higher and softer' } } : i))
+  if (!it || it.ex.id === here.ex.id) for (const i of rest) changed.push(calm(i.ex.id === here.ex.id ? { ...i, helper: undefined, soft: true, ex: { ...i.ex, how: 'Come higher, softer', hold: 'Higher and softer' } } : i))
   else for (const i of rest) {
     if (i.ex.id !== here.ex.id) { changed.push(calm(i)); continue }
-    const { ex } = it
-    const base = { ...i, ex, standIn: true, fresh: false, move: 0, feet: undefined }
-    if (!!ex.sides === !!i.ex.sides) changed.push(calm({ ...base, seconds: round(Math.max(i.seconds, level.grow ? 45 : 0), ex) }))
+    const { ex } = it, time = (s: number) => round(own ? growth(own, 9) : s, ex)
+    const base = { ...i, ex, standIn: true, fresh: false, move: 0, feet: undefined, helper: undefined }
+    if (!!ex.sides === !!i.ex.sides) changed.push(calm({ ...base, seconds: time(Math.max(i.seconds, level.grow ? 45 : 0)) }))
     // both sides at once: one hold for the two. One side at a time: they share the time
-    else if (!ex.sides) { if (!changed.some((x) => x.ex.id === ex.id && x.set === i.set)) changed.push(calm({ ...base, side: undefined, seconds: round(Math.max(45, i.seconds * 2), ex) })) }
-    else for (const side of [0, 1] as const) changed.push(calm({ ...base, side, seconds: round(Math.max(20, i.seconds / 2), ex) }))
+    else if (!ex.sides) { if (!changed.some((x) => x.ex.id === ex.id && x.set === i.set)) changed.push(calm({ ...base, side: undefined, seconds: time(Math.max(45, i.seconds * 2)) })) }
+    else for (const side of [0, 1] as const) changed.push(calm({ ...base, side, seconds: time(Math.max(20, i.seconds / 2)) }))
   }
   if (changed[0]) changed[0] = { ...changed[0], ready: READY.next }
   return [...p.items.slice(0, n), ...changed, ...p.items.slice(n).filter((i) => i.slot !== here.slot)]
@@ -638,10 +660,11 @@ const withPains = (s: State, [hurt, ...others]: Hurt[]): State => {
 }
 
 /** A second place does not end the rest of the first one. */
-export const hurts = (s: State, spot: Spot, today: string, sudden = false): State => {
+export const hurts = (s: State, spot: Spot, today: string, sudden = false, during: string[] = []): State => {
   const twice = s.healed?.some((x) => x.spot === spot && daysBetween(x.d, today) < TWICE.within)
-  const until = addDays(today, sudden ? LONGREST : twice ? TWICE.rest : REST), old = pains(s).find((x) => x.spot === spot)?.until ?? ''
-  return withPains(s, [{ spot, from: today, until: old > until ? old : until }, ...pains(s).filter((x) => x.spot !== spot)])
+  const until = addDays(today, sudden ? LONGREST : twice ? TWICE.rest : REST), was = pains(s).find((x) => x.spot === spot), old = was?.until ?? ''
+  const not = [...new Set([...(was?.not ?? []), ...during])]
+  return withPains(s, [{ spot, from: today, until: old > until ? old : until, ...(not.length ? { not } : {}) }, ...pains(s).filter((x) => x.spot !== spot)])
 }
 
 /** The place to ask about: the one whose rest ended first. */
@@ -656,7 +679,7 @@ export function quiet(s: State, yes: boolean, today: string, which?: Spot): Stat
   const { spot } = it, longer = (n: number) => withPains(s, all.map((x) => (x === it ? { ...x, until: addDays(today, REST), yes: n } : x)))
   if (!yes) return longer(0)
   if (spot === 'sitbone' && !it.yes) return longer(1)
-  const mine = Object.keys(s.tracks).filter((k) => OUT[spot].includes(TRACKS[k].levels[levelOf(s, k)].ex))
+  const mine = Object.keys(s.tracks).filter((k) => restsFor([it], TRACKS[k].levels[levelOf(s, k)].ex))
   const tracks = { ...s.tracks, ...Object.fromEntries(mine.map((k) => [k, lower(s, k, spot === 'sitbone' ? 2 : 1, today)])) }
   // after a sit bone the front split never comes back past flat
   if (spot === 'sitbone' && tracks.front && tracks.front.lv > FLAT) tracks.front = { ...tracks.front, lv: FLAT }

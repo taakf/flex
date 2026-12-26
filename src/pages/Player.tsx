@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Now } from '@/engine/session'
+import { kneels } from '@/engine/hurt'
 import { exerciseOf } from '@/engine/plan'
 import type { Exercise, Kit, Place, Spot } from '@/engine/types'
 import { usePlayer } from '@/app/usePlayer'
 import { NONE_WORDS } from '@/app/things'
 import { filmOf, loadTape } from '@/stage/film'
-import { Round, Seg, Word } from '@/ui/bits'
+import { Cap, Round, Seg, Word } from '@/ui/bits'
 import { fresh, SOFT } from '@/ui/ease'
 import { Close, Loud, Mute, Next, Pause, Play, Prev } from '@/ui/icons'
 import { feetOf, pictureOf } from '@/ui/photos'
@@ -31,7 +32,7 @@ interface Props {
   keep: (n: Now) => void
   onOver: (n: Now) => void
   onLeave: (n: Now) => void
-  /** something hurts in a stretch on its own: that ends it */
+  /** something hurts in a stretch on its own: that ends it, and the page about it says what rests now */
   onHurts?: (spot: Spot, sudden: boolean) => void
 }
 
@@ -44,9 +45,11 @@ const clock = (left: number, all: number) => (all >= 60 ? `${Math.floor(left / 6
 export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver, onLeave, onHurts }: Props) {
   const s = useSize(), bed = place === 'bed', pl = usePlayer({ start, bed, keep: solo ? nothing : keep, onOver, onLeave })
   const { run, item, view, paused } = pl, { ex } = view, [hurting, setHurting] = useState(false)
-  const out = view.doing === 'out', get = view.doing === 'get' || out, asks = !!pl.ask
+  const out = view.doing === 'out', get = view.doing === 'get' || out, asks = !!pl.ask, waits = !!view.waits
   /** she holds: nothing but her, the seconds and one sentence */
   const holds = !get && !paused && !asks && view.lead === undefined
+  /** the number counts to the start, not to the end */
+  const starts = !asks && !waits && !out && (get || (view.lead !== undefined && !paused))
   /** it began with a tap on "next" just now: a second one there still means "next" */
   const quick = holds && !!run.hand && run.t < 1.2
   useScene(pl.ask ? { id: pictureOf(pl.ask.ex.id, bed), high: true } : { run: pl.moment, high: !holds })
@@ -60,17 +63,18 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
   // something new can be felt, too, where the phone knows how
   useEffect(() => { if (pl.beat) touch() }, [pl.beat])
 
-  const lacks = !solo && ex.need ? ex.need : undefined
+  // on the smallest pages there is room for one row: without the thing it needs, too easy or too hard means nothing
+  const lacks = !solo && ex.need ? ex.need : undefined, few = !!lacks && s.k < 0.78
   const ways = !solo && place === 'home' && view.doing === 'get' && !view.again ? waysOf(start.state.kit, exerciseOf(start.state, item.track), item.ex.id) : undefined
   const number = view.lead ?? (get ? view.seconds : clock(view.seconds, item.seconds)), told = first && run.n === 0 && holds && run.t < 8
   // the name makes room for the number that grows; the buttons take their time
   const off = (time: number) => ({ opacity: 0, transition: { duration: time, ease: SOFT } }), on = { opacity: 1, transition: { duration: 0.28, delay: 0.1, ease: SOFT } }
   return (
-    <div className="absolute inset-0" data-screen="play" data-ex={ex.id} data-phase={paused ? 'paused' : asks ? 'ask' : view.lead ? 'lead' : view.press ? 'press' : get ? 'ready' : 'work'} data-doing={view.doing} data-side={item.side} data-left={view.seconds} data-n={run.n}>
+    <div className="absolute inset-0" data-screen="play" data-ex={ex.id} data-phase={paused ? 'paused' : asks ? 'ask' : waits ? 'wait' : view.lead ? 'lead' : view.press ? 'press' : get ? 'ready' : 'work'} data-doing={view.doing} data-side={item.side} data-left={view.seconds} data-n={run.n}>
       {/* where it hurts is a page of its own: the words of the session make room for it */}
       <motion.div className="absolute inset-0" inert={hurting} initial={false} animate={{ opacity: hurting ? 0 : 1 }} transition={{ duration: hurting ? 0.12 : 0.28, delay: hurting ? 0 : 0.12, ease: SOFT }}>
       {/* the whole page is the largest button */}
-      <button type="button" data-do="her" aria-label={paused ? 'Go on, large' : 'Pause'} className="absolute inset-0" inert={asks} onClick={() => (paused ? pl.goOn() : pl.pause())} />
+      <button type="button" data-do="her" aria-label={paused ? 'Go on, large' : 'Pause'} className="absolute inset-0" inert={asks || (waits && !paused)} onClick={() => (paused ? pl.goOn() : pl.pause())} />
 
       <motion.div className="absolute flex items-center gap-[18px]" inert={holds} style={{ left: s.land ? Math.max(s.sl, 20) : 20, right: s.land ? s.W - s.bx - s.bw : 20, top: s.st + 1 }} initial={false} animate={holds ? off(0.6) : on}>
         <Round label="Leave" data-do="end" onClick={pl.leave}><Close /></Round>
@@ -87,40 +91,46 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={`${view.head}${view.sub}`} {...fresh(0.02)}>
                 <h2 className="head">{view.head}</h2>
-                {!out && <p className="sub" data-strong={(!paused && !!(view.side || view.again)) || undefined}>{paused && !solo ? `${pl.minutes} ${pl.minutes > 1 ? 'minutes' : 'minute'} left` : view.sub}</p>}
+                {!out && <p className="sub" data-strong={(!paused && !!(view.side || view.again)) || undefined}>{(paused && !solo ? `${pl.minutes} ${pl.minutes > 1 ? 'minutes' : 'minute'} left` : view.sub) || '\u00a0'}</p>}
               </motion.div>
             </AnimatePresence>
           </motion.div>
-          <motion.div role="timer" aria-live="off" className="num" style={{ top: u(48) }} initial={false} animate={{ scale: holds ? 1 : 0.5625, y: holds ? 0 : 46 * s.k, opacity: out ? 0 : 1 }} transition={{ duration: holds ? 0.7 : 0.3, ease: SOFT }}>{number}</motion.div>
+          <motion.div role="timer" aria-live="off" className="num" style={{ top: u(48) }} initial={false} animate={{ scale: holds ? 1 : 0.5625, x: starts ? 37 * s.k : 0, y: holds ? 0 : 42 * s.k, opacity: out || waits ? 0 : 1 }} transition={{ duration: holds ? 0.7 : 0.3, ease: SOFT }}>{starts ? String(number).padStart(2, '\u2007') : number}</motion.div>
+          <AnimatePresence initial={false}>{starts && <motion.p key="starts" className="starts" {...fresh(0.1)}>Starts in</motion.p>}</AnimatePresence>
           <AnimatePresence mode="wait" initial={false}>
             {paused ? (
               <motion.div key="paused" className="pointer-events-auto" style={{ top: u(204) }} {...fresh(0.05)}>
                 <div className="flex justify-center gap-[30px]">
-                  {pl.harder && !solo && <Word data-do="harder" onClick={pl.harder}>Too easy</Word>}
-                  {!solo && <Word data-do="easier" onClick={pl.easier}>Too hard</Word>}
+                  {few && <Word data-do="nothere" className="text-ink2" onClick={() => pl.notHere(lacks)}>{NONE_WORDS[lacks]}</Word>}
+                  {pl.harder && !solo && !few && <Word data-do="harder" onClick={pl.harder}>Too easy</Word>}
+                  {!solo && !few && <Word data-do="easier" onClick={pl.easier}>Too hard</Word>}
                   <Word data-do="hurts" onClick={() => setHurting(true)}>It hurts</Word>
                 </div>
-                {lacks && <Word data-do="nothere" className="mx-auto block text-ink2" onClick={() => pl.notHere(lacks)}>{NONE_WORDS[lacks]}</Word>}
+                {lacks && !few && <Word data-do="nothere" className="mx-auto block text-ink2" onClick={() => pl.notHere(lacks)}>{NONE_WORDS[lacks]}</Word>}
               </motion.div>
             ) : (
-              <motion.div key={`${holds}${view.line}`} style={{ top: u(out ? 124 : holds ? 198 : 206) }} {...fresh(0.05)}>
+              <motion.div key={`${holds}${view.line}`} data-long={(view.note ?? '').length > 66 || undefined} style={{ top: u(out || waits ? 130 : holds ? 194 : 200) }} {...fresh(0.05)}>
                 <p aria-live="polite" className="say" data-large={holds || undefined} style={view.press !== undefined ? { color: 'var(--acc)' } : undefined}>{view.line}{view.press !== undefined && <span className="tn font-normal"> {view.press}</span>}</p>
+                {view.more !== undefined && <p className="note tn">{view.more} more</p>}
                 {view.note && <p className="note" data-care={view.care}>{view.note}</p>}
               </motion.div>
             )}
           </AnimatePresence>
-          <motion.div className="keys pointer-events-auto" inert={holds && !quick} style={{ top: u(326), pointerEvents: holds && !quick ? 'none' : undefined }} initial={false} animate={holds ? off(0.6) : on}>
+          <motion.div className="keys pointer-events-auto" inert={(holds && !quick) || (waits && !paused)} style={{ top: u(326), pointerEvents: (holds && !quick) || (waits && !paused) ? 'none' : undefined }} initial={false} animate={holds ? off(0.6) : waits && !paused ? off(0.12) : on}>
             <Round label="Back" data-do="back" onClick={pl.back}><Prev /></Round>
             <Round label={paused ? 'Go on' : 'Pause'} data-do="main" className="go" onClick={() => { touch(); if (paused) pl.goOn(); else pl.pause() }}>{paused ? <Play /> : <Pause />}</Round>
             <Round label="Next" data-do="skip" onClick={pl.next}><Next /></Round>
           </motion.div>
+          {/* the neck and the spine: nothing begins before somebody is there */}
+          <AnimatePresence initial={false}>{waits && !paused && <motion.div key="helper" className="helper pointer-events-auto" style={{ top: u(324) }} {...fresh(0.1)}><Cap on data-do="helper" onClick={pl.helperHere}>Yes</Cap><Cap data-do="easier" onClick={pl.easier}>Easier one</Cap></motion.div>}</AnimatePresence>
           <AnimatePresence>{told && <motion.p key="told" className="text-ink2" style={{ top: u(344) }} {...fresh(0.7, 0.4)}>Tap anywhere to pause</motion.p>}</AnimatePresence>
         </div>
       )}
       <AnimatePresence>{pl.ask && <motion.div key="ask" className="absolute inset-0" data-ask={pl.ask.ex.id} {...fresh(0.12)}><Question {...pl.ask} onAnswer={pl.answer} /></motion.div>}</AnimatePresence>
       </motion.div>
       <AnimatePresence>
-        {hurting && <Layer key="hurts"><Hurts onBack={() => setHurting(false)} onPick={(x, sudden) => { setHurting(false); if (solo) onHurts?.(x, sudden); else pl.hurts(x, sudden) }} /></Layer>}
+        {hurting && <Layer key="hurts"><Hurts onBack={() => setHurting(false)} onKneel={kneels(ex.id) ? () => { setHurting(false); pl.goOn() } : undefined}
+          onPick={(x, sudden) => { if (!solo) return pl.hurts(x, sudden); setHurting(false); onHurts?.(x, sudden) }} onRested={(then) => { if (then === 'on') setHurting(false); pl.rested(then) }} /></Layer>}
       </AnimatePresence>
     </div>
   )

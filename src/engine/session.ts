@@ -1,8 +1,8 @@
 import { dayKey, daysBetween } from '@/lib/day'
-import { OUT } from './hurt'
+import { restsFor } from './hurt'
 import { counts, leftover, readLive, saveLive, type Live } from './live'
 import { askQuiet, easier, exerciseOf, finish, higher, homeKey, hurts, nextSession, pains, plan, rated, rebuilt, reply, settle, sooner, stalls, tooEasy, without, type Answer, type Plan, type Question } from './plan'
-import { again as once, back, begin, didOf, LEAD, share, withItems, type Run } from './run'
+import { again as once, back, begin, didOf, LEAD, share, waiting, withItems, type Run } from './run'
 import { update } from './store'
 import type { Exercise, Felt, Kit, Need, PlayItem, Session, Spot, State } from './types'
 
@@ -29,10 +29,11 @@ const others = (live: Live, run: Run, items: PlayItem[], track: string): Live =>
   return { ...l, plan: { ...l.plan, asks: l.plan.asks.filter((q) => q.track !== track) } }
 }
 
-/** The exercise on the screen easier, only for today. Whoever needs that is not asked for more on the same day. */
+/** The exercise on the screen easier, only for today. Whoever needs that is not asked for more on the same day.
+    Said while the clock waits for a helper, it means that nobody is there. */
 export function makeEasier({ state, live }: Now): Now {
   const track = live.run.items[live.run.n].track
-  const items = easier(state, planOf(live), live.run.n, new Date(live.start))
+  const items = easier(state, planOf(live), live.run.n, new Date(live.start), waiting(live.run))
   return { state, live: { ...others(live, live.run, items, track), eased: [...new Set([...(live.eased ?? []), track])] } }
 }
 
@@ -60,9 +61,12 @@ export function chooseWay({ state, live }: Now, id: string, way: Kit | 'none'): 
   return { state: s, live: again(s, live) }
 }
 
-/** Something hurts: the rest of today and the days after go on without what pulls there. */
+/** Seconds of getting ready after which one is on the way into the next one: before that it was the one before that hurt. */
+const INTO = 5
+/** Something hurts: the rest of today and the days after go on without what pulls there, and without the exercise it hurt in. */
 export function itHurts({ state, live }: Now, spot: Spot, sudden: boolean): Now {
-  const s = hurts(state, spot, today(live), sudden)
+  const { items, n, phase, t } = live.run, here = items[n]?.ex.id, before = phase === 'ready' && n ? items[n - 1].ex.id : undefined
+  const s = hurts(state, spot, today(live), sudden, [...(before ? [before] : []), ...(here && (!before || t >= INTO) ? [here] : [])])
   const l = { ...live, early: undefined, plan: { ...live.plan, asks: [] } }
   return { state: s, live: { ...again(s, l), hurt: true } }
 }
@@ -73,7 +77,7 @@ export function goBack({ state, live }: Now): Now {
   const { run } = live
   const prior = run.items[run.n - 1]?.ex
   const missing = state.missing?.d === today(live) ? state.missing.needs : []
-  const gone = !prior || pains(state).some((x) => OUT[x.spot].includes(prior.id)) || (!!prior.need && missing.includes(prior.need))
+  const gone = !prior || !!restsFor(pains(state), prior.id) || (!!prior.need && missing.includes(prior.need))
   const before = !gone && ((!!run.left && run.phase === 'ready') || run.phase !== 'work' || run.t <= 5)
   return { state, live: { ...live, run: before ? back(run) : once(run) } }
 }

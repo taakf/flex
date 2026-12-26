@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { addDays } from '@/lib/day'
-import { OUT } from './hurt'
-import { nextSession, setLevel } from './plan'
-import { advance, go, LEAD, share, skip, type Run } from './run'
+import { EX } from './exercises'
+import { OUT, SPOTS } from './hurt'
+import { nextSession, plan, setLevel } from './plan'
+import { TRACKS } from './program'
+import { advance, go, helped, LEAD, share, skip, type Run } from './run'
 import { answer, asked, canHarder, goBack, chooseWay, copied, end, harder, itHurts, makeEasier, notHere, onceLine, say, sits, smallQuestion, start, takeBack, tell, type Ended, type Now } from './session'
 import { simulate } from './simulate'
 import { fresh } from './store'
@@ -95,6 +97,40 @@ describe('the questions at the end', () => {
     expect(e.state.tracks.front.n).toBe(state.tracks.front.n)
     // another exercise made easier: the question still comes
     expect(tracks(end(over(makeEasier(until(on(state, 4), working('hipflex'))))))).toEqual(['front'])
+  })
+  it('where a helper is asked for and nobody is there, "Easier one" leads to an exercise that needs nobody; with a helper it asks no second time', () => {
+    const met = new Set<string>()
+    for (const { state, day } of simulate({ count: 420, yes: () => true }).plans) {
+      const x = start(state, at(day + 1), false)
+      x.live.run.items.forEach((i, n) => {
+        if (!i.helper || met.has(i.ex.id)) return
+        met.add(i.ex.id)
+        const asks: Now = { ...x, live: { ...x.live, run: { ...x.live.run, n, phase: 'ready', t: 0, waits: true } } }
+        const alone = makeEasier(asks).live, there = makeEasier({ ...asks, live: { ...asks.live, run: helped(asks.live.run) } }).live
+        expect(alone.run.items.slice(n).filter((k) => k.slot === i.slot && k.ex.helper).map((k) => k.ex.id), i.ex.id).toEqual([])
+        expect(alone.run.items.slice(n).some((k) => k.slot === i.slot && k.track === i.track), i.ex.id).toBe(true)
+        expect([alone.run.waits, there.run.waits], i.ex.id).toEqual([undefined, undefined])
+        expect(there.run.items[n].ex.id === i.ex.id && !there.run.items[n].soft, i.ex.id).toBe(false)
+        // the weeks with a helper are not counted while nobody is there
+        const e = end(over({ ...asks, live: alone }))
+        expect(e.state.tracks[i.track]?.n ?? 0, i.ex.id).toBe(x.state.tracks[i.track]?.n ?? 0)
+      })
+    }
+    expect([...met].sort()).toContain('cheststandfloor')
+    expect(met.size).toBeGreaterThan(3)
+  })
+  it('"Too hard" never leads to one that is as deep itself, nor from an exercise without a helper to one that needs one', () => {
+    for (const [track, { levels }] of Object.entries(TRACKS)) levels.forEach((l, lv) => {
+      const s: State = { ...fresh(), tracks: { ...Object.fromEntries(Object.keys(TRACKS).map((t) => [t, { lv: 0, n: 9, since: START }])), [track]: { lv, n: 9, since: START } } }
+      for (const day of [0, 1, 2, 3]) {
+        const x = start({ ...s, log: Array.from({ length: day + 30 }, (_, k) => ({ d: addDays(START, k - 40), s: k % 2 ? 'A' : 'B', m: 20 })) }, at(0), false), n = x.live.run.items.findIndex((i) => i.ex.id === l.ex && !i.prep && !i.standIn)
+        if (n < 0) continue
+        const y = makeEasier({ ...x, live: { ...x.live, run: { ...x.live.run, n, phase: 'work', t: 5 } } }).live.run.items[n]
+        if (y.ex.id === l.ex) { expect(y.soft, l.ex).toBe(true); continue }
+        expect(levels.find((k) => k.ex === y.ex.id)?.rest, `${l.ex} to ${y.ex.id}`).toBeUndefined()
+        if (!EX[l.ex].helper) expect(y.ex.helper, `${l.ex} to ${y.ex.id}`).toBeUndefined()
+      }
+    })
   })
   it('an exercise that was left out is not asked about', () => {
     const x = until(on(state, 4), working('front'))
@@ -190,16 +226,27 @@ describe('changes on the way', () => {
     expect(e.way).toEqual({})
   })
   it('it hurts: nothing that pulls there comes any more, today and the week after', () => {
-    const x = until(on(trained.plans[20].state, 21), working('hipflex'))
+    const x = until(on(trained.plans[21].state, 22), working('hipflex'))
+    expect(x.live.run.over).toBe(false)
     const y = itHurts(x, 'hip', false)
+    // and the one on the screen goes in any case, whatever it pulls at
+    for (const { id } of SPOTS) { const z = itHurts(x, id, false), here = x.live.run.items[x.live.run.n].ex.id; expect(z.live.run.items.slice(z.live.run.n).map((i) => i.ex.id), id).not.toContain(here); expect(z.state.hurt!.not).toEqual([here]); expect(plan(z.state, new Date(2027, 1, 1, 20)).items.map((i) => i.ex.id)).not.toContain(here) }
     const rest = y.live.run.items.slice(y.live.run.n)
     expect(rest.length).toBeGreaterThan(0)
     for (const i of rest) expect(OUT.hip).not.toContain(i.ex.id)
     expect(y.live.plan.asks).toEqual([])
     const e = end(over(y))
-    expect(e.state.hurt).toMatchObject({ spot: 'hip', until: addDays(START, 28) })
+    expect(e.state.hurt).toMatchObject({ spot: 'hip', until: addDays(START, 29) })
     expect(e.state.log.at(-1)).toMatchObject({ hurt: true })
-    expect(itHurts(x, 'hip', true).state.hurt!.until).toBe(addDays(START, 49))
+    expect(itHurts(x, 'hip', true).state.hurt!.until).toBe(addDays(START, 50))
+  })
+  it('it hurts right after a change: it was the one before. Later it may be the way into the new one: then both go', () => {
+    const next = until(on(fresh(), 0), (r) => r.items[r.n].track === 'front' && r.phase === 'ready' && r.t >= 0), prior = next.live.run.items[next.live.run.n - 1].ex.id, here = next.live.run.items[next.live.run.n].ex.id
+    expect(prior).not.toBe(here)
+    expect(itHurts(next, 'wrist', false).state.hurt!.not).toEqual([prior])
+    expect(itHurts(until(next, (r) => r.t >= 6), 'wrist', false).state.hurt!.not).toEqual([prior, here])
+    // at the very beginning there is none before
+    expect(itHurts(on(fresh(), 0), 'wrist', false).state.hurt!.not).toEqual(['jackknife'])
   })
   it('back: this hold again, or the one before, but never one that hurts or needs what is not here', () => {
     const x = until(on(fresh(), 0), working('hipflex'))

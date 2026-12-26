@@ -35,7 +35,7 @@ const tracks: Track[] = [
     { ex: 'oversplitback', step: 'Back foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Do your hips touch the floor, without groin or butt pain?' },
     { ex: 'oversplit', step: 'Front foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
     { ex: 'oversplitboth', step: 'Both feet up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Are your hips on the floor again, without groin or butt pain?',
-      higher: { ask: 'One layer higher', how: '# layers under each leg, sink slowly' } },
+      higher: { ask: 'One more towel', how: '# folded towels under each leg, sink slowly' } },
   ] },
   { id: 'shoulders', title: 'Shoulders and chest', goal: 'backbends', levels: [
     { ex: 'puppy', ready: 'Does your forehead rest on the floor with straight arms?' },
@@ -85,7 +85,7 @@ const tracks: Track[] = [
     { ex: 'middleoverhalf', step: 'One leg up, one bent', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, without a pinch in your groin?' },
     { ex: 'middleover1', step: 'One leg up', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
     { ex: 'middleover', step: 'Both legs up', first: 'middle', last: 'middle', sets: 3, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor again, without a groin pinch?',
-      higher: { ask: 'One layer higher', how: '# layers under each leg, sink slowly' } },
+      higher: { ask: 'One more towel', how: '# folded towels under each leg, sink slowly' } },
   ] },
   { id: 'straddle', title: 'Wide fold', goal: 'the middle split', levels: [
     { ex: 'widestand', ready: 'Do your hands reach the floor with a flat back?' },
@@ -199,7 +199,7 @@ export const GOALS: { id: string; title: string; way: string[]; help: string[]; 
   { id: 'middle', title: 'Middle split', way: ['middle'], help: ['frog', 'straddle'], picture: 'middleover' },
   { id: 'knot', title: 'Legs behind the back', way: ['knot'], help: ['lizard'], picture: 'knot' },
   // one leg. Both of them behind the head is the fourth step of the way above
-  { id: 'hips', title: 'Leg behind the head', way: ['hips'], help: [], picture: 'lbback' },
+  { id: 'hips', title: 'Leg behind the head', way: ['hips'], help: [], picture: 'lbh' },
   { id: 'feet', title: 'Feet', way: ['instep'], help: [], picture: 'kneelpoint' },
   { id: 'fold', title: 'Deep front fold', way: ['fold', 'lying'], help: [], picture: 'frontbend' },
   { id: 'back', title: 'Backbends', way: ['back', 'stand'], help: ['shoulders'], picture: 'cheststandfloor' },

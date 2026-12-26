@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { useFlex } from '@/app/useFlex'
 import { daysTrained, pains } from '@/engine/plan'
@@ -11,7 +11,9 @@ import { Sheet } from '@/pages/Sheet'
 import { Stretch, Stretches } from '@/pages/Stretches'
 import { Today } from '@/pages/Today'
 import { page } from '@/ui/ease'
+import { Paint } from '@/ui/painted'
 import { closeInto, Layer, Room } from '@/ui/Room'
+import { colourOf } from '@/ui/rooms'
 import { useSize } from '@/ui/size'
 import { Tabs, type Tab } from '@/ui/Tabs'
 
@@ -40,10 +42,12 @@ export default function App() {
 
   // in bed at night the lamp is low and the words are warm; in the afternoon a bed is only a bed
   const hour = flex.now.getHours(), night = (hour >= 21 || hour < 6) && ((screen === 'play' && live?.plan.place === 'bed') || (screen !== 'play' && !solo && flex.place === 'bed'))
-  useEffect(() => {
+  const colour = colourOf(state.room)
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle('night', night)
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', night ? '#000000' : '#0b0908')
-  }, [night])
+    document.documentElement.dataset.room = colour.id
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', night ? '#000000' : colour.ground)
+  }, [night, colour])
 
   // the second half of a double tap would land on whatever the first half brought up
   const last = useRef({ t: 0, x: -100, y: 0 }), shown = useRef(0)
@@ -68,12 +72,12 @@ export default function App() {
           : flex.intro ? <Intro key="intro" onStart={flex.introduced} onBack={flex.leaveIntro} /> : undefined
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="user"><Paint value={colour}>
       <main className="fixed inset-0 overflow-hidden bg-bg text-ink" onClickCapture={oneTap}>
         <AnimatePresence initial={false}>
           {home && home !== 'today' && <motion.div key={home} className="absolute inset-0" inert={open.length > 0} {...page}>{home === 'goals' ? <Goals state={state} onGoal={(id) => push({ page: 'goal', id, grown: true })} /> : <Stretches onStretch={(id) => stretch(id, true)} />}</motion.div>}
         </AnimatePresence>
-        <Room size={size} dark={night} />
+        <Room size={size} dark={night} colour={colour} />
         {size.bar && <i aria-hidden className="bar-fade" data-off={(home && home !== 'today' && !open.length) || undefined} />}
         <AnimatePresence initial={false}>
           {home === 'today' && <Layer key="today" on={!open.length}><Today flex={flex} short={short} onStretch={stretch} onSheet={() => setSheet(true)} onHurts={() => push({ page: 'hurts', id: '' })} /></Layer>}
@@ -89,6 +93,6 @@ export default function App() {
         <Tabs at={tab} off={!home || open.length > 0} onGo={setTab} />
         <Sheet flex={flex} short={short} onShort={setShort} open={sheet && !!home} onOpen={setSheet} onHurts={() => { setSheet(false); push({ page: 'hurts', id: '' }) }} />
       </main>
-    </MotionConfig>
+    </Paint></MotionConfig>
   )
 }

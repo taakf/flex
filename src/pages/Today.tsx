@@ -1,10 +1,9 @@
 import { useRef } from 'react'
 import { ChevronDown } from 'lucide-react'
 import type { Flex } from '@/app/useFlex'
-import { alsoOf, coverOf, doseOf, needLine, PLACE, QUIET, rowsOf } from '@/app/words'
+import { alsoOf, coverOf, doseOf, needLine, QUIET, restOf, rowsOf, titleOf } from '@/app/words'
 import { askQuiet, exerciseOf, pains } from '@/engine/plan'
 import { toGo } from '@/engine/run'
-import { dayName } from '@/lib/day'
 import { Main, Pic, Round } from '@/ui/bits'
 import { Go, Tune } from '@/ui/icons'
 import { pictureOf } from '@/ui/photos'
@@ -33,11 +32,11 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
   const left = live ? Math.max(1, Math.round(toGo(live.run) / 60)) : plan.minutes, needs = live || done || short ? [] : flex.needs.filter((x) => !flex.missing.includes(x))
   const over = askQuiet(state, today), hurt = pains(state)[0]
   const [line, act] = live ? ['You stopped halfway.', undefined] as const : done ? [`Tomorrow: ${session.title.toLowerCase()}, ${plan.minutes} minutes`, undefined] as const
-    : over ? [QUIET[over.spot], onHurts] as const : hurt ? [`${PLACE[hurt.spot]} rests until ${dayName(hurt.until, today)}`, onHurts] as const
+    : over ? [QUIET[over.spot], onHurts] as const : hurt ? [restOf(hurt, today), onHurts] as const
       : needs.length ? [needLine(needs), onSheet] as const
         : [plan.light ? 'One easy round of everything' : plan.sore ? 'Soft where you are sore' : plan.early ? 'Easy on your back this early' : alsoOf(session, plan.items), undefined] as const
 
-  const foot = lowOf(s.sb) + LINE + 8 + 60, title = done ? 'Done for today' : session.title
+  const foot = lowOf(s.sb) + LINE + 8 + 60, title = done ? 'Done for today' : titleOf(session, plan.items)
   const scrolled = () => {
     const e = box.current!, y = Math.max(e.scrollTop, 0)
     e.parentElement!.style.setProperty('--o', `${Math.min(y / 70, 1)}`)

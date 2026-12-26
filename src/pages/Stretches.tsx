@@ -85,11 +85,11 @@ function Place({ state, track, lv, onLevel }: { state: State; track: string; lv:
     <div className="mt-9" data-place={mine ? 'now' : lv < now ? 'ok' : lv === next ? 'next' : 'far'}>
       {title && <h2 className="t22">{title}</h2>}
       {missing && <p className="mt-1 text-ink2">First: {small(stepName(missing[0], EX[TRACKS[missing[0]].levels[missing[1]].ex]))}</p>}
-      {mine && top && more > 0 && <p className="mt-1 text-ink2">{more + 1} layers under each leg</p>}
+      {mine && top && more > 0 && <p className="mt-1 text-ink2">{more + 1} folded towels under each leg</p>}
       {mine && top && (more > 0 || q?.kind === 'higher') && (
         <div className="mt-4 flex gap-[10px]">
           {more > 0 && <Cap data-do="lower" onClick={() => onLevel(track, rungOf(state, track) - 1)}>One lower</Cap>}
-          {q?.kind === 'higher' && <Cap data-do="higher" onClick={() => onLevel(track, rungOf(state, track) + 1)}>One higher</Cap>}
+          {q?.kind === 'higher' && <Cap data-do="higher" onClick={() => onLevel(track, rungOf(state, track) + 1)}>One more towel</Cap>}
         </div>
       )}
       {coming && (

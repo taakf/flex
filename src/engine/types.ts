@@ -34,11 +34,15 @@ export interface Exercise {
   why?: string
   /** risky for the neck or the spine: the warning comes every time, is spoken, and there is more time to get ready */
   care?: boolean
+  /** never alone: the clock stands until somebody says that a helper is there */
+  helper?: boolean
   /** goes in once, slowly, and stays: no in-and-out before it, nothing said in between */
   still?: boolean
   /** done as slow repetitions: seconds for one of them, and how many of those it stays in the end position */
   tempo?: number
   stay?: number
+  /** of those that stay for a moment: what is said for the way back, at most 4 words */
+  back?: string
   /** its own line for every half minute, at most 8 words, where "up a little, sink deeper" makes no sense */
   deeper?: string
   /** other pictures of the same position, for the start of the first hold: the feet go from pulled up to pointed */
@@ -175,6 +179,8 @@ export interface PlayItem {
   prep?: boolean
   /** a softer version of the same picture, for today */
   soft?: boolean
+  /** the first times: the clock waits until somebody is there to help */
+  helper?: boolean
 }
 
 /** Where the person is today. Anywhere needs nothing. */
@@ -239,7 +245,7 @@ export type Felt = 'easy' | 'right' | 'hard'
 export type Part = 'behind' | 'inner' | 'front' | 'upper'
 
 /** Something hurts: what pulls there stays out until `until`, then the question whether it is quiet. */
-export interface Hurt { spot: Spot; from: string; until: string; /** quiet once already: a sit bone needs two */ yes?: number }
+export interface Hurt { spot: Spot; from: string; until: string; /** quiet once already: a sit bone needs two */ yes?: number; /** the exercises it hurt in: they rest too, whatever they pull at */ not?: string[] }
 
 export interface State {
   v: 1
@@ -277,6 +283,6 @@ export interface State {
   voice?: boolean
   /** up for an hour already, so that the back may bend far in the morning, too: the day it was said, or always */
   up?: string
-  /** the colour of the room; blue when left out */
+  /** the colour of the room; brown when left out */
   room?: Room
 }

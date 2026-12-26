@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { addDays } from '@/lib/day'
 import { easier, finish, hurts, plan, rebuilt, setLevel, without } from './plan'
 import { EX } from './exercises'
-import { advance, again, back, begin, beatNow, comesOut, didOf, go, LEAD, leaving, left, OUT, pressLeft, secondsOf, share, skip, toGo, withItems, type Run, type Sound } from './run'
+import { advance, again, back, begin, beatNow, comesOut, didOf, go, helped, LEAD, leaving, left, OUT, pressLeft, secondsOf, share, skip, toGo, waiting, withItems, type Run, type Sound } from './run'
 import { simulate } from './simulate'
 import { fresh } from './store'
 import type { PlayItem } from './types'
@@ -17,7 +17,7 @@ const long = simulate({ count: 700 })
 /** The phone lies on the floor and nobody touches it. */
 function through(r: Run, dt = 0.1, limit = 1e6) {
   const sounds: Sound[] = []
-  for (let k = 0; !r.over && k < limit; k++) { const x = advance(r, dt); r = x.run; if (x.sound) sounds.push(x.sound) }
+  for (let k = 0; !r.over && k < limit; k++) { if (waiting(r)) r = helped(r); const x = advance(r, dt); r = x.run; if (x.sound) sounds.push(x.sound) }
   return { run: r, sounds }
 }
 const pass = (r: Run, seconds: number, dt = 0.1) => through(r, dt, Math.round(seconds / dt)).run
@@ -50,7 +50,8 @@ describe('the clock', () => {
   })
   it('plays everything that happens inside a hold, also when the phone is slow', () => {
     const p = plan(trained.state, evening(addDays(START, 50)))
-    const beats = p.items.flatMap((i) => i.beats)
+    // the one at the very beginning is the start itself
+    const beats = p.items.flatMap((i) => i.beats.filter((b) => b.at > 0))
     expect(beats.filter((b) => b.sound === 'press').length).toBeGreaterThan(3)
     for (const dt of [0.016, 0.1, 0.9]) {
       const { sounds } = through(begin(p.items), dt)
@@ -59,7 +60,7 @@ describe('the clock', () => {
   })
   it('says what to do during a press, and counts it down', () => {
     const p = plan(trained.state, evening(addDays(START, 50)))
-    const n = p.items.findIndex((i) => i.beats[0]?.sound === 'press'), [press, release] = p.items[n].beats
+    const n = p.items.findIndex((i) => !i.ex.back && i.beats[0]?.sound === 'press'), [press, release] = p.items[n].beats
     const r: Run = { ...begin(p.items), n, phase: 'work' }
     expect(beatNow(r)).toBeUndefined()
     expect(pressLeft(r)).toBeUndefined()
@@ -68,6 +69,28 @@ describe('the clock', () => {
     expect(pressLeft({ ...r, t: release.at - 0.5 })).toBe(1)
     expect(beatNow({ ...r, t: release.at + 1 })?.text).toBe(release.text)
     expect(pressLeft({ ...r, t: release.at + 1 })).toBeUndefined()
+  })
+  it('up and down in one\'s own rhythm: each way has its words, and the seconds up there count down', () => {
+    const p = plan(setLevel(setLevel(fresh(), 'back', 2), 'shoulders', 1), evening(START)), n = p.items.findIndex((i) => i.ex.id === 'bridge'), item = p.items[n]
+    expect(n).toBeGreaterThan(0)
+    const r: Run = { ...begin(p.items), n, phase: 'work' }, see = (t: number) => { const v = viewOf({ ...r, t }); return [v.doing, v.line, v.press, v.more] }
+    const times = item.seconds / 15
+    expect(see(0)).toEqual(['press', 'Push up and stay', 12, undefined])
+    expect(see(11)).toEqual(['press', 'Push up and stay', 1, undefined])
+    expect(see(12)).toEqual(['reps', 'Slowly down', undefined, times - 1])
+    expect(see(15)).toEqual(['press', 'Push up and stay', 12, undefined])
+    // after the last one comes what is next, not one more
+    expect(see(item.seconds - 2)[1]).toMatch(/^(Next|Almost)/)
+    expect(item.beats.filter((b) => b.sound === 'press')).toHaveLength(times)
+  })
+  it('stands still before a risky one until a helper is there, and asks only the first times', () => {
+    const items: PlayItem[] = [{ ...plan(fresh(), evening(START)).items[0], ex: EX.cheststand, move: 0, ready: 30, helper: true }]
+    let r = begin(items)
+    for (let k = 0; k < 600; k++) r = advance(r, 0.1).run
+    expect([waiting(r), r.t, r.total]).toEqual([true, 0, 0])
+    expect(skip(r)).toMatchObject({ phase: 'ready', t: 0, waits: undefined })
+    expect(pass(helped(r), 31)).toMatchObject({ phase: 'work' })
+    for (const { state, day } of long.plans.filter((_, k) => k % 3 === 0)) for (const i of plan(state, evening(addDays(START, day + 1))).items) if (i.helper) { expect(i.ex.helper).toBe(true); expect(state.tracks[i.track]?.n ?? 0).toBeLessThan(8) }
   })
   it('counts in after a pause without losing time', () => {
     let r = go(begin(plan(fresh(), evening(START)).items))
@@ -82,7 +105,7 @@ describe('the clock', () => {
     let r = begin(items), before = toGo(r)
     expect(before).toBeCloseTo(secondsOf(items))
     while (!r.over) {
-      r = advance(r, 0.5).run
+      r = advance(waiting(r) ? helped(r) : r, 0.5).run
       expect(toGo(r)).toBeLessThanOrEqual(before + 1e-6)
       expect(before - toGo(r)).toBeLessThan(1.01)
       before = toGo(r)

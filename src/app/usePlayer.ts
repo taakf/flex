@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionGlobalConfig } from 'motion/react'
 import { answer, asked, canHarder, chooseWay, goBack, harder, itHurts, makeEasier, notHere, type Now } from '@/engine/session'
-import { advance, LEAD, left, skip, toGo, type Run } from '@/engine/run'
-import { practice } from '@/engine/plan'
+import { advance, helped, LEAD, left, skip, toGo, waiting, type Run } from '@/engine/run'
+import { pains, practice } from '@/engine/plan'
 import { asking, viewOf, type Asking, type View } from '@/engine/view'
-import type { Kit, Need, PlayItem, Spot } from '@/engine/types'
+import type { Exercise, Hurt, Kit, Need, PlayItem, Spot } from '@/engine/types'
 import { play, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, news, say } from '@/lib/voice'
 import { keepAwake } from '@/lib/wake'
@@ -13,6 +13,9 @@ import type { Moment } from '@/stage/studio'
 
 /* The one clock of a session, with its sounds, its voice and the screen that stays on. */
 
+/** Something hurts there now: until when it rests, and what comes in the session instead. Nothing left: that was it for today. */
+export interface Rested { hurt: Hurt; next?: Exercise }
+
 export interface Player {
   run: Run
   item: PlayItem
@@ -20,6 +23,9 @@ export interface Player {
   /** a question, while it is on the screen */
   ask?: Asking
   paused: boolean
+  /** before what can hurt a neck or a spine the clock stands until somebody is there */
+  waits: boolean
+  helperHere: () => void
   /** what the room shows right now: asked for every picture */
   moment: () => Moment
   /** goes up by one with everything that is worth a look: a new exercise, the other side, press, let go */
@@ -44,7 +50,9 @@ export interface Player {
   harder?: () => void
   notHere: (n: Need) => void
   way: (id: string, w: Kit | 'none') => void
-  hurts: (spot: Spot, sudden: boolean) => void
+  /** It is kept at once, but nothing moves: first one sees what it changes, and then goes on, stops here, or takes it back. */
+  hurts: (spot: Spot, sudden: boolean) => Rested
+  rested: (then: 'on' | 'stop' | 'undo') => void
   leave: () => void
 }
 
@@ -58,7 +66,7 @@ interface Props {
 
 /** Only while developing: ?speed=20, and the tests can stop the clock. */
 const clock = { speed: import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('speed') ?? 1) : 1 }
-/** Minutes the screen stays on while a question waits. */
+/** Minutes the screen stays on while something waits for an answer. */
 const PATIENCE = 5
 
 export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player {
@@ -68,6 +76,8 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
   const [beat, setBeat] = useState(0)
   const stands = useRef(false)
   const calls = useRef({ keep, onOver })
+  /** something was said to hurt, and it is not decided yet how it goes on */
+  const after = useRef<Now>(undefined)
   useEffect(() => { calls.current = { keep, onOver }; stands.current = paused })
   const sessions = useMemo(() => practice(start.state), [start])
 
@@ -109,12 +119,17 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
     return () => cancelAnimationFrame(raf)
   }, [paused, asks, put])
 
+  /** Whoever is in pain may put the phone away right there: what was said is kept, even when nothing is left to do. */
+  const store = useCallback(() => {
+    const n = after.current, was = at.current
+    calls.current.keep(!n ? was : n.live.run.over ? { state: n.state, live: { ...was.live, hurt: true } } : n)
+  }, [])
   const pause = useCallback(() => {
     if (at.current.live.run.over) return
     setPaused(true)
     hush()
-    calls.current.keep(at.current)
-  }, [])
+    store()
+  }, [store])
 
   /** Go on from here; what stands on the screen is said once more. */
   const on = (n: Now) => {
@@ -126,11 +141,12 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
     setPaused(false)
   }
 
+  const waits = waiting(shown.live.run)
   useEffect(() => {
     keepAwake(!paused)
-    const later = asks ? setTimeout(() => keepAwake(false), PATIENCE * 60_000) : undefined
+    const later = asks || waits ? setTimeout(() => keepAwake(false), PATIENCE * 60_000) : undefined
     return () => { clearTimeout(later); keepAwake(false) }
-  }, [paused, asks])
+  }, [paused, asks, waits])
   useEffect(() => { if (at.current.live.run.phase === 'ready') say(news(null, at.current.live.run)) }, [])
   useEffect(() => {
     // leaving or locking the phone pauses. The sound is let go: iPhones can leave an interrupted one silent for good; going on starts a new one.
@@ -150,7 +166,8 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
 
   const change = (f: (n: Now) => Now) => () => on(f(at.current))
   return {
-    run, item, paused, beat, parts, sizes, later, moment,
+    run, item, paused, waits, beat, parts, sizes, later, moment,
+    helperHere: () => { const n = put(helped(at.current.live.run)); wakeSound(); say(news(at.current.live.run, n.live.run)); set(n); setPaused(false) },
     view: viewOf(asks ? { ...run, phase: 'ready', t: 0 } : run, sessions),
     ask: q && asking(shown.state, q),
     part: slots.indexOf(item.slot),
@@ -168,7 +185,18 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
     harder: paused && canHarder(shown) ? change(harder) : undefined,
     notHere: (need) => on(notHere(at.current, need)),
     way: (id, w) => on(chooseWay(at.current, id, w)),
-    hurts: (spot, sudden) => on(itHurts(at.current, spot, sudden)),
+    hurts: (spot, sudden) => {
+      const n = after.current = itHurts(at.current, spot, sudden), { run: r } = n.live
+      store()
+      return { hurt: pains(n.state).find((x) => x.spot === spot)!, next: r.over ? undefined : r.items[r.n].ex }
+    },
+    rested: (then) => {
+      const n = after.current
+      after.current = undefined
+      if (then === 'undo' || !n) store()
+      else if (then === 'on' && !n.live.run.over) on(n)
+      else { hush(); calls.current.onOver(n) }
+    },
     leave: () => { hush(); onLeave(at.current) },
   }
 }

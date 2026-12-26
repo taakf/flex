@@ -29,6 +29,8 @@ export interface Moment {
   film?: number
   /** this one comes in a moment */
   soon?: number
+  /** no clock runs: the light only says where it is going to pull */
+  hint?: boolean
   hold?: Hold
 }
 export interface Scene {
@@ -57,7 +59,7 @@ export interface Tile { film: Rect; clip: Rect; corner: number }
 type Ease = (x: number) => number
 const soft: Ease = (x) => 1 - (1 - x) ** 3.4, both: Ease = (x) => x * x * (3 - 2 * x), late: Ease = (x) => x * x, even: Ease = (x) => x
 interface Value { v: number; from: number; to: number; t: number; time: number; ease: Ease }
-const NAMES = ['her', 'moving', 'alive', 'bright', 'veil', 'glow', 'press', 'arc', 'marks', 'flare', 'grow', 'dim', 'high', 'low'] as const
+const NAMES = ['her', 'moving', 'alive', 'bright', 'veil', 'glow', 'press', 'arc', 'marks', 'flare', 'grow', 'dim', 'high', 'low', 'paint'] as const
 type Name = (typeof NAMES)[number]
 
 interface Picture { photo?: WebGLTexture; maps?: WebGLTexture; state: 'comes' | 'there' | 'none' }
@@ -65,9 +67,12 @@ interface Picture { photo?: WebGLTexture; maps?: WebGLTexture; state: 'comes' | 
 const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 /** pictures that stay on the graphics chip: the one that is seen, the one before, and what comes next */
 const KEEP = 5
-const INK = [0.973, 0.953, 0.929], DAY = { lit: [1, 0.714, 0.502], ground: [0.043, 0.035, 0.031] }, NIGHT = { lit: [0.835, 0.553, 0.353], ground: [0, 0, 0] }
+const INK = [0.973, 0.953, 0.929], LIT = [1, 0.714, 0.502], NIGHT = { lit: [0.835, 0.553, 0.353], ground: [0, 0, 0] }
+/** the colour of the wall, how much of it there is, and the dark around the picture */
+interface Paint { tone: number[]; on: number; ground: number[] }
+const blend = (a: Paint, b: Paint, x: number): Paint => { const of = (p: number[], q: number[]) => p.map((v, i) => v + (q[i] - v) * x); return { tone: of(a.tone, b.tone), on: a.on + (b.on - a.on) * x, ground: of(a.ground, b.ground) } }
 
-async function decode(url: string): Promise<ImageBitmap | HTMLImageElement> {
+export async function decode(url: string): Promise<ImageBitmap | HTMLImageElement> {
   const r = await fetch(url)
   if (!r.ok) throw new Error(`${r.status} ${url}`)
   const b = await r.blob()
@@ -97,6 +102,8 @@ export class Studio {
   private waits = 0
   private reel?: Reel
   private reelId?: string
+  /** her film did not come in time: the photograph stands in until its first picture is there */
+  private late = false
   private tile?: Tile
   /** a picture of a list that is about to grow: first the large one has to be there */
   private opening?: { tile: Tile; id: string; begin: () => void; waits: number }
@@ -105,6 +112,9 @@ export class Studio {
   private sighs = 0
   private hold?: Hold
   private share = 0
+  /** the share that is seen: it follows, it never jumps */
+  private seenShare = 0
+  private paints: [Paint, Paint] = [{ tone: [1, 1, 1], on: 0, ground: [0.043, 0.035, 0.031] }, { tone: [1, 1, 1], on: 0, ground: [0.043, 0.035, 0.031] }]
   private raf = 0
   private last = 0
   private drawn = 0
@@ -260,6 +270,15 @@ export class Studio {
   /** The list it came from is gone: the page simply stays as large as it is. */
   forget() { this.tile = this.opening = this.closing = undefined; this.set('grow', 1); this.seen(!!this.scene); this.wake() }
 
+  /** Another colour for the room. It changes the way light does; `now`: it has been this one all along. */
+  colour(tone: number[] | undefined, ground: number[], now?: boolean) {
+    const was = blend(...this.paints, this.values.paint.v), to: Paint = { tone: tone ?? was.tone, on: tone ? 1 : 0, ground }
+    this.paints = now ? [to, to] : [was.on ? was : { ...was, tone: to.tone }, to]
+    this.set('paint', 0)
+    this.to('paint', 1, now ? 0.001 : 0.6)
+    this.wake()
+  }
+
   /** Words come over her: the room goes down. */
   dim(x: number, time = 0) {
     if (Math.abs(this.values.dim.to - x) < 0.002) return
@@ -300,7 +319,8 @@ export class Studio {
     if (this.opening) return this.grows(dt)
     const m = this.scene?.run?.(), before = this.values.grow.t
     let moves = this.follow(m, dt)
-    this.lights(m?.hold)
+    this.lights(m?.hold, m?.hint)
+    this.seenShare = Math.abs(this.share - this.seenShare) < 0.004 ? this.share : this.seenShare + (this.share - this.seenShare) * (1 - Math.exp(-dt * 2.4))
     this.sighs += dt
     for (const n of NAMES) {
       const x = this.values[n]
@@ -318,6 +338,7 @@ export class Studio {
       this.reel?.close()
       this.reel = undefined
       this.reelId = id
+      this.late = false
       if (id && filmOf(id) && canPlay() && !calm) loadTape(id).then((tape) => { if (this.reelId === id) { this.reel = new Reel(tape); this.wake() } }).catch(() => { /* never loaded and no network: the photograph guides */ })
     }
     return this.reel
@@ -328,7 +349,14 @@ export class Studio {
     const stay = this.scene?.stay ? this.on : undefined, id = m ? m.id : stay ? stay.id : this.scene?.id, mirror = !!(m ? m.mirror : stay ? stay.mirror : this.scene?.mirror), shift = this.scene?.shift ?? 0, { her, bright } = this.values, day = this.scene?.night ? 0.5 : 1
     const f = id ? filmOf(id) : undefined, wants = f && m?.film !== undefined ? m.film : undefined
     const reel = this.on?.id === id || !this.on?.id || her.v === 0 ? this.filmFor(m ? id : undefined) : undefined
-    const film = reel && wants !== undefined ? wants : undefined, pose = film === undefined ? 1 : poseOf(f!, film), { on } = this
+    let film = reel && wants !== undefined ? wants : undefined
+    if (film !== undefined && reel!.shown < 0 && (this.late || (this.on?.id === id && her.v > 0.5 && !this.values.moving.to))) {
+      const frame = reel!.want(film)
+      if (frame) this.strike(frame)
+      this.late = reel!.shown < 0
+      if (this.late) film = undefined
+    }
+    const pose = film === undefined ? 1 : poseOf(f!, film), { on } = this
     if (!this.scene && !this.closing) return false
     if (this.closing) return true
 
@@ -363,16 +391,18 @@ export class Studio {
     if (p?.state === 'comes') return true
     if (film !== undefined && this.waits < 1.2) { const frame = reel!.want(film); if (frame) this.strike(frame); if (reel!.shown < 0) return true }
     this.waits = 0
-    this.on = { id, mirror, pose, shift }
-    this.set('moving', film !== undefined && reel!.shown >= 0 ? 1 : 0)
-    this.set('alive', film === undefined ? 1 : 0)
+    this.late = film !== undefined && reel!.shown < 0
+    const plays = film !== undefined && !this.late
+    this.on = { id, mirror, pose: this.late ? 1 : pose, shift }
+    this.set('moving', plays ? 1 : 0)
+    this.set('alive', plays ? 0 : 1)
     this.sighs = 0
     if (p?.state === 'there') { if (other || !on?.id) this.set('her', 0); this.to('her', 1, 0.42, soft) } else this.set('her', 0)
     this.to('bright', day, 0.5)
     return true
   }
 
-  private lights(h: Hold | undefined) {
+  private lights(h: Hold | undefined, hint?: boolean) {
     const lit = this.scene?.lit
     if (h) {
       if (!this.hold) this.set('arc', 0)
@@ -387,9 +417,10 @@ export class Studio {
     } else {
       this.hold = undefined
       if (lit !== undefined) this.share = lit
+      else if (hint) this.share = 0.42
       const end = this.scene?.flash
       this.to('veil', lit === undefined ? 0 : 0.55, end ? 1.2 : 0.5)
-      this.to('glow', lit === undefined ? 0 : 1, end ? 1.2 : lit === undefined ? 0.5 : 1.2)
+      this.to('glow', lit !== undefined ? 1 : hint ? 0.85 : 0, end ? 1.2 : lit === undefined && !hint ? 0.5 : 1.2)
       this.to('marks', 0, end ? 0.8 : 0.35)
       this.to('press', 0, 0.3)
     }
@@ -419,8 +450,8 @@ export class Studio {
     const g = v.grow.v, home: Rect = [s.fx + (this.on?.shift ?? 0), s.fy, s.fw, s.fw * 1.5], wide: Rect = [0, s.fy, s.W, s.fw * 1.5]
     const mix = (a: Rect, b: Rect) => a.map((x, i) => x + (b[i] - x) * g) as Rect
     const t = this.tile, film = t ? mix(t.film, home) : home, clip = t ? mix(t.clip, [0, 0, s.W, s.H]) : ([0, 0, s.W, s.H] as Rect), room = t ? mix(t.film, wide) : wide
-    const colors = this.scene?.night ? NIGHT : DAY, h = this.hold ?? this.lastHold, floor = film[1] + 0.735 * film[3]
-    const press = v.press.v, x = Math.max(this.share, press) * (1 - press) + press, k1 = 0.15 + 0.85 * Math.min(x / 0.45, 1), k2 = Math.min(Math.max((x - 0.15) / 0.85, 0), 1)
+    const night = this.scene?.night, paint = blend(...this.paints, v.paint.v), h = this.hold ?? this.lastHold, floor = film[1] + 0.735 * film[3]
+    const press = v.press.v, x = Math.max(this.seenShare, press) * (1 - press) + press, k1 = 0.15 + 0.85 * Math.min(x / 0.45, 1), k2 = Math.min(Math.max((x - 0.15) / 0.85, 0), 1)
     const b = breath(this.still ?? this.sighs), glows = calm ? 1 : press > 0.02 ? 1 - press * 0.12 + press * 0.24 * Math.sin(this.sighs * 5.2) ** 2 : 0.95 + 0.1 * b
     const step = h && h.all > 100 ? 2 : 1, n = h ? Math.max(Math.round(h.all / step), 1) : 1
     const p = this.on?.id ? this.pictures.get(this.on.id) : undefined
@@ -431,13 +462,14 @@ export class Studio {
     one('dpr', this.dpr); one('corner', t ? t.corner * (1 - g) : 0); one('flip', this.on?.mirror ? 1 : 0);
     four('film', film); four('clip', clip); four('room', room)
     one('her', p?.photo ? v.her.v : 0); one('moving', this.strip ? v.moving.v : 0); one('part', this.part); one('breathing', calm ? 0 : b * v.alive.v); one('reach', this.on?.id ? reachOf(this.on.id) : 0)
-    one('bright', v.bright.v * (this.scene?.night && this.on === undefined ? 0.5 : 1)); one('veil', v.veil.v); one('high', v.high.v * g); one('side', s.land ? 0.86 * g : 0); one('dim', v.dim.v)
+    one('bright', v.bright.v * (this.scene?.night && this.on === undefined ? 0.5 : 1)); one('veil', v.veil.v); one('high', v.high.v * g); one('top', s.st + 45); one('side', s.land ? 0.86 * g : 0); one('dim', v.dim.v)
     one('glow', v.glow.v * glows * (v.alive.v + (1 - v.alive.v) * (this.on?.pose ?? 1) ** 3)); one('early', k1); one('late', k2); one('flare', v.flare.v)
     four('arc', [s.fx + s.fw / 2, floor, 0.464 * s.fw, v.arc.v]); four('marks', [n, h ? h.t / step + (h.t > 0 ? 1 : 0) : 0, 10 / step, v.marks.v])
-    const parts = new Float32Array(8)
-    h?.parts.slice(0, 4).forEach(([a, z], i) => { parts[i * 2] = a / step; parts[i * 2 + 1] = z / step })
+    const parts = new Float32Array(16)
+    h?.parts.slice(0, 8).forEach(([a, z], i) => { parts[i * 2] = a / step; parts[i * 2 + 1] = z / step })
     gl.uniform2fv(at.press, parts)
-    three('lit', colors.lit); three('ground', colors.ground); three('faint', INK)
+    three('lit', night ? NIGHT.lit : LIT); three('ground', night ? NIGHT.ground : paint.ground); three('faint', INK)
+    three('tone', paint.tone); one('toned', paint.on)
     gl.clearColor(0, 0, 0, 0)
     gl.clear(gl.COLOR_BUFFER_BIT)
     gl.drawArrays(gl.TRIANGLES, 0, 3)

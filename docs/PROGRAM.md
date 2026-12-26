@@ -35,7 +35,7 @@ Nobody has compared this version with the others again, and AI readers can share
 | Too easy | A button in the pause menu. It asks for the same sign; a yes brings the next picture at once. It is not there where joints, neck or spine need their weeks. |
 | When a split stalls | Six weeks on the same step and two "not yet": the app asks what stops you, and for four weeks exactly that gets one more set. |
 | Sore | Tap where. Only what pulls there gets half the sets and no presses; everything else stays. |
-| Something hurts | What pulls there rests for a week, after something sudden for four. The same place again within eight weeks rests for two. Afterwards it starts lower. With a sore low back, hip or inner thigh every leg behind the head or the back rests. |
+| Something hurts | What loads that place rests for a week, after something sudden for four. The same place again within eight weeks rests for two. Where there is one, a stretch that leaves it alone stands in. A knee that only hurts when you kneel on it gets something soft instead. Afterwards it starts lower. With a sore low back, hip or inner thigh every leg behind the head or the back rests. |
 | One leg after the other | The question names both sides: the stiffer one decides. |
 | After missed days | Up to 6: nothing changes. 7 to 13: the first day is a light one. From 14: one step easier. From 28: two, and the holds grow once more. |
 
@@ -139,7 +139,7 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 | Ankle stretches | They work [13], but no goal here needs them. |
 | Nerve glides | Did 3 to 4 degrees better than plain hamstring stretching in a review of 30 trials, but presses beat them by about 3 [14]. Presses are already in. |
 
-**What has to be there:** a floor. From the second week on the edge of a bed or a sofa for the back. Later a wall, two folded towels under the shoulders in the plough, something low under the foot once a split is flat, and a towel for the first tries with both legs behind the back. If something is not there, the app shows something else for that day.
+**What has to be there:** a floor. From the second week on the edge of a bed or a sofa for the back. Later a wall, two folded towels under the shoulders in the plough, folded towels under the feet once a split is flat, and a towel for the first tries with both legs behind the back. If something is not there, the app shows something else for that day.
 
 **At home, if you have them:** yoga blocks keep the chest up in the front split and the wide sit. A split machine can stand in for the wide sit, for the day you ask for it. The one study we found of a machine that opens the legs was a single stretch in 40 people: no clear difference to not stretching [15]. So the app calls it more comfortable, not better.
 

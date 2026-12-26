@@ -1,4 +1,4 @@
-import type { Muscle, Part, Spot } from './types'
+import type { Hurt, Muscle, Part, Spot } from './types'
 
 /* Something hurts: what pulls or presses there stays out for a while, everything else goes on. */
 
@@ -26,35 +26,44 @@ const BRIDGES = ['bridgeup', 'bridge', 'bridgelong', 'elbowbridge', 'bridgeclose
 const DEEPBACK = ['scorpion', 'standscorpion', 'needle', 'forearmscorpion']
 const STANDS = ['cheststandwall', 'cheststand', 'cheststandfloor']
 const FOOTHELD = ['heelpull', 'reachback', 'lungehead']
+/** The weight is on a knee, or the knee is bent all the way under it. */
+const KNEELING = ['lungereach', 'puppy', 'puppychin', 'frog', 'halffrog', 'heelsit', 'insteplift', 'kneelpoint']
+const PASTFLAT = ['splitlow', 'split', 'oversplitback', 'oversplit', 'oversplitboth']
 
 /** What stays out. */
 export const OUT: Record<Spot, string[]> = {
   sitbone: [...FOLDS, ...SPLITS, ...WIDE, ...BEHIND, ...LIZARDS, ...TORTOISES, 'foottoface', 'legtoshoulder', 'needle'],
   // a pinch there comes from bending the hip deeply, a pull from stretching it: both kinds rest
-  hip: ['lungereach', 'sidequad', ...FOOTHELD, ...SPLITS.slice(1), ...LIZARDS, ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND, 'standscorpion', 'needle'],
+  hip: ['lungereach', 'sidequad', ...FOOTHELD, ...SPLITS.slice(1), ...MIDDLES, 'machine', 'widestand', 'pancake', 'pancakeflat', ...FOLDS, ...LIZARDS, ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND, 'standscorpion', 'needle', 'frog', 'halffrog'],
   // a leg behind the head opens the hip as far as it goes, too
-  groin: ['frog', 'halffrog', ...MIDDLES, ...WIDE, ...LIZARDS, ...TORTOISES, ...BEHIND],
-  knee: [...FOOTHELD, 'sidequad', 'halffrog', 'cradlelying', 'cradle', 'foottoface', 'legtoshoulder', 'lizardunder', ...BEHIND, 'insteplift'],
-  back: [...FOLDS, 'widestand', ...BRIDGES, ...DEEPBACK, ...STANDS, 'chestpillow', 'chestedge', 'reachback', 'lungehead', ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND],
+  groin: ['frog', 'halffrog', ...MIDDLES, ...WIDE, ...LIZARDS, ...TORTOISES, 'cradlelying', 'cradle', 'foottoface', 'legtoshoulder', ...BEHIND, ...PASTFLAT],
+  // nothing that kneels on it, bends it all the way, twists it or pushes it inwards. In a front split the back knee lies on the floor under her weight
+  knee: [...KNEELING, ...FOOTHELD, 'sidequad', 'jackknife', ...SPLITS, ...MIDDLES, 'machine', ...LIZARDS, 'cradlelying', 'cradle', 'foottoface', 'legtoshoulder', 'tortoise', 'tortoiseclasp', ...BEHIND, ...BRIDGES, 'scorpion', 'standscorpion'],
+  back: [...FOLDS, 'widestand', 'lungereach', ...SPLITS.slice(1), ...BRIDGES, ...DEEPBACK, ...STANDS, 'chestpillow', 'chestedge', 'reachback', 'lungehead', ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND],
   neck: [...BRIDGES, ...DEEPBACK, ...STANDS, ...BEHIND, 'lyingpike', 'ploughbed', 'plough', 'kneesears', 'frontbend', 'headpress', 'chinlift', 'chestpillow', 'chestedge', 'puppychin', 'forearmstand'],
-  shoulder: [...BRIDGES, ...DEEPBACK, ...STANDS, 'puppy', 'puppychin', 'chestedge', 'reachback', 'lungehead', 'forearmstand', 'wrists', 'tortoiseclasp', 'lbback', 'knottowel', 'knot'],
+  shoulder: [...BRIDGES, ...DEEPBACK, ...STANDS, 'puppy', 'puppychin', 'chestedge', 'reachback', 'lungehead', 'forearmstand', 'wrists', 'chestpillow', 'legtoshoulder', 'lizardunder', ...TORTOISES, ...BEHIND],
   wrist: [...BRIDGES, 'wrists', 'insteplift'],
   foot: ['heelsit', 'insteplift', 'kneelpoint'],
 }
 
 /** What comes in its place; without an entry nothing does. */
 export const INSTEAD: Partial<Record<Spot, Record<string, string>>> = {
-  back: { jackknife: 'halfsplit', pikefold: 'halfsplit', foldthrough: 'halfsplit', roundfold: 'halfsplit', foottoface: 'cradlelying', legtoshoulder: 'cradlelying', lbhlying: 'cradlelying', lbh: 'cradlelying', lbback: 'cradlelying' },
-  hip: { splitfloor: 'halfsplit', splitblocks: 'halfsplit', splitmid: 'halfsplit', splithalf: 'halfsplit', splitlow: 'halfsplit', split: 'halfsplit', oversplitback: 'halfsplit', oversplit: 'halfsplit', oversplitboth: 'halfsplit', foottoface: 'cradlelying', legtoshoulder: 'cradlelying', lbhlying: 'cradlelying', lbh: 'cradlelying', lbback: 'cradlelying' },
-  groin: { lbhlying: 'cradlelying', lbh: 'cradlelying', lbback: 'cradlelying' },
-  knee: { cradlelying: 'figure4', cradle: 'figure4', foottoface: 'figure4', legtoshoulder: 'figure4', lbhlying: 'figure4', lbh: 'figure4', lbback: 'figure4', lbh2: 'tortoise', knottowel: 'tortoise', knot: 'tortoise', lizardunder: 'lizardlow', halffrog: 'frog', heelpull: 'lungereach', reachback: 'lungereach', lungehead: 'lungereach', kneelpoint: 'heelsit', insteplift: 'heelsit' },
+  back: { jackknife: 'halfsplit', pikefold: 'halfsplit', foldthrough: 'halfsplit', roundfold: 'halfsplit', ...Object.fromEntries(SPLITS.slice(1).map((x) => [x, 'halfsplit'])), foottoface: 'cradlelying', legtoshoulder: 'cradlelying', lbhlying: 'cradlelying', lbh: 'cradlelying', lbback: 'cradlelying' },
+  hip: { ...Object.fromEntries([...SPLITS.slice(1), 'jackknife', 'pikefold', 'foldthrough', 'roundfold'].map((x) => [x, 'halfsplit'])), ...Object.fromEntries([...MIDDLES, 'widestand', 'pancake', 'pancakeflat'].map((x) => [x, 'straddle'])), foottoface: 'cradlelying', legtoshoulder: 'cradlelying', lbhlying: 'cradlelying', lbh: 'cradlelying', lbback: 'cradlelying' },
+  groin: { ...Object.fromEntries(['cradlelying', 'cradle', 'foottoface', 'legtoshoulder', 'lbhlying', 'lbh', 'lbback'].map((x) => [x, 'figure4'])), ...Object.fromEntries(PASTFLAT.map((x) => [x, 'splitmid'])) },
+  // straight legs, sitting or lying: the backs of the legs and the inner thighs go on without the knee
+  knee: {
+    jackknife: 'pikefold', ...Object.fromEntries(SPLITS.map((x) => [x, 'lyingpike'])), ...Object.fromEntries(MIDDLES.map((x) => [x, 'straddle'])), puppy: 'chestpillow', puppychin: 'chestpillow',
+    ...Object.fromEntries([...BRIDGES, 'scorpion', 'standscorpion'].map((x) => [x, 'chestedge'])), cradlelying: 'figure4', cradle: 'figure4', foottoface: 'figure4', legtoshoulder: 'figure4', lbhlying: 'figure4', lbh: 'figure4', lbback: 'figure4',
+    tortoise: 'tortoisebent', tortoiseclasp: 'tortoisebent', lbh2: 'tortoisebent', knottowel: 'tortoisebent', knot: 'tortoisebent',
+  },
   neck: { puppychin: 'puppy', lbhlying: 'legtoshoulder', lbh: 'legtoshoulder', lbback: 'legtoshoulder', lbh2: 'tortoise', knottowel: 'tortoise', knot: 'tortoise' },
-  shoulder: { reachback: 'heelpull', lungehead: 'heelpull', tortoiseclasp: 'tortoise', knottowel: 'tortoise', knot: 'tortoise' },
+  shoulder: { reachback: 'heelpull', lungehead: 'heelpull', legtoshoulder: 'foottoface', lbhlying: 'foottoface', lbh: 'foottoface', lbback: 'foottoface', lizardunder: 'lizardlow' },
   wrist: { insteplift: 'heelsit' },
 }
 
 /** Goes on one picture higher while it hurts there. */
-export const HIGHER: Partial<Record<Spot, string[]>> = { sitbone: ['middle'], knee: ['middle'], hip: ['middle'] }
+export const HIGHER: Partial<Record<Spot, string[]>> = { sitbone: ['middle'] }
 
 /** Stays, but without the press: that one pushes with what hurts. */
 export const NOPUSH: Partial<Record<Spot, string[]>> = { foot: ['heelpull', 'reachback'] }
@@ -67,7 +76,11 @@ export const SAY: Partial<Record<Spot, Record<string, { how: string; hold: strin
     middlehalf: { how: 'On your forearms, slide your feet wider', hold: 'Slide a little wider' },
     middlelow: { how: 'Hips low, legs in one line', hold: 'Hips down, sink' },
   },
+  wrist: { lizard: { how: 'Low lunge, on your fists or forearms', hold: 'Knee out, chest sinks' } },
 }
+
+/** A knee lies on the floor in these: what hurts there is often only the hard floor. */
+export const kneels = (id: string) => KNEELING.includes(id) || FOOTHELD.includes(id) || LIZARDS.includes(id) || ['halfsplit', 'splitfloor', 'splitblocks', 'splitmid', 'splithalf'].includes(id)
 
 /** Sore, and where: only what pulls there at least half of its time is made softer. */
 export const PARTS: { id: Part; name: string; pulls: Muscle[] }[] = [
@@ -76,6 +89,9 @@ export const PARTS: { id: Part; name: string; pulls: Muscle[] }[] = [
   { id: 'front', name: 'Front of the legs', pulls: ['hipflex', 'quad'] },
   { id: 'upper', name: 'Upper body', pulls: ['shoulder', 'chest', 'upback', 'back', 'twist', 'neck', 'strong', 'wrist'] },
 ]
+
+/** The one of these places because of which an exercise rests, if there is one. */
+export const restsFor = (all: Hurt[], id: string): Spot | undefined => all.find((x) => OUT[x.spot].includes(id) || x.not?.includes(id))?.spot
 
 /** Days without what pulls there, longer after something sudden or a pop. */
 export const REST = 7

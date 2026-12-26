@@ -19,7 +19,8 @@ const ids = (p: { items: PlayItem[] }) => [...new Set(p.items.map((i) => i.ex.id
 const of = (p: { items: PlayItem[] }, track: string) => p.items.filter((i) => i.track === track)
 /** the main sets of a ladder, one side: nothing that prepares */
 const sets = (p: { items: PlayItem[] }, track: string) => of(p, track).filter((i) => !i.prep && i.side !== 1).map((i) => i.seconds)
-const presses = (i: PlayItem) => i.beats.filter((b) => b.sound === 'press')
+/** the presses of a stretch; the up and down of a bridge sounds the same and is none */
+const presses = (i: PlayItem) => i.beats.filter((b) => b.sound === 'press' && !i.ex.back)
 const mine = (x: Did[], id: string) => x.filter((p) => p.plan.session.id === id)
 const picture = (track: string, ex: string) => TRACKS[track].levels.findIndex((l) => l.ex === ex)
 const about = (p: { asks: Question[] }, track: string) => p.asks.find((q) => q.track === track)
@@ -264,6 +265,7 @@ describe('inside a hold', () => {
   it('a plain hold goes a little deeper every half minute, but never where one has to be still', () => {
     for (const { plan: p } of [...beginner.plans, ...climber.plans]) for (const i of p.items) if (!presses(i).length) {
       // while the feet move nothing else does
+      if (i.ex.back) { expect(i.beats.map((b) => b.sound).join(' ')).toMatch(/^(press release ?)+$/); continue }
       const all = i.ex.still || i.ex.tempo ? [] : i.seconds >= 80 ? [30, 60] : i.seconds >= 50 ? [30] : []
       expect(i.beats.map((b) => b.at), i.ex.id).toEqual(i.feet ? all.filter((t) => t > i.move) : all)
       for (const b of i.beats) expect(b.text).toBe(i.ex.deeper ?? DEEPER)
@@ -547,7 +549,7 @@ describe('the deep end', () => {
     const late = mine(all, 'A').filter((p) => p.day > 250)
     for (const p of late) expect(ids(p.plan).some((x) => ['bridgelong', 'bridgeclose', 'bridge', 'elbowbridge', 'wallwalk'].includes(x)), `day ${p.day}`).toBe(true)
   })
-  it('past the last picture both raised splits go on, one layer at a time', () => {
+  it('past the last picture both raised splits go on, one towel at a time', () => {
     for (const id of ['front', 'middle'] as const) {
       const end = TRACKS[id].levels.length - 1
       let s = setLevel(beginner.state, id, end)
@@ -555,17 +557,17 @@ describe('the deep end', () => {
       for (let k = 1; k <= 5; k++) {
         s = reply(s, question(s, id)!, true, day(130))
         expect([levelOf(s, id), rungOf(s, id)]).toEqual([end, end + k])
-        expect(exerciseOf(s, id).how).toBe(`${k + 1} layers under each leg, sink slowly`)
+        expect(exerciseOf(s, id).how).toBe(`${k + 1} folded towels under each leg, sink slowly`)
         // short holds again, and a while until the next question
         expect(s.tracks[id]).toMatchObject({ n: 0 })
       }
       expect(exerciseOf(setLevel(s, id, end), id)).toBe(EX[TRACKS[id].levels[end].ex])
-      // two weeks away: one layer less
+      // two weeks away: one towel less
       expect(rungOf(settle(s, addDays(s.log.at(-1)!.d, 20)), id)).toBe(end + 4)
       // and the session says how many
       const said = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => { const x = { ...s, log: [...s.log, ...Array.from({ length: n }, (_, k) => ({ d: day(120 + k), s: k % 2 ? 'B' : 'A', m: 15 }))] }; return plan(x, at(day(121 + n))) })
         .flatMap((p) => p.items).find((i) => i.ex.id === TRACKS[id].levels[end].ex)
-      expect(said?.ex.how).toBe('6 layers under each leg, sink slowly')
+      expect(said?.ex.how).toBe('6 folded towels under each leg, sink slowly')
     }
   })
 })
@@ -867,9 +869,10 @@ describe('easier, in the middle of a session', () => {
     for (const i of changed) { expect(presses(i)).toEqual([]); expect(i.seconds).toBeGreaterThan(0); if (i.ex.tempo) expect(i.seconds % i.ex.tempo).toBe(0) }
     // really something else: another picture, or the same one softer
     expect(changed[0].ex.id !== here.ex.id || !!changed[0].soft, here.ex.id).toBe(true)
-    // the time stays about the same
-    const time = (x: PlayItem[]) => x.reduce((s, i) => s + i.seconds, 0)
-    expect(time(changed), here.ex.id).toBeGreaterThanOrEqual(time(p.items.slice(n).filter((i) => i.slot === here.slot)) * 0.6)
+    // the time stays about the same; only a hold with a time of its own keeps that, never longer
+    const time = (x: PlayItem[]) => x.reduce((s, i) => s + i.seconds, 0), other = changed.find((i) => i.standIn && !p.items.includes(i) && i.ex.id !== here.ex.id), own = other && TRACKS[here.track].levels.find((l) => l.ex === other.ex.id)?.grow
+    if (own) for (const i of changed.filter((x) => x.ex.id === other.ex.id)) expect(i.seconds, i.ex.id).toBe(own.at(-1))
+    else expect(time(changed), here.ex.id).toBeGreaterThanOrEqual(time(p.items.slice(n).filter((i) => i.slot === here.slot)) * 0.6)
     // and it does not count as a step
     const after = finish(state, { ...p, items }, new Set(items.map((i) => i.track)), now, { eased: [here.track] })
     expect(after.tracks[here.track].n, here.ex.id).toBe(state.tracks[here.track]?.n ?? 0)

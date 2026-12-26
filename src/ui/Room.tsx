@@ -2,6 +2,7 @@ import { createContext, use, useEffect, useLayoutEffect, useRef, useState, type 
 import { motion, useIsPresent } from 'motion/react'
 import { page } from './ease'
 import { drawn, large, tileOf } from './photos'
+import { light, type Colour } from './rooms'
 import { Studio, type Scene, type Tile } from '@/stage/studio'
 import type { Size } from './size'
 
@@ -83,14 +84,16 @@ export function closeInto() {
 export const pull = (x: number) => studio?.pull(x)
 export const letGo = () => studio?.letGo()
 
-export function Room({ size, dark }: { size: Size; /** in bed at night */ dark: boolean }) {
-  const canvas = useRef<HTMLCanvasElement>(null), [plain, setPlain] = useState<Scene>()
+export function Room({ size, dark, colour }: { size: Size; /** in bed at night */ dark: boolean; colour: Colour }) {
+  const canvas = useRef<HTMLCanvasElement>(null), painted = useRef(false), [plain, setPlain] = useState<Scene>()
   useLayoutEffect(() => {
+    painted.current = false
     try { studio = new Studio(canvas.current!) } catch { plainly = setPlain } // a phone that cannot do it sees the photograph as it is
     if (import.meta.env.DEV) Object.assign(window, { studio })
     show()
     return () => { studio?.close(); studio = undefined; plainly = undefined }
   }, [])
+  useLayoutEffect(() => { studio?.colour(colour.tone, light(colour.ground), !painted.current); painted.current = true }, [colour])
   useLayoutEffect(() => { studio?.measure(size) }, [size])
   useLayoutEffect(() => { night = dark; show() }, [dark])
   useEffect(() => {

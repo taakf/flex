@@ -9,10 +9,11 @@ One flexibility session a day, shown in moving pictures. From stiff to splits, l
 - Two sessions take turns: *Front split* and *Middle split*. Miss a day and the next one is simply waiting.
 - Only stretches, the real splits from the first day. 17 to 19 minutes in the first six days, then 20 to 26. There is a 5 minute version for bad days and one for the bed.
 - At first nothing is needed, from the second week on the edge of a bed. If something is not there, something else comes. Two yoga blocks or a split machine can be switched on in Settings; then they are offered as another way of the same exercise.
-- Tap *pause*, then tap her: the position from another side.
+- The light on her shows where to feel it. Tap her to pause.
+- The room can be brown, blue, burgundy or grey (Settings, Room). She and the light on her stay the same.
 - A voice can say every step, so that nobody has to look at the phone (Settings → Voice).
 - Every exercise has a harder picture. The app asks before it moves on. It never does so by itself. *Too easy* in the pause menu brings it at once.
-- *Sore* makes softer what is sore. *It hurts* takes out what touches that place for a week.
+- *Sore* makes softer what is sore. *It hurts* takes out what loads that place for a week, after something sudden for four, and says what comes instead.
 - Up to 13 days away nothing is lost. After a longer break it starts a little lower.
 - Everything is stored on the phone. There is no account and no server.
 
@@ -37,25 +38,26 @@ Every push to `main` is tested and published by GitHub Actions.
 | `src/engine/program.ts` | the ladders (easy to hard), the two sessions and the goals |
 | `src/engine/proof.ts` | for every exercise: the studies, measurements or coaches behind it |
 | `src/engine/plan.ts` | what to do today, what a session changes, the questions |
-| `src/engine/hurt.ts` | what is left out when something hurts |
-| `src/engine/missing.ts` | exercises whose picture is still to be made |
+| `src/engine/hurt.ts` | what rests when something hurts, and what stands in for it |
 | `src/engine/run.ts` | the clock of a running session |
-| `src/engine/view.ts` | what a screen shows at this second: one source for words, numbers and the figure |
+| `src/engine/view.ts` | what a screen says at this second: one source for words and numbers |
 | `src/engine/random.test.ts` | a user who taps everything, for years |
-| `src/app` | `useFlex` and `usePlayer`: everything the screens can do, without any looks |
-| `src/screens` | the looks |
-| `src/stage` | draws the figure and knows where her joints are in the picture |
+| `src/app` | `useFlex` and `usePlayer`: everything the pages can do, without any looks |
+| `src/pages` | the pages: today, a session, its end, the goals, the stretches, "It hurts", the sheet with the settings |
+| `src/ui` | what they are made of: buttons, lists, the week, how a page opens and closes |
+| `src/stage` | the one room behind everything, drawn by the graphics chip: her, her breath, the light in the muscle, the half circle of seconds. The clock of the session decides which picture of a film is seen |
 | `src/lib/clips.ts`, `src/lib/voice.ts` | the voice: one recording per sentence; without one the voice of the phone says it |
 | `src/sw.ts` | keeps the app, its pictures and the voice on the phone |
-| `public/ex` | per exercise: the movement (sheets of frames), the end position, the same with the working muscle lit, a small one, and `…-b` the position from another side; `src/stage/figures.json` says how they are cut. `…_bed` is the same exercise on a mattress, `…feet` the wide sit while only the feet move. The app uses both where they exist |
-| `test/iphone` | opens the app on a simulated iPhone, adds it to the home screen and trains, also without internet: Actions → iPhone → Run workflow |
-| `studio` | makes the pictures: poses as text, built in Blender, turned into photographs and set in motion ([how](studio/README.md)) |
+| `public/room` | per exercise three files: the photograph, a small one for the lists, and one grey picture that says where she is, which muscle is stretched and how she moves when she breathes. `src/room/photos.json` says the rest |
+| `public/film` | how she gets into a position and out of it, where there is a film of it. Below every picture lies her outline |
+| `test/iphone` | opens the app on a simulated iPhone, adds it to the home screen and trains, also without internet: Actions, iPhone, Run workflow |
+| `studio` | the positions as text, built in Blender ([how](studio/README.md)) |
 
 In development, `?speed=20` plays a session 20 times faster.
 
 ## Saved data
 
-For a later app or an assistant that should read or write the progress. It is one JSON object, stored in the browser as `flex.v1` and exported with Settings → Save my progress. Days are written `YYYY-MM-DD`.
+For a later app or an assistant that should read or write the progress. It is one JSON object, stored in the browser as `flex.v1` and exported with Settings → Save a copy. Days are written `YYYY-MM-DD`.
 
 ```jsonc
 {
@@ -78,7 +80,7 @@ For a later app or an assistant that should read or write the progress. It is on
   "back": "2027-02-01",                              // first day after a break of two weeks or more
   "seen": ["straddle"],                              // exercises met before
   "told": ["orange"],                                // things said once
-  "room": "blue",                                    // blue, brown, burgundy, grey
+  "room": "blue",                                    // the colour of the room: brown (when left out), blue, burgundy, grey
   "sound": "on",                                     // on, music, off
   "voice": true
 }
@@ -89,6 +91,5 @@ A session that was left in the middle is stored as `flex.live`.
 ## Credits
 
 - The woman is made up and shows nobody real. Her body, clothes and feet were shaped with [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) (MIT) from pictures an image model drew for this app; the mesh that bends and its skeleton come from [MPFB](https://extensions.blender.org/add-ons/mpfb/) and MakeHuman (CC0).
-- Every position is built in [Blender](https://www.blender.org) and turned into a photograph with [Z-Image-Turbo](https://github.com/Tongyi-MAI/Z-Image) (Apache 2.0), which runs in [ComfyUI](https://github.com/comfyanonymous/ComfyUI) on a home computer. Between two photographs she is moved by the 3D figure. [MediaPipe](https://github.com/google-ai-edge/mediapipe) (Apache 2.0) finds her face.
-- Typeface: [Commissioner](https://github.com/kosbarts/Commissioner), SIL Open Font License 1.1 (`src/fonts`).
+- Every position is built in [Blender](https://www.blender.org) and turned into a photograph with [Z-Image-Turbo](https://github.com/Tongyi-MAI/Z-Image) (Apache 2.0), which runs in [ComfyUI](https://github.com/comfyanonymous/ComfyUI) on a home computer. From one photograph and the way of the 3D figure [Wan](https://github.com/Wan-Video) (Apache 2.0) makes the films.
 - Built with React, Tailwind CSS, shadcn/ui, Motion and Vite.

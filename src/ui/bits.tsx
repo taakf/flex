@@ -1,8 +1,9 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ImgHTMLAttributes, ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { cn } from 'cn'
 import { SOFT } from './ease'
-import { drawn, small } from './photos'
+import { usePainted } from './painted'
+import { drawn } from './photos'
 
 /* The few things everything is made of. */
 
@@ -37,4 +38,6 @@ export function Seg<T extends string>({ name, all, on, onPick, className }: { na
 
 /** A small picture of an exercise, cut to her. */
 export const Pic = ({ id, className, ...p }: { id: string; className?: string; [k: `data-${string}`]: unknown }) =>
-  drawn(id) ? <img src={small(id)} alt="" loading="lazy" decoding="async" draggable={false} className={cn('pic', className)} {...p} /> : <i className={cn('pic', className)} {...p} />
+  drawn(id) ? <Painted id={id} alt="" loading="lazy" decoding="async" draggable={false} className={cn('pic', className)} {...p} /> : <i className={cn('pic', className)} {...p} />
+/** The same in the colour of the room; `rows`: the photograph itself, and which part of its height is seen. */
+export function Painted({ id, rows, ...p }: { id: string; rows?: [number, number] } & ImgHTMLAttributes<HTMLImageElement>) { return <img src={usePainted(id, rows)} {...p} /> }

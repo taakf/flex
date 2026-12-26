@@ -1,6 +1,7 @@
 import type { Beat, PlayItem } from './types'
 
-/* The clock of a session, without any screen: time goes in, sounds come out. It never waits for a tap: whoever needs longer stops it. */
+/* The clock of a session, without any screen: time goes in, sounds come out. It never waits for a tap: whoever needs longer stops it.
+   Only before what can hurt a neck or a spine it stands until somebody says that a helper is there. */
 
 export interface Run {
   items: PlayItem[]
@@ -22,6 +23,8 @@ export interface Run {
   left?: { n: number; t: number; work: Record<string, number> }
   /** the exercise before was left behind: how to get out of it is not said any more */
   clear?: boolean
+  /** a risky one: nothing counts before somebody has said that a helper is there */
+  waits?: boolean
 }
 
 /** start: hold it now. still: enough of in and out. side: same exercise, other side or next set. change: a new exercise. */
@@ -42,7 +45,12 @@ export function comesOut(items: PlayItem[], n: number): boolean {
 /** Right now one gets out of the one before. */
 export const leaving = (r: Run) => r.phase === 'ready' && r.t < 0 && r.n > 0
 
-const opened = (r: Run, clear = false): Run => ({ ...r, phase: 'ready', t: !clear && comesOut(r.items, r.n) ? -OUT : 0, lead: 0, clear, hand: undefined, left: undefined })
+const opened = (r: Run, clear = false): Run => ({ ...r, phase: 'ready', t: !clear && comesOut(r.items, r.n) ? -OUT : 0, lead: 0, clear, hand: undefined, left: undefined, waits: r.items[r.n].helper })
+
+/** Out of the one before already, and nobody has said yet that a helper is there. */
+export const waiting = (r: Run) => !!r.waits && r.phase === 'ready' && r.t >= 0
+/** Now somebody is there: the time to get ready begins. */
+export const helped = (r: Run): Run => ({ ...r, waits: undefined, t: 0, hand: true })
 
 export function begin(items: PlayItem[]): Run {
   const r: Run = { items, n: 0, phase: 'ready', t: 0, lead: 0, work: {}, total: 0, over: items.length === 0 }
@@ -61,13 +69,14 @@ const cue = (before: PlayItem, r: Run): Sound => (r.over ? 'done' : r.items[r.n]
 
 /** Let `dt` seconds pass. The first picture of a page can be older than the moment the clock was started: then no time has passed. */
 export function advance(r: Run, dt: number): { run: Run; sound?: Sound } {
-  if (r.over || r.phase === 'ask' || !(dt > 0)) return { run: r }
+  if (r.over || r.phase === 'ask' || waiting(r) || !(dt > 0)) return { run: r }
   if (r.lead > 0) {
     const lead = Math.max(0, r.lead - dt)
     return { run: { ...r, lead }, sound: lead === 0 && r.phase === 'work' ? 'start' : undefined }
   }
   const item = r.items[r.n]
   const t = r.t + dt
+  if (r.waits && t >= 0) return { run: { ...r, t: 0 } }
   const run = { ...r, t, total: r.total + dt }
   if (r.phase === 'ready') return t < item.ready ? { run } : { run: { ...run, phase: 'work', t: 0, hand: undefined, left: undefined }, sound: 'start' }
   if (t >= item.seconds) {
@@ -100,7 +109,7 @@ export const secondsOf = (items: PlayItem[], n = 0) => items.slice(n).reduce((s,
 export const toGo = (r: Run) => (r.over ? 0 : secondsOf(r.items, r.n) - (r.phase === 'work' ? r.items[r.n].ready : 0) - r.t)
 
 /** Into the hold right now. */
-export const go = (r: Run): Run => (r.phase === 'ready' ? { ...r, phase: 'work', t: 0, lead: 0, hand: true, left: undefined } : r)
+export const go = (r: Run): Run => (r.phase === 'ready' ? { ...r, phase: 'work', t: 0, lead: 0, hand: true, left: undefined, waits: undefined } : r)
 
 /** This hold once more. */
 export const again = (r: Run): Run => ({ ...r, phase: 'ready', t: 0, lead: 0, clear: true, hand: true, left: undefined })
@@ -117,6 +126,7 @@ const late = (r: Run) => !r.hand && !r.lead && (r.t < 0 ? r.t + OUT : r.t) < LAT
 /** "Next": while getting ready it begins at once; in the hold what is left of the exercise is left out. */
 export function skip(r: Run): Run {
   if (r.phase === 'ask' || late(r)) return r
+  if (waiting(r)) return helped(r)
   if (r.phase === 'ready') return r.t < 0 ? { ...r, t: 0, clear: true, hand: true } : go(r)
   const { track, ex } = r.items[r.n]
   let n = r.n

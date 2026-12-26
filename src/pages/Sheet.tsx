@@ -12,6 +12,7 @@ import { Switch } from '@/components/ui/switch'
 import { Round, Seg } from '@/ui/bits'
 import { fresh } from '@/ui/ease'
 import { Back, Close, Go } from '@/ui/icons'
+import { colourOf, COLOURS } from '@/ui/rooms'
 import { useSize } from '@/ui/size'
 
 /* The one sheet of the app: first what is different today, and behind it the settings. Down with a finger, and it is gone. */
@@ -43,12 +44,12 @@ export function Sheet({ flex, short, onShort, open, onOpen, onHurts }: Props) {
 /** What is different today. */
 function Now({ flex, short, onShort, onHurts, onSettings, onEnd }: { flex: Flex; short: boolean; onShort: (yes: boolean) => void; onHurts: () => void; onSettings: () => void; onEnd: () => void }) {
   const { state, live, done, place, today } = flex, free = !live && !done, morning = isMorning(flex.now), early = morning && !state.up?.match(`always|${today}`), [sure, setSure] = useState(false)
-  const places: [Place, string][] = [['anywhere', 'Anywhere'], ...(state.kit.length > 0 || place === 'home' ? [['home', 'At home'] as [Place, string]] : []), ['bed', 'In bed']]
+  const places: [Place, string][] = [['anywhere', 'On the floor'], ...(state.kit.length > 0 || place === 'home' ? [['home', 'With my gear'] as [Place, string]] : []), ['bed', 'In bed']]
   return (
     <>
       {free && <Seg name="How long" all={[['full', `${flex.plan.minutes} min`], ['short', `${flex.short.minutes} min`]]} on={short ? 'short' : 'full'} onPick={(x) => onShort(x === 'short')} />}
       {free && <Seg name="Where" className="mt-[10px]" all={places} on={place} onPick={flex.setPlace} />}
-      {free && !short && flex.needs.length > 0 && <div className="mt-5" data-needs><p className="text-ink2">Is it here?</p><div className="set">{flex.needs.map((n) => <Row key={n} name={THING[n]}><Switch size="ios" checked={!flex.missing.includes(n)} data-need={n} aria-label={THING[n]} onCheckedChange={(on: boolean) => flex.notHere(n, !on)} /></Row>)}</div></div>}
+      {free && !short && flex.needs.length > 0 && <div className="mt-5" data-needs><p className="text-ink2">What do you have?</p><div className="set">{flex.needs.map((n) => <Row key={n} name={THING[n]}><Switch size="ios" checked={!flex.missing.includes(n)} data-need={n} aria-label={THING[n]} onCheckedChange={(on: boolean) => flex.notHere(n, !on)} /></Row>)}</div></div>}
       <div className={free ? 'set mt-3' : 'set'}>
         {/* the back is stiff and full of water in the first hour: what bends it far waits until then */}
         {free && morning && <Row name="Just got up"><Switch size="ios" checked={early} data-do="early" aria-label="Just got up" onCheckedChange={(on: boolean) => flex.early(on)} /></Row>}
@@ -65,12 +66,13 @@ function Settings({ flex }: { flex: Flex }) {
   return (
     <>
       <div className="set">
+        <div role="radiogroup" aria-label="Room"><span>Room</span><span className="-mr-2 flex">{COLOURS.map((c) => <button key={c.id} type="button" role="radio" aria-checked={c === colourOf(state.room)} aria-label={c.name} data-room={c.id} className="press grid size-11 place-items-center" onClick={() => flex.setRoom(c.id)}><i className="paint" style={{ background: c.dot }} /></button>)}</span></div>
         <Row name="Voice"><Switch size="ios" checked={!!state.voice} data-switch="voice" aria-label="Voice" onCheckedChange={(on: boolean) => { flex.setVoice(on); if (on) say('Switch sides') }} /></Row>
         <Row name="Sounds"><Switch size="ios" checked={sounds} data-switch="sounds" aria-label="Sounds" onCheckedChange={(on: boolean) => { flex.setSound(on ? 'on' : 'off'); if (on) play('start') }} /></Row>
         {sounds && <Row name="Keep my music playing"><Switch size="ios" checked={state.sound === 'music'} data-switch="music" aria-label="Keep my music playing" onCheckedChange={(on: boolean) => { flex.setSound(on ? 'music' : 'on'); play('start') }} /></Row>}
       </div>
       <p className="s13 mt-1 text-ink2">{!sounds ? 'No tones at all.' : state.sound === 'music' ? 'In silent mode nothing is heard then.' : 'Heard in silent mode, too, except in bed.'}</p>
-      <h3 className="t22 mt-7">At home I have</h3>
+      <h3 className="t22 mt-7">My gear</h3>
       <div className="set mt-1">{KITS.map(([k, t]) => <Row key={k} name={t}><Switch size="ios" checked={state.kit.includes(k)} data-switch={k} aria-label={t} onCheckedChange={(on: boolean) => flex.setKit(k, on)} /></Row>)}</div>
       <h3 className="t22 mt-7">My progress</h3>
       <div className="set mt-1">
