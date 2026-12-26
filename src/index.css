@@ -96,7 +96,7 @@
 
 @layer components {
   /* ── type: seven sizes, and no others ── */
-  .t64 { font-size: min(64px, 16.4vw); line-height: 1.02; font-weight: 700; letter-spacing: -0.035em; }
+  .t64 { margin-left: -0.055em; font-size: min(64px, 16.4vw); line-height: 1.02; font-weight: 700; letter-spacing: -0.035em; }
   .t44 { font-size: min(44px, 11.6vw); line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
   .t34 { font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; }
   .t28 { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.018em; text-wrap: balance; }
@@ -144,14 +144,21 @@
   /* quiet: what it is called. Below it what counts */
   .low .name { font-size: max(17px, calc(var(--u) * 22)); line-height: 1.27; font-weight: 600; letter-spacing: -0.01em; color: var(--ink2); text-wrap: balance; }
   .low .name + .head { margin-top: calc(var(--u) * 2); }
-.low .stack[data-block='hold'] { top: calc(var(--u) * 100); bottom: 0; }
+.low .stack[data-block='hold'] { top: calc(var(--u) * 64); bottom: 0; }
+  /* what one can say about it stands clear of the three buttons below */
+  .low .stack[data-block='paused'] { bottom: calc(var(--u) * 90); }
   .low .head { font-size: calc(var(--u) * 32); line-height: calc(var(--u) * 38); font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; }
   .low .num { font-size: calc(var(--u) * 160); line-height: 0.98; font-weight: 300; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   /* read from the floor, two metres away: always the same size, and never grey */
   .low .say { margin-top: calc(var(--u) * 10); font-size: max(22px, calc(var(--u) * 39)); line-height: 1.08; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
+  .low .say > span { display: inline-block; text-wrap: balance; }
   .low .say[data-len='c'] { font-size: max(20px, calc(var(--u) * 32)); line-height: 1.12; letter-spacing: -0.025em; }
   .low .say[data-len='d'] { margin-top: calc(var(--u) * 10); font-size: max(18px, calc(var(--u) * 26)); line-height: 1.2; letter-spacing: -0.015em; }
-  .low .stack[data-block='hold'] .say { margin-top: calc(var(--u) * 6); }
+  /* in a hold there is nothing else: it is as large as it goes, on up to three lines */
+  .low .stack[data-block='hold'] .say { margin-top: calc(var(--u) * 4); font-size: max(25px, calc(var(--u) * 48)); line-height: 1.06; }
+  .low .stack[data-block='hold'] .say[data-len='b'] { font-size: max(24px, calc(var(--u) * 43)); }
+  .low .stack[data-block='hold'] .say[data-len='c'] { font-size: max(22px, calc(var(--u) * 37)); }
+  .low .stack[data-block='hold'] .say[data-len='d'] { font-size: max(20px, calc(var(--u) * 32)); }
   .low .note { margin-top: calc(var(--u) * 6); font-size: max(17px, calc(var(--u) * 26)); line-height: 1.27; font-weight: 600; color: var(--ink2); }
   /* what to watch out for: it comes below what to do, and stays */
   .low .mind { margin-top: calc(var(--u) * 16); font-size: max(17px, calc(var(--u) * 24)); line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; color: var(--acc); text-wrap: balance; }
@@ -162,7 +169,7 @@
   .keys { display: flex; gap: 12px; }
   .keys .round { background: var(--fill2); width: max(48px, calc(var(--u) * 60)); height: max(48px, calc(var(--u) * 60)); font-size: calc(var(--u) * 22); }
   .keys .main { flex: 1; width: auto; min-width: 0; height: max(48px, calc(var(--u) * 60)); padding: 0 clamp(16px, calc(var(--u) * 24), 26px); font-size: max(17px, calc(var(--u) * 19)); gap: 8px; }
-  .keys .main > .right { font-size: max(22px, calc(var(--u) * 30)); font-weight: 400; letter-spacing: -0.03em; }
+  .keys .main > .right { font-size: max(26px, calc(var(--u) * 40)); font-weight: 400; letter-spacing: -0.04em; }
   /* on its side the bar above is empty during a hold: she and the seconds stand at the same height */
   [data-lies='side'] .low .stack[data-block='hold'] { top: calc(var(--u) * 62); }
   [data-lies='side'] .low .num { font-size: calc(var(--u) * 176); }

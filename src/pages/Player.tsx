@@ -1,4 +1,4 @@
-import { useEffect, useState, type HTMLAttributes } from 'react'
+import { Fragment, useEffect, useState, type HTMLAttributes } from 'react'
 import { cn } from 'cn'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Now } from '@/engine/session'
@@ -109,8 +109,9 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
         </motion.div>
         {/* the neck and the spine: nothing begins before somebody is there */}
         <AnimatePresence initial={false}>{waits && !paused && <motion.div key="helper" className="helper pointer-events-auto" style={{ top: u(324) }} {...fresh(0.1)}><Cap data-do="helper" onClick={pl.helperHere}>Yes</Cap><Cap data-do="easier" onClick={pl.easier}>Easier one</Cap></motion.div>}</AnimatePresence>
-        <AnimatePresence>{told && <motion.p key="told" className="t22 text-ink2" style={{ top: u(361) }} {...fresh(0.7, 0.4)}>Tap anywhere to pause</motion.p>}</AnimatePresence>
       </div>
+      {/* where the buttons were */}
+      <AnimatePresence>{told && <motion.p key="told" className="t22 pointer-events-none absolute text-center text-ink2" style={{ left: s.bx + 24, width: s.bw - 48, top: s.st + 9 }} {...fresh(0.7, 0.4)}>Tap anywhere to pause</motion.p>}</AnimatePresence>
       <AnimatePresence>{pl.ask && <motion.div key="ask" className="absolute inset-0" data-ask={pl.ask.ex.id} {...fresh(0.16)}><Question bar {...pl.ask} onAnswer={pl.answer} /></motion.div>}</AnimatePresence>
       {/* above everything, also above a question: one can always leave, and always make it quiet */}
       <motion.div className="absolute flex items-center gap-[18px]" inert={holds} style={{ left: s.bx + 24, right: s.W - s.bx - s.bw + 24, top: s.st + 1 }} initial={false} animate={holds ? off(0.4) : on}>
@@ -132,8 +133,8 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
 }
 
 const small = (x: string) => x[0].toLowerCase() + x.slice(1)
-/** The one thing to do now: it is read from the mat, two metres away. Always the same size; only a long one, or one with a side above it, is a little smaller, and a warning of two sentences once more. */
-const Say = ({ text, below, ...p }: { text: string; below?: boolean } & HTMLAttributes<HTMLParagraphElement>) => <p aria-live="polite" className="say" data-len={text.length > 45 ? 'd' : text.length <= 40 && !below ? undefined : 'c'} {...p}>{text}</p>
+/** The one thing to do now: it is read from the mat, two metres away. A line ends where one would breathe: at a comma. Always the same size; only a long one, or one with a side above it, is a little smaller, and a warning of two sentences once more. */
+const Say = ({ text, below, ...p }: { text: string; below?: boolean } & HTMLAttributes<HTMLParagraphElement>) => <p aria-live="polite" className="say" data-len={text.length > 45 ? 'd' : text.length <= 40 && !below ? undefined : 'c'} {...p}>{text.split(/(?<=,) /).map((x, i) => <Fragment key={i}>{i > 0 && ' '}<span>{x}</span></Fragment>)}</p>
 
 /** Into the position: what comes, on which side, and what to do. That stays. What to watch out for comes a little later below it, and stays, too. */
 function Ready({ view, all }: { view: View; all: number }) {
@@ -164,7 +165,7 @@ function Hold({ view }: { view: View }) {
         </AnimatePresence>
       </div>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={view.line} {...fresh(0.05)}><Say text={view.line} style={hot} />{view.more !== undefined && <p className="note tn">{view.more} more</p>}</motion.div>
+        <motion.div key={view.line} {...fresh(0.05)}><Say text={view.line} data-len={view.line.length > 45 ? 'd' : view.line.length > 40 ? 'c' : view.line.length > 26 ? 'b' : undefined} style={hot} />{view.more !== undefined && <p className="note tn">{view.more} more</p>}</motion.div>
       </AnimatePresence>
     </>
   )
@@ -177,7 +178,7 @@ function Stopped({ pl, solo, lacks, few, onHurts }: { pl: Clock; solo?: boolean;
     <>
       <h2 className="name">{view.name}</h2>
       {view.side && !lacks && <p className="head">{view.side}</p>}
-      <p className="say" data-len="d">{item.ex.how}</p>
+      <p className="say" data-len={lacks || item.ex.how.length > 45 ? 'd' : 'c'}>{item.ex.how}</p>
       <div className="answers pointer-events-auto">
         <Cap data-do="hurts" className="text-pain" onClick={onHurts}>It hurts</Cap>
         {!solo && !few && <Cap data-do="easier" onClick={pl.easier}>Too hard</Cap>}
@@ -193,7 +194,7 @@ function Parts({ parts, sizes, part, inside, n }: { parts: number[]; sizes: numb
   return (
     <div aria-hidden className="flex min-w-0 flex-1 gap-1">
       {parts.map((x, i) => (
-        <span key={i} className={cn('relative block h-[3px] overflow-hidden rounded-full transition-colors duration-300', i === part ? 'bg-ink/40' : 'bg-fill2')} style={{ flexGrow: sizes[i], flexBasis: 0 }}>
+        <span key={i} className={cn('relative block h-[3px] overflow-hidden rounded-full transition-colors duration-300', i === part ? 'bg-ink/45' : 'bg-ink/25')} style={{ flexGrow: sizes[i], flexBasis: 0 }}>
           <i className="absolute inset-0 origin-left rounded-full bg-ink" style={{ transform: `scaleX(${Math.min(x + (i === part ? inside / Math.max(n, 1) : 0), 1)})` }} />
         </span>
       ))}

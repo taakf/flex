@@ -42,7 +42,7 @@ export const zoomOf = (id: string) => photos[id]?.zoom ?? 1
 /** How high she may reach above her floor, as a share of the picture: above that lie the pieces of the session. */
 const REACH = 0.514
 /** From here on the camera steps back: she is one woman in one room, not a giant when she sits and small in a split. Not all of the way, or a leg behind the head would be too small to read. */
-const METRE = 210, BACK = 0.65
+const METRE = 210, BACK = 0.42
 /** How large she is drawn. In her film she may stand higher than at its end: then the camera stays further away, too, and the room with it. */
 export function sizeOf(id: string) {
   const size = Math.min(zoomOf(id), REACH / (0.735 - (filmOf(id)?.top ?? 0.735 - REACH))), m = (photos[id]?.m ?? METRE) * size

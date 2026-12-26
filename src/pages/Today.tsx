@@ -5,7 +5,7 @@ import { countOf, coverOf, doseOf, QUIET, restOf, rowsOf } from '@/app/words'
 import { WITH } from '@/app/things'
 import { askQuiet, exerciseOf, pains } from '@/engine/plan'
 import { toGo } from '@/engine/run'
-import { Main, Pic, Round } from '@/ui/bits'
+import { Cap, Main, Pic, Round } from '@/ui/bits'
 import { Go, Tune } from '@/ui/icons'
 import { pictureOf } from '@/ui/photos'
 import { ahead, useDim, useScene } from '@/ui/Room'
@@ -53,8 +53,8 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
   const [note, act] = !plainly ? [] : over ? [QUIET[over.spot], onHurts] as const : hurt ? [restOf(hurt, today), onHurts] as const
     : plan.light ? ['One easy round of everything'] as const : plan.sore ? ['Soft where you are sore', onHurts] as const : plan.early ? ['Easy on your back this early', onSheet] as const : []
 
-  /** a bad day has a short way: it is seen without looking for it, and one tap begins it */
-  const other = plainly ? (short ? ['Or all', flex.plan.minutes] : ['Short on time?', flex.short.minutes]) : undefined
+  /** a bad day has a short way: it stands beside the whole one, and one tap begins it. On the narrowest pages it stands above */
+  const other = plainly ? (short ? flex.plan.minutes : flex.short.minutes) : undefined, narrow = s.bw < 350
 
   const foot = lowOf(s.sb) + TABS + 8 + 60, title = none ? 'Rest day' : done ? 'Done for today' : session.title
   // pulled up, the list begins below the small title; before that it lies unseen a little lower
@@ -91,19 +91,20 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
       <i className="shade-top opacity-(--o)" style={s.land ? { width: s.bw + s.bx } : undefined} />
       <i className="shade-low opacity-(--o)" style={{ height: foot + 70, ...(s.land ? { width: s.bw + s.bx } : {}) }} />
       <div className="pointer-events-none absolute" style={{ left: s.bx + 24, width: s.bw - 48, top: s.st - 2 }}>
-        <h1 className="t64 origin-top-left" style={{ transform: 'translateY(calc(var(--o) * 8.5px)) scale(calc(1 - var(--o) * 0.47))' }}>{title}</h1>
+        <h1 className="t64 ml-0! origin-top-left" style={{ transform: 'translate(calc(-0.055em * (1 - var(--o) * 0.47)), calc(var(--o) * 8.5px)) scale(calc(1 - var(--o) * 0.47))' }}>{title}</h1>
         <div className="mt-3 opacity-[calc(1-var(--o)*2)] group-data-up:pointer-events-none *:pointer-events-auto group-data-up:*:pointer-events-none">
           {none ? <p>{line}</p> : <button type="button" data-do="line" className={LINE} onClick={() => pullTo(full)}><Tail text={line}><ChevronDown size={18} strokeWidth={2.2} /></Tail></button>}
           {note && (act ? <button type="button" data-do="note" className={cn(LINE, 'text-ink2')} onClick={act}><Tail text={note}><span className="text-[15px]"><Go /></span></Tail></button> : <p className="mt-3 text-ink2">{note}</p>)}
         </div>
         <Round label="Back to the picture" data-do="down" className="pointer-events-none absolute top-[3px] right-0 opacity-(--o) group-data-up:pointer-events-auto" onClick={() => pullTo(0)}><ChevronUp size={22} strokeWidth={2.2} /></Round>
       </div>
-      {other && <button type="button" data-do="short" className="press tn absolute flex h-11 items-center rounded-full pr-4 text-ink2 opacity-[calc(1-var(--o)*2)] group-data-up:pointer-events-none" style={{ left: s.bx + 24, bottom: foot + 6 }} onClick={() => flex.start(!short)}><span>{other[0]} <span className="font-medium text-ink">{other[1]} min</span></span></button>}
+      {other && narrow && <Cap data-do="short" aria-label={short ? `All of it, ${other} minutes` : `Short on time? ${other} minutes`} className="tn absolute h-11! rounded-full px-5 text-[17px]! opacity-[calc(1-var(--o)*2)] group-data-up:pointer-events-none" style={{ right: s.W - s.bx - s.bw + 24, bottom: foot + 10 }} onClick={() => flex.start(!short)}>{other} min</Cap>}
       <div className="absolute flex gap-3" style={{ left: s.bx + 24, width: s.bw - 48, bottom: foot - 60 }}>
         {none ? <Main data-do="rests" quiet onClick={onHurts}>Something is OK again</Main>
           // done: nothing asks for more, but one can
-          : done ? <button type="button" data-do="start" className="press tn flex h-[60px] flex-1 items-center text-ink2" onClick={() => flex.start(false)}><span>Do it now <span className="font-medium text-ink">{left} min</span></span></button>
+          : done ? <Main data-do="start" quiet right={`${left} min`} onClick={() => flex.start(false)}>Do tomorrow’s</Main>
           : <Main data-do={live ? 'goon' : 'start'} right={`${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(short) }}>{live ? 'Go on' : 'Start'}</Main>}
+        {other && !narrow && <Cap data-do="short" aria-label={short ? `All of it, ${other} minutes` : `Short on time? ${other} minutes`} className="tn flex-none! px-[18px]!" onClick={() => flex.start(!short)}>{other} min</Cap>}
         <Round label="Change today" data-do="sheet" className="size-[60px]! bg-fill2 text-[22px]!" onClick={onSheet}><Tune /></Round>
       </div>
     </div>

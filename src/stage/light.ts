@@ -21,6 +21,8 @@ uniform float lamp;
 uniform float her, moving, breathing, reach;
 // the share of a film picture that is the picture; below it lies her outline, a quarter of the size. 1: an older film without it
 uniform float part;
+// that film also knows where the muscle is while she moves: then the light goes along with her
+uniform float follows;
 // the lamp, the dark that comes down for a hold, the shade above (top: where the buttons there end), beside, and over everything
 uniform float bright, veil, high, top, side, dim;
 // how far the session is: from nothing over a low glow behind her to a whole sunrise. dusk: in bed at night the room is darker than she is
@@ -142,8 +144,8 @@ void main() {
       vec2 d = vec2(.012, 0.);
       float edge = (shade(q + d, k + d, 2.5) - shade(q - d, k - d, 2.5)) * (flip > .5 ? -1. : 1.) * mix(1., -1., lamp);
       vec3 cool = tone / max(max(tone.r, tone.g), max(tone.b, 1e-3));
-      she = mix(she, mix(she, she * (.55 + .6 * cool), .34), toned * hers);
-      she = screen(she, cool * (.030 + .26 * smoothstep(.05, .75, edge)) * toned * hers * smoothstep(.0, .16, dot(she, vec3(.3, .59, .11)) + .03));
+      she = mix(she, mix(she, she * (.55 + .6 * cool), .5), toned * hers);
+      she = screen(she, cool * (.030 + .26 * smoothstep(.05, .75, edge)) * toned * hers * smoothstep(.08, .30, dot(she, vec3(.3, .59, .11))));
     }
     // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
     vec2 e = min(q, 1. - q);
@@ -154,8 +156,10 @@ void main() {
 
     if (glow > 0.) {
       // a warm light from inside, on skin. Through dark cloth it only comes where that is lit anyway: its folds turn warm, black stays black
-      float here = min(outline(k, .6), shade(q, k, .6)), lum = min(dot(textureLod(photo, k, 2.).rgb, vec3(.3, .59, .11)), mix(1., shot, moving)), skin = clamp((lum - .10) / .16, 0., 1.) * here;
+      float goes = follows * moving, still = dot(textureLod(photo, k, 2.).rgb, vec3(.3, .59, .11));
+      float here = min(mix(outline(k, .6), 1., goes), shade(q, k, .6)), lum = mix(min(still, mix(1., shot, moving)), mix(still, shot, moving), follows), skin = clamp((lum - .10) / .16, 0., 1.) * here;
       float m = texture(maps, at(k, vec2(0.))).r, w = texture(maps, at(k, vec2(.25, 0.))).r;
+      if (goes > 0.) { vec2 s = vec2(clamp(q.x, .004, .996) * .25, part + clamp(q.y, .004, .996) * (1. - part)); m = mix(m, texture(reel, s + vec2(.25, 0.)).r, goes); w = mix(w, texture(reel, s + vec2(.5, 0.)).r, goes); }
       float wide = pow(max(m, .8 * w) * skin, 1.1), core = pow(max(m, .55 * w) * skin, 2.2);
       float g = glow * her * (1. + .5 * dusk) * (1. + .45 * veil);
       // everything else on her steps back a little
@@ -184,7 +188,7 @@ void main() {
   if (arc.w > 0.) {
     float free = 1. - smoothstep(.04, .42, inside ? shade(q, q, 1.2) * her : 0.);
     vec3 t = ticks(p, 1. / dpr);
-    c = mix(c, mix(faint, lit, max(t.y, t.z)), t.x * marks.w * mix(mix(.24, .46, t.z), 1., t.y) * free);
+    c = mix(c, mix(faint, lit, max(t.y, t.z)), t.x * marks.w * mix(mix(.34, .52, t.z), 1., t.y) * free);
     // a trace of it on the polished floor
     if (p.y > arc.y) {
       vec3 m = ticks(vec2(p.x, 2. * arc.y - p.y), 5.);

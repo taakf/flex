@@ -1,3 +1,4 @@
+import { cmOf, HIGHEST } from '@/engine/plan'
 import type { Exercise } from '@/engine/types'
 import list from './clips.json'
 
@@ -13,9 +14,9 @@ const SAYS: Record<string, string> = {
   'feel-the-back-of-your-front-leg': 'feel-it-behind-your-front-thigh', 'front-heel-off-the-mat-slide-slowly': '', 'feet-off-the-mat-slide-slowly': '',
   'is-somebody-there-to-help-you-q': '',
   ...Object.fromEntries([2, 3, 4, 5, 6].map((n) => [`round-${n}`, 'once-more'])),
-  ...Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`${i + 2}-folded-towels-under-each-leg-sink-slowly`, `${i + 2}-layers-under-each-leg-sink-slowly`])),
+  ...Object.fromEntries(Array.from({ length: HIGHEST }, (_, i) => [`${cmOf(i + 1)}-cm-under-each-leg-sink-slowly`, ''])),
   'come-up-a-little-breathe-sink-deeper': 'up-a-little-breathe-sink-deeper',
-  'knees-bent-chest-on-thighs-hips-up': 'hold-your-ankles-chest-on-thighs-hips-up',
+  'hold-your-ankles-chest-on-thighs-butt-up': 'hold-your-ankles-chest-on-thighs-hips-up',
   'back-kneecap-down-sink': 'dont-twist-sink',
   'hurts-under-your-butt-or-foot-tingles-q': 'hurts-high-up-under-your-butt-q',
   'low-back-pinches-thigh-tingles-q': 'low-back-pinches-q',
@@ -120,8 +121,8 @@ export const COMMON = [
   'Come up a little, breathe, sink deeper', 'Come higher, softer', 'Is somebody there to help you?', 'One question', 'Done',
 ]
 
-/** The highest oversplits count the folded towels. */
-export const LAYERS = Array.from({ length: 24 }, (_, i) => `${i + 2} folded towels under each leg, sink slowly`)
+/** The highest oversplits say how high the legs lie. */
+export const LAYERS = Array.from({ length: HIGHEST }, (_, i) => `${cmOf(i + 1)} cm under each leg, sink slowly`)
 
 const filesOf = (texts: string[]) => [...new Set(texts.flatMap(sentences).flatMap((x) => recorded(x) ?? []))]
 

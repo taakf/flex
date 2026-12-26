@@ -3,7 +3,7 @@ import { addDays, dayKey, daysBetween, week } from '@/lib/day'
 import { EX } from './exercises'
 import { OUT, SPOTS } from './hurt'
 import {
-  askQuiet, asksQuiet, daysTrained, DEEPER, easier, exerciseOf, finish, higher, hurts, joins, levelOf, minutesOf, nextRung, nextSession, notHurt, open, pains, plan, practice, question, quiet, rebuilt,
+  askQuiet, asksQuiet, daysTrained, DEEPER, easier, exerciseOf, finish, higher, HIGHEST, hurts, joins, levelOf, minutesOf, nextRung, nextSession, notHurt, open, pains, plan, practice, question, quiet, rebuilt,
   reply, rungOf, setLevel, settle, stalled, stalls, takeOut, tooEasy, trains, wayOf, without, type Plan, type Question,
 } from './plan'
 import { GOALS, SESSIONS, TRACKS } from './program'
@@ -145,7 +145,9 @@ describe('the dose', () => {
   })
   it('the feet come on every single day, a minute and a half to two minutes of pointing', () => {
     // on the few days that would get too long one of the two goes is left out
-    const time = [...beginner.plans, ...climber.plans].map(({ plan: p }) => of(p, 'instep').filter((i) => i.side !== 1).reduce((s, i) => s + i.seconds, 0))
+    // (40 cm past flat on both legs the longest holds stay for good, and then it is every third day)
+    const done = climber.plans.findIndex(({ state: x }) => ['front', 'middle'].some((t) => rungOf(x, t) === TRACKS[t].levels.length - 1 + HIGHEST)), before = done < 0 ? climber.plans : climber.plans.slice(0, done)
+    const time = [...beginner.plans, ...before].map(({ plan: p }) => of(p, 'instep').filter((i) => i.side !== 1).reduce((s, i) => s + i.seconds, 0))
     expect(Math.min(...time)).toBeGreaterThanOrEqual(45)
     expect(Math.max(...time)).toBeLessThanOrEqual(120)
     expect(time.filter((x) => x < 90).length / time.length).toBeLessThan(0.06)
@@ -549,7 +551,7 @@ describe('the deep end', () => {
     const late = mine(all, 'A').filter((p) => p.day > 250)
     for (const p of late) expect(ids(p.plan).some((x) => ['bridgelong', 'bridgeclose', 'bridge', 'elbowbridge', 'wallwalk'].includes(x)), `day ${p.day}`).toBe(true)
   })
-  it('past the last picture both raised splits go on, one towel at a time', () => {
+  it('past the last picture both raised splits go on, a little higher each time, and end at 40 cm', () => {
     for (const id of ['front', 'middle'] as const) {
       const end = TRACKS[id].levels.length - 1
       let s = setLevel(beginner.state, id, end)
@@ -557,17 +559,19 @@ describe('the deep end', () => {
       for (let k = 1; k <= 5; k++) {
         s = reply(s, question(s, id)!, true, day(130))
         expect([levelOf(s, id), rungOf(s, id)]).toEqual([end, end + k])
-        expect(exerciseOf(s, id).how).toBe(`${k + 1} folded towels under each leg, sink slowly`)
+        expect(exerciseOf(s, id).how).toBe(`${[5, 8, 10, 13, 15][k - 1]} cm under each leg, sink slowly`)
         // short holds again, and a while until the next question
         expect(s.tracks[id]).toMatchObject({ n: 0 })
       }
       expect(exerciseOf(setLevel(s, id, end), id)).toBe(EX[TRACKS[id].levels[end].ex])
-      // two weeks away: one towel less
+      const top = setLevel(s, id, end + 99)
+      expect([exerciseOf(top, id).how, question(top, id)]).toEqual(['40 cm under each leg, sink slowly', undefined])
+      // two weeks away: a little lower
       expect(rungOf(settle(s, addDays(s.log.at(-1)!.d, 20)), id)).toBe(end + 4)
       // and the session says how many
       const said = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => { const x = { ...s, log: [...s.log, ...Array.from({ length: n }, (_, k) => ({ d: day(120 + k), s: k % 2 ? 'B' : 'A', m: 15 }))] }; return plan(x, at(day(121 + n))) })
         .flatMap((p) => p.items).find((i) => i.ex.id === TRACKS[id].levels[end].ex)
-      expect(said?.ex.how).toBe('6 folded towels under each leg, sink slowly')
+      expect(said?.ex.how).toBe('15 cm under each leg, sink slowly')
     }
   })
 })

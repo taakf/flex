@@ -26,8 +26,6 @@ const LEFT: Spot[] = ['shoulder', 'wrist', 'groin', 'quad', 'knee'], RIGHT: Spot
 const MIDDLE = 0.509, HEAD = 0.119, FLOOR = 0.735
 /** the least room one label needs, and the gap between it and its line */
 const EACH = 46, GAP = 10
-/** these lie on her back: the line ends in an empty ring */
-const BEHIND: Spot[] = ['back', 'sitbone', 'thigh', 'calf']
 
 interface Props {
   onBack: () => void
@@ -47,7 +45,7 @@ interface Props {
 
 export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore, soreAt = [], onSore, onGone }: Props) {
   const s = useSize(), [spot, setSpot] = useState<Spot>(), [picked, setAt] = useState<Spot>(), [asks, setAsks] = useState(false)
-  const [rest, setRest] = useState<Rested & { sudden: boolean }>(), [floor, setFloor] = useState<'ask' | 'yes' | 'no'>('ask')
+  const [rest, setRest] = useState<Rested & { sudden: boolean; tingles?: boolean }>(), [floor, setFloor] = useState<'ask' | 'yes' | 'no'>('ask')
   const at = all.some((x) => x.spot === picked) ? picked : all[0]?.spot, known = all.find((x) => x.spot === at), places = drawn('body') ? spotsOf('body') : undefined
   const name = (id: Spot) => SPOTS.find((x) => x.id === id)!.name
 
@@ -78,9 +76,10 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
     if (near && near.d < 60) pick(near.id)
   }
   const pick = (id: Spot) => { if (!open) return; setFloor('ask'); if (all.some((x) => x.spot === id)) { setAt(id); setAsks(false) } else setSpot(id) }
-  const settle = (sudden: boolean) => {
+  // a nerve that tingles wants the longer rest, too
+  const settle = (sudden: boolean, tingles?: boolean) => {
     const r = onPick(spot!, sudden)
-    if (r) { setRest({ ...r, sudden }); return }
+    if (r) { setRest({ ...r, sudden, tingles }); return }
     setAt(spot); setSpot(undefined); setAsks(false)
   }
   // one step back each time; what was said to hurt is taken back, too
@@ -107,10 +106,11 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
       <motion.div className="absolute inset-0" style={style}>
         {!s.land && (
           <motion.div className="absolute inset-0" initial={false} animate={{ opacity: says === 'sore' ? 0 : 1 }} transition={{ duration: 0.2 }} inert={says === 'sore'}>
-            <svg aria-hidden data-do="body" className="absolute inset-0 transition-opacity duration-300" style={{ opacity: seen ? 1 : 0 }} width={s.W} height={s.H} fill="none" onClick={touched}>
+            {/* the lines wait until she stands still, or they would point beside her */}
+            <svg aria-hidden data-do="body" className="absolute inset-0 transition-opacity duration-300" style={{ opacity: seen ? 1 : 0, transitionDelay: seen ? '.2s' : '0s' }} width={s.W} height={s.H} fill="none" onClick={touched}>
               {columns.flatMap(([ids, left, ys]) => ids.map((id, i) => {
                 const p = on(id), now = lit(id), x = left ? 24 + wide(name(id)) : s.W - 24 - wide(name(id))
-                return p && <g key={id} className="transition-opacity duration-200" style={{ opacity: now ? 1 : open ? 0.5 : 0 }}><path d={`M${p[0]} ${p[1]}L${left ? Math.min(x + GAP + 16, p[0] - 4) : Math.max(x - GAP - 16, p[0] + 4)} ${ys[i]}H${left ? x + GAP : x - GAP}`} stroke={now ? 'var(--pain)' : 'var(--ink)'} strokeWidth={now ? 1.6 : 1} /><circle cx={p[0]} cy={p[1]} r={now ? 5.5 : BEHIND.includes(id) ? 4 : 3.5} fill={BEHIND.includes(id) ? 'var(--bg)' : now ? 'var(--pain)' : 'var(--ink)'} stroke={BEHIND.includes(id) ? (now ? 'var(--pain)' : 'var(--ink)') : undefined} strokeWidth={now ? 2 : 1.4} /></g>
+                return p && <g key={id} className="transition-opacity duration-200" style={{ opacity: now ? 1 : open ? 0.5 : 0 }}><path d={`M${p[0]} ${p[1]}L${left ? Math.min(x + GAP + 16, p[0] - 4) : Math.max(x - GAP - 16, p[0] + 4)} ${ys[i]}H${left ? x + GAP : x - GAP}`} stroke={now ? 'var(--pain)' : 'var(--ink)'} strokeWidth={now ? 1.6 : 1} /><circle cx={p[0]} cy={p[1]} r={now ? 5.5 : 3.5} fill={now ? 'var(--pain)' : 'var(--ink)'} /></g>
               }))}
             </svg>
             <div role="radiogroup" aria-label="Where does it hurt?">{columns.flatMap(([ids, left, ys]) => ids.map((id, i) => label(id, left, ys[i])))}</div>
@@ -118,16 +118,16 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
         )}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={`${says}${spot ?? ''}`} className="pointer-events-none absolute inset-0 [&_button]:pointer-events-auto" data-says={says} {...(rest ? { 'data-rest': rest.hurt.spot, 'data-days': rest.hurt.until } : {})} {...fresh(0.05, 0.3)}>
-            {rest ? page(restOf(rest.hurt, rest.hurt.from), <><b className="t22 block text-ink">{rest.next ? `Next: ${small(rest.next.name)}` : 'That’s it for today'}</b>{rest.sudden && 'Swollen or getting worse? See a doctor.'}</>,
+            {rest ? page(restOf(rest.hurt, rest.hurt.from), <><b className="t22 block text-ink">{rest.next ? `Next: ${small(rest.next.name)}` : 'That’s it for today'}</b>{rest.tingles ? 'Still numb tomorrow? See a doctor.' : rest.sudden && 'Swollen or getting worse? See a doctor.'}</>,
               rest.next ? two(<Cap data-do="rest-on" onClick={() => onRested!('on')}>Go on</Cap>, <Cap data-do="rest-stop" onClick={() => onRested!('stop')}>Stop here</Cap>) : <Main data-do="rest-stop" onClick={() => onRested!('stop')}>Stop here</Main>)
               : kneel === 'ask' ? page('Only when you kneel on it?', undefined, two(<Cap data-do="floor-yes" onClick={() => setFloor('yes')}>Yes</Cap>, <Cap data-do="floor-no" onClick={() => setFloor('no')}>No</Cap>), name('knee'))
                 : kneel === 'yes' ? page('Put something soft under it', 'A folded towel or T-shirt. Still hurts then? Tap “It hurts” again.', <Main data-do="floor-on" onClick={onKneel}>Go on</Main>)
-                  : spot ? page('How did it start?', undefined, two(<Cap data-do="slow" onClick={() => settle(false)}>Slowly</Cap>, <Cap data-do="sudden" onClick={() => settle(true)}>Suddenly</Cap>), name(spot))
+                  : spot ? page('How did it start?', undefined, <div className="flex gap-2 [&>*]:px-0 [&>*]:text-[17px]"><Cap data-do="slow" onClick={() => settle(false)}>Slowly</Cap><Cap data-do="sudden" onClick={() => settle(true)}>Suddenly</Cap><Cap data-do="tingles" onClick={() => settle(true, true)}>It tingles</Cap></div>, name(spot))
                     : says.startsWith('quiet') && known ? page(QUIET[known.spot], undefined, <>{two(<Cap data-do="gone" onClick={() => { onGone!(known.spot, true); setAt(undefined) }}>Yes</Cap>, <Cap data-do="stays" onClick={() => { onGone!(known.spot, false); setAt(undefined) }}>Not yet</Cap>)}{s.land && <div className="text-center">{other}</div>}</>)
                     : says.startsWith('rests') && known ? page(restOf(known, dayKey()), undefined, <><div className="flex"><Cap data-do="gone" onClick={() => { onGone!(known.spot, true); setAt(undefined) }}>It’s OK again</Cap></div>{s.land && <div className="text-center">{other}</div>}</>)
                       : says === 'sore' ? page('Sore where?', 'It gets softer there today.', <><div className="grid grid-cols-2 gap-2">{PARTS.map((p) => <Cap key={p.id} on={soreAt.includes(p.id)} aria-pressed={soreAt.includes(p.id)} data-do={`sore-${p.id}`} className={`${s.H < 350 ? 'h-[40px]!' : 'h-[52px]!'} px-0! text-[17px]!`} onClick={() => onSore!(true, soreAt.includes(p.id) ? soreAt.filter((x) => x !== p.id) : [...soreAt, p.id])}>{p.name}</Cap>)}</div><div className="mt-1 flex justify-around"><Word data-do="unsore" className="text-ink2" onClick={() => onSore!(false)}>Not sore</Word><Word data-do="other" className="text-ink2" onClick={() => setAsks(true)}>Something hurts</Word></div></>)
                         : s.land ? <Top bar><h1 className="t28" style={s.H < 350 ? { fontSize: 20, lineHeight: '44px', margin: '-58px 0 0 56px', whiteSpace: 'nowrap' } : undefined}>Where does it hurt?</h1><div role="radiogroup" aria-label="Where does it hurt?" className="mt-3 grid grid-flow-col grid-cols-2 grid-rows-6 gap-x-4" style={{ height: s.H - s.st - s.sb - (s.H < 350 ? 68 : 116) }}>{ORDER.map((id) => <button key={id} type="button" role="radio" aria-checked={lit(id)} data-spot={id} className={cn('press block w-full text-left leading-5', lit(id) && 'text-pain')} onClick={() => pick(id)}>{name(id)}</button>)}{onSore && !sore && <button type="button" data-do="sore" className="press block w-full text-left leading-5 text-ink2" onClick={() => { setAsks(false); onSore(true) }}>Only sore</button>}</div></Top>
-                          : page('Where does it hurt?', undefined, onSore ? <div className="flex"><Cap data-do="sore" onClick={() => { setAsks(false); onSore(true) }}>I’m only sore</Cap></div> : <i />)}
+                          : page('Where does it hurt?', undefined, onRested ? <p className="text-center text-ink2">Come out of the stretch first.</p> : onSore ? <div className="flex"><Cap data-do="sore" onClick={() => { setAsks(false); onSore(true) }}>I’m only sore</Cap></div> : <i />)}
           </motion.div>
         </AnimatePresence>
       </motion.div>

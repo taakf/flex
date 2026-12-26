@@ -79,7 +79,7 @@ if __name__ == "__main__":
     if todo:
         say = {"elevenlabs": elevenlabs, "kokoro": kokoro}[a.who](a); t = time.time(); long = 0.
         for i, c in enumerate(todo):
-            x = S[c].replace("’", "'"); y, rate = say(x if re.search(r"[.?!]$", x) else x + "."); y = tidy(y, rate); long += len(y) / rate; save(y, rate, path(c))
+            x = S[c].replace("’", "'").replace(" cm ", " centimetres "); y, rate = say(x if re.search(r"[.?!]$", x) else x + "."); y = tidy(y, rate); long += len(y) / rate; save(y, rate, path(c))
             if i % 50 == 49: print(i + 1, "after", round(time.time() - t), "s", flush=True)
         print(len(todo), "recorded,", round(long), "s of speech in", round(time.time() - t), "s", f"for {elevenlabs.cost} credits" if a.who == "elevenlabs" else "")
     gone = [f for f in os.listdir(OUT) if f.endswith(".mp3") and f[:-4] not in S]; [os.remove(os.path.join(OUT, f)) for f in gone]; have = sorted(c for c in S if os.path.exists(path(c))); h = hashlib.sha1()

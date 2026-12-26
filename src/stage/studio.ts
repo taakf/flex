@@ -531,9 +531,11 @@ export class Studio {
     one('dpr', this.dpr); one('corner', t ? t.corner * (1 - g) : 0); one('edgeless', t && !t.corner ? Math.min((1 - g) * 4, 1) : 0); one('flip', this.on?.mirror ? 1 : 0);
     four('film', film); four('clip', clip); four('room', room)
     one('line', v.line.v); one('same', this.on?.id ? 1 - Math.min(Math.abs(v.line.v - lineOf(this.on.id)) / 0.006, 1) : 0); one('whole', this.on?.id ? wholeOf(this.on.id) : 0); one('lamp', v.lamp.v)
-    one('her', p?.photo ? v.her.v : 0); one('moving', this.strip ? v.moving.v : 0); one('part', this.part); one('breathing', calm ? 0 : b * v.alive.v); one('reach', this.on?.id ? reachOf(this.on.id) : 0)
+    // the deeper she is, the more it pulls, and the brighter the light. A film that does not know the way of the muscle only has it at the end
+    const pose = this.on?.pose ?? 1, follows = this.strip && this.part < 1 && filmOf(this.reelId ?? '')?.glow ? 1 : 0, pull = follows ? 0.45 + 0.55 * both(Math.min(Math.max(pose, 0), 1)) : both(Math.min(Math.max((pose - 0.86) / 0.13, 0), 1))
+    one('her', p?.photo ? v.her.v : 0); one('moving', this.strip ? v.moving.v : 0); one('part', this.part); one('follows', follows); one('breathing', calm ? 0 : b * v.alive.v); one('reach', this.on?.id ? reachOf(this.on.id) : 0)
     one('bright', v.bright.v); one('veil', v.veil.v); one('high', v.high.v * g); one('foot', g); one('top', s.st + 45); one('side', s.land ? 0.86 * g : 0); one('dim', v.dim.v)
-    one('glow', v.glow.v * glows * (v.alive.v + (1 - v.alive.v) * both(Math.min(Math.max(((this.on?.pose ?? 1) - 0.86) / 0.13, 0), 1)))); one('early', k1); one('late', k2); one('flare', v.flare.v)
+    one('glow', v.glow.v * glows * (v.alive.v + (1 - v.alive.v) * pull)); one('early', k1); one('late', k2); one('flare', v.flare.v)
     four('arc', [s.fx + s.fw / 2, floor, 0.464 * s.fw, 1]); four('marks', [n, over / step, 8 * s.k * (part ? 1.6 : 1), v.marks.v])
     one('sun', this.sun); one('dusk', night ? 1 : 0)
     const parts = new Float32Array(16)

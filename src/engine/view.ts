@@ -155,6 +155,6 @@ export const NEEDS: Record<Need, string> = {
   towel: 'a towel or T-shirt',
   towels: 'two folded towels',
   wall: 'a wall',
-  bed: 'a bed edge',
+  bed: 'a bed or sofa',
   lift: 'folded towels',
 }

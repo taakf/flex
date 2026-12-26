@@ -1,0 +1,39 @@
+"""The light that travels with her: where the muscle of the photograph lies in every picture of the film.
+The film ends as the photograph. From there back to the beginning every point of her is followed (optical flow, from one key picture to the next), and the two maps of the photograph go along.
+python glow.py ROOT ID ... [--look OUT.jpg]      ROOT/ID/in3.mkv + mark.npz + studio/s3/ID_maps.png -> ROOT/ID/glow.npz (m, w: pictures x 272 x 180); join.py puts them into the strip below the film"""
+import sys, os, time, numpy as np, cv2
+W, H, EVERY = 360, 544, 6; w4, h4 = 180, 272
+def read(p):
+    c = cv2.VideoCapture(p); L = []
+    while True:
+        ok, a = c.read()
+        if not ok: break
+        L.append(a)
+    return L
+def spread(f, m, s):
+    """the movement of her, smooth, and carried on a little way past her edge"""
+    k = cv2.GaussianBlur(m, (0, 0), s) + 1e-4; return np.dstack([cv2.GaussianBlur(f[..., i] * m, (0, 0), s) / k for i in (0, 1)])
+def main(root, e, pic=None):
+    t0 = time.time(); d = f"{root}/{e}/"; L = read(d + "in3.mkv"); n = len(L); M = np.load(d + "mark.npz")["m"].astype(np.float32) / 255; P = cv2.imread(f"G:/Flex 3D/studio/s3/{pic or e}_maps.png", 0).astype(np.float32) / 255
+    mus, wide = (cv2.resize(P[:468, a:a + 312], (W, H), interpolation=cv2.INTER_AREA) for a in (624, 936))
+    G = []
+    for i, a in enumerate(L):
+        g = cv2.cvtColor(cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY); G.append(cv2.createCLAHE(3., (6, 6)).apply(g))          # her shape shows in the shadows, too
+    HER = [cv2.resize(M[min(i, len(M) - 1)], (W, H), interpolation=cv2.INTER_LINEAR) for i in range(n)]
+    dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); dis.setFinestScale(1); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); D = np.zeros((H, W, 2), np.float32); key = n - 1; KD = D; out = [None] * n
+    for i in range(n - 1, -1, -1):
+        if i < key:
+            f = dis.calc(G[i], G[key], None); f = spread(f, HER[i], 3.); x, y = xx + f[..., 0], yy + f[..., 1]; D = f + cv2.remap(KD, x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        if i % EVERY == 0 or i == n - 1: key, KD = i, spread(D, HER[i], 2.) if i < n - 1 else D
+        x, y = xx + D[..., 0], yy + D[..., 1]; o = [cv2.remap(z, x, y, cv2.INTER_LINEAR, borderValue=0) * HER[i] for z in (mus, wide)]; out[i] = [cv2.resize(z, (w4, h4), interpolation=cv2.INTER_AREA) for z in o]
+    A = np.array(out, np.float32); A[1:-1] = (A[:-2] + 2 * A[1:-1] + A[2:]) / 4; A = np.clip(A * 255 + .5, 0, 255).astype(np.uint8); np.savez_compressed(d + "glow.npz", m=A[:, 0], w=A[:, 1])
+    s = A[:, 0].astype(np.float32).sum((1, 2)); print(e, n, "pictures", round(time.time() - t0), "s | light at the start", round(float(s[0] / s[-1]), 2), "of the end", flush=True); return L, A
+def look(L, A, e):
+    row = []
+    for q in (0, .2, .4, .6, .8, 1):
+        i = round(q * (len(L) - 1)); a = cv2.resize(L[i], (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) * 1.25; m, w = (cv2.resize(A[i, k].astype(np.float32) / 255, (W, H)) for k in (0, 1)); g = np.clip(np.maximum(m, .8 * w), 0, 1)[..., None]
+        row.append(np.clip(a + g * np.array([30, 105, 190], np.float32), 0, 255).astype(np.uint8)[int(H * .27):int(H * .82)])
+    return np.concatenate(row, 1)
+if __name__ == "__main__":
+    a = sys.argv[1:]; pic = a.pop(a.index("--look") + 1) if "--look" in a else None; a = [x for x in a if x != "--look"]; R = [look(*main(a[0], e), e) for e in a[1:]]
+    if pic: cv2.imwrite(pic, np.concatenate(R, 0), [1, 92])

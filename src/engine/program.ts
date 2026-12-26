@@ -35,7 +35,7 @@ const tracks: Track[] = [
     { ex: 'oversplitback', step: 'Back foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Do your hips touch the floor, without groin or butt pain?' },
     { ex: 'oversplit', step: 'Front foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
     { ex: 'oversplitboth', step: 'Both feet up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Are your hips on the floor again, without groin or butt pain?',
-      higher: { ask: 'One more towel', how: '# folded towels under each leg, sink slowly' } },
+      higher: { ask: 'A little higher', how: '# cm under each leg, sink slowly' } },
   ] },
   { id: 'shoulders', title: 'Shoulders and chest', goal: 'backbends', levels: [
     { ex: 'puppy', ready: 'Does your forehead rest on the floor with straight arms?' },
@@ -85,7 +85,7 @@ const tracks: Track[] = [
     { ex: 'middleoverhalf', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, without a pinch in your groin?' },
     { ex: 'middleover1', step: 'Leg up', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
     { ex: 'middleover', step: 'Both legs up', first: 'middle', last: 'middle', sets: 3, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor again, without a groin pinch?',
-      higher: { ask: 'One more towel', how: '# folded towels under each leg, sink slowly' } },
+      higher: { ask: 'A little higher', how: '# cm under each leg, sink slowly' } },
   ] },
   { id: 'straddle', title: 'Wide fold', goal: 'the middle split', levels: [
     { ex: 'widestand', ready: 'Do your hands reach the floor with a flat back?' },

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { homeOf, mayDo, single } from '@/engine/single'
 import { EX } from '@/engine/exercises'
-import { levelOf, nextRung, question, rungOf, trains } from '@/engine/plan'
+import { cmOf, levelOf, nextRung, question, rungOf, trains } from '@/engine/plan'
 import { GOALS, TRACKS } from '@/engine/program'
 import type { State } from '@/engine/types'
 import { NEEDS, stepName, whatFor } from '@/engine/view'
@@ -121,7 +121,7 @@ function Place({ state, track, lv, onLevel }: { state: State; track: string; lv:
     <div className="mt-12" data-place={mine ? 'now' : lv < now ? 'ok' : lv === next ? 'next' : 'far'}>
       {title && <h2 className="t22">{title}</h2>}
       {missing && <p className="mt-1 text-ink2">First: {small(stepName(missing[0], EX[TRACKS[missing[0]].levels[missing[1]].ex]))}</p>}
-      {mine && top && more > 0 && <p className="mt-1 text-ink2">{more + 1} folded towels under each leg</p>}
+      {mine && top && more > 0 && <p className="mt-1 text-ink2">{cmOf(more)} cm under each leg</p>}
       {mine && top && (more > 0 || q?.kind === 'higher') && (
         <div className="mt-4 flex gap-[10px]">
           {more > 0 && <Cap data-do="lower" onClick={() => onLevel(track, rungOf(state, track) - 1)}>One lower</Cap>}
@@ -131,7 +131,7 @@ function Place({ state, track, lv, onLevel }: { state: State; track: string; lv:
       {mine && lv > 0 && !more && <div className="mt-4 flex"><Cap data-do="easier" onClick={() => { setWent(true); onLevel(track, lv - 1) }}>Too hard? One step back</Cap></div>}
       {coming && (
         <>
-          <div className="mt-4 flex"><Cap data-do="up" onClick={() => onLevel(track, lv)}>{q.kind === 'choice' ? 'Add it' : 'Yes, start this step'}</Cap></div>
+          <Main data-do="up" className="mt-4" onClick={() => onLevel(track, lv)}>{q.kind === 'choice' ? 'Add it' : 'Yes, make it my step'}</Main>
         </>
       )}
       {lv < now && <div className="mt-4 flex">{sure ? <Cap data-do="down-sure" onClick={() => { setSure(false); onLevel(track, lv) }}>Yes, train this one again</Cap> : <Cap data-do="down" onClick={() => setSure(true)}>Go back to it</Cap>}</div>}

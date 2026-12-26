@@ -13,6 +13,8 @@ export interface Film extends Parts {
   size: number[]
   /** how high she reaches while she moves, as a share of the picture */
   top?: number
+  /** it knows where the muscle is in every picture: the light goes along with her */
+  glow?: number
 }
 
 export const all = films as unknown as Record<string, Film>

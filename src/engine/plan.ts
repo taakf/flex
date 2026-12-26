@@ -71,15 +71,19 @@ const STALL = { after: 42, lasts: 28, again: 56 }
 
 const at = (s: State, track: string): TrackState => s.tracks[track] ?? { lv: 0, n: 0 }
 const end = (track: string) => TRACKS[track].levels.length - 1
-/** The rung on a ladder. Past the last picture there may be more of them, a few centimetres each, without an end. */
+/** Past the last picture it is the height under the legs that grows, by the thickness of a folded towel each time. Said in centimetres: that also works with books and blocks. */
+export const cmOf = (more: number) => Math.round((more + 1) * 2.5)
+/** 40 cm under each leg: past that nobody measured what a hip takes */
+export const HIGHEST = 15
+/** The rung on a ladder. Past the last picture there are more of them, a few centimetres each. */
 export const rungOf = (s: State, track: string) => (TRACKS[track].levels[end(track)].higher ? at(s, track).lv : Math.min(at(s, track).lv, end(track)))
 export const levelOf = (s: State, track: string) => Math.min(at(s, track).lv, end(track))
 export const isTop = (s: State, track: string) => levelOf(s, track) === end(track) && !TRACKS[track].levels[end(track)].higher
-/** What a ladder shows now. More than one layer is said in words. */
+/** What a ladder shows now. More than the first height is said in words. */
 export function exerciseOf(s: State, track: string): Exercise {
   const { ex, higher } = TRACKS[track].levels[levelOf(s, track)]
   const more = rungOf(s, track) - levelOf(s, track)
-  return higher && more ? { ...EX[ex], how: higher.how.replace('#', String(more + 1)) } : EX[ex]
+  return higher && more ? { ...EX[ex], how: higher.how.replace('#', String(cmOf(more))) } : EX[ex]
 }
 
 /** The next session is the next one in the row. Days missed change nothing, and one that was left early comes again. */
@@ -490,7 +494,7 @@ export const trains = (s: State, track: string) =>
 /** The next rung that can be reached: what somebody said no to is left out. */
 export function nextRung(s: State, track: string): number | undefined {
   const { levels } = TRACKS[track]
-  if (levelOf(s, track) === end(track)) return levels[end(track)].higher ? rungOf(s, track) + 1 : undefined
+  if (levelOf(s, track) === end(track)) return levels[end(track)].higher && rungOf(s, track) < end(track) + HIGHEST ? rungOf(s, track) + 1 : undefined
   let lv = levelOf(s, track) + 1
   while (levels[lv]?.choice && s.told.includes(`no:${track}`)) lv++
   return levels[lv] ? lv : undefined
@@ -550,7 +554,7 @@ export function reply(s: State, q: Question, yes: boolean, today: string, sure =
 /** Move to another picture. */
 export function setLevel(s: State, track: string, lv: number, today = dayKey()): State {
   const { higher } = TRACKS[track].levels[end(track)]
-  const to = Math.max(higher ? lv : Math.min(lv, end(track)), 0)
+  const to = Math.max(Math.min(lv, end(track) + (higher ? HIGHEST : 0)), 0)
   const now = rungOf(s, track)
   // choosing the first picture of a ladder that has not joined yet brings it in
   if (to === now && s.tracks[track]) return s
