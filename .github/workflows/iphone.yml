@@ -35,6 +35,8 @@ jobs:
           xcrun simctl boot "$(cut -d' ' -f1 phone.txt)" && xcrun simctl bootstatus "$(cut -d' ' -f1 phone.txt)" -b
           xcrun simctl ui booted appearance dark
       - name: Build the app and serve it for the test without internet
+        # the test of the films has a page of its own
+        env: { FILMTEST: "${{ startsWith(inputs.part, 'testE') && '1' || '' }}" }
         run: |
           npm ci --no-audit --no-fund > /dev/null && npm run build | tail -3
           git worktree add -q ../before "${{ inputs.before }}" && (cd ../before && npm ci --no-audit --no-fund > /dev/null && npm run build | tail -1)

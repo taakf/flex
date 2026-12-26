@@ -2,6 +2,8 @@ import type { ReactNode, RefObject } from 'react'
 import { motion } from 'motion/react'
 import { cn } from 'cn'
 import { around, large, metaOf, small } from '@/stage/figure'
+import { filmOf } from '@/stage/film'
+import { Mat } from '@/stage/FilmStage'
 import { Stage, type StageMode } from '@/stage/Stage'
 import type { Placed } from './geo'
 import { TURN } from './ease'
@@ -11,10 +13,12 @@ const ALL = 1080
 /** A picture of her that stands still. */
 export function Pic({ p, tiny, dim, className, alt = '' }: { p: Placed; /** small on the page: the small file */ tiny?: boolean; dim?: number; className?: string; alt?: string }) {
   const meta = metaOf(p.id), [x, y, w, h] = (p.side ? meta?.b : meta?.box) ?? [0, 0, 1, 1], S = ALL * p.s
-  return (
+  const place = { left: p.L + (p.mirror ? 1 - x - w : x) * S, top: p.T + y * S, width: w * S, height: h * S, transform: p.mirror ? 'scaleX(-1)' : undefined, filter: dim ? `brightness(${dim})` : undefined }
+  const img = (
     <img src={p.side ? around(p.id) : tiny ? small(p.id) : large(p.id)} alt={alt} draggable={false} decoding="async" className={cn('her absolute', className)}
-      style={{ left: p.L + (p.mirror ? 1 - x - w : x) * S, top: p.T + y * S, width: w * S, height: h * S, transform: p.mirror ? 'scaleX(-1)' : undefined, filter: dim ? `brightness(${dim})` : undefined }} />
+      style={place} />
   )
+  return filmOf(p.id) ? <><Mat id={p.id} className={cn('her absolute', className)} style={place} />{img}</> : img
 }
 
 /** She can be seen from another side: an arrow that goes around. The button is all of her. */

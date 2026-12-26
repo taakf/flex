@@ -25,3 +25,4 @@ dist-ssr
 
 studio/out
 studio/__pycache__
+.vite
