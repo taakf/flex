@@ -137,6 +137,14 @@ void main() {
     // against a coloured wall she needs a little more light on her, or she looks cut out
     if (toned > 0.) she = mix(she, screen(she * 1.30, vec3(.026, .016, .009)), toned * hers);
     if (toned > 0.) she = mix(painted(she), she, max(hers * mix(.80, 1., smoothstep(.10, .45, dot(she, vec3(.3, .59, .11)))), smoothstep(mix(.05, .13, moving), mix(.16, .24, moving), dot(she - bare, vec3(.3, .59, .11))) * by));
+    // and the room shines on her: a little on all of her, more along the edge that is turned to the lamp
+    if (toned > 0. && whole < .5) {
+      vec2 d = vec2(.012, 0.);
+      float edge = (shade(q + d, k + d, 2.5) - shade(q - d, k - d, 2.5)) * (flip > .5 ? -1. : 1.) * mix(1., -1., lamp);
+      vec3 cool = tone / max(max(tone.r, tone.g), max(tone.b, 1e-3));
+      she = mix(she, mix(she, she * (.55 + .6 * cool), .34), toned * hers);
+      she = screen(she, cool * (.030 + .26 * smoothstep(.05, .75, edge)) * toned * hers * smoothstep(.0, .16, dot(she, vec3(.3, .59, .11)) + .03));
+    }
     // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
     vec2 e = min(q, 1. - q);
     c = mix(c, she, her * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)))));
