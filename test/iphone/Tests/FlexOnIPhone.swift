@@ -200,4 +200,22 @@ final class FlexOnIPhone: XCTestCase {
     begin(web, answer: "No")
     XCTAssert(web.buttons["Wait"].waitForExistence(timeout: 20), "and its session runs"); sleep(6); shot("new-session")
   }
+
+  /** The films: a page of its own plays a drawn one in every way a session does, and writes down whether each picture came in time.
+      In Safari, then from the home screen, and there once more with the app in the background in between. */
+  func testE_films() throws {
+    part = "e"; continueAfterFailure = true
+    let address = "http://localhost:4173/flex/test/iphone/film/index.html"
+    func result(_ app: XCUIApplication, _ name: String) {
+      let r = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'RESULT'")).firstMatch
+      let there = r.waitForExistence(timeout: 120); shot("\(name)-result")
+      for t in app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'ok' OR label BEGINSWITH 'BAD' OR label BEGINSWITH 'decoder' OR label BEGINSWITH 'RESULT'")).allElementsBoundByIndex { print("ICON \(name): \(t.label)") }
+      XCTAssert(there && r.label == "RESULT good", "\(name): the film plays as it should")
+    }
+    open(address); sleep(8); shot("safari-in"); sleep(6); shot("safari-hold"); result(safari, "Safari")
+    addToHomeScreen()
+    XCTAssert(openIcon("film from the home screen"), "the icon opens it"); sleep(3); shot("home-in"); sleep(6); shot("home-hold")
+    XCUIDevice.shared.press(.home); sleep(6); _ = openIcon("film, back again"); sleep(3); shot("home-back")
+    result(web, "home screen")
+  }
 }

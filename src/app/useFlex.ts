@@ -8,6 +8,7 @@ import type { Kit, Need, Part, Place, Room, SoundMode, Spot, State } from '@/eng
 import { dayKey } from '@/lib/day'
 import { setSound, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, setVoice, wakeVoice } from '@/lib/voice'
+import { fetchFilms } from '@/lib/films'
 import { warmUp } from '@/lib/offline'
 import { mayUpdate } from '@/lib/update'
 
@@ -90,7 +91,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
   useEffect(() => { setSound(state.sound, place === 'bed') }, [state.sound, place])
   useEffect(() => { setVoice(!!state.voice) }, [state.voice])
   useEffect(() => { mayUpdate(screen === 'today' && calm && !intro) }, [screen, calm, intro])
-  useEffect(() => { if (ready && screen === 'today') warmUp(state) }, [ready, screen, state, now])
+  useEffect(() => { if (ready && screen === 'today') { warmUp(state); fetchFilms(state) } }, [ready, screen, state, now])
 
   // every minute, and whenever the app comes back to the front
   useEffect(() => {

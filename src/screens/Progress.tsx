@@ -19,7 +19,7 @@ export function Progress({ state, onBack, onGoal }: { state: State; onBack: () =
   const g = useGeo(), k = g.k, days = daysTrained(state)
   // upright the five pages stand in the bar at the bottom; on its side the page scrolls and ends with the way back
   const low = g.read ? g.low : g.tabs
-  const top = g.st + g.lg + (days ? (g.small ? 34 : 44 * k) : 14), rh = Math.max(84, (g.H - low - top - 10) / GOALS.length), w = (106 * g.W) / 393, h = rh - 38, by = rh - 30, y = by - 9 * k
+  const top = g.st + g.lg + (days ? (g.small ? 34 : 44 * k) : 14), rh = Math.max(g.small ? 72 : 84, (g.H - low - top - 10) / GOALS.length), w = (106 * g.W) / 393, h = rh - 38, by = rh - 30, y = by - 9 * k
   return (
     <Page g={g} name="progress" floor={g.H - low}>
       <Title g={g} lines={['Progress']} />

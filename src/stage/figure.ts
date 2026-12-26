@@ -1,5 +1,6 @@
 import figures from './figures.json'
 import { between } from './between'
+import { all as films, loadTape, matFile } from './film'
 
 /* The pictures of one exercise, all see-through: sheets of frames (start to end), a map of where everything goes from one frame to the next,
    the sharp end picture with the working muscle lit (hot), only that muscle unlit to lay over it (warm), and a small picture.
@@ -33,11 +34,13 @@ export interface Meta {
 }
 export interface Figure { meta: Meta; sheets: HTMLImageElement[]; move?: HTMLImageElement; warm: HTMLImageElement; hot: HTMLImageElement }
 
-const all = figures as unknown as Record<string, Meta>
+// a film takes the place of the drawn sheets; the places on her stay, until the film has its own
+const drawnOnes = figures as unknown as Record<string, Meta>
+const all: Record<string, Meta> = { ...drawnOnes, ...Object.fromEntries(Object.entries(films).map(([id, f]) => [id, { ...f, p: f.p ?? drawnOnes[id]?.p }])) }
 const cache = new Map<string, Promise<Figure>>()
 
 const file = (id: string, part = '') => `${import.meta.env.BASE_URL}ex/${id}${part}.webp?v=${all[id]?.v ?? 0}`
-const sheets = (id: string) => Array.from({ length: Math.ceil((all[id]?.n ?? 1) / (all[id]?.per ?? 1)) }, (_, i) => file(id, i ? `-${i + 1}` : ''))
+const sheets = (id: string) => films[id] ? [] : Array.from({ length: Math.ceil((all[id]?.n ?? 1) / (all[id]?.per ?? 1)) }, (_, i) => file(id, i ? `-${i + 1}` : ''))
 
 /** Is there a picture of it? */
 export const drawn = (id: string) => id in all
@@ -57,8 +60,10 @@ export const small = (id: string) => file(id, '-s')
 export const large = (id: string) => file(id, '-hot')
 /** The position from another side, where it is drawn. */
 export const around = (id: string) => (all[id]?.b ? file(id, '-b') : undefined)
+/** The film itself is fetched apart from the pictures: it is large, so only those of the next sessions. */
+const mat = (id: string) => (films[id] ? [matFile(id)] : [])
 const maps = (id: string) => (all[id]?.move ? [file(id, '-move')] : [])
-export const files = (id: string) => [...sheets(id), ...maps(id), file(id, '-warm'), file(id, '-hot'), file(id, '-s'), ...(all[id]?.b ? [file(id, '-b')] : [])]
+export const files = (id: string) => [...sheets(id), ...maps(id), ...mat(id), file(id, '-warm'), file(id, '-hot'), file(id, '-s'), ...(all[id]?.b ? [file(id, '-b')] : [])]
 
 /** A place on her at t (0 = start, 1 = end), as shares of the square picture. */
 export function placeAt(id: string, joint: string, t: number): [number, number] | undefined {
@@ -81,6 +86,7 @@ function image(src: string) {
 export function loadFigure(id: string): Promise<Figure> {
   const hit = cache.get(id)
   if (hit) { cache.delete(id); cache.set(id, hit); return hit }
+  if (films[id]) void loadTape(id).catch(() => {})
   const p = Promise.all([Promise.all(sheets(id).map(image)), image(file(id, '-warm')), image(file(id, '-hot')), ...maps(id).map(image)])
     .then(([s, warm, hot, move]) => ({ meta: all[id], sheets: s, move, warm, hot }))
   cache.set(id, p)

@@ -51,8 +51,8 @@ async function picture(request: Request) {
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url)
   if (e.request.method !== 'GET' || u.origin !== root.origin || !u.pathname.startsWith(root.pathname)) return
-  // pictures, and the recorded voice
-  if (['ex/', 'voice/'].some((p) => u.pathname.startsWith(root.pathname + p))) { e.respondWith(picture(e.request)); return }
+  // pictures, films, and the recorded voice
+  if (['ex/', 'film/', 'voice/'].some((p) => u.pathname.startsWith(root.pathname + p))) { e.respondWith(picture(e.request)); return }
   e.respondWith((async () => {
     const c = await caches.open(APP)
     const hit = await c.match(e.request.mode === 'navigate' ? new URL('index.html', root) : e.request, { ...SAME, ignoreSearch: e.request.mode === 'navigate' })

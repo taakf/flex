@@ -1,11 +1,13 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { breathing } from './between'
 import { cell, drawFrame, loadFigure, metaOf, small, type Figure } from './figure'
+import { filmOf } from './film'
+import { FilmStage } from './FilmStage'
 import { breath, LEAVES, pace, wanted, type StageMode } from './move'
 
 export type { StageMode } from './move'
 
-interface Props {
+export interface StageProps {
   id: string
   mirror?: boolean
   mode: StageMode
@@ -29,7 +31,9 @@ const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-m
 const percent = (b: number[]): CSSProperties => ({ left: `${b[0] * 100}%`, top: `${b[1] * 100}%`, width: `${b[2] * 100}%`, height: `${b[3] * 100}%` })
 
 /** She stands on nothing: everything around her is see-through. The box is the square picture. */
-export function Stage({ id, mirror, mode, heat, tempo, stay, settled, onPose, label, className, style, children }: Props) {
+export const Stage = (p: StageProps) => (filmOf(p.id) ? <FilmStage {...p} /> : <Sheets {...p} />)
+
+function Sheets({ id, mirror, mode, heat, tempo, stay, settled, onPose, label, className, style, children }: StageProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const still = useRef<HTMLDivElement>(null)
   const warm = useRef<HTMLImageElement>(null)
