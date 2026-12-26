@@ -35,9 +35,9 @@ export function coverOf(s: Session, items: PlayItem[]): Exercise | undefined {
 
 const ALSO: Record<string, string> = { fold: 'hamstrings', lying: 'hamstrings', hipflex: 'hips', instep: 'feet', shoulders: 'shoulders', back: 'back', stand: 'back', frog: 'hips', straddle: 'inner thighs', lizard: 'hips', hips: 'legs behind you', knot: 'legs behind you', front: 'front split', middle: 'middle split' }
 const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)
-/** What else is in it, in a few words: "With hips, feet and back". */
+/** What else is in it, in a few words: "With hips, feet and back". On the day of the middle split nobody has to be told about the inner thighs. */
 export function alsoOf(s: Session, items: PlayItem[]): string {
-  const words = [...new Set(items.filter((i) => i.track !== s.hero && !i.prep).map((i) => ALSO[i.track]))].filter(Boolean).slice(0, 3)
+  const words = [...new Set(items.filter((i) => i.track !== s.hero && !i.prep).map((i) => ALSO[i.track]))].filter((w) => w && !(s.hero === 'middle' && w === 'inner thighs')).slice(0, 3)
   return words.length ? `With ${list(words)}` : ''
 }
 

@@ -35,8 +35,9 @@ export function parse(text: string | null): State | null {
     const log = (Array.isArray(x.log) ? x.log : []).filter((e) => e && DAY.test(e.d) && typeof e.s === 'string')
     const whole = (n: unknown) => Math.max(0, Math.floor(Number(n) || 0))
     const texts = (l: unknown) => (Array.isArray(l) ? l.filter((v): v is string => typeof v === 'string') : [])
+    const day = (v: unknown) => (typeof v === 'string' && DAY.test(v) ? v : undefined)
     const same = x.program === PROGRAM
-    const tracks = Object.fromEntries(Object.entries((same && x.tracks) || {}).filter(([k, t]) => TRACKS[k] && t && typeof t === 'object').map(([k, t]) => [k, { ...t, lv: rungAt(k, t.at, whole(t.lv)), n: MOVED[k]?.[t.at ?? ''] ? 0 : Math.max(0, Number(t.n) || 0), ...(t.best === undefined ? {} : { best: rungAt(k, t.bestAt, whole(t.best)) }) }]))
+    const tracks = Object.fromEntries(Object.entries((same && x.tracks) || {}).filter(([k, t]) => TRACKS[k] && t && typeof t === 'object').map(([k, t]) => [k, { ...t, since: day(t.since), kept: day(t.kept), lv: rungAt(k, t.at, whole(t.lv)), n: MOVED[k]?.[t.at ?? ''] ? 0 : Math.max(0, Number(t.n) || 0), ...(t.best === undefined ? {} : { best: rungAt(k, t.bestAt, whole(t.best)) }) }]))
     const s: State = {
       ...fresh(), ...x, v: 1, program: PROGRAM, log, tracks,
       seen: same ? texts(x.seen).filter((id) => EX[id]) : [],

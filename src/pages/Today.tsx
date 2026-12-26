@@ -50,7 +50,7 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
           <Week state={state} today={today} className="mb-[18px]" />
           <h1 className={title.length > 13 ? 't44' : 't64'}>{title}</h1>
           <button type="button" data-do="line" className="press mt-[10px] flex min-h-[22px] items-center gap-1 text-left text-ink2 before:absolute before:-inset-y-3 before:inset-x-0 before:content-[''] relative" onClick={act ?? (() => box.current!.scrollTo({ top: s.H * 0.5, behavior: 'smooth' }))}>
-            {line}<span className={cn('grid size-5 place-items-center text-ink3', act && 'text-[15px]')}>{act ? <Go /> : <ChevronDown size={18} strokeWidth={2.2} />}</span>
+            <span className="text-balance">{line}</span><span className={cn('grid size-5 place-items-center text-ink3', act && 'text-[15px]')}>{act ? <Go /> : <ChevronDown size={18} strokeWidth={2.2} />}</span>
           </button>
         </div>
         {/* it comes out of the dark when one pulls it up */}
