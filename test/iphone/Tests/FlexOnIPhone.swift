@@ -101,7 +101,7 @@ final class FlexOnIPhone: XCTestCase {
   /** From the first page into the session. The very first time there is a page about the light, and its answer starts the session. */
   func begin(_ app: XCUIApplication, voice: Bool) {
     tap([begins(app, "Start")], "start", wait: 20); sleep(2); shot("first-time")
-    tap([app.buttons[voice ? "Start with voice" : "Start without voice"]], "the answer", wait: 10); sleep(2)
+    tap([app.buttons[voice ? "Start with voice" : "Start with sounds only"]], "the answer", wait: 10); sleep(2)
   }
 
   /** In a session the whole page is one button that stops the clock. */
