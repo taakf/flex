@@ -77,6 +77,8 @@ interface Picture { photo?: WebGLTexture; maps?: WebGLTexture; state: 'comes' | 
 const partOf = (h: Hold) => h.parts.find(([a, z]) => h.t >= a && h.t < z)
 
 const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+/** how bright the room is in the picture the phone shows while the app opens (public/start) */
+const LOW = 0.35
 /** pictures that stay on the graphics chip: the one that is seen, the one before, and what comes next */
 const KEEP = 5
 const INK = [0.973, 0.953, 0.929], LIT = [1, 0.714, 0.502], NIGHT = { lit: [0.835, 0.553, 0.353], ground: [0, 0, 0] }
@@ -136,6 +138,8 @@ export class Studio {
   private lost = false
   /** back in the list: the last picture stays until the words of the list have come through it */
   private rests = false
+  /** nothing was shown yet: the app opens in the room of its start picture, where the lamp is still low, and the light comes up */
+  private opens = true
   /** for the tests: everything stands still at this breath */
   still?: number
 
@@ -246,7 +250,15 @@ export class Studio {
     // from page to page the camera glides up or down
     if (scene) { if (was) this.to('stand', scene.poster ? 1 : 0, 0.6, soft); else this.set('stand', scene.poster ? 1 : 0) }
     if (scene?.id) { this.picture(scene.id); this.tidy() }
-    if (!this.opening) this.seen(!!scene || !!this.closing, was || !scene ? 0.12 : 0.28, scene && !was ? 0.12 : 0)
+    if (scene && this.opens) {
+      this.opens = false
+      const day = scene.night ? 0.5 : 1
+      this.set('bright', LOW * day)
+      this.to('bright', day, 0.9)
+      if (scene.id) this.set('line', lineOf(scene.id))
+      this.draw()
+      this.seen(true)
+    } else if (!this.opening) this.seen(!!scene || !!this.closing, was || !scene ? 0.12 : 0.28, scene && !was ? 0.12 : 0)
     this.wake()
   }
 
@@ -509,7 +521,7 @@ export class Studio {
     four('film', film); four('clip', clip); four('room', room)
     one('line', v.line.v); one('same', this.on?.id ? 1 - Math.min(Math.abs(v.line.v - lineOf(this.on.id)) / 0.006, 1) : 0); one('whole', this.on?.id ? wholeOf(this.on.id) : 0)
     one('her', p?.photo ? v.her.v : 0); one('moving', this.strip ? v.moving.v : 0); one('part', this.part); one('breathing', calm ? 0 : b * v.alive.v); one('reach', this.on?.id ? reachOf(this.on.id) : 0)
-    one('bright', v.bright.v * (this.scene?.night && this.on === undefined ? 0.5 : 1)); one('veil', v.veil.v); one('high', v.high.v * g); one('foot', g); one('top', s.st + 45); one('side', s.land ? 0.86 * g : 0); one('dim', v.dim.v)
+    one('bright', v.bright.v); one('veil', v.veil.v); one('high', v.high.v * g); one('foot', g); one('top', s.st + 45); one('side', s.land ? 0.86 * g : 0); one('dim', v.dim.v)
     one('glow', v.glow.v * glows * (v.alive.v + (1 - v.alive.v) * (this.on?.pose ?? 1) ** 3)); one('early', k1); one('late', k2); one('flare', v.flare.v)
     four('arc', [s.fx + s.fw / 2, floor, 0.464 * s.fw, 1]); four('marks', [n, over / step, 8 * s.k * (part ? 1.9 : 1), v.marks.v])
     one('sun', this.sun); one('dusk', night ? 1 : 0)

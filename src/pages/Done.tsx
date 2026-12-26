@@ -128,7 +128,7 @@ function Step({ flex, before, q, moved, then, onNext, onSay, onUndo }: { flex: F
     <Top bar>
       <p className="text-ink2">New step</p>
       <h2 className="t44 mt-1" data-moved={q.track}>{capital(stepName(q.track, exerciseOf(flex.state, q.track)))}</h2>
-      <Word data-do="takeback" className="mt-1 text-ink2" onClick={() => { setSaid(false); onUndo() }}>Undo</Word>
+      <Word data-do="takeback" className="mt-1 min-w-12 text-left text-ink2" onClick={() => { setSaid(false); onUndo() }}>Undo</Word>
     </Top>
     <Awake time={0.9}><Low><Main data-do="next" onClick={onNext}>{then}</Main></Low></Awake>
   </> : <Question bar {...a} head={said === undefined ? a.head : answerText(before, flex.state, q, said)} said={said} onAnswer={(yes) => { setSaid(yes); onSay(yes) }} />}</motion.div></AnimatePresence>

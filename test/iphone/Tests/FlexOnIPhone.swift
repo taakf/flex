@@ -40,14 +40,19 @@ final class FlexOnIPhone: XCTestCase {
   func closeTip(wait: Int = 12) {
     let tip = safari.otherElements["TipView"]
     for _ in 0..<wait where !tip.exists { sleep(1) }
-    if tip.exists { safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap(); sleep(2) }
+    for i in 0..<4 where tip.exists {
+      let cross = tip.buttons["Close"]
+      if i % 2 == 0 && cross.exists { cross.tap() } else { safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap() }
+      sleep(2)
+    }
   }
 
   /** Safari: three dots, Share, View More, Add to Home Screen, Add. The simulator is slow, so every step waits for the next one. */
   func addToHomeScreen() {
     closeTip()
     let share = [safari.buttons["Share"], safari.buttons["ShareButton"]]
-    for _ in 0..<4 where !share.contains(where: { $0.exists && $0.isHittable }) {
+    for _ in 0..<5 where !share.contains(where: { $0.exists && $0.isHittable }) {
+      closeTip(wait: 1)   // it can also come late
       tap([safari.buttons["MoreMenuButton"], safari.buttons["More"]], "three dots"); _ = share[0].waitForExistence(timeout: 15)
     }
     sleep(1); shot("menu"); tap(share, "share", wait: 10)

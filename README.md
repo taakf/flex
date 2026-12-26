@@ -9,7 +9,7 @@ One flexibility session a day, shown in moving pictures. From stiff to splits, l
 - Two sessions take turns: *Front split* and *Middle split*. Miss a day and the next one is simply waiting.
 - Only stretches, the real splits from the first day. 17 to 19 minutes in the first six days, then 20 to 26. There is a 5 minute version for bad days and one for the bed.
 - At first nothing is needed, from the second week on the edge of a bed. If something is not there, something else comes. Two yoga blocks or a split machine can be switched on in Settings; then they are offered as another way of the same exercise.
-- The light on her shows where to feel it. Tap her to pause.
+- The light on her shows where to feel it. A tap anywhere pauses. The half circle around her fills with every second, and behind her the sun comes up as the session goes on.
 - The room can be brown, blue, burgundy or grey (Settings, Room). She and the light on her stay the same.
 - A voice can say every step, so that nobody has to look at the phone (Settings → Voice).
 - Every exercise has a harder picture. The app asks before it moves on. It never does so by itself. *Too easy* in the pause menu brings it at once.
