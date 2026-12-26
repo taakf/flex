@@ -189,7 +189,7 @@ export interface PlayItem {
 export type Place = 'anywhere' | 'home' | 'bed'
 export type Room = 'blue' | 'brown' | 'burgundy' | 'grey'
 export type SoundMode = 'on' | 'music' | 'off'
-export type Spot = 'sitbone' | 'hip' | 'groin' | 'knee' | 'back' | 'neck' | 'shoulder' | 'wrist' | 'foot'
+export type Spot = 'sitbone' | 'hip' | 'groin' | 'knee' | 'back' | 'neck' | 'shoulder' | 'wrist' | 'foot' | 'thigh' | 'quad'
 
 /** Where the user is on one ladder. */
 export interface TrackState {

@@ -13,6 +13,8 @@ export const SPOTS: { id: Spot; name: string }[] = [
   { id: 'shoulder', name: 'Shoulder' },
   { id: 'wrist', name: 'Wrist' },
   { id: 'foot', name: 'Foot' },
+  { id: 'thigh', name: 'Back of thigh' },
+  { id: 'quad', name: 'Front of thigh' },
 ]
 
 const SPLITS = ['halfsplit', 'splitfloor', 'splitblocks', 'splitmid', 'splithalf', 'splitlow', 'split', 'oversplitback', 'oversplit', 'oversplitboth', 'standsplit']
@@ -44,6 +46,10 @@ export const OUT: Record<Spot, string[]> = {
   shoulder: [...BRIDGES, ...DEEPBACK, ...STANDS, 'puppy', 'puppychin', 'chestedge', 'reachback', 'lungehead', 'forearmstand', 'wrists', 'chestpillow', 'legtoshoulder', 'lizardunder', ...TORTOISES, ...BEHIND],
   wrist: [...BRIDGES, 'wrists', 'insteplift'],
   foot: ['heelsit', 'insteplift', 'kneelpoint'],
+  // whatever makes the back of a straight leg longer; with bent knees the hips go on
+  thigh: [...FOLDS, ...SPLITS, ...WIDE, ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND, 'needle'],
+  // the hip opened to the front, the knee bent all the way, or both: that muscle crosses both joints
+  quad: ['lungereach', 'sidequad', ...FOOTHELD, ...SPLITS.slice(1), ...LIZARDS, ...BRIDGES, ...DEEPBACK, 'cheststandfloor', 'heelsit', 'insteplift', 'kneelpoint'],
 }
 
 /** What comes in its place; without an entry nothing does. */
@@ -60,10 +66,12 @@ export const INSTEAD: Partial<Record<Spot, Record<string, string>>> = {
   neck: { puppychin: 'puppy', lbhlying: 'legtoshoulder', lbh: 'legtoshoulder', lbback: 'legtoshoulder', lbh2: 'tortoise', knottowel: 'tortoise', knot: 'tortoise' },
   shoulder: { reachback: 'heelpull', lungehead: 'heelpull', legtoshoulder: 'foottoface', lbhlying: 'foottoface', lbh: 'foottoface', lbback: 'foottoface', lizardunder: 'lizardlow' },
   wrist: { insteplift: 'heelsit' },
+  thigh: Object.fromEntries(['foottoface', 'legtoshoulder', 'lbhlying', 'lbh', 'lbback'].map((x) => [x, 'cradlelying'])),
+  quad: { ...Object.fromEntries(SPLITS.slice(1).map((x) => [x, 'halfsplit'])), ...Object.fromEntries(BRIDGES.map((x) => [x, 'chestedge'])) },
 }
 
 /** Goes on one picture higher while it hurts there. */
-export const HIGHER: Partial<Record<Spot, string[]>> = { sitbone: ['middle'] }
+export const HIGHER: Partial<Record<Spot, string[]>> = { sitbone: ['middle'], thigh: ['middle'] }
 
 /** Stays, but without the press: that one pushes with what hurts. */
 export const NOPUSH: Partial<Record<Spot, string[]>> = { foot: ['heelpull', 'reachback'] }

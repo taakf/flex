@@ -124,7 +124,7 @@ const list: Exercise[] = [
   { id: 'pancakeflat', name: 'Flat wide fold', how: 'Belly, chest, then chin down', hold: 'Belly down, chest long', feel: 'Feel it in your inner thighs',
     press: ['Press your heels down', 'Relax, sink wider'], risk: FOLD, works: { add: 1, ham: 0.8 } },
   // ── deep front fold ────────────────────────────────────────────────────────
-  { id: 'jackknife', name: 'Jackknife', how: 'Hold your ankles, chest on thighs, hips up', ease: 'Bend your knees more, chest stays on', hold: 'Chest stays, hips up', feel: 'Feel it mid thigh, not under your butt',
+  { id: 'jackknife', name: 'Jackknife', how: 'Knees bent, chest on thighs, hips up', ease: 'Bend your knees more, chest stays on', hold: 'Chest stays, hips up', feel: 'Feel it mid thigh, not under your butt',
     press: ['Press your heels down', 'Relax, hips higher'], risk: FOLD, out: 'Hands on your thighs, come up slowly.', am: 'halfsplit', works: { ham: 1, round: 0.8 } },
   { id: 'roundfold', name: 'Round fold', how: 'Chest on thighs, slide your heels away', hold: 'Heels slide away', feel: 'Feel it all along your back',
     risk: 'Foot tingles? Bend your knees more.', am: 'halfsplit', works: { round: 1, ham: 0.5, neck: 0.4 } },

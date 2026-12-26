@@ -14,7 +14,6 @@ import { Over } from '@/ui/Over'
 import { boxOf, drawn } from '@/ui/photos'
 import { ahead, openFrom, useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
-import { Week } from '@/ui/Week'
 import { cn } from 'cn'
 
 /* Where it all leads: seven goals, one large picture each, and how far one is. Behind each: where one stands, what comes next, what is done. */
@@ -26,13 +25,13 @@ const topOf = (id: string) => Math.max(boxOf(id)[1] - 0.05, 0.02), lowOf = (id: 
 
 const Steps = ({ step, all, className }: { step: number; all: number; className?: string }) => <span className={cn('tn font-light', className)}>{step}<span className="text-ink3">/{all}</span></span>
 
-export function Goals({ state, today, onGoal }: { state: State; today: string; onGoal: (id: string) => void }) {
+export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) => void }) {
   const s = useSize(), W = s.land ? (s.W - s.sl - s.sr - 72) / 3 : s.W
   // on its side a whole row with its names is seen above the three words
   const share = Math.min(0.62, (s.H - s.st - s.sb - 178) / 1.5 / W)
   return (
     <List name="goals" cover>
-      <div className="flex items-center justify-between px-6 pb-3" style={{ paddingTop: s.st + 4, ...(s.land ? { paddingLeft: s.sl + 24, paddingRight: s.sr + 24 } : {}) }}><h1 className="t34">Goals</h1><Week state={state} today={today} /></div>
+      <h1 className="t34 px-6 pb-3" style={{ paddingTop: s.st + 4, ...(s.land ? { paddingLeft: s.sl + 24 } : {}) }}>Goals</h1>
       <div className={s.land ? 'grid grid-cols-3 gap-x-3 gap-y-4' : ''} style={s.land ? { paddingLeft: s.sl + 24, paddingRight: s.sr + 24 } : undefined}>
         {GOALS.map((g, i) => {
           const [reached, all] = wayOf(state, g.id), id = pictureFor(g), low = lowOf(id) - (s.land ? 0.06 : 0), top = s.land ? low - share : topOf(id), high = (low - top) * 1.5 * W
@@ -41,7 +40,7 @@ export function Goals({ state, today, onGoal }: { state: State; today: string; o
               onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.tall'), id, true); onGoal(g.id) }}>
               <span className="tall absolute inset-x-0 top-0 overflow-hidden" style={{ height: high }} data-top={top}><Painted id={id} rows={[top, low]} alt="" draggable={false} loading={i > 2 ? 'lazy' : undefined} decoding="async" className="absolute left-0 w-full" style={{ top: -top * 1.5 * W }} /></span>
               {/* out of the dark and into it again: no edges */}
-              <i className="absolute inset-x-0 top-0 h-[22%] bg-linear-to-b from-bg to-transparent" /><i className="absolute inset-x-0 h-[24%] bg-linear-to-t from-bg to-transparent" style={{ bottom: s.land ? 36 : 0 }} />
+              <i className="absolute inset-x-0 -top-px h-[22%] bg-linear-to-b from-bg from-[2px] to-transparent" /><i className="absolute inset-x-0 h-[24%] bg-linear-to-t from-bg from-[2px] to-transparent" style={{ bottom: s.land ? 35 : -1 }} />
               <span className={cn('absolute inset-x-0 bottom-0 flex items-end justify-between', s.land ? 'gap-2 pb-1' : 'gap-4 px-6 pb-4')}><span className={s.land ? cn('font-semibold whitespace-nowrap', W < 200 && 'text-[15px]') : 't28'}>{g.title}</span><Steps step={Math.max(reached, 1)} all={all} className={s.land ? 'text-[18px] leading-6' : 'text-[28px] leading-[34px]'} /></span>
             </button>
           )
@@ -57,7 +56,8 @@ export function Goal({ state, goal, grown, onBack, onStretch }: { state: State; 
   return (
     <Over name={g.title} grown={grown} onBack={onBack}>
       <div data-goal={goal}>
-        <div className="flex items-end justify-between gap-4"><h1 className="t34">{g.title}</h1><Steps step={Math.max(reached, 1)} all={all} className="text-[34px] leading-10" /></div>
+        <h1 className="t34">{g.title}</h1>
+        <p className="tn mt-1 text-ink2">Step {Math.max(reached, 1)} of {all}</p>
         {g.way.map((t) => <Ladder key={t} state={state} track={t} title={g.way.length > 1 ? TRACKS[t].title : undefined} onStretch={onStretch} />)}
         {g.help.length > 0 && <h2 className="t22 mt-10 mb-2">Helps on the way</h2>}
         {g.help.map((t) => { const ex = exerciseOf(state, t); return <Row key={t} id={ex.id} name={capital(stepName(t, ex))} sub={`Step ${levelOf(state, t) + 1} of ${TRACKS[t].levels.length}`} onClick={() => onStretch(ex.id)} /> })}

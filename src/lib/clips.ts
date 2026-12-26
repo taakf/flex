@@ -13,6 +13,8 @@ const SAYS: Record<string, string> = {
   'is-somebody-there-to-help-you-q': '',
   ...Object.fromEntries([2, 3, 4, 5, 6].map((n) => [`round-${n}`, 'once-more'])),
   ...Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`${i + 2}-folded-towels-under-each-leg-sink-slowly`, `${i + 2}-layers-under-each-leg-sink-slowly`])),
+  'come-up-a-little-breathe-sink-deeper': 'up-a-little-breathe-sink-deeper',
+  'knees-bent-chest-on-thighs-hips-up': 'hold-your-ankles-chest-on-thighs-hips-up',
   'back-kneecap-down-sink': 'dont-twist-sink',
   'hurts-under-your-butt-or-foot-tingles-q': 'hurts-high-up-under-your-butt-q',
   'low-back-pinches-thigh-tingles-q': 'low-back-pinches-q',
@@ -114,7 +116,7 @@ export const wordsOf = (e: Exercise) =>
 /** What is said in every session, whatever is in it. */
 export const COMMON = [
   'Switch sides', 'Round 2', 'Round 3', 'Round 4', 'Round 5', 'Round 6', 'Rock slowly in and out', 'Now hold still', 'Now hold still, toes long', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
-  'Up a little, breathe, sink deeper', 'Come higher, softer', 'Is somebody there to help you?', 'One question', 'Done',
+  'Come up a little, breathe, sink deeper', 'Come higher, softer', 'Is somebody there to help you?', 'One question', 'Done',
 ]
 
 /** The highest oversplits count the folded towels. */

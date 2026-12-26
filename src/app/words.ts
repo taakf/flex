@@ -47,7 +47,7 @@ const MUSCLES: Record<Muscle, string> = {
 export const muscleOf = (ex: Exercise) => MUSCLES[(Object.entries(ex.works) as [Muscle, number][]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'ham']
 
 /** What hurts, at the beginning of a sentence. */
-export const PLACE: Record<Spot, string> = { sitbone: 'The spot under your butt', hip: 'Your hip', groin: 'Your inner thigh', knee: 'Your knee', back: 'Your low back', neck: 'Your neck', shoulder: 'Your shoulder', wrist: 'Your wrist', foot: 'Your foot' }
+export const PLACE: Record<Spot, string> = { sitbone: 'The spot under your butt', hip: 'Your hip', groin: 'Your inner thigh', knee: 'Your knee', back: 'Your low back', neck: 'Your neck', shoulder: 'Your shoulder', wrist: 'Your wrist', foot: 'Your foot', thigh: 'The back of your thigh', quad: 'The front of your thigh' }
 /** "Your knee rests for 7 days" on the day it began, then "rests 5 more days". */
 export function restOf({ spot, from, until }: Hurt, today: string): string {
   const n = daysBetween(today, until)
@@ -55,8 +55,9 @@ export function restOf({ spot, from, until }: Hurt, today: string): string {
 }
 export const QUIET = Object.fromEntries(Object.entries(PLACE).map(([k, x]) => [k, `Is ${small(x)} OK again?`])) as Record<Spot, string>
 
-/** "9 stretches, with a wall and a bed" */
-export const countOf = (rows: Row[], needs: Need[] = []) => `${rows.length} ${rows.length > 1 ? 'stretches' : 'stretch'}${needs.length ? `, with ${list(needs.map((n) => NEEDS[n]))}` : ''}`
+/** "9 stretches, with a wall and a bed", "6 stretches in bed, no split" */
+export const countOf = (rows: Row[], needs: Need[] = [], { bed, bare }: { bed?: boolean; /** the split itself is not in it */ bare?: boolean } = {}) =>
+  `${rows.length} ${rows.length > 1 ? 'stretches' : 'stretch'}${bed ? ' in bed' : ''}${bare ? ', no split' : needs.length ? `, with ${list(needs.map((n) => NEEDS[n]))}` : ''}`
 
 /** The ladder of a goal that one is on: the last one that has begun. */
 export const trackOf = (s: State, goal: string) => { const { way } = GOALS.find((x) => x.id === goal)!; return way.findLast((k) => s.tracks[k] && (levelOf(s, k) || s.tracks[k].n)) ?? way[0] }

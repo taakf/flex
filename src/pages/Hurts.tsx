@@ -15,19 +15,19 @@ import { useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
 import { cn } from 'cn'
 
-/* Where does it hurt? She stands in the middle, as large as the page allows, and the nine places stand left and right of her, each at its height,
+/* Where does it hurt? She stands in the middle, as large as the page allows, and the places stand left and right of her, each at its height,
    with a line to the place itself. One can tap the word or her. Then only that one is left, and the next question takes the place of the first:
    something sudden needs longer. In a session it also says what that changes: what rests, for how long, and what comes instead.
    A knee that only hurts on the hard floor needs a towel, not a week. On its side the phone has no room beside her: there the places stand in two columns. */
 
 /** Left of her and right of her, from the top down, so that no line crosses another one. */
-const LEFT: Spot[] = ['shoulder', 'wrist', 'groin', 'knee'], RIGHT: Spot[] = ['neck', 'back', 'hip', 'sitbone', 'foot'], ORDER: Spot[] = ['neck', 'shoulder', 'back', 'wrist', 'hip', 'sitbone', 'groin', 'knee', 'foot']
+const LEFT: Spot[] = ['shoulder', 'wrist', 'groin', 'quad', 'knee'], RIGHT: Spot[] = ['neck', 'back', 'hip', 'sitbone', 'thigh', 'foot'], ORDER: Spot[] = ['neck', 'shoulder', 'back', 'wrist', 'hip', 'sitbone', 'thigh', 'groin', 'quad', 'knee', 'foot']
 /** the middle of her body, her head and her floor in the photograph, as shares */
 const MIDDLE = 0.509, HEAD = 0.119, FLOOR = 0.735
 /** the least room one label needs, and the gap between it and its line */
 const EACH = 46, GAP = 10
 /** these lie on her back: the line ends in an empty ring */
-const BEHIND: Spot[] = ['back', 'sitbone']
+const BEHIND: Spot[] = ['back', 'sitbone', 'thigh']
 
 interface Props {
   onBack: () => void
@@ -55,10 +55,11 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
   const top = s.st + 58 + (s.H < 600 ? 46 : 68) + 14, size = s.land ? undefined : Math.min((s.low - top) / ((FLOOR - HEAD) * 1.5 * s.fw), 1.24), k = (size ?? 1) * s.fw
   const on = (id: Spot): [number, number] | undefined => places && [s.fx + s.fw / 2 + ((LEFT.includes(id) ? 2 * MIDDLE - places[id][0] : places[id][0]) - 0.5) * k, s.low + (places[id][1] - FLOOR) * 1.5 * k]
   useScene({ id: places ? 'body' : undefined, size, high: true, poster: true })
-  /** each label at the height of its place, as long as they do not touch */
+  /** each label as close to the height of its place as the others allow: where they would touch they share the way evenly, so that no line crosses another */
   const heights = (ids: Spot[]) => {
-    const y = ids.map((id, i) => on(id)?.[1] ?? top + i * EACH)
-    for (let i = 1; i < y.length; i++) y[i] = Math.max(y[i], y[i - 1] + EACH)
+    const runs: number[][] = [], mean = (x: number[]) => x.reduce((a, b) => a + b, 0) / x.length
+    ids.forEach((id, i) => { runs.push([(on(id)?.[1] ?? top + i * EACH) - i * EACH]); while (runs.length > 1 && mean(runs.at(-2)!) > mean(runs.at(-1)!)) runs.push([...runs.splice(-2).flat()]) })
+    const y = runs.flatMap((r) => r.map(() => mean(r))).map((v, i) => v + i * EACH)
     const over = Math.max(y.at(-1)! - (s.low + 6), 0)
     for (let i = y.length - 1; i >= 0; i--) y[i] = Math.min(y[i], (y[i + 1] ?? s.low + 6 + EACH) - EACH)
     return over ? y.map((v) => Math.max(v, top)) : y
@@ -100,7 +101,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
   const two = (a: ReactNode, b: ReactNode) => <div className="flex gap-2">{a}{b}</div>
   return (
     <div className="absolute inset-0" data-screen="hurts" data-chosen={spot ?? known?.spot}>
-      <Round label="Back" data-do="back" className="absolute z-10" style={{ left: Math.max(s.sl, 24), top: s.st + 1 }} onClick={back}><Back /></Round>
+      <Round label="Back" data-do="back" className="absolute z-10" style={{ left: s.bx + 24, top: s.st + 1 }} onClick={back}><Back /></Round>
       {edge}
       <motion.div className="absolute inset-0" style={style}>
         {!s.land && (
@@ -124,7 +125,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
                     : says.startsWith('quiet') && known ? page(QUIET[known.spot], undefined, <>{two(<Cap data-do="gone" onClick={() => { onGone!(known.spot, true); setAt(undefined) }}>Yes</Cap>, <Cap data-do="stays" onClick={() => { onGone!(known.spot, false); setAt(undefined) }}>Not yet</Cap>)}{s.land && <div className="text-center">{other}</div>}</>)
                     : says.startsWith('rests') && known ? page(restOf(known, dayKey()), undefined, <><div className="flex"><Cap data-do="gone" onClick={() => { onGone!(known.spot, true); setAt(undefined) }}>It’s OK again</Cap></div>{s.land && <div className="text-center">{other}</div>}</>)
                       : says === 'sore' ? page('Sore where?', 'It gets softer there today.', <><div className="grid grid-cols-2 gap-2">{PARTS.map((p) => <Cap key={p.id} on={soreAt.includes(p.id)} aria-pressed={soreAt.includes(p.id)} data-do={`sore-${p.id}`} className="h-[52px]! px-0! text-[17px]!" onClick={() => onSore!(true, soreAt.includes(p.id) ? soreAt.filter((x) => x !== p.id) : [...soreAt, p.id])}>{p.name}</Cap>)}</div><div className="mt-1 flex justify-around"><Word data-do="unsore" className="text-ink2" onClick={() => onSore!(false)}>Not sore</Word><Word data-do="other" className="text-ink2" onClick={() => setAsks(true)}>Something hurts</Word></div></>)
-                        : s.land ? <Top bar><h1 className="t28">Where does it hurt?</h1><div role="radiogroup" aria-label="Where does it hurt?" className="mt-3 grid grid-flow-col grid-cols-2 grid-rows-5 gap-x-4" style={{ height: s.H - s.st - s.sb - 116 }}>{ORDER.map((id) => <button key={id} type="button" role="radio" aria-checked={lit(id)} data-spot={id} className={cn('press block w-full text-left leading-5', lit(id) && 'text-pain')} onClick={() => pick(id)}>{name(id)}</button>)}{onSore && !sore && <button type="button" data-do="sore" className="press block w-full text-left leading-5 text-ink2" onClick={() => { setAsks(false); onSore(true) }}>Only sore</button>}</div></Top>
+                        : s.land ? <Top bar><h1 className="t28">Where does it hurt?</h1><div role="radiogroup" aria-label="Where does it hurt?" className="mt-3 grid grid-flow-col grid-cols-2 grid-rows-6 gap-x-4" style={{ height: s.H - s.st - s.sb - 116 }}>{ORDER.map((id) => <button key={id} type="button" role="radio" aria-checked={lit(id)} data-spot={id} className={cn('press block w-full text-left leading-5', lit(id) && 'text-pain')} onClick={() => pick(id)}>{name(id)}</button>)}{onSore && !sore && <button type="button" data-do="sore" className="press block w-full text-left leading-5 text-ink2" onClick={() => { setAsks(false); onSore(true) }}>Only sore</button>}</div></Top>
                           : page('Where does it hurt?', undefined, onSore ? <div className="flex"><Cap data-do="sore" onClick={() => { setAsks(false); onSore(true) }}>I’m only sore</Cap></div> : <i />)}
           </motion.div>
         </AnimatePresence>

@@ -3,7 +3,7 @@ import type { PlayItem } from '@/engine/types'
 import { mirrored } from '@/engine/view'
 import { feetOf, pictureOf } from '@/ui/photos'
 import { filmOf } from './film'
-import { leave, ready, reps, rock } from './score'
+import { leave, ready, reps, rock, tour } from './score'
 import type { Moment } from './studio'
 
 /* What the room shows at every moment of a session: only the clock decides, so a paused clock is a still picture. */
@@ -24,6 +24,12 @@ export function momentOf(r: Run, bed: boolean, paused: boolean, film = filmOf): 
   // the half circle is there all along: before the hold it is empty, and it stands still with the clock
   const ring = m.hold ? undefined : { t: r.phase === 'work' ? r.t : 0, all: item.seconds, parts: pressesOf(item), press: false }
   return { ...m, ring, sun: EMBER + (1 - EMBER) * Math.min(Math.max(1 - toGo(r) / Math.max(all, 1), 0), 1) }
+}
+
+/** The page of one stretch: how one gets there. Its clock begins when the page is there. */
+export function tourOf(id: string, now = () => performance.now(), film = filmOf): () => Moment {
+  let from: number | undefined
+  return () => { const t = now(); from ??= t; return { id, mirror: false, film: tour(film(id), (t - from) / 1000).at } }
 }
 
 function pictureNow(r: Run, bed: boolean, paused: boolean, film: typeof filmOf): Moment {

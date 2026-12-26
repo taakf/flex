@@ -18,7 +18,7 @@ import { useSize } from '@/ui/size'
 /* The end. The light in the muscle flares up once and goes out, and the room is as bright as it gets: the half circle is whole, the sun is up behind her.
    It stays until somebody taps. At most two questions wait behind a button, each with one tap; after the last answer it goes home by itself. */
 
-const HOW: [Felt, string][] = [['easy', 'Too easy'], ['right', 'Just right'], ['hard', 'Too hard']]
+const HOW: [Felt, string][] = [['hard', 'Too hard'], ['right', 'Just right'], ['easy', 'Too easy']]
 const THEN: Record<Felt, string> = { easy: 'Then go a little deeper next time.', right: 'Good. More of the same.', hard: 'Then stay a little higher next time.' }
 const SPLIT: Record<string, string> = { front: 'front split', middle: 'middle split' }
 

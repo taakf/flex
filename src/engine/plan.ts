@@ -229,7 +229,7 @@ function pick(id: string, c: Context): { ex: Exercise; same: boolean } | null {
 const round = (seconds: number, ex: Exercise) =>
   ex.tempo ? Math.max(1, Math.round(seconds / ex.tempo)) * ex.tempo : Math.round(seconds / 5) * 5
 
-export const DEEPER = 'Up a little, breathe, sink deeper'
+export const DEEPER = 'Come up a little, breathe, sink deeper'
 
 /** So many times somebody has to be there first, before the clock of a risky one starts. */
 const HELPED = 8

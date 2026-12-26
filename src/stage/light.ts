@@ -118,7 +118,7 @@ void main() {
       float here = min(outline(k, .6), shade(q, k, .6)), lum = dot(textureLod(photo, k, 2.).rgb, vec3(.3, .59, .11)), skin = clamp((lum - .10) / .16, 0., 1.) * here;
       float m = texture(maps, at(k, vec2(0.))).r, w = texture(maps, at(k, vec2(.25, 0.))).r;
       float wide = pow(max(m, .8 * w) * skin, 1.1), core = pow(max(m, .55 * w) * skin, 2.2);
-      float g = glow * her;
+      float g = glow * her * (1. + .5 * dusk);
       c = mix(c, dodge(c, vec3(.40, .25, .11)), clamp(max(core * early, wide * late) * g * (1. + flare * .5), 0., 1.));
       c = screen(c, vec3(1., .50, .21) * clamp(wide * (.20 * late + .20 * flare) * g, 0., 1.));
       c = screen(c, vec3(1., .70, .44) * clamp(core * (.12 * early + .13 * late + .30 * flare) * g, 0., 1.));
@@ -133,7 +133,9 @@ void main() {
       + vec3(1., .50, .22) * exp(-d.x * d.x * 1.9 + min(d.y, 0.) * 3.2) * (1. - wall) * .24;
     c = screen(c, s * sun * behind * (1. - veil * .4));
   }
-  c *= bright * (dusk > 0. ? mix(.78, 1.25, inside ? shade(q, q, .8) * her : 0.) : 1.);
+  c *= bright * (dusk > 0. ? mix(.74, 1.75, inside ? smoothstep(.35, .85, shade(q, q, .3)) * her : 0.) : 1.);
+  // on its side: dark beside her, where the words stand
+  c = mix(c, ground, side * (1. - smoothstep(.36, .68, p.x / page.x)));
 
   if (arc.w > 0.) {
     float free = 1. - smoothstep(.04, .42, inside ? shade(q, q, 1.2) * her : 0.);
@@ -152,7 +154,6 @@ void main() {
   // into the ground: below her, above for the clock of the phone, beside her when the phone lies on its side
   float low = clamp((r.y - .70) / .30, 0., 1.) * foot;
   c = mix(c, ground, low);
-  c = mix(c, ground, side * (1. - smoothstep(.36, .68, p.x / page.x)));
   // where the clock of the phone and the buttons are the light falls off, evenly
   c *= 1. - high * .38 * pow(clamp(1. - p.y / (top + 190.), 0., 1.), 1.4);
   c = mix(c, ground, dim);

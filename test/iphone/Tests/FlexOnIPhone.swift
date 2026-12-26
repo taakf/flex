@@ -163,7 +163,7 @@ final class FlexOnIPhone: XCTestCase {
     XCTAssert(tap([begins(safari, "Front split")], "a goal", wait: 12), "a goal opens"); sleep(2); shot("goal")
     XCTAssert(tap([page.buttons.matching(identifier: "Back").firstMatch], "back", wait: 12), "and closes"); sleep(2)
     XCTAssert(tap([page.buttons["Stretches"]], "stretches", wait: 12), "Stretches opens"); sleep(2); shot("stretches"); tree(safari, "stretches")
-    XCTAssert(tap([begins(safari, "Chest rising")], "a stretch", wait: 12), "a stretch opens"); usleep(250_000); shot("stretch-grows"); sleep(2); shot("stretch"); tree(safari, "stretch")
+    XCTAssert(tap([begins(safari, "Lunge and reach")], "a stretch", wait: 12), "a stretch opens"); usleep(250_000); shot("stretch-grows"); sleep(2); shot("stretch"); tree(safari, "stretch")
     // back the way the phone does it: from the left edge
     safari.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.4)).press(forDuration: 0.05, thenDragTo: safari.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.4))); sleep(2); shot("swiped-back")
     if page.buttons.matching(identifier: "Back").firstMatch.exists { tap([page.buttons.matching(identifier: "Back").firstMatch], "back", wait: 5); sleep(2) }

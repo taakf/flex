@@ -32,8 +32,8 @@
 :root.night {
   --bg: #000;
   --ink: #cdb9a7;
-  --ink2: rgb(205 185 167 / 0.7);
-  --ink3: rgb(205 185 167 / 0.54);
+  --ink2: rgb(205 185 167 / 0.78);
+  --ink3: rgb(205 185 167 / 0.66);
   --line: rgb(205 160 120 / 0.13);
   --fill: rgb(205 160 120 / 0.13);
   --fill2: rgb(205 160 120 / 0.21);
@@ -108,7 +108,7 @@
   .press { transition: scale 0.25s var(--soft), opacity 0.25s; }
   .press:active { scale: 0.97; opacity: 0.82; transition-duration: 0.06s; }
   .round { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--fill); font-size: 20px; }
-  .main { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; height: 60px; border-radius: 30px; padding: 0 28px; background: var(--main); color: var(--dark); font-size: 19px; font-weight: 600; white-space: nowrap; }
+  .main { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-width: 0; height: 60px; border-radius: 30px; padding: 0 28px; background: var(--main); color: var(--dark); font-size: 19px; font-weight: 600; white-space: nowrap; }
   .main > .right { font-weight: 500; font-variant-numeric: tabular-nums; }
   .main.quiet { background: var(--fill2); color: var(--ink); }
   .cap { flex: 1 1 0; min-width: min-content; height: 60px; border-radius: 30px; padding: 0 12px; background: var(--fill2); text-align: center; font-size: 19px; font-weight: 600; white-space: nowrap; transition: scale 0.25s var(--soft), opacity 0.25s, background-color 0.2s, color 0.2s; }

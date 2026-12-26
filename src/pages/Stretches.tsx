@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { homeOf, mayDo, single } from '@/engine/single'
 import { EX } from '@/engine/exercises'
 import { levelOf, nextRung, question, rungOf, trains } from '@/engine/plan'
@@ -12,11 +12,18 @@ import { Over } from '@/ui/Over'
 import { drawn } from '@/ui/photos'
 import { ahead, openFrom, useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
+import { tourOf } from '@/stage/moment'
 import { cn } from 'cn'
+import { pictureFor } from './Goals'
 
 /* Every stretch there is, under the goal it is for; and one of them, large, with how it is done. */
 
-const SECTIONS = GOALS.flatMap((g) => { const ids = CATALOGUE.find((c) => c.goal === g.id)!.ids.filter(drawn); return ids.length ? [{ ...g, ids }] : [] })
+/** A split has eight steps with one name: in the list they are one picture, and behind it is the page with the steps. */
+const SPLITS = ['front', 'middle']
+const SECTIONS = GOALS.flatMap((g) => {
+  const steps = SPLITS.includes(g.id) ? TRACKS[g.id].levels.map((l) => l.ex) : [], ids = CATALOGUE.find((c) => c.goal === g.id)!.ids.filter((x) => drawn(x) && !steps.includes(x))
+  return ids.length || steps.length ? [{ ...g, ids, steps: steps.length, cover: pictureFor(g) }] : []
+})
 
 /** The names of the parts in one line that stays: a tap goes there, and the light one is where one is. */
 function Parts({ at, onGo }: { at: string; onGo: (id: string) => void }) {
@@ -25,7 +32,7 @@ function Parts({ at, onGo }: { at: string; onGo: (id: string) => void }) {
   return <div ref={box} className="flex overflow-x-auto px-[14px] [scrollbar-width:none]" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent)' }}>{SECTIONS.map((g) => <button key={g.id} type="button" data-part={g.id} aria-current={g.id === at || undefined} className={cn('press h-11 flex-none px-[10px] font-semibold whitespace-nowrap transition-colors duration-200', g.id === at ? 'text-ink' : 'text-ink3')} onClick={() => onGo(g.id)}>{g.title}</button>)}</div>
 }
 
-export function Stretches({ onStretch }: { onStretch: (id: string) => void }) {
+export function Stretches({ onStretch, onSteps }: { onStretch: (id: string) => void; onSteps: (goal: string) => void }) {
   const s = useSize(), [at, setAt] = useState(SECTIONS[0].id), box = useRef<HTMLDivElement>(null)
   const head = s.st + 48, parts = () => [...box.current!.querySelectorAll<HTMLElement>('section')], page = () => box.current!.closest<HTMLElement>('.scroll')!
   // the part whose title went past the line last
@@ -42,16 +49,22 @@ export function Stretches({ onStretch }: { onStretch: (id: string) => void }) {
       <div className="sticky z-2 mt-1 bg-linear-to-t from-transparent to-bg to-[14px] pb-3" style={{ top: s.st - 1, ...(s.land ? { paddingLeft: s.sl } : {}) }}><Parts at={at} onGo={go} /></div>
       <div ref={box} className="px-6" style={s.land ? { paddingLeft: s.sl + 24, paddingRight: s.sr + 24 } : undefined}>
         {SECTIONS.map((g, n) => {
-          const { ids } = g
+          const { ids, steps, cover } = g
           return (
             <section key={g.id} data-goal={g.id} className={n ? 'pt-9' : 'pt-2'}>
               {/* the first one stands right above, in the line that stays */}
               {n > 0 && <h2 className="t22 mb-4">{g.title}</h2>}
               <div className={cn('grid items-start gap-x-3 gap-y-6', s.land ? 'grid-cols-4' : 'grid-cols-2')}>
+                {steps > 0 && (
+                  <button type="button" data-steps={g.id} className="press min-w-0 text-left" onPointerDown={() => ahead([cover])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.pic'), cover); onSteps(g.id) }}>
+                    <Pic id={cover} className="aspect-[4/3] h-auto w-full" />
+                    <b className="mt-[9px] block font-semibold text-balance">{g.title}</b><span className="block text-ink2">{steps} steps</span>
+                  </button>
+                )}
                 {ids.map((id) => (
                   <button key={id} type="button" data-ex={id} className="press min-w-0 text-left" onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.pic'), id); onStretch(id) }}>
                     <Pic id={id} className="aspect-[4/3] h-auto w-full" />
-                    <b className="mt-[9px] block font-semibold text-balance">{stepOf(id) ?? EX[id].name}</b>
+                    <b className="mt-[9px] block font-semibold text-balance">{nameOf(id)}</b>
                   </button>
                 ))}
               </div>
@@ -63,15 +76,15 @@ export function Stretches({ onStretch }: { onStretch: (id: string) => void }) {
   )
 }
 
-/** The steps of a split have the same name: then the step is the name. */
-const twice = (id: string) => CATALOGUE.some((c) => c.ids.some((x) => x !== id && drawn(x) && EX[x].name === EX[id].name))
-const stepOf = (id: string) => { if (Object.values(EX).some((e) => e.home?.blocks === id && e.name === EX[id].name)) return 'On blocks'; const h = twice(id) ? homeOf(id) : undefined, s = h && stepName(h.track, EX[id]); return s && s !== EX[id].name ? capital(s) : undefined }
+/** On the blocks a split has the name it always has. */
+const nameOf = (id: string) => (Object.values(EX).some((e) => e.home?.blocks === id && e.name === EX[id].name) ? `${EX[id].name}, on blocks` : EX[id].name)
 
 const end = (x: string) => (/[.?!]$/.test(x) ? x : `${x}.`)
 
 export function Stretch({ id, state, grown, onBack, onDo, onLevel }: { id: string; state: State; grown?: boolean; onBack: () => void; onDo: () => void; onLevel: (track: string, lv: number) => void }) {
   const ex = EX[id], may = mayDo(state, id), home = homeOf(id)
-  useScene({ id, lit: 0.85, high: true })
+  const run = useMemo(() => tourOf(id), [id])
+  useScene({ id, run, lit: 0.85, high: true })
   // large: how it is done. Below it: where one feels it, what to watch out for, and how one gets out
   const more = [ex.feel, ex.risk, ex.out && `Getting out: ${small(ex.out)}`, ex.need && `You need ${NEEDS[ex.need]}`].flatMap((x) => (x ? [end(capital(x))] : [])).join(' ')
   const step = home?.lv === undefined ? undefined : stepName(home.track, ex)
@@ -100,7 +113,7 @@ function Place({ state, track, lv, onLevel }: { state: State; track: string; lv:
   if (went && lv > now) return <div className="mt-9" data-place="went"><h2 className="t22">One step back</h2><p className="mt-1 text-ink2">Next time: {small(stepName(track, EX[levels[now].ex]))}</p><div className="mt-4 flex"><Cap data-do="undo" onClick={() => { setWent(false); onLevel(track, lv) }}>Undo</Cap></div></div>
   if (!title && !missing) return null
   return (
-    <div className="mt-9" data-place={mine ? 'now' : lv < now ? 'ok' : lv === next ? 'next' : 'far'}>
+    <div className="mt-12" data-place={mine ? 'now' : lv < now ? 'ok' : lv === next ? 'next' : 'far'}>
       {title && <h2 className="t22">{title}</h2>}
       {missing && <p className="mt-1 text-ink2">First: {small(stepName(missing[0], EX[TRACKS[missing[0]].levels[missing[1]].ex]))}</p>}
       {mine && top && more > 0 && <p className="mt-1 text-ink2">{more + 1} folded towels under each leg</p>}

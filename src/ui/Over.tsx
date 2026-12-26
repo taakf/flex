@@ -35,12 +35,12 @@ export function Over({ name, onBack, grown, foot, children }: Props) {
     <section aria-label={name} data-page={name} className="absolute inset-0">
       <motion.div className="absolute inset-0" style={style}>
         <div ref={box} className="scroll" onScroll={() => follow()} style={s.land ? { left: s.bx, right: 'auto', width: s.bw } : undefined}>
-          <div className="px-6" style={{ paddingTop: start, paddingBottom: Math.max(s.sb, 20) + (foot ? 60 + 60 : 28), minHeight: `calc(100% + ${s.land ? 0 : 1}px)` }}>{children}</div>
+          <div className="px-6" style={{ paddingTop: start, paddingBottom: Math.max(s.sb, 20) + (foot ? 60 + 84 : 28), minHeight: `calc(100% + ${s.land ? 0 : 1}px)` }}>{children}</div>
         </div>
         <motion.div aria-hidden className="pointer-events-none absolute inset-x-0 top-0" initial={false} animate={{ opacity: past ? 1 : 0 }} transition={{ duration: 0.2 }}>
           <i className="shade-top" /><p className="absolute inset-x-16 truncate text-center leading-11 font-semibold" style={{ top: s.st + 1, ...(s.land ? { right: s.W - s.bw } : {}) }}>{name}</p>
         </motion.div>
-        {foot && <div className={cn('absolute', s.land ? '' : 'inset-x-0')} style={{ bottom: 0, height: Math.max(s.sb, 20) + 60, ...(s.land ? { left: s.bx, width: s.bw } : {}) }}><i className="shade-low" style={{ height: Math.max(s.sb, 20) + 60 + 66 }} /><div className="absolute inset-x-6 top-0">{foot}</div></div>}
+        {foot && <div className={cn('absolute', s.land ? '' : 'inset-x-0')} style={{ bottom: 0, height: Math.max(s.sb, 20) + 60, ...(s.land ? { left: s.bx, width: s.bw } : {}) }}><i className="shade-low" style={{ height: Math.max(s.sb, 20) + 60 + 88 }} /><div className="absolute inset-x-6 top-0">{foot}</div></div>}
       </motion.div>
       <Round label="Back" data-do="back" className="absolute z-20" style={{ left: s.bx + 24, top: s.st + 1 }} onClick={onBack}><Back /></Round>
       {edge}

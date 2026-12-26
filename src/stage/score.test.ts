@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { leave, poseOf, ready, reps, rock, total, type Act, type Parts } from './score'
+import { leave, poseOf, ready, reps, rock, total, tour, type Act, type Parts } from './score'
 
 const F: Parts[] = [{ in: 153, hold: 0, out: 153, fps: 32 }, { in: 153, hold: 154, out: 153, fps: 32 }]
 /** Where she is at this moment: 1 = in the position. The photograph is the position itself. */
@@ -33,6 +33,16 @@ describe('which picture is seen when', () => {
       expect(pose(f, w[turn])).toBeLessThan(0.05)
       expect(w.slice(turn).every((a) => !a.old)).toBe(true)
     }
+  })
+  it('the page of a stretch shows the position first, then all of the way, without a jump, again and again', () => {
+    for (const f of F) {
+      const w = Array.from({ length: 60 / DT }, (_, i) => pose(f, tour(f, i * DT)))
+      expect(w.slice(0, 2.4 / DT).every((p) => p === 1)).toBe(true)
+      expect(Math.min(...w)).toBeLessThan(0.02)
+      expect(Math.max(...w.slice(1).map((p, i) => Math.abs(p - w[i])))).toBeLessThan(0.03)
+      expect(w.at(-1)).toBeDefined()
+    }
+    expect(tour(undefined, 5)).toEqual({})
   })
   it('what begins from the start is shown there', () => {
     for (const f of F) { expect(pose(f, ready(f, 20, 25, false, true))).toBe(0); expect(pose(f, ready(f, 3, 15, true, true))).toBe(0) }

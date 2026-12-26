@@ -51,6 +51,13 @@ export function rock(f: Parts | undefined, t: number, pace: number, far = 1): Ac
   return { at: x < 0.5 ? f.in + f.hold + Math.round(p * (f.out - 1)) : Math.round((1 - p) * (f.in - 1)) }
 }
 
+/** The page of one stretch: the position first, then once slowly out of it and back in, then the position again, over and over. */
+export function tour(f: Parts | undefined, t: number): Act {
+  if (!f) return {}
+  const way = (f.in + f.out) / f.fps * 1.25, x = t % (LOOK + way + 3)
+  return x < LOOK || x >= LOOK + way ? {} : rock(f, x - LOOK, way)
+}
+
 /** Into the position, stay there, and out again, over and over: it begins and ends at the start. */
 export function reps(f: Parts | undefined, t: number, pace: number, stay: number): Act {
   if (!f) return {}

@@ -405,7 +405,11 @@ export class Studio {
     }
     const pose = film === undefined ? 1 : poseOf(f!, film), { on } = this
     if (!this.scene && !this.closing) return false
-    if (this.closing) return true
+    if (this.closing) {
+      // she goes back into the list the way she stands in it
+      if (on && on.pose < 0.86) { if (her.v > 0.01) this.to('her', 0, 0.09, soft); else { on.pose = 1; this.set('moving', 0); this.set('alive', 1); this.sighs = 0; this.to('her', 1, 0.2, soft) } }
+      return true
+    }
 
     if (on && on.id === id && on.mirror === mirror && on.size === size && Math.abs(on.pose - pose) < 0.14) {
       on.pose = pose
