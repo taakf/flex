@@ -201,6 +201,8 @@ export class Studio {
 
   /** it is loaded, or it never will be */
   there(id: string) { return this.picture(id).state !== 'comes' }
+  /** one can see it */
+  has(id: string) { return this.picture(id).state === 'there' }
 
   private picture(id: string): Picture {
     const old = this.pictures.get(id)

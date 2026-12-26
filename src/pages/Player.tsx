@@ -59,6 +59,8 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
   const next = run.items[run.n + 1], near = [item.ex, next?.ex, ...pl.later.slice(0, 2).map((id) => ({ id }))].flatMap((e) => (e ? [pictureOf(e.id, bed)] : []))
   const feet = item.feet && feetOf(ex, bed), wanted = [feet, ...near].filter(Boolean).join(' ')
   useEffect(() => { ahead(wanted.split(' ')) }, [wanted])
+  // from the pause it is one tap to the picture of her body
+  useEffect(() => { if (paused) ahead(['body']) }, [paused])
   const tape = !get && view.seconds <= 12 && next ? pictureOf(next.ex.id, bed) : ''
   useEffect(() => { if (tape && filmOf(tape)) void loadTape(tape).catch(() => {}) }, [tape])
   // something new can be felt, too, where the phone knows how

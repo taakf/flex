@@ -12,6 +12,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/compone
 import { Switch } from '@/components/ui/switch'
 import { Round, Seg } from '@/ui/bits'
 import { fresh } from '@/ui/ease'
+import { ahead } from '@/ui/Room'
 import { Back, Close, Go } from '@/ui/icons'
 import { colourOf, COLOURS } from '@/ui/rooms'
 import { useSize } from '@/ui/size'
@@ -25,7 +26,7 @@ interface Props { flex: Flex; short: boolean; onShort: (yes: boolean) => void; o
 export function Sheet({ flex, short, onShort, open, onOpen, onHurts }: Props) {
   const s = useSize(), [page, setPage] = useState<'today' | 'settings'>('today'), box = useRef<HTMLDivElement>(null)
   // closed: the next time it begins with today again
-  useEffect(() => { if (open) return; const t = setTimeout(() => setPage('today'), 300); return () => clearTimeout(t) }, [open])
+  useEffect(() => { if (open) return ahead(['body']); const t = setTimeout(() => setPage('today'), 300); return () => clearTimeout(t) }, [open])
   // the sheet is as high as what is in it, and grows there: a height that is a number can move
   const [inner, setInner] = useState<HTMLDivElement | null>(null), [high, setHigh] = useState<number>()
   useLayoutEffect(() => { if (!inner) return; const see = () => setHigh(Math.min(box.current!.offsetTop + inner.offsetHeight + 36, s.H - s.st - 16)); see(); const o = new ResizeObserver(see); o.observe(inner); return () => o.disconnect() }, [inner, s])

@@ -53,6 +53,16 @@ export function useScene(scene: Scene | undefined) {
 export const ahead = (ids: string[]) => studio?.ahead(ids.filter(drawn))
 /** Is she there, or is there nothing to wait for? */
 export const there = (id: string) => !studio || studio.there(id)
+/** Lines that point at her wait until one can see her. */
+export function useSeen(id: string) {
+  const [seen, setSeen] = useState(() => !studio || studio.has(id))
+  useEffect(() => {
+    if (seen) return
+    const t = setInterval(() => { if (!studio || studio.has(id)) setSeen(true) }, 80)
+    return () => clearInterval(t)
+  }, [seen, id])
+  return seen
+}
 
 // ── a picture of a list becomes the page, and goes back into the list ────────
 

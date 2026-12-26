@@ -11,7 +11,7 @@ import { Back } from '@/ui/icons'
 import { drawn, spotsOf } from '@/ui/photos'
 import { useEdge } from '@/ui/edge'
 import { Low, Top } from '@/ui/Question'
-import { useScene } from '@/ui/Room'
+import { useScene, useSeen } from '@/ui/Room'
 import { useSize } from '@/ui/size'
 import { cn } from 'cn'
 
@@ -55,6 +55,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
   const top = s.st + 58 + (s.H < 600 ? 46 : 68) + 14, size = s.land ? undefined : Math.min((s.low - top) / ((FLOOR - HEAD) * 1.5 * s.fw), 1.24), k = (size ?? 1) * s.fw
   const on = (id: Spot): [number, number] | undefined => places && [s.fx + s.fw / 2 + ((LEFT.includes(id) ? 2 * MIDDLE - places[id][0] : places[id][0]) - 0.5) * k, s.low + (places[id][1] - FLOOR) * 1.5 * k]
   useScene({ id: places ? 'body' : undefined, size, high: true, poster: true })
+  const seen = useSeen('body')
   /** each label as close to the height of its place as the others allow: where they would touch they share the way evenly, so that no line crosses another */
   const heights = (ids: Spot[]) => {
     const runs: number[][] = [], mean = (x: number[]) => x.reduce((a, b) => a + b, 0) / x.length
@@ -106,7 +107,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
       <motion.div className="absolute inset-0" style={style}>
         {!s.land && (
           <motion.div className="absolute inset-0" initial={false} animate={{ opacity: says === 'sore' ? 0 : 1 }} transition={{ duration: 0.2 }} inert={says === 'sore'}>
-            <svg aria-hidden data-do="body" className="absolute inset-0" width={s.W} height={s.H} fill="none" onClick={touched}>
+            <svg aria-hidden data-do="body" className="absolute inset-0 transition-opacity duration-300" style={{ opacity: seen ? 1 : 0 }} width={s.W} height={s.H} fill="none" onClick={touched}>
               {columns.flatMap(([ids, left, ys]) => ids.map((id, i) => {
                 const p = on(id), now = lit(id), x = left ? 24 + wide(name(id)) : s.W - 24 - wide(name(id))
                 return p && <g key={id} className="transition-opacity duration-200" style={{ opacity: now ? 1 : open ? 0.5 : 0 }}><path d={`M${p[0]} ${p[1]}L${left ? Math.min(x + GAP + 16, p[0] - 4) : Math.max(x - GAP - 16, p[0] + 4)} ${ys[i]}H${left ? x + GAP : x - GAP}`} stroke={now ? 'var(--pain)' : 'var(--ink)'} strokeWidth={now ? 1.6 : 1} /><circle cx={p[0]} cy={p[1]} r={now ? 5.5 : BEHIND.includes(id) ? 4 : 3.5} fill={BEHIND.includes(id) ? 'var(--bg)' : now ? 'var(--pain)' : 'var(--ink)'} stroke={BEHIND.includes(id) ? (now ? 'var(--pain)' : 'var(--ink)') : undefined} strokeWidth={now ? 2 : 1.4} /></g>
@@ -124,7 +125,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
                   : spot ? page('How did it start?', undefined, two(<Cap data-do="slow" onClick={() => settle(false)}>Slowly</Cap>, <Cap data-do="sudden" onClick={() => settle(true)}>Suddenly</Cap>), name(spot))
                     : says.startsWith('quiet') && known ? page(QUIET[known.spot], undefined, <>{two(<Cap data-do="gone" onClick={() => { onGone!(known.spot, true); setAt(undefined) }}>Yes</Cap>, <Cap data-do="stays" onClick={() => { onGone!(known.spot, false); setAt(undefined) }}>Not yet</Cap>)}{s.land && <div className="text-center">{other}</div>}</>)
                     : says.startsWith('rests') && known ? page(restOf(known, dayKey()), undefined, <><div className="flex"><Cap data-do="gone" onClick={() => { onGone!(known.spot, true); setAt(undefined) }}>It’s OK again</Cap></div>{s.land && <div className="text-center">{other}</div>}</>)
-                      : says === 'sore' ? page('Sore where?', 'It gets softer there today.', <><div className="grid grid-cols-2 gap-2">{PARTS.map((p) => <Cap key={p.id} on={soreAt.includes(p.id)} aria-pressed={soreAt.includes(p.id)} data-do={`sore-${p.id}`} className="h-[52px]! px-0! text-[17px]!" onClick={() => onSore!(true, soreAt.includes(p.id) ? soreAt.filter((x) => x !== p.id) : [...soreAt, p.id])}>{p.name}</Cap>)}</div><div className="mt-1 flex justify-around"><Word data-do="unsore" className="text-ink2" onClick={() => onSore!(false)}>Not sore</Word><Word data-do="other" className="text-ink2" onClick={() => setAsks(true)}>Something hurts</Word></div></>)
+                      : says === 'sore' ? page('Sore where?', 'It gets softer there today.', <><div className="grid grid-cols-2 gap-2">{PARTS.map((p) => <Cap key={p.id} on={soreAt.includes(p.id)} aria-pressed={soreAt.includes(p.id)} data-do={`sore-${p.id}`} className={`${s.H < 350 ? 'h-[40px]!' : 'h-[52px]!'} px-0! text-[17px]!`} onClick={() => onSore!(true, soreAt.includes(p.id) ? soreAt.filter((x) => x !== p.id) : [...soreAt, p.id])}>{p.name}</Cap>)}</div><div className="mt-1 flex justify-around"><Word data-do="unsore" className="text-ink2" onClick={() => onSore!(false)}>Not sore</Word><Word data-do="other" className="text-ink2" onClick={() => setAsks(true)}>Something hurts</Word></div></>)
                         : s.land ? <Top bar><h1 className="t28" style={s.H < 350 ? { fontSize: 20, lineHeight: '44px', margin: '-58px 0 0 56px', whiteSpace: 'nowrap' } : undefined}>Where does it hurt?</h1><div role="radiogroup" aria-label="Where does it hurt?" className="mt-3 grid grid-flow-col grid-cols-2 grid-rows-6 gap-x-4" style={{ height: s.H - s.st - s.sb - (s.H < 350 ? 68 : 116) }}>{ORDER.map((id) => <button key={id} type="button" role="radio" aria-checked={lit(id)} data-spot={id} className={cn('press block w-full text-left leading-5', lit(id) && 'text-pain')} onClick={() => pick(id)}>{name(id)}</button>)}{onSore && !sore && <button type="button" data-do="sore" className="press block w-full text-left leading-5 text-ink2" onClick={() => { setAsks(false); onSore(true) }}>Only sore</button>}</div></Top>
                           : page('Where does it hurt?', undefined, onSore ? <div className="flex"><Cap data-do="sore" onClick={() => { setAsks(false); onSore(true) }}>I’m only sore</Cap></div> : <i />)}
           </motion.div>

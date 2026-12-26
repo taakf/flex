@@ -68,6 +68,18 @@ float shade(vec2 q, vec2 k, float blur) {
   return mix(still, film * .25, moving);
 }
 
+// how close she is, fading out softly over a wide ring: her mirror image on the floor ends without an edge
+float near(vec2 q, vec2 k) {
+  float still = outline(k, 5.);
+  if (moving <= 0. || part > .99) return still;
+  float sum = 0., all = 0., turn = .5 * fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+  for (int i = 0; i < 22; i++) {
+    float r = sqrt((float(i) + .5) / 22.), a = float(i) * 2.39996 + turn, w = 1. - .75 * r;
+    sum += w * texture(reel, vec2(0., part) + clamp(q + r * vec2(cos(a) * .085, sin(a) * .11), .004, .996) * vec2(.25, 1. - part)).r; all += w;
+  }
+  return mix(still, sum / all, moving);
+}
+
 // the seconds at p: x = how much of one is here, y = how much of it is lit. One piece for every second, so close that from the mat they are one band
 vec2 ticks(vec2 p, float soft) {
   vec2 d = vec2(p.x - arc.x, arc.y - p.y);
@@ -110,13 +122,14 @@ void main() {
     float hers = smoothstep(.18, .78, shade(q, k, .4));
     if (flip > .5 && whole < .5) she = max(she + (empty(r) - empty(f)) * (1. - hers), 0.);
     // a film knows the dark floor only in coarse steps: where nothing but the room is seen, the room is drawn
-    // (a shadow counts at once, a mirror image only when it is one: single specks are none)
-    if (whole < .5) { vec3 o = she - empty(r); she = mix(empty(r), she, max(hers, max(smoothstep(.006, .024, -min(o.r, min(o.g, o.b))), smoothstep(.02, .052, max(o.r, max(o.g, o.b))) * smoothstep(.02, .09, shade(q, k, 3.))))); }
+    // (a mirror image counts close to her and ends softly, in a film a shadow, too: single specks further away are none)
+    vec3 o = she - empty(r); float up = max(o.r, max(o.g, o.b)), down = -min(o.r, min(o.g, o.b)), by = whole < .5 && max(up - .006, down) > .005 && hers < .99 ? smoothstep(.0, .32, near(q, k)) : 0., dark = mix(1., by, moving);
+    if (whole < .5) she = mix(empty(r), she, max(hers, max(smoothstep(.005, mix(.05, .024, dark), down) * dark, smoothstep(.012, .06, up) * by)));
     // a shadow on this floor is never a hole in it
     if (whole < .5) she = mix(max(she, empty(r) * .58), she, hers);
     // against a coloured wall she needs a little more light on her, or she looks cut out
     if (toned > 0.) she = mix(she, screen(she * 1.30, vec3(.026, .016, .009)), toned * hers);
-    if (toned > 0.) she = mix(painted(she), she, max(hers * mix(.80, 1., smoothstep(.10, .45, dot(she, vec3(.3, .59, .11)))), smoothstep(.05, .16, dot(she - empty(r), vec3(.3, .59, .11))) * smoothstep(.03, .22, shade(q, k, 2.2))));
+    if (toned > 0.) she = mix(painted(she), she, max(hers * mix(.80, 1., smoothstep(.10, .45, dot(she, vec3(.3, .59, .11)))), smoothstep(mix(.05, .13, moving), mix(.16, .24, moving), dot(she - empty(r), vec3(.3, .59, .11))) * by));
     // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
     vec2 e = min(q, 1. - q);
     c = mix(c, she, her * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)))));

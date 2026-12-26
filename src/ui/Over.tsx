@@ -22,7 +22,10 @@ interface Props {
   children: ReactNode
 }
 
-export function Over({ name, onBack, grown, foot, lift = 0, children }: Props) {
+/** where one was on a page when a session began from it; going back forgets it */
+const places: Record<string, number> = {}
+
+export function Over({ name, onBack: leave, grown, foot, lift = 0, children }: Props) {
   const s = useSize(), top = useTop(), dim = useDim(), box = useRef<HTMLDivElement>(null), [past, setPast] = useState(false)
   const start = s.land ? s.st + 60 : s.by - lift + 34 * s.k
   const follow = useCallback((time?: number) => {
@@ -30,13 +33,15 @@ export function Over({ name, onBack, grown, foot, lift = 0, children }: Props) {
     dim(s.land ? 0 : Math.min(Math.max(y, 0) / 230, 1), time)
     setPast(y > start - s.st - 14)
   }, [s, start, dim])
+  useLayoutEffect(() => { box.current!.scrollTop = places[name] ?? 0 }, [name])
   useLayoutEffect(() => { if (top) follow(0.3) }, [top, follow])
+  const onBack = () => { delete places[name]; leave() }
 
   const { style, edge } = useEdge(onBack, { grown })
   return (
     <section aria-label={name} data-page={name} className="absolute inset-0">
       <motion.div className="absolute inset-0" style={style}>
-        <div ref={box} className="scroll" onScroll={() => follow()} style={s.land ? { left: s.bx, right: 'auto', width: s.bw } : undefined}>
+        <div ref={box} className="scroll" onScroll={(e) => { places[name] = e.currentTarget.scrollTop; follow() }} style={s.land ? { left: s.bx, right: 'auto', width: s.bw } : undefined}>
           <div className="px-6" style={{ paddingTop: start, paddingBottom: Math.max(s.sb, 20) + (foot ? 60 + 68 : 28), minHeight: `calc(100% + ${s.land ? 0 : 1}px)` }}>{children}</div>
         </div>
         <motion.div aria-hidden className="pointer-events-none absolute inset-x-0 top-0" initial={false} animate={{ opacity: past ? 1 : 0 }} transition={{ duration: 0.2 }}>
