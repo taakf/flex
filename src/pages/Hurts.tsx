@@ -25,7 +25,7 @@ const LEFT: Spot[] = ['shoulder', 'wrist', 'groin', 'quad', 'knee'], RIGHT: Spot
 /** the middle of her body, her head and her floor in the photograph, as shares */
 const MIDDLE = 0.509, HEAD = 0.119, FLOOR = 0.735
 /** the least room one label needs, and the gap between it and its line */
-const EACH = 46, GAP = 10
+const ROW = 46, GAP = 10
 
 interface Props {
   onBack: () => void
@@ -55,7 +55,9 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
   useScene({ id: places ? 'body' : undefined, size, high: true, poster: true })
   const seen = useSeen('body')
   /** each label as close to the height of its place as the others allow: where they would touch they share the way evenly, so that no line crosses another */
+  const each = (ids: Spot[]) => Math.min(ROW, (s.low + 6 - top) / (ids.length - 1))
   const heights = (ids: Spot[]) => {
+    const EACH = each(ids)
     const runs: number[][] = [], mean = (x: number[]) => x.reduce((a, b) => a + b, 0) / x.length
     ids.forEach((id, i) => { runs.push([(on(id)?.[1] ?? top + i * EACH) - i * EACH]); while (runs.length > 1 && mean(runs.at(-2)!) > mean(runs.at(-1)!)) runs.push([...runs.splice(-2).flat()]) })
     const y = runs.flatMap((r) => r.map(() => mean(r))).map((v, i) => v + i * EACH)
@@ -87,11 +89,11 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
   const { style, edge } = useEdge(back, { stays: !!spot || asks })
   const other = <Word data-do="other" className="mt-1 text-ink2" onClick={() => setAsks(true)}>Something hurts</Word>
 
-  const label = (id: Spot, left: boolean, y: number) => {
+  const label = (id: Spot, left: boolean, y: number, room: number) => {
     const p = on(id), now = lit(id)
     return (
       <button key={id} type="button" role="radio" aria-checked={now} data-spot={id} tabIndex={open ? undefined : -1} className={cn('press absolute flex items-center leading-5 font-medium transition-[opacity,color] duration-200', left ? 'left-6 text-left' : 'right-6 justify-end text-right', now && 'text-pain')}
-        style={{ top: y - EACH / 2, height: EACH, width: p ? (left ? p[0] - 24 : s.W - 24 - p[0]) : '45%', opacity: open || now ? 1 : 0, pointerEvents: open ? undefined : 'none' }} onClick={() => pick(id)}>
+        style={{ top: y - room / 2, height: room, width: p ? (left ? p[0] - 24 : s.W - 24 - p[0]) : '45%', opacity: open || now ? 1 : 0, pointerEvents: open ? undefined : 'none' }} onClick={() => pick(id)}>
         <span className="whitespace-nowrap">{name(id)}</span>
       </button>
     )
@@ -113,7 +115,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
                 return p && <g key={id} className="transition-opacity duration-200" style={{ opacity: now ? 1 : open ? 0.5 : 0 }}><path d={`M${p[0]} ${p[1]}L${left ? Math.min(x + GAP + 16, p[0] - 4) : Math.max(x - GAP - 16, p[0] + 4)} ${ys[i]}H${left ? x + GAP : x - GAP}`} stroke={now ? 'var(--pain)' : 'var(--ink)'} strokeWidth={now ? 1.6 : 1} /><circle cx={p[0]} cy={p[1]} r={now ? 5.5 : 3.5} fill={now ? 'var(--pain)' : 'var(--ink)'} /></g>
               }))}
             </svg>
-            <div role="radiogroup" aria-label="Where does it hurt?">{columns.flatMap(([ids, left, ys]) => ids.map((id, i) => label(id, left, ys[i])))}</div>
+            <div role="radiogroup" aria-label="Where does it hurt?">{columns.flatMap(([ids, left, ys]) => ids.map((id, i) => label(id, left, ys[i], each(ids))))}</div>
           </motion.div>
         )}
         <AnimatePresence mode="wait" initial={false}>
@@ -127,7 +129,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
                     : says.startsWith('rests') && known ? page(restOf(known, dayKey()), undefined, <><div className="flex"><Cap data-do="gone" onClick={() => { onGone!(known.spot, true); setAt(undefined) }}>It’s OK again</Cap></div>{s.land && <div className="text-center">{other}</div>}</>)
                       : says === 'sore' ? page('Sore where?', 'It gets softer there today.', <><div className="grid grid-cols-2 gap-2">{PARTS.map((p) => <Cap key={p.id} on={soreAt.includes(p.id)} aria-pressed={soreAt.includes(p.id)} data-do={`sore-${p.id}`} className={`${s.H < 350 ? 'h-[40px]!' : 'h-[52px]!'} px-0! text-[17px]!`} onClick={() => onSore!(true, soreAt.includes(p.id) ? soreAt.filter((x) => x !== p.id) : [...soreAt, p.id])}>{p.name}</Cap>)}</div><div className="mt-1 flex justify-around"><Word data-do="unsore" className="text-ink2" onClick={() => onSore!(false)}>Not sore</Word><Word data-do="other" className="text-ink2" onClick={() => setAsks(true)}>Something hurts</Word></div></>)
                         : s.land ? <Top bar><h1 className="t28" style={s.H < 350 ? { fontSize: 20, lineHeight: '44px', margin: '-58px 0 0 56px', whiteSpace: 'nowrap' } : undefined}>Where does it hurt?</h1><div role="radiogroup" aria-label="Where does it hurt?" className="mt-3 grid grid-flow-col grid-cols-2 grid-rows-6 gap-x-4" style={{ height: s.H - s.st - s.sb - (s.H < 350 ? 68 : 116) }}>{ORDER.map((id) => <button key={id} type="button" role="radio" aria-checked={lit(id)} data-spot={id} className={cn('press block w-full text-left leading-5', lit(id) && 'text-pain')} onClick={() => pick(id)}>{name(id)}</button>)}{onSore && !sore && <button type="button" data-do="sore" className="press block w-full text-left leading-5 text-ink2" onClick={() => { setAsks(false); onSore(true) }}>Only sore</button>}</div></Top>
-                          : page(onRested ? <>Where does it hurt?<span className="mt-1 block text-[17px] leading-6 font-normal tracking-normal text-ink2">Come out of the stretch first.</span></> : 'Where does it hurt?', undefined, onSore ? <div className="flex"><Cap data-do="sore" onClick={() => { setAsks(false); onSore(true) }}>I’m only sore</Cap></div> : <i />)}
+                          : page(onRested && (s.land || s.H > 600) ? <>Where does it hurt?<span className="mt-1 block text-[17px] leading-6 font-normal tracking-normal text-ink2">Come out of the stretch first.</span></> : 'Where does it hurt?', undefined, onSore ? <div className="flex"><Cap data-do="sore" onClick={() => { setAsks(false); onSore(true) }}>I’m only sore</Cap></div> : <i />)}
           </motion.div>
         </AnimatePresence>
       </motion.div>

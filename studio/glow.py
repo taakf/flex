@@ -1,5 +1,5 @@
 """The light that travels with her: where the muscle of the photograph lies in every picture of the film.
-The film ends as the photograph. From there back to the beginning every point of her is followed (optical flow, from one key picture to the next), and the two maps of the photograph go along.
+The 3D figure knows it for every moment of the way (way3d.py). Only where her outline does not fit the figure, every point of her is followed back from the last picture, which is the photograph (optical flow), and its two maps go along.
 python glow.py ROOT ID ... [--look OUT.jpg]      ROOT/ID/in3.mkv + mark.npz + studio/s3/ID_maps.png -> ROOT/ID/glow.npz (m, w: pictures x 272 x 180); join.py puts them into the strip below the film"""
 import sys, os, time, numpy as np, cv2; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 W, H, EVERY = 360, 544, 6; w4, h4 = 180, 272
@@ -43,14 +43,23 @@ def main(root, e, pic=None):
     # the light is on her leg, not on the hair or the arm that passes in front of it. Where an arm is lit in the photograph (or a thigh is taken for one), arms stay as they are
     at = sorted({*range(0, n, EVERY), n - 1}); Q = np.stack([parts(L[i]) for i in at]); Q = ramp(Q, .3, .65); arm = float((mus * Q[-1, 1]).sum() / max(mus.sum(), 1)) > .2
     def free(i):
-        k = int(np.searchsorted(at, i)); a, b = at[max(k - 1, 0)], at[k]; f = 1 if a == b else (i - a) / (b - a); q = Q[max(k - 1, 0)] * (1 - f) + Q[k] * f; return (1 - q[0]) * (1 if arm else 1 - q[1])
-    for i in range(n - 1, -1, -1):
+        k = int(np.searchsorted(at, i)); a, b = at[max(k - 1, 0)], at[k]; f = 1 if a == b else (i - a) / (b - a); q = Q[max(k - 1, 0)] * (1 - f) + Q[k] * f; return 1 - q[0], q[1]
+    exact = None
+    try:
+        import way3d; r, q = way3d.lights(e, HER, at); fits = float(q.mean())
+        if q.min() > .62 and fits > .76: exact = r
+    except Exception as x: fits = str(x)[:90]
+    if exact:
+        for i in range(n):
+            k = int(np.searchsorted(at, i)); a, b = at[max(k - 1, 0)], at[k]; f = 1 if a == b else (i - a) / (b - a); z = np.clip((i - (n - 1 - 16)) / 16, 0, 1); F, q_ = free(i); F = F * (1 - q_ * np.maximum(exact[a][2], exact[b][2]) * (1 - z))
+            o = [((exact[a][j] * (1 - f) + exact[b][j] * f) * (1 - z) + p * z) * F * HER[i] for j, p in ((0, mus), (1, wide))]; out[i] = [cv2.resize(x, (w4, h4), interpolation=cv2.INTER_AREA) for x in o]
+    for i in range(n - 1, -1, -1) if not exact else ():
         if i < key:
             f = dis.calc(G[i], G[key], None); f = spread(f, HER[i], 3.); x, y = xx + f[..., 0], yy + f[..., 1]; D = f + cv2.remap(KD, x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         if i % EVERY == 0 or i == n - 1: key, KD = i, spread(D, HER[i], 2.) if i < n - 1 else D
-        x, y = xx + D[..., 0], yy + D[..., 1]; F = free(i); o = [cv2.remap(z, x, y, cv2.INTER_LINEAR, borderValue=0) * HER[i] * F for z in (mus, wide)]; o = whole(o); out[i] = [cv2.resize(z, (w4, h4), interpolation=cv2.INTER_AREA) for z in o]
+        x, y = xx + D[..., 0], yy + D[..., 1]; F, q_ = free(i); F = F * (1 if arm else 1 - q_); o = [cv2.remap(z, x, y, cv2.INTER_LINEAR, borderValue=0) * HER[i] * F for z in (mus, wide)]; o = whole(o); out[i] = [cv2.resize(z, (w4, h4), interpolation=cv2.INTER_AREA) for z in o]
     A = np.array(out, np.float32); A[1:-1] = (A[:-2] + 2 * A[1:-1] + A[2:]) / 4; A = np.clip(A * 255 + .5, 0, 255).astype(np.uint8); np.savez_compressed(d + "glow.npz", m=A[:, 0], w=A[:, 1])
-    s = A[:, 0].astype(np.float32).sum((1, 2)); print(e, n, "pictures", round(time.time() - t0), "s | light at the start", round(float(s[0] / s[-1]), 2), "of the end", "| arms left alone" if arm else "", flush=True); return L, A
+    s = A[:, 0].astype(np.float32).sum((1, 2)); print(e, n, "pictures", round(time.time() - t0), "s | light at the start", round(float(s[0] / s[-1]), 2), "of the end", "| arms left alone" if arm else "", "| from the 3D figure, fits" if exact else "| followed, fits", fits if isinstance(fits, str) else round(fits, 2), flush=True); return L, A
 def look(L, A, e):
     row = []
     for q in (0, .2, .4, .6, .8, 1):

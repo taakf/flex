@@ -15,11 +15,16 @@ def lights(eid, a):
     if len(old) < 2 or not os.path.exists(f"G:/Flex 3D/studio/s3/{eid}_maps.png"): return []
     if not os.path.exists(f) or os.path.getmtime(f) < max(old): sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]; import glow; glow.main(os.path.dirname(d), os.path.basename(d), eid)
     g = np.load(f); return [g["m"], g["w"]]
+def with_bed(M, eid):
+    """the bed she lies on belongs to her outline, too: it keeps its colour in every room, and the half circle goes behind it"""
+    sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/room1"]; import film_room as R
+    if eid not in R.BEDS: return M
+    v, t = M.shape[2], M.shape[1]; b = R.bed(eid, v * 4, t * 4); p = cv2.imread(f"G:/Flex 3D/studio/s3/{eid}_maps.png", 0)[:, :624]; p = cv2.dilate(cv2.resize(p, (v * 4, t * 4)), np.ones((3, 3), np.uint8)); b = cv2.resize(b * p, (v, t), interpolation=cv2.INTER_AREA); return np.maximum(M, np.clip(b, 0, 255).astype(np.uint8))
 def marked(L, a, eid):
     """below every picture a strip with her outline in it, small (mark.py): the light and the half circle of the app follow it while she moves"""
     f = os.path.join(os.path.dirname(os.path.abspath(a)), "mark.npz")
     if not os.path.exists(f): print("no mark.npz: a film without her outline"); return L
-    M = np.load(f)["m"]; h, w = L[0].shape[:2]; assert len(M) >= 2 and M.shape[1:] == (h // SMALL, w // SMALL), M.shape; out = []; G = lights(eid, a); v = w // SMALL
+    M = np.load(f)["m"]; h, w = L[0].shape[:2]; M = with_bed(M, eid); assert len(M) >= 2 and M.shape[1:] == (h // SMALL, w // SMALL), M.shape; out = []; G = lights(eid, a); v = w // SMALL
     for i, x in enumerate(L):
         s = np.zeros((h // SMALL, w, 3), np.uint8); s[:, :v] = M[min(i, len(M) - 1)][..., None]
         for j, g in enumerate(G): s[:, v * (j + 1): v * (j + 2)] = g[min(i, len(g) - 1)][..., None]

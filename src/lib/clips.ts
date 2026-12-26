@@ -2,7 +2,7 @@ import { cmOf, HIGHEST } from '@/engine/plan'
 import type { Exercise } from '@/engine/types'
 import list from './clips.json'
 
-/* The recorded voice: one small file for each sentence, made once with a free speaking program (scripts/voice.py).
+/* The recorded voice: one small file for each sentence, made once with one and the same voice, Eve (scripts/voice.py).
    A sentence without a recording is only read. */
 
 const { v, have } = list as { v: string; have: string[] }
