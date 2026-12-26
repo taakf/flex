@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- What does the phone say about its own size? Takes the place of the app in test F; the head is the same as the app's. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0908" />
+<meta name="color-scheme" content="dark" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Flex" />
+<link rel="manifest" href="/flex/manifest.webmanifest" />
+<title>Flex</title>
+<style>
+html, body { margin: 0; height: 100%; background: #234; color: #fff; font: 10px/1.35 ui-monospace, monospace }
+#log { position: absolute; left: 14px; right: 30px; top: 70px; white-space: pre-wrap }
+.m { position: absolute; left: -99px; width: 1px; visibility: hidden }
+.r { position: fixed; left: 0; right: 0; bottom: 0; height: 8px; background: #f33 }
+.g { position: absolute; left: 0; right: 60%; top: calc(100vh - 16px); height: 8px; background: #3f3 }
+.y { position: fixed; right: 0; top: 0; width: 8px; background: #fd3 }
+.b { position: fixed; right: 12px; top: 0; width: 8px; height: 100lvh; background: #39f }
+</style>
+</head>
+<body>
+<div class="r"></div><div class="g"></div><div class="y"></div><div class="b"></div><div id="log"></div>
+<script>
+const u = {}; for (const k of ['vh', 'dvh', 'svh', 'lvh']) { const e = document.createElement('div'); e.className = 'm'; e.style.height = '100' + k; document.body.append(e); u[k] = e }
+const s = document.createElement('div'); s.className = 'm'; s.style.cssText += ';position:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.append(s)
+document.querySelector('.y').style.height = screen.height + 'px'
+const t0 = performance.now(), start = Number(localStorage.start ?? 0) + 1; localStorage.start = start
+const lines = JSON.parse(localStorage.lines ?? '[]')
+function say(what) {
+  const c = getComputedStyle(s), v = visualViewport
+  lines.push(`${start} ${((performance.now() - t0) / 1000).toFixed(1)}s ${what}: in ${innerWidth}x${innerHeight} out ${outerWidth}x${outerHeight} scr ${screen.width}x${screen.height}/${screen.availHeight} at ${screenX},${screenY} vv ${Math.round(v.height)}+${Math.round(v.offsetTop)} doc ${document.documentElement.clientHeight} vh ${u.vh.offsetHeight} dvh ${u.dvh.offsetHeight} svh ${u.svh.offsetHeight} lvh ${u.lvh.offsetHeight} safe ${[c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map(parseFloat).join('/')} ${navigator.standalone ? 'alone' : 'tab'} y${Math.round(scrollY)}`)
+  localStorage.lines = JSON.stringify(lines); document.getElementById('log').textContent = lines.join('\n')
+}
+say('begin'); const later = (ms, f) => setTimeout(f, ms), view = document.querySelector('meta[name=viewport]'), said = view.content
+requestAnimationFrame(() => say('frame')); addEventListener('load', () => say('load')); later(500, () => say('later')); later(2500, () => say('later'))
+later(5000, () => { view.content = 'width=device-width, initial-scale=1'; requestAnimationFrame(() => { view.content = said; later(400, () => say('cover off and on')) }) })
+later(7500, () => { document.documentElement.style.height = '100vh'; document.body.style.height = '100vh'; later(300, () => say('html 100vh')) })
+later(9500, () => { document.documentElement.style.height = screen.height + 'px'; document.body.style.height = screen.height + 'px'; scrollTo(0, 1); later(300, () => { say('html screen, scrolled'); scrollTo(0, 0) }) })
+for (const e of ['resize', 'orientationchange', 'pageshow', 'visibilitychange']) (e === 'visibilitychange' ? document : window).addEventListener(e, () => later(120, () => say(e)))
+</script>
+</body>
+</html>

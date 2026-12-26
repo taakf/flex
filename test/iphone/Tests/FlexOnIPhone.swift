@@ -244,4 +244,19 @@ final class FlexOnIPhone: XCTestCase {
     XCUIDevice.shared.press(.home); sleep(6); _ = openIcon("film, back again"); sleep(3); shot("home-back")
     result(web, "home screen")
   }
+
+  /** What the phone says about its own size: from the home screen, opened again, back from the background, and turned. */
+  func testF_size() throws {
+    part = "f"; continueAfterFailure = true
+    open("http://localhost:4173/flex/"); sleep(4); shot("safari")
+    addToHomeScreen()
+    for i in 1...3 {
+      _ = openIcon("start \(i)"); shot("start-\(i)"); sleep(5); shot("start-\(i)-later"); sleep(5); shot("start-\(i)-end")
+      if i == 2 {
+        XCUIDevice.shared.press(.home); sleep(4); _ = openIcon("back"); sleep(1); shot("back")
+        XCUIDevice.shared.orientation = .landscapeLeft; sleep(3); shot("turned"); XCUIDevice.shared.orientation = .portrait; sleep(3); shot("upright-again")
+      }
+      web.terminate(); sleep(1); XCUIDevice.shared.press(.home); sleep(3)
+    }
+  }
 }

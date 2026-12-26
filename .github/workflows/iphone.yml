@@ -37,9 +37,10 @@ jobs:
           xcrun simctl ui booted appearance dark
       - name: Build the app and serve it for the test without internet
         # the test of the films has a page of its own
-        env: { FILMTEST: "${{ startsWith(inputs.part, 'testE') && '1' || '' }}" }
+        env: { FILMTEST: "${{ startsWith(inputs.part, 'testE') && '1' || '' }}", SIZETEST: "${{ startsWith(inputs.part, 'testF') && '1' || '' }}" }
         run: |
           npm ci --no-audit --no-fund > /dev/null && npm run build | tail -3
+          if [ -n "$SIZETEST" ]; then cp test/iphone/size.html dist/index.html; rm -f dist/sw.js; fi
           git worktree add -q ../before "${{ inputs.before }}" && (cd ../before && npm ci --no-audit --no-fund > /dev/null && npm run build | tail -1)
           nohup node test/iphone/serve.mjs dist ../before/dist > serve.log 2>&1 &
           sleep 2; curl -sI http://localhost:4173/flex/ | head -1; curl -sI http://localhost:4174/flex/ | head -1
