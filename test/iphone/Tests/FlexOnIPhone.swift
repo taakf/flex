@@ -188,7 +188,7 @@ final class FlexOnIPhone: XCTestCase {
     open("http://localhost:4174/__next"); sleep(3)
     web.terminate(); sleep(1); XCUIDevice.shared.press(.home); sleep(3)
     XCTAssert(openIcon("after the new version"), "the icon still opens the app"); shot("opened")
-    let new = web.buttons["Exercises"]
+    let new = web.buttons["Today"]
     var words: [Bool] = []
     for i in 1...20 { words.append(web.buttons.count > 0); if new.exists { break }; if i % 4 == 0 { shot("waiting-\(i)") }; sleep(3) }
     print("ICON update: words on the screen \(words)")
