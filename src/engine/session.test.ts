@@ -325,3 +325,17 @@ describe('small questions on the first screen', () => {
     expect(onceLine({ ...beds, log: beds.log.map((e, i) => (i === 1 ? { ...e, bed: undefined } : e)) })).toBeUndefined()
   })
 })
+
+describe('nothing is left', () => {
+  it('too hard, not here or painful in the last exercise ends the session, and what stands there is still an exercise', () => {
+    for (const days of [8, 40, 60, 120]) {
+      const { state } = simulate({ count: days, yes: () => true })
+      for (let d = 0; d < 4; d++) {
+        const x = on(state, days + d), n = x.live.run.items.length - 1, here: Now = { ...x, live: { ...x.live, run: { ...x.live.run, n, phase: 'work', t: 5 } } }
+        let e = here
+        for (let k = 0; k < 6 && !e.live.run.over; k++) e = makeEasier({ ...e, live: { ...e.live, run: { ...e.live.run, n: e.live.run.items.length - 1 } } })
+        for (const y of [e, notHere(here, here.live.run.items[n].ex.need ?? 'bed'), ...SPOTS.map((s) => itHurts(here, s.id, true))]) expect(y.live.run.items[y.live.run.n], `${days}+${d}`).toBeTruthy()
+      }
+    }
+  })
+})

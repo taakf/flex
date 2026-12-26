@@ -52,8 +52,8 @@ function Now({ flex, short, onShort, onHurts, onSettings, onEnd }: { flex: Flex;
   const places: [Place, string][] = [['anywhere', 'On the floor'], ...(state.kit.length > 0 || place === 'home' ? [['home', 'With my gear'] as [Place, string]] : []), ['bed', 'In bed']]
   return (
     <>
-      {free && <Seg name="How long" all={[['full', `${flex.plan.minutes} min`], ['short', `${flex.short.minutes} min`]]} on={short ? 'short' : 'full'} onPick={(x) => onShort(x === 'short')} />}
-      {free && <Seg name="Where" className="mt-[10px]" all={places} on={place} onPick={flex.setPlace} />}
+      {free && !!flex.plan.items.length && <Seg name="How long" all={[['full', `${flex.plan.minutes} min`], ['short', `${flex.short.minutes} min`]]} on={short ? 'short' : 'full'} onPick={(x) => onShort(x === 'short')} />}
+      {free && !!flex.plan.items.length && <Seg name="Where" className="mt-[10px]" all={places} on={place} onPick={flex.setPlace} />}
       {free && !short && flex.needs.length > 0 && <div className="mt-5" data-needs><p className="text-ink2">What do you have?</p><div className="set">{flex.needs.map((n) => <Row key={n} name={THING[n]}><Switch size="ios" checked={!flex.missing.includes(n)} data-need={n} aria-label={THING[n]} onCheckedChange={(on: boolean) => flex.notHere(n, !on)} /></Row>)}</div></div>}
       <div className={free ? 'set mt-3' : 'set'}>
         {/* the back is stiff and full of water in the first hour: what bends it far waits until then */}

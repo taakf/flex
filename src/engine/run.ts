@@ -142,7 +142,8 @@ export function skip(r: Run): Run {
 /** Go on with other items from here: made easier, not here, another way at home, it hurts. */
 export function withItems(r: Run, items: PlayItem[]): Run {
   const x: Run = { ...kept(r), items }
-  return items[r.n] ? { ...opened(x, true), over: false, hand: true } : { ...x, over: true }
+  // nothing is left from here on: over, and the last one stays the last one
+  return items[r.n] ? { ...opened(x, true), over: false, hand: true } : { ...x, n: Math.max(items.length - 1, 0), over: true }
 }
 
 /** Ladders that were worked on for at least half of the planned time. */

@@ -36,7 +36,7 @@ const TOP = 0.12, FLOOR = 0.735
 const LINE = 0.492, FROM = 44, TO = 390
 /** the three words that lead from page to page: how high their line is, and how far above the lower edge it ends */
 export const TABS = 48
-export const lowOf = (sb: number) => Math.max(sb - 7, 10)
+export const lowOf = (sb: number) => (sb > 24 ? sb - 7 : Math.max(sb - 3, 10))
 /** on its side: the bar above the words */
 const BAR = 52
 

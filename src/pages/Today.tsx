@@ -27,22 +27,24 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
   const s = useSize(), { live, done, state, today } = flex, box = useRef<HTMLDivElement>(null)
   const plan = live?.plan ?? (short && !done ? flex.short : flex.plan), { session } = plan, bed = plan.place === 'bed'
   const soft = plan.light || plan.sore, ex = (soft ? plan.items[0]?.ex : coverOf(session, plan.items)) ?? exerciseOf(state, session.hero), rows = rowsOf(live ? live.run.items.slice(live.run.n) : plan.items)
-  useScene({ id: pictureOf(ex.id, bed), high: true, poster: true })
+  /** so much hurts that nothing is left */
+  const none = !live && !plan.items.length
+  useScene({ id: none ? 'body' : pictureOf(ex.id, bed), high: true, poster: true })
   // the first two are there before one starts
   const first = plan.items.slice(0, 1).concat(plan.items.find((i) => i.ex.id !== plan.items[0]?.ex.id) ?? []).map((i) => pictureOf(i.ex.id, bed)).join(' ')
   useEffect(() => { ahead(first.split(' ')) }, [first])
 
   const left = live ? Math.max(1, Math.round(toGo(live.run) / 60)) : plan.minutes, needs = live || done || short ? [] : flex.needs.filter((x) => !flex.missing.includes(x))
   const over = askQuiet(state, today), hurt = pains(state)[0]
-  const [line, act] = live ? ['You stopped halfway.', undefined] as const : done ? [`Tomorrow: ${session.title.toLowerCase()}, ${plan.minutes} minutes`, undefined] as const
+  const [line, act] = none ? ['Too much hurts to stretch today.', onHurts] as const : live ? ['You stopped halfway.', undefined] as const : done ? [`Tomorrow: ${session.title.toLowerCase()}, ${plan.minutes} minutes`, undefined] as const
     : over ? [QUIET[over.spot], onHurts] as const : hurt ? [restOf(hurt, today), onHurts] as const
       : needs.length ? [`${soft ? 'Soft today. ' : ''}${needLine(needs)}`, onSheet] as const
         : [plan.light ? 'One easy round of everything' : plan.sore ? 'Soft where you are sore' : plan.early ? 'Easy on your back this early' : leads(session, plan.items) ? 'Stretches for it, without the split' : alsoOf(session, plan.items), undefined] as const
 
-  const foot = lowOf(s.sb) + TABS + 8 + 60, title = done ? 'Done for today' : session.title
+  const foot = lowOf(s.sb) + TABS + 8 + 60, title = none ? 'Rest day' : done ? 'Done for today' : session.title
   // pulled up, the list begins below the small title; before that it lies unseen a little lower
   const head = s.st + 72, full = Math.min(300, s.H * 0.36), down = useRef(false), rest = useRef<ReturnType<typeof setTimeout>>(undefined), last = useRef(0)
-  const pullTo = (y: number) => box.current!.scrollTo({ top: y, behavior: 'smooth' })
+  const pullTo = (y: number) => { if (!none) box.current!.scrollTo({ top: y, behavior: 'smooth' }) }
   /** either she or the list: nothing stays halfway */
   const settle = () => { clearTimeout(rest.current); rest.current = setTimeout(() => { const y = box.current?.scrollTop ?? 0; if (!down.current && y > 1 && y < full - 1) pullTo(y > full * (last.current > 0 ? 0.2 : 0.8) ? full : 0) }, 90) }
   const before = useRef(0)
@@ -58,9 +60,10 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
   useEffect(() => () => clearTimeout(rest.current), [])
   return (
     <div className="group absolute inset-0 [--o:0]" data-screen="today" data-session={session.id} data-ex={ex.id} data-where={flex.place} data-state={live ? 'left' : done ? 'done' : 'ready'}>
-      <div ref={box} className="scroll" onScroll={scrolled} onTouchStart={() => { down.current = true }} onTouchEnd={() => { down.current = false; settle() }} onTouchCancel={() => { down.current = false; settle() }} style={{ left: s.bx, right: 'auto', width: s.bw }}>
+      {/* a tap on her shows what comes, too */}
+      <div ref={box} className="scroll" onClick={(e) => { if (!(e.target as Element).closest('button') && !box.current!.scrollTop) pullTo(full) }} onScroll={scrolled} onTouchStart={() => { down.current = true }} onTouchEnd={() => { down.current = false; settle() }} onTouchCancel={() => { down.current = false; settle() }} style={{ left: s.bx, right: 'auto', width: s.bw }}>
         {/* it comes out of the dark when one pulls it up */}
-        <ul className="pointer-events-none px-6 opacity-(--o) group-data-up:pointer-events-auto" style={{ marginTop: head + full, minHeight: s.H - head, paddingBottom: foot + 40 }}>
+        <ul className="pointer-events-none px-6 opacity-(--o) group-data-up:pointer-events-auto" style={{ marginTop: head + full, minHeight: none ? 0 : s.H - head, paddingBottom: foot + 40 }}>
           {rows.map((r) => (
             <li key={r.key}>
               <button type="button" data-row={r.ex.id} className="press flex w-full items-center gap-4 py-[6px]" onPointerDown={() => ahead([pictureOf(r.ex.id, bed)])} onClick={() => onStretch(r.ex.id)}>
@@ -81,7 +84,7 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
         <Round label="Back to the picture" data-do="down" className="pointer-events-none absolute -top-[11px] -right-1 opacity-(--o) group-data-up:pointer-events-auto" onClick={() => pullTo(0)}><ChevronDown size={22} strokeWidth={2.2} /></Round>
       </div>
       <div className="absolute flex gap-3" style={{ left: s.bx + 24, width: s.bw - 48, bottom: foot - 60 }}>
-        <Main data-do={live ? 'goon' : 'start'} quiet={done} right={`${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(short && !done) }}>{live ? 'Go on' : done ? 'Do it now' : 'Start'}</Main>
+        {none ? <Main data-do="rests" quiet onClick={onHurts}>Something is OK again</Main> : <Main data-do={live ? 'goon' : 'start'} quiet={done} right={`${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(short && !done) }}>{live ? 'Go on' : done ? 'Do it now' : 'Start'}</Main>}
         <Round label="Change today" data-do="sheet" className="size-[60px]! bg-fill2 text-[22px]!" onClick={onSheet}><Tune /></Round>
       </div>
     </div>

@@ -87,9 +87,10 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
 
   const set = useCallback((n: Now, store = true) => {
     at.current = n
+    // over: the page that goes keeps showing what stood there
+    if (n.live.run.over) { calls.current.onOver(n); return }
     setShown(n)
-    if (n.live.run.over) calls.current.onOver(n)
-    else if (store) calls.current.keep(n)
+    if (store) calls.current.keep(n)
   }, [])
 
   const put = useCallback((run: Run) => ({ state: at.current.state, live: { ...at.current.live, run } }), [])
@@ -115,7 +116,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
         at.current = put(r)
         if (sound) { play(sound); if (sound !== 'deeper') setBeat((b) => b + 1) }
         say(news(before, r))
-        if (r.over) { setShown(at.current); calls.current.onOver(at.current); return }
+        if (r.over) { calls.current.onOver(at.current); return }
         if (r.n !== before.n || r.phase !== before.phase || left(r) !== left(before) || r.t < 0 !== before.t < 0 || Math.ceil(r.lead) !== Math.ceil(before.lead)) setShown(at.current)
         if (r.n !== before.n || now - kept > 5000) { kept = now; calls.current.keep(at.current) }
       }
@@ -168,7 +169,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
   const parts = useMemo(() => slots.map((s) => { const mine = run.items.flatMap((i, n) => (i.slot === s ? [n] : [])); return mine.filter((n) => n < run.n).length / mine.length }), [slots, run.items, run.n])
   const sizes = useMemo(() => slots.map((s) => run.items.reduce((n, i) => (i.slot === s ? n + i.seconds + i.ready : n), 0)), [slots, run.items])
   const later = useMemo(() => [...new Set(run.items.slice(run.n + 1).map((i) => i.ex.id))].filter((id) => id !== run.items[run.n].ex.id), [run.items, run.n])
-  const moment = useCallback(() => momentOf(at.current.live.run, bed, stands.current), [bed])
+  const moment = useCallback(() => { const r = at.current.live.run; return momentOf(r.items[r.n] ? r : start.live.run, bed, stands.current) }, [bed, start])
 
   const change = (f: (n: Now) => Now) => () => on(f(at.current))
   return {

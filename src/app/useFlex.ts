@@ -138,6 +138,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
 
   const begin = useCallback((isShort: boolean, from: State) => {
     const x = start(from, new Date(), isShort)
+    if (x.live.run.over) return
     update(() => x.state)
     setLive(x.live)
     saveLive(x.live)

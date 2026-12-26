@@ -48,8 +48,8 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
   const at = all.some((x) => x.spot === picked) ? picked : all[0]?.spot, known = all.find((x) => x.spot === at), places = drawn('body') ? spotsOf('body') : undefined
   const name = (id: Spot) => SPOTS.find((x) => x.id === id)!.name
 
-  // as large as there is room between the question and her floor
-  const top = s.st + 58 + 34 + 22, size = s.land ? undefined : Math.min((s.low - top) / ((FLOOR - HEAD) * 1.5 * s.fw), 1.24), k = (size ?? 1) * s.fw
+  // as large as there is room between the question, that can have two lines, and her floor
+  const top = s.st + 58 + (s.H < 600 ? 46 : 68) + 14, size = s.land ? undefined : Math.min((s.low - top) / ((FLOOR - HEAD) * 1.5 * s.fw), 1.24), k = (size ?? 1) * s.fw
   const on = (id: Spot): [number, number] | undefined => places && [s.fx + s.fw / 2 + ((LEFT.includes(id) ? 2 * MIDDLE - places[id][0] : places[id][0]) - 0.5) * k, s.low + (places[id][1] - FLOOR) * 1.5 * k]
   useScene({ id: places ? 'body' : undefined, size, high: true, poster: true })
   /** each label at the height of its place, as long as they do not touch */
@@ -93,7 +93,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
     )
   }
   const columns: [Spot[], boolean, number[]][] = [[LEFT, true, heights(LEFT)], [RIGHT, false, heights(RIGHT)]]
-  const page = (head: ReactNode, text?: ReactNode, below?: ReactNode, about?: ReactNode) => <><Top bar>{about && s.land && <p className="mb-1 text-ink2">{about}</p>}<h1 className="t28">{head}</h1></Top>{below && <Low>{text && <p className="mb-4 text-center text-balance text-ink2">{text}</p>}{below}</Low>}</>
+  const page = (head: ReactNode, text?: ReactNode, below?: ReactNode, about?: ReactNode) => <><Top bar>{about && s.land && <p className="mb-1 text-ink2">{about}</p>}<h1 className="t28" style={s.H < 600 && !s.land ? { fontSize: 22, lineHeight: '26px' } : undefined}>{head}</h1></Top>{below && <Low>{text && <p className="mb-4 text-center text-balance text-ink2">{text}</p>}{below}</Low>}</>
   const two = (a: ReactNode, b: ReactNode) => <div className="flex gap-2">{a}{b}</div>
   return (
     <div className="absolute inset-0" data-screen="hurts" data-chosen={spot ?? known?.spot}>

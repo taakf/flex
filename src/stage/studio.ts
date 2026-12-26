@@ -484,7 +484,7 @@ export class Studio {
     ;[p?.photo, p?.maps, this.strip].forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex ?? null) })
     const one = (name: string, x: number) => gl.uniform1f(at[name], x), four = (name: string, x: Rect) => gl.uniform4f(at[name], ...x), three = (name: string, x: number[]) => gl.uniform3f(at[name], x[0], x[1], x[2])
     gl.uniform2f(at.page, s.W, s.H)
-    one('dpr', this.dpr); one('corner', t ? t.corner * (1 - g) : 0); one('edgeless', t && !t.corner ? 1 - g : 0); one('flip', this.on?.mirror ? 1 : 0);
+    one('dpr', this.dpr); one('corner', t ? t.corner * (1 - g) : 0); one('edgeless', t && !t.corner ? Math.min((1 - g) * 4, 1) : 0); one('flip', this.on?.mirror ? 1 : 0);
     four('film', film); four('clip', clip); four('room', room)
     one('line', v.line.v); one('same', this.on?.id ? 1 - Math.min(Math.abs(v.line.v - lineOf(this.on.id)) / 0.006, 1) : 0); one('whole', this.on?.id ? wholeOf(this.on.id) : 0)
     one('her', p?.photo ? v.her.v : 0); one('moving', this.strip ? v.moving.v : 0); one('part', this.part); one('breathing', calm ? 0 : b * v.alive.v); one('reach', this.on?.id ? reachOf(this.on.id) : 0)
