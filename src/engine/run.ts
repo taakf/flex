@@ -32,8 +32,10 @@ export interface Run {
 /** start: hold it now. still: enough of in and out. side: same exercise, other side or next set. change: a new exercise. */
 export type Sound = 'start' | 'still' | 'side' | 'change' | 'press' | 'release' | 'deeper' | 'done'
 
-/** seconds to get back into the position after a pause */
-export const LEAD = 8
+/** seconds to get back into the position after a pause, and when one was away from it: from the first page, or to fetch something */
+export const LEAD = 10, FAR = 15
+/** Seconds at least when another exercise stands there all of a sudden: nobody has seen it coming. */
+export const SWAP = 30
 /** Seconds for getting out of the position before, where it is said how. */
 export const OUT = 6
 /** Seconds after a change by the clock in which "next" still means what was there before. */
@@ -145,7 +147,7 @@ export function skip(r: Run): Run {
 
 /** Go on with other items from here: made easier, not here, another way at home, it hurts. */
 export function withItems(r: Run, items: PlayItem[]): Run {
-  const x: Run = { ...kept(r), items }
+  const was = r.items[r.n]?.ex.id, x: Run = { ...kept(r), items: items.map((i, k) => (k === r.n && i.ex.id !== was && i.ready < SWAP ? { ...i, ready: SWAP } : i)) }
   // nothing is left from here on: over, and the last one stays the last one
   return items[r.n] ? { ...opened(x, true), over: false, hand: true, swap: true } : { ...x, n: Math.max(items.length - 1, 0), over: true }
 }

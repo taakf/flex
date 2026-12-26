@@ -46,7 +46,7 @@ const SAID = 8
 const SOON = 10
 
 /** How strong it should pull, said once in the first hold of a session. */
-const PULL = ['Medium strong, no pain', 'Strong, but no pain']
+const PULL = ['Medium pull, no pain', 'Strong pull, no pain']
 /** Sessions until the second one: three of each kind. No study found that longer is needed, and a stronger pull was never worse in men. */
 const GENTLE = 6
 
@@ -155,6 +155,6 @@ export const NEEDS: Record<Need, string> = {
   towel: 'a towel or T-shirt',
   towels: 'two folded towels',
   wall: 'a wall',
-  bed: 'a bed',
+  bed: 'a bed edge',
   lift: 'folded towels',
 }

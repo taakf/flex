@@ -1,4 +1,4 @@
-import { createContext, use, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { animate, motion, motionValue, useIsPresent } from 'motion/react'
 import { page, SOFT } from './ease'
 import { drawn, large, tileOf } from './photos'
@@ -24,21 +24,28 @@ function show() {
   })
 }
 
+interface Page { on: boolean; dim: (x: number, time?: number) => void }
+const Here = createContext<Page>({ on: true, dim: () => {} })
 /** Is this page the one on top? The ones below it stay as they are, but nobody sees them. */
-const Top = createContext(true)
-export const useTop = () => use(Top)
-/** The words of one page, over the room. */
+export const useTop = () => use(Here).on
+/** The words of this page come over her: the room goes down. */
+export const useDim = () => use(Here).dim
+/** The words of one page, over the room. Each page keeps for itself how dark it is behind it, and only the one on top is listened to:
+    a list that still rolls below it must not turn the light off, and when it is on top again it has its dark back. */
 export function Layer({ on = true, children }: { on?: boolean; children: ReactNode }) {
-  return <Top value={on}><motion.div className="page" inert={!on} initial={page.initial} animate={on ? page.animate : page.exit} exit={page.exit}>{children}</motion.div></Top>
+  const here = useIsPresent() && on, dark = useRef(0), top = useRef(here)
+  const dim = useCallback((x: number, time?: number) => { dark.current = x; if (top.current) studio?.dim(x, time) }, [])
+  useLayoutEffect(() => { top.current = here; if (here) studio?.dim(dark.current, 0.3) }, [here])
+  return <Here value={useMemo(() => ({ on, dim }), [on, dim])}><motion.div className="page" inert={!on} initial={page.initial} animate={on ? page.animate : page.exit} exit={page.exit}>{children}</motion.div></Here>
 }
 
 export function useScene(scene: Scene | undefined) {
-  const key = useRef({}), here = useIsPresent(), top = use(Top), on = here && top && !!scene, { id, mirror, stay, poster, size, lit, ring, sun, run, flash, high } = scene ?? {}
+  const key = useRef({}), here = useIsPresent(), top = useTop(), on = here && top && !!scene, { id, mirror, stay, poster, size, lit, ring, sun, run, flash, high, lift } = scene ?? {}
   useLayoutEffect(() => {
-    if (on) scenes.set(key.current, { id, mirror, stay, poster, size, lit, ring, sun, run, flash, high })
+    if (on) scenes.set(key.current, { id, mirror, stay, poster, size, lit, ring, sun, run, flash, high, lift })
     else scenes.delete(key.current)
     show()
-  }, [on, id, mirror, stay, poster, size, lit, ring, sun, run, flash, high])
+  }, [on, id, mirror, stay, poster, size, lit, ring, sun, run, flash, high, lift])
   useLayoutEffect(() => { const k = key.current; return () => { scenes.delete(k); show() } }, [])
 }
 
@@ -46,8 +53,6 @@ export function useScene(scene: Scene | undefined) {
 export const ahead = (ids: string[]) => studio?.ahead(ids.filter(drawn))
 /** Is she there, or is there nothing to wait for? */
 export const there = (id: string) => !studio || studio.there(id)
-/** The words of the page come over her: the room goes down. */
-export const dim = (x: number, time?: number) => studio?.dim(x, time)
 
 // ── a picture of a list becomes the page, and goes back into the list ────────
 

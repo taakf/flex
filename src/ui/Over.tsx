@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { useEdge } from './edge'
 import { Back } from './icons'
 import { Round } from './bits'
-import { dim, useTop } from './Room'
+import { useDim, useTop } from './Room'
 import { useSize } from './size'
 import { cn } from 'cn'
 
@@ -15,19 +15,21 @@ interface Props {
   onBack: () => void
   /** it came out of a picture in a list: a finger makes it small again */
   grown?: boolean
+  /** she stands this much higher, and the words begin there */
+  lift?: number
   /** stays at the bottom */
   foot?: ReactNode
   children: ReactNode
 }
 
-export function Over({ name, onBack, grown, foot, children }: Props) {
-  const s = useSize(), top = useTop(), box = useRef<HTMLDivElement>(null), [past, setPast] = useState(false)
-  const start = s.land ? s.st + 60 : s.by + 34 * s.k
+export function Over({ name, onBack, grown, foot, lift = 0, children }: Props) {
+  const s = useSize(), top = useTop(), dim = useDim(), box = useRef<HTMLDivElement>(null), [past, setPast] = useState(false)
+  const start = s.land ? s.st + 60 : s.by - lift + 34 * s.k
   const follow = useCallback((time?: number) => {
     const y = box.current?.scrollTop ?? 0
     dim(s.land ? 0 : Math.min(Math.max(y, 0) / 230, 1), time)
     setPast(y > start - s.st - 14)
-  }, [s, start])
+  }, [s, start, dim])
   useLayoutEffect(() => { if (top) follow(0.3) }, [top, follow])
 
   const { style, edge } = useEdge(onBack, { grown })

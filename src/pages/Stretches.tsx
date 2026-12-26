@@ -9,7 +9,7 @@ import { capital, CATALOGUE, doseOf, muscleOf, small } from '@/app/words'
 import { Cap, Main, Pic } from '@/ui/bits'
 import { List } from '@/ui/List'
 import { Over } from '@/ui/Over'
-import { drawn } from '@/ui/photos'
+import { drawn, liftOf } from '@/ui/photos'
 import { ahead, openFrom, useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
 import { tourOf } from '@/stage/moment'
@@ -84,20 +84,22 @@ const end = (x: string) => (/[.?!]$/.test(x) ? x : `${x}.`)
 export function Stretch({ id, state, grown, onBack, onDo, onLevel }: { id: string; state: State; grown?: boolean; onBack: () => void; onDo: () => void; onLevel: (track: string, lv: number) => void }) {
   const ex = EX[id], may = mayDo(state, id), home = homeOf(id)
   const run = useMemo(() => tourOf(id), [id])
-  useScene({ id, run, lit: 0.85, high: true })
-  // large: how it is done. Below it, just as bright: what one needs and what to watch out for. Then where one feels it, and how one gets out
+  const lift = liftOf(id, useSize(), true)
+  useScene({ id, run, lit: 0.85, high: true, lift })
+  // large: how it is done. Below it, just as bright: what one needs, unless that was just said, what to watch out for, and how one gets out. Then where one feels it
   const said = (...xs: (string | false | undefined)[]) => xs.flatMap((x) => (x ? [end(capital(x))] : [])).join(' ')
-  const care = said(ex.need && `You need ${NEEDS[ex.need]}`, ex.risk), more = said(ex.feel, ex.out && `Getting out: ${small(ex.out)}`)
+  const thing = ex.need && NEEDS[ex.need].split(' ').at(-1)!, care = said(thing && !ex.how.toLowerCase().includes(thing) && `You need ${NEEDS[ex.need!]}`, ex.risk), out = said(ex.out && `Getting out: ${small(ex.out)}`), more = said(ex.feel)
   // eight steps share the name of a split: there the step says which one it is. Whatever has a name of its own says what it is for
   const step = home?.lv !== undefined && Object.values(EX).some((e) => e.id !== id && e.name === ex.name) ? stepName(home.track, ex) : undefined
   return (
-    <Over name={ex.name} grown={grown} onBack={onBack} foot={may ? <Main data-do="alone" right={doseOf({ items: single(id), ex })} onClick={onDo}>Start</Main> : undefined}>
+    <Over name={ex.name} grown={grown} lift={lift} onBack={onBack} foot={may ? <Main data-do="alone" right={doseOf({ items: single(id), ex })} onClick={onDo}>Start</Main> : undefined}>
       <div data-ex={id}>
         <h1 className="t34">{ex.name}</h1>
-        <p className="mt-1 text-ink2">{step && step !== ex.name ? capital(step) : home ? whatFor(ex, home.track) : muscleOf(ex)}</p>
+        <p className="mt-1 text-ink2">{step && step !== ex.name ? capital(step) : home?.lv !== undefined && !ex.why && ex.name.toLowerCase().includes(TRACKS[home.track].goal.replace(/^(the|a) /, '')) ? `Step ${home.lv + 1} of ${TRACKS[home.track].levels.length}` : home ? whatFor(ex, home.track) : muscleOf(ex)}</p>
         <p className="t22 mt-6">{end(capital(ex.how))}</p>
         {care && <p className="mt-3 text-pretty" data-risk={ex.risk ? '' : undefined}>{care}</p>}
-        {more && <p className={cn(care ? 'mt-2' : 'mt-3', 'text-pretty text-ink2')}>{more}</p>}
+        {out && <p className={cn(care ? 'mt-2' : 'mt-3', 'text-pretty')}>{out}</p>}
+        {more && <p className={cn(care || out ? 'mt-2' : 'mt-3', 'text-pretty text-ink2')}>{more}</p>}
         {!may && home?.lv !== undefined && levelOf(state, home.track) < home.lv && nextRung(state, home.track) !== home.lv && <p className="mt-3 text-ink2" data-later>Comes later. Your step now: {small(stepName(home.track, EX[TRACKS[home.track].levels[levelOf(state, home.track)].ex]))}.</p>}
         {home?.lv !== undefined && <Place state={state} track={home.track} lv={home.lv} onLevel={onLevel} />}
       </div>
@@ -111,7 +113,7 @@ function Place({ state, track, lv, onLevel }: { state: State; track: string; lv:
   const [sure, setSure] = useState(false), [went, setWent] = useState(false)
   const q = on ? question(state, track) : undefined, top = lv === levels.length - 1 && !!levels[lv].higher
   const missing = (levels[lv].needs ?? []).find(([t, min]) => levelOf(state, t) < min)
-  const mine = lv === now, coming = lv === next && !mine && !!q && q.next === levels[lv].ex, title = mine ? 'Your step now' : coming ? 'Your next step' : lv < now ? 'You are past this step' : undefined
+  const mine = lv === now, coming = lv === next && !mine && !!q && q.next === levels[lv].ex, title = mine ? 'Your step now' : coming ? (q.kind === 'choice' ? levels[lv].choice : q.ready) : lv < now ? 'You are past this step' : undefined
   // just now one went a step back from here: that can be taken back
   if (went && lv > now) return <div className="mt-9" data-place="went"><h2 className="t22">One step back</h2><p className="mt-1 text-ink2">Next time: {small(stepName(track, EX[levels[now].ex]))}</p><div className="mt-4 flex"><Cap data-do="undo" onClick={() => { setWent(false); onLevel(track, lv) }}>Undo</Cap></div></div>
   if (!title && !missing) return null
@@ -129,7 +131,6 @@ function Place({ state, track, lv, onLevel }: { state: State; track: string; lv:
       {mine && lv > 0 && !more && <div className="mt-4 flex"><Cap data-do="easier" onClick={() => { setWent(true); onLevel(track, lv - 1) }}>Too hard? One step back</Cap></div>}
       {coming && (
         <>
-          <p className="mt-1">{q.kind === 'choice' ? levels[lv].choice : q.ready}</p>
           <div className="mt-4 flex"><Cap data-do="up" onClick={() => onLevel(track, lv)}>{q.kind === 'choice' ? 'Add it' : 'Yes, move up'}</Cap></div>
         </>
       )}

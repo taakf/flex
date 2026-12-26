@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { found, hurts, minutesOf, missingOf, notHurt, placeOf, plan, quiet, setLevel, settle, stalled, takeOut, without, type Plan, type Question } from '@/engine/plan'
-import { again, begin as clockOf, LEAD } from '@/engine/run'
+import { again, begin as clockOf, FAR } from '@/engine/run'
 import { single } from '@/engine/single'
 import { KEEP, type Live, readLive, saveLive, warmed } from '@/engine/live'
 import { copied, countLeft, end, isDone, rate, say, sits, smallQuestion, start, stop, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
@@ -178,7 +178,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     goOn: () => {
       wakeSound()
       wakeVoice()
-      setLive((l) => l && (Date.now() - l.at > KEEP ? warmed(l) : { ...l, run: Date.now() - l.at > AWAY && l.run.phase === 'work' ? again(l.run) : { ...l.run, lead: l.run.phase === 'work' ? LEAD : 0 } }))
+      setLive((l) => l && (Date.now() - l.at > KEEP ? warmed(l) : { ...l, run: Date.now() - l.at > AWAY && l.run.phase === 'work' ? again(l.run) : { ...l.run, lead: l.run.phase === 'work' ? FAR : 0 } }))
       setScreen('play')
     },
     // what was done before it counts, like after a long break

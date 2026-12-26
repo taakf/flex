@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionGlobalConfig } from 'motion/react'
 import { answer, asked, canHarder, chooseWay, goBack, harder, itHurts, makeEasier, notHere, type Now } from '@/engine/session'
-import { advance, go, helped, LEAD, left, skip, toGo, waiting, type Run } from '@/engine/run'
+import { advance, FAR, go, helped, LEAD, left, skip, toGo, waiting, type Run } from '@/engine/run'
 import { pains, practice } from '@/engine/plan'
 import { asking, viewOf, type Asking, type View } from '@/engine/view'
 import type { Exercise, Hurt, Kit, Need, PlayItem, Spot } from '@/engine/types'
@@ -41,7 +41,8 @@ export interface Player {
   /** the exercises that are still to come, in their order */
   later: string[]
   pause: () => void
-  goOn: () => void
+  /** `far`: one was up to fetch something */
+  goOn: (far?: boolean) => void
   answer: (yes: boolean) => void
   /** exactly back after "next"; else this hold once more, or the one before when it has just begun */
   back: () => void
@@ -141,12 +142,12 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
   }, [store])
 
   /** Go on from here; what stands on the screen is said once more. */
-  const on = (n: Now) => {
+  const on = (n: Now, far?: boolean) => {
     wakeSound()
     const r = n.live.run, was = at.current.live.run
     if (!r.over && r !== was) say(news(r.n === was.n && r.phase === 'work' && was.phase === 'ready' ? was : null, r))
     else if (!r.over && r.phase === 'ready') say(news(null, r))
-    set(r.phase === 'work' && !r.over && paused ? { ...n, live: { ...n.live, run: { ...r, lead: LEAD } } } : n)
+    set(r.phase === 'work' && !r.over && paused ? { ...n, live: { ...n.live, run: { ...r, lead: far ? FAR : LEAD } } } : n)
     setPaused(false)
   }
 
@@ -182,7 +183,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
     part: slots.indexOf(item.slot),
     minutes: Math.max(1, Math.round(toGo(run) / 60)),
     pause,
-    goOn: change((n) => n),
+    goOn: (far) => on(at.current, far),
     answer: (yes) => on(answer(at.current, yes)),
     back: change(goBack),
     next: () => on(put(skip(at.current.live.run))),

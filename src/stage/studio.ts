@@ -1,4 +1,4 @@
-import { drawn, large, lineOf, mapsOf, reachOf, wholeOf, zoomOf } from '@/ui/photos'
+import { drawn, large, lineOf, mapsOf, reachOf, sizeOf, wholeOf, zoomOf } from '@/ui/photos'
 import type { Size } from '@/ui/size'
 import { filmOf, loadTape } from './film'
 import { FRAG, VERT } from './light'
@@ -44,6 +44,8 @@ export interface Scene {
   stay?: boolean
   /** the page is a poster: her floor lies lower, and there is wall for words above her */
   poster?: boolean
+  /** points by which all of it stands higher: where words follow below her and nothing above */
+  lift?: number
   /** she is drawn this large instead of 1: the camera goes closer, and the room with it */
   size?: number
   /** the light in the muscle without a clock, 0 to 1 */
@@ -68,7 +70,7 @@ export interface Tile { film: Rect; clip: Rect; corner: number }
 type Ease = (x: number) => number
 const soft: Ease = (x) => 1 - (1 - x) ** 3.4, both: Ease = (x) => x * x * (3 - 2 * x), late: Ease = (x) => x * x, even: Ease = (x) => x
 interface Value { v: number; from: number; to: number; t: number; time: number; ease: Ease }
-const NAMES = ['her', 'moving', 'alive', 'bright', 'veil', 'glow', 'press', 'marks', 'flare', 'grow', 'dim', 'high', 'low', 'paint', 'line', 'stand', 'near'] as const
+const NAMES = ['her', 'moving', 'alive', 'bright', 'veil', 'glow', 'press', 'marks', 'flare', 'grow', 'dim', 'high', 'low', 'paint', 'line', 'stand', 'near', 'lift'] as const
 type Name = (typeof NAMES)[number]
 
 interface Picture { photo?: WebGLTexture; maps?: WebGLTexture; state: 'comes' | 'there' | 'none' }
@@ -248,7 +250,7 @@ export class Studio {
     if (scene && !was && !this.closing && !this.tile && !this.opening) { this.on = undefined; this.set('her', 0); this.set('dim', 0) }
     if (scene?.flash && !was?.flash) { this.set('flare', 1); this.to('flare', 0, 1.2, both) }
     // from page to page the camera glides up or down
-    if (scene) { if (was) this.to('stand', scene.poster ? 1 : 0, 0.6, soft); else this.set('stand', scene.poster ? 1 : 0) }
+    if (scene) for (const [n, x] of [['stand', scene.poster ? 1 : 0], ['lift', scene.lift ?? 0]] as const) if (was) this.to(n, x, 0.6, soft); else this.set(n, x)
     if (scene?.id) { this.picture(scene.id); this.tidy() }
     if (scene && this.opens) {
       this.opens = false
@@ -286,9 +288,10 @@ export class Studio {
     if (this.picture(o.id).state === 'comes' && o.waits < 0.4) return true
     this.closing = undefined
     this.tile = o.tile
-    this.on = { id: o.id, mirror: false, pose: 1, size: zoomOf(o.id) }
+    this.on = { id: o.id, mirror: false, pose: 1, size: sizeOf(o.id) }
     this.set('stand', 0)
-    this.set('near', 1)
+    this.set('lift', this.scene?.lift ?? 0)
+    this.set('near', sizeOf(o.id) / zoomOf(o.id))
     this.set('line', lineOf(o.id))
     this.set('grow', 0); this.set('her', this.picture(o.id).state === 'there' ? 1 : 0); this.set('dim', 0); this.set('moving', 0); this.set('alive', 1)
     this.sighs = 0
@@ -393,7 +396,7 @@ export class Studio {
 
   /** Who is wanted, who is there, and how one becomes the other. */
   private follow(m: Moment | undefined, dt: number): boolean {
-    const stay = this.scene?.stay ? this.on : undefined, id = m ? m.id : stay ? stay.id : this.scene?.id, mirror = !!(m ? m.mirror : stay ? stay.mirror : this.scene?.mirror), size = stay?.size ?? this.scene?.size ?? (id ? zoomOf(id) : 1), { her, bright } = this.values, day = this.scene?.night ? 0.5 : 1
+    const stay = this.scene?.stay ? this.on : undefined, id = m ? m.id : stay ? stay.id : this.scene?.id, mirror = !!(m ? m.mirror : stay ? stay.mirror : this.scene?.mirror), size = stay?.size ?? this.scene?.size ?? (id ? sizeOf(id) : 1), { her, bright } = this.values, day = this.scene?.night ? 0.5 : 1
     const f = id ? filmOf(id) : undefined, wants = f && m?.film !== undefined ? m.film : undefined
     const reel = this.on?.id === id || !this.on?.id || her.v === 0 ? this.filmFor(m ? id : undefined) : undefined
     let film = reel && wants !== undefined ? wants : undefined
@@ -470,7 +473,7 @@ export class Studio {
     if (ring) this.lastHold = ring
     if (h) {
       if (h.all - h.t < 0.8) this.to('flare', 1, 0.8, both)
-      this.share = 0.3 + 0.7 * h.t / h.all
+      this.share = 0.5 + 0.5 * h.t / h.all
       this.to('veil', 1, 1.8)
       this.to('glow', 1, 1.8)
       if (h.press) this.to('press', 1, 0.25)
@@ -509,13 +512,13 @@ export class Studio {
     const g = v.grow.v, z = this.on?.id ? zoomOf(this.on.id) : 1
     // the picture as large as the room, and as large as she is in it: both have the same place on the floor
     const small = ([x, y, w, h]: Rect, k: number): Rect => [x + w * (1 - k) / 2, y + h * 0.735 * (1 - k), w * k, h * k]
-    const home: Rect = [s.fx, s.fy + (s.low - s.floor) * v.stand.v, s.fw, s.fw * 1.5], mix = (a: Rect, b: Rect) => a.map((x, i) => x + (b[i] - x) * g) as Rect
+    const home: Rect = [s.fx, s.fy + (s.low - s.floor) * v.stand.v - v.lift.v, s.fw, s.fw * 1.5], mix = (a: Rect, b: Rect) => a.map((x, i) => x + (b[i] - x) * g) as Rect
     const t = this.tile, whole = small(home, v.near.v), room = t ? mix(small(t.film, 1 / z), whole) : whole, film = small(room, z), clip = t ? mix(t.clip, [0, 0, s.W, s.H]) : ([0, 0, s.W, s.H] as Rect)
     const night = this.scene?.night, paint = blend(...this.paints, v.paint.v), h = this.hold ?? this.lastHold, floor = room[1] + 0.735 * room[3]
     const press = v.press.v, x = Math.max(this.seenShare, press) * (1 - press) + press, k1 = 0.5 + 0.5 * Math.min(x / 0.45, 1), k2 = Math.min(Math.max((x - 0.15) / 0.85, 0), 1)
     const b = breath(this.still ?? this.sighs), glows = calm ? 1 : press > 0.02 ? 1 - press * 0.12 + press * 0.24 * Math.cos((h?.t ?? 0) * Math.PI) ** 2 : 0.95 + 0.1 * b
     // while something is pressed the whole half circle is only that: a few large pieces
-    const part = h?.press ? partOf(h) : undefined, all = part ? part[1] - part[0] : h?.all ?? 1, over = h ? h.t - (part?.[0] ?? 0) : 0, step = Math.ceil(all / 60), n = Math.max(Math.round(all / step), 1)
+    const part = h?.press ? partOf(h) : undefined, all = part ? part[1] - part[0] : h?.all ?? 1, over = h ? h.t - (part?.[0] ?? 0) : 0, step = part ? 1 : all / 60, n = part ? Math.max(Math.round(all), 1) : 60
     const p = this.on?.id ? this.pictures.get(this.on.id) : undefined
     gl.viewport(0, 0, this.canvas.width, this.canvas.height)
     ;[p?.photo, p?.maps, this.strip].forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex ?? null) })

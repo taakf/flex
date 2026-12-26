@@ -110,23 +110,28 @@ void main() {
     float hers = smoothstep(.18, .78, shade(q, k, .4));
     if (flip > .5 && whole < .5) she = max(she + (empty(r) - empty(f)) * (1. - hers), 0.);
     // a film knows the dark floor only in coarse steps: where nothing but the room is seen, the room is drawn
-    if (whole < .5) { vec3 o = abs(she - empty(r)); she = mix(empty(r), she, max(hers, smoothstep(.006, .024, max(o.r, max(o.g, o.b))))); }
+    // (a shadow counts at once, a mirror image only when it is one: single specks are none)
+    if (whole < .5) { vec3 o = she - empty(r); she = mix(empty(r), she, max(hers, max(smoothstep(.006, .024, -min(o.r, min(o.g, o.b))), smoothstep(.02, .052, max(o.r, max(o.g, o.b))) * smoothstep(.02, .09, shade(q, k, 3.))))); }
+    // a shadow on this floor is never a hole in it
+    if (whole < .5) she = mix(max(she, empty(r) * .58), she, hers);
+    // against a coloured wall she needs a little more light on her, or she looks cut out
+    if (toned > 0.) she = mix(she, screen(she * 1.30, vec3(.026, .016, .009)), toned * hers);
     if (toned > 0.) she = mix(painted(she), she, max(hers * mix(.80, 1., smoothstep(.10, .45, dot(she, vec3(.3, .59, .11)))), smoothstep(.05, .16, dot(she - empty(r), vec3(.3, .59, .11))) * smoothstep(.03, .22, shade(q, k, 2.2))));
     // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
     vec2 e = min(q, 1. - q);
     c = mix(c, she, her * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)))));
     c *= 1. + pool * (1. - smoothstep(.12, .62, shade(q, k, .4)));
     // the dark for a hold; the same line stands below for the wall beside her picture
-    c = mix(c, deep, veil * mix(.55, .22, shade(q, k, 1.3)));
+    c = mix(c, deep, veil * mix(.55, .08, shade(q, k, .8)));
 
     if (glow > 0.) {
       // a warm light from inside, on skin only: cloth and wool stay as they are
       float here = min(outline(k, .6), shade(q, k, .6)), lum = dot(textureLod(photo, k, 2.).rgb, vec3(.3, .59, .11)), skin = clamp((lum - .10) / .16, 0., 1.) * here;
       float m = texture(maps, at(k, vec2(0.))).r, w = texture(maps, at(k, vec2(.25, 0.))).r;
       float wide = pow(max(m, .8 * w) * skin, 1.1), core = pow(max(m, .55 * w) * skin, 2.2);
-      float g = glow * her * (1. + .5 * dusk);
+      float g = glow * her * (1. + .5 * dusk) * (1. + .45 * veil);
       // everything else on her steps back a little
-      c *= 1. - .22 * glow * her * here * (1. - clamp(wide * 1.6, 0., 1.));
+      c *= 1. - .16 * glow * her * here * (1. - clamp(wide * 1.6, 0., 1.));
       c = mix(c, dodge(c, vec3(.46, .29, .12)), clamp(max(core * early, wide * late) * g * (1. + flare * .5), 0., 1.));
       c = screen(c, vec3(1., .50, .21) * clamp(wide * (.09 * early + .27 * late + .20 * flare) * g, 0., 1.));
       c = screen(c, vec3(1., .70, .44) * clamp(core * (.30 * early + .21 * late + .30 * flare) * g, 0., 1.));

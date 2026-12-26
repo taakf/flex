@@ -11,7 +11,7 @@ import { Painted, Pic } from '@/ui/bits'
 import { SOFT } from '@/ui/ease'
 import { List } from '@/ui/List'
 import { Over } from '@/ui/Over'
-import { boxOf, drawn } from '@/ui/photos'
+import { boxOf, drawn, liftOf } from '@/ui/photos'
 import { ahead, openFrom, useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
 import { cn } from 'cn'
@@ -52,9 +52,10 @@ export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) =>
 
 export function Goal({ state, goal, grown, onBack, onStretch }: { state: State; goal: string; grown?: boolean; onBack: () => void; onStretch: (id: string) => void }) {
   const g = GOALS.find((x) => x.id === goal)!, [reached, all] = wayOf(state, goal)
-  useScene({ id: pictureFor(g), high: true })
+  const id = pictureFor(g), lift = liftOf(id, useSize())
+  useScene({ id, high: true, lift })
   return (
-    <Over name={g.title} grown={grown} onBack={onBack}>
+    <Over name={g.title} grown={grown} lift={lift} onBack={onBack}>
       <div data-goal={goal}>
         <h1 className="t34">{g.title}</h1>
         <p className="tn mt-1 text-ink2">Step {Math.max(reached, 1)} of {all}</p>

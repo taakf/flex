@@ -54,7 +54,7 @@ export const QUIET = Object.fromEntries(Object.entries(PLACE).map(([k, x]) => [k
 
 /** "9 stretches, with a wall and a bed", "6 stretches in bed" */
 export const countOf = (rows: Row[], needs: Need[] = [], bed = false) =>
-  `${rows.length} ${rows.length > 1 ? 'stretches' : 'stretch'}${bed ? ' in bed' : ''}${needs.length ? `, with ${list(needs.map((n) => NEEDS[n]))}` : ''}`
+  `${rows.length} ${rows.length > 1 ? 'stretches' : 'stretch'}${bed ? ' in bed' : ''}${needs.length ? `, with ${list(needs.map((n) => (needs.length > 1 ? NEEDS[n].replace(/^(two )?folded /, '') : NEEDS[n])))}` : ''}`
 
 /** The ladder of a goal that one is on: the last one that has begun. */
 export const trackOf = (s: State, goal: string) => { const { way } = GOALS.find((x) => x.id === goal)!; return way.findLast((k) => s.tracks[k] && (levelOf(s, k) || s.tracks[k].n)) ?? way[0] }

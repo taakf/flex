@@ -10,6 +10,7 @@ const there = new Set(have)
 /** Sentences that are newer than the recordings, by the name their file would have: until they are recorded an older sentence with the same
     meaning is said in their place, and '' = this one is only read. When a recording is there, its line here goes. */
 const SAYS: Record<string, string> = {
+  'feel-the-back-of-your-front-leg': 'feel-it-behind-your-front-thigh', 'front-heel-off-the-mat-slide-slowly': '', 'feet-off-the-mat-slide-slowly': '',
   'is-somebody-there-to-help-you-q': '',
   ...Object.fromEntries([2, 3, 4, 5, 6].map((n) => [`round-${n}`, 'once-more'])),
   ...Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`${i + 2}-folded-towels-under-each-leg-sink-slowly`, `${i + 2}-layers-under-each-leg-sink-slowly`])),

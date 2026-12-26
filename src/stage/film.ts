@@ -11,6 +11,8 @@ export interface Film extends Parts {
   fps: number
   /** width and height of the picture */
   size: number[]
+  /** how high she reaches while she moves, as a share of the picture */
+  top?: number
 }
 
 export const all = films as unknown as Record<string, Film>

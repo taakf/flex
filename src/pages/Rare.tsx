@@ -40,11 +40,11 @@ export function Intro({ onStart, onBack }: { onStart: (speak: boolean) => void; 
       <Round label="Back" data-do="close" className="absolute" style={{ left: s.bx + 24, top: s.st + 1 }} onClick={onBack}><Back /></Round>
       <Top bar>
         <h1 className={s.land ? 't28' : 't34'}>The light shows where it should pull</h1>
-        <p className="t22 mt-2">A medium pull is enough. Sharp pain or tingling? Come out.</p>
+        <p className="t22 mt-2">A medium pull is enough.<br />Sharp pain or tingling? Come out.</p>
       </Top>
       <Awake time={0.9}><Low>
         <Main data-do="speak" onClick={() => onStart(true)}>Start with voice</Main>
-        <Main quiet data-do="silent" className="mt-[10px]" onClick={() => onStart(false)}>Start without voice</Main>
+        <Main quiet data-do="silent" className="mt-[10px]" onClick={() => onStart(false)}>Start with sounds only</Main>
       </Low></Awake>
     </div>
   )

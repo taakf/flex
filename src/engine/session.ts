@@ -204,9 +204,11 @@ export const sits = (s: State): State => ({ ...s, told: [...s.told.filter((x) =>
 export const copied = (s: State, day: string): State => ({ ...s, told: [...s.told.filter((x) => !x.startsWith('copy:')), `copy:${day}`] })
 
 /** What is said once at the end. The app cannot call anybody, the phone can. After three evenings in bed in a row: what the bed can do and what it cannot. */
-export function onceLine(s: State): { id: string; say: string } | undefined {
+export function onceLine(s: State, now = new Date()): { id: string; say: string } | undefined {
   if (!s.log.length) return undefined
-  if (!s.told.includes('call')) return { id: 'call', say: 'Want a reminder? Tell Siri: “Set an alarm every day at 9 pm.”' }
+  // the hour one has just begun at: that is the one that fits
+  const h = new Date(+now - 20 * 60_000 + 30 * 60_000).getHours()
+  if (!s.told.includes('call')) return { id: 'call', say: `Want a reminder? Tell Siri: “Set an alarm every day at ${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}.”` }
   if (!s.told.includes('bedline') && s.log.length >= 3 && s.log.slice(-3).every((e) => e.bed)) return { id: 'bedline', say: 'The floor builds the split, the bed keeps it.' }
 }
 

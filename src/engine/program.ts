@@ -18,7 +18,7 @@ const tracks: Track[] = [
   // `shift`: foot to head and the raised split take turns, the front of the hip gets only one of them in a session
   { id: 'hipflex', title: 'Front of the hips', goal: 'the front split', cold: 0, shift: 1, levels: [
     // one day of the plain lunge, then the long muscle down the thigh joins: it goes over the knee, so only a bent knee reaches it
-    { ex: 'lungereach', ask: 1, ready: 'Can you lean over without arching your low back?' },
+    { ex: 'lungereach', ask: 1, ready: 'Can you lean over without a pinch in your low back?' },
     // the plain lunge stays as the first set: in the split the back knee is straight
     { ex: 'heelpull', first: 'lungereach', ready: 'Can you kneel tall with your heel at your butt?' },
     { ex: 'reachback', first: 'heelpull', rest: 'heelpull', ready: 'Do your fingers reach your foot?', needs: [['back', 2]] },
@@ -31,7 +31,7 @@ const tracks: Track[] = [
     { ex: 'splithalf', step: 'Half way down', ask: 3, again: 2, twice: true, ready: 'Does only a fist fit under your front thigh?' },
     { ex: 'splitlow', step: 'A fist off the floor', ask: 3, again: 2, twice: true, ready: 'Does only a flat hand fit under your front thigh?' },
     // not only when it is flat: a raised leg is what closes the last gap
-    { ex: 'split', step: 'Flat', ask: 3, again: 2, twice: true, ready: 'Are you two fingers from the floor, without groin or butt pain?' },
+    { ex: 'split', step: 'Full split', ask: 3, again: 2, twice: true, ready: 'Are you two fingers from the floor, without groin or butt pain?' },
     { ex: 'oversplitback', step: 'Back foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Do your hips touch the floor, without groin or butt pain?' },
     { ex: 'oversplit', step: 'Front foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
     { ex: 'oversplitboth', step: 'Both feet up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Are your hips on the floor again, without groin or butt pain?',
@@ -81,7 +81,7 @@ const tracks: Track[] = [
     { ex: 'middlehalf', step: 'Half way down', ask: 3, again: 2, twice: true, ready: 'Does only a fist fit under your hips?' },
     { ex: 'middlelow', step: 'A fist off the floor', ask: 3, again: 2, twice: true, ready: 'Does only a flat hand fit under your hips?' },
     // the legs have to be named: whoever sits upright has the hips on the floor at any width
-    { ex: 'middle', step: 'Flat', ask: 3, again: 2, twice: true, ready: 'Are your legs in one line, hips two fingers off the floor?' },
+    { ex: 'middle', step: 'Full split', ask: 3, again: 2, twice: true, ready: 'Are your legs in one line, hips two fingers off the floor?' },
     { ex: 'middleoverhalf', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, without a pinch in your groin?' },
     { ex: 'middleover1', step: 'Leg up', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
     { ex: 'middleover', step: 'Both legs up', first: 'middle', last: 'middle', sets: 3, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor again, without a groin pinch?',

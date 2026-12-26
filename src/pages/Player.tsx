@@ -68,7 +68,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
   const lacks = !solo && ex.need ? ex.need : undefined, few = !!lacks && s.k < 0.78
   const ways = !solo && place === 'home' && view.doing === 'get' && !view.again ? waysOf(start.state.kit, exerciseOf(start.state, item.track), item.ex.id) : undefined
   /** the seconds until it begins stand large below the words; on the smallest pages there is no room, and they stay on the button */
-  const far = s.k >= 0.74
+  const far = s.k >= 0.74 && !(s.land && s.bw < 350)
   const told = first && run.n === 0 && holds && run.t < 8
   /** one thing at a time: what belongs together stands together, comes together, and is gone before the next comes */
   const block = asks ? undefined : waits && !paused ? 'waits' : paused ? 'paused' : out ? `out${run.n}` : view.lead !== undefined ? 'lead' : get ? `get${run.n}` : `hold${run.n}`
@@ -90,10 +90,10 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
         <AnimatePresence initial={false}>
           {block && (
             <motion.div key={block} className="stack" data-block={block.replace(/\d+$/, '')} {...fresh(turns ? 0.26 : holds ? 0.12 : 0.1)}>
-              {waits && !paused ? <><h2 className="head">{view.head}</h2><p className="say" data-len="b">{view.line}</p>{view.note && <p className="say" data-len="c" data-care>{view.note}</p>}</>
+              {waits && !paused ? <><h2 className="head">{view.head}</h2><p className="say">{view.line}</p>{view.note && <p className="say" data-len="c" data-care>{view.note}</p>}</>
                 : paused ? <Stopped pl={pl} solo={solo} lacks={lacks} few={few} onHurts={() => setHurting(true)} />
                   : out ? <><h2 className="head">{view.head}</h2><Say text={view.line} /></>
-                    : view.lead !== undefined ? <><h2 className="head tn">Goes on in {view.lead}</h2><Say text={view.line} /></>
+                    : view.lead !== undefined ? <><h2 className="name">{view.name}</h2>{view.side && <p className="head">{view.side}</p>}<Say text={ex.how} below={!!view.side} />{far && <div role="timer" aria-live="off" className="count">{view.lead}</div>}</>
                       : get ? <Ready view={view} all={item.ready} far={far} />
                         : <Hold view={view} all={item.seconds} />}
             </motion.div>
@@ -102,12 +102,12 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
         <motion.div className="keys pointer-events-auto" inert={(holds && !quick) || (waits && !paused) || asks} style={{ top: u(326), pointerEvents: (holds && !quick) || (waits && !paused) || asks ? 'none' : undefined }} initial={false} animate={holds ? off(0.3) : (waits && !paused) || asks ? off(0.12) : on}>
           <Round label="Back" data-do="back" onClick={pl.back}><Prev /></Round>
           {/* the same button as on the first page: what it does on the left, the seconds on the right */}
-          <Main data-do="main" className="go" right={paused ? (get ? view.seconds : clock(view.seconds, item.seconds)) : get && !out && !far ? view.seconds : undefined} onClick={() => { touch(); if (paused) pl.goOn(); else if (out) pl.next(); else if (!holds) pl.now() }}>{paused ? 'Go on' : out ? 'Next' : 'Start now'}</Main>
+          <Main data-do="main" className="go" right={paused ? (get ? view.seconds : clock(view.seconds, item.seconds)) : get && !out && !far ? view.seconds : !far ? view.lead : undefined} onClick={() => { touch(); if (paused) pl.goOn(); else if (out) pl.next(); else if (!holds) pl.now() }}>{paused ? 'Go on' : out ? 'Next' : 'Start now'}</Main>
           <Round label="Next" data-do="skip" onClick={pl.next}><Next /></Round>
         </motion.div>
         {/* the neck and the spine: nothing begins before somebody is there */}
         <AnimatePresence initial={false}>{waits && !paused && <motion.div key="helper" className="helper pointer-events-auto" style={{ top: u(324) }} {...fresh(0.1)}><Cap data-do="helper" onClick={pl.helperHere}>Yes</Cap><Cap data-do="easier" onClick={pl.easier}>Easier one</Cap></motion.div>}</AnimatePresence>
-        <AnimatePresence>{told && <motion.p key="told" className="text-ink2" style={{ top: u(371) }} {...fresh(0.7, 0.4)}>Tap anywhere to pause</motion.p>}</AnimatePresence>
+        <AnimatePresence>{told && <motion.p key="told" className="t22 text-ink2" style={{ top: u(352) }} {...fresh(0.7, 0.4)}>Tap anywhere to pause</motion.p>}</AnimatePresence>
       </div>
       <AnimatePresence>{pl.ask && <motion.div key="ask" className="absolute inset-0" data-ask={pl.ask.ex.id} {...fresh(0.16)}><Question bar {...pl.ask} onAnswer={pl.answer} /></motion.div>}</AnimatePresence>
       {/* above everything, also above a question: one can always leave, and always make it quiet */}
@@ -115,35 +115,35 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
         <Round label={quiet ? 'Sound on' : 'Sound off'} data-do="sound" onClick={() => onQuiet(!quiet)}>{quiet ? <Mute /> : <Loud />}</Round>
         <span className="grid min-w-0 flex-1 items-center *:col-start-1 *:row-start-1">
           <AnimatePresence initial={false}>{paused && !solo
-            ? <motion.span key="left" className="text-center font-medium text-ink2" data-minutes={pl.minutes} {...fresh(0.1)}>{pl.minutes} {pl.minutes > 1 ? 'minutes' : 'minute'} left</motion.span>
+            ? <motion.span key="left" className="text-center font-medium text-ink2" data-minutes={pl.minutes} {...fresh(0.1)}>{pl.minutes} min left</motion.span>
             : <motion.span key="parts" {...fresh(0.1)}><Parts parts={pl.parts} sizes={pl.sizes} part={pl.part} inside={get ? 0 : run.t / item.seconds} n={run.items.filter((i) => i.slot === item.slot).length} /></motion.span>}</AnimatePresence>
         </span>
         <Round label="Leave" data-do="end" onClick={pl.leave}><Close /></Round>
       </motion.div>
       </motion.div>
       <AnimatePresence>
-        {hurting && <Layer key="hurts"><Hurts onBack={() => setHurting(false)} onKneel={kneels(ex.id) ? () => { setHurting(false); pl.goOn() } : undefined}
+        {hurting && <Layer key="hurts"><Hurts onBack={() => setHurting(false)} onKneel={kneels(ex.id) ? () => { setHurting(false); pl.goOn(true) } : undefined}
           onPick={(x, sudden) => { if (!solo) return pl.hurts(x, sudden); setHurting(false); onHurts?.(x, sudden) }} onRested={(then) => { if (then === 'on') setHurting(false); pl.rested(then) }} /></Layer>}
       </AnimatePresence>
     </div>
   )
 }
 
-/** The one thing to do now, as large as its length allows: it is read from the mat, two metres away. */
-const Say = ({ text, ...p }: { text: string } & HTMLAttributes<HTMLParagraphElement>) => <p aria-live="polite" className="say" data-len={text.length <= 24 ? undefined : text.length <= 40 ? 'b' : 'c'} {...p}>{text}</p>
+const small = (x: string) => x[0].toLowerCase() + x.slice(1)
+/** The one thing to do now: it is read from the mat, two metres away. Always the same size; only a long one, or one with a side above it, is a little smaller, and a warning of two sentences once more. */
+const Say = ({ text, below, ...p }: { text: string; below?: boolean } & HTMLAttributes<HTMLParagraphElement>) => <p aria-live="polite" className="say" data-len={text.length > 45 ? 'd' : text.length <= 40 && !below ? undefined : 'c'} {...p}>{text}</p>
 
 /** Into the position: what comes, on which side, and what to do. What to watch out for comes after that, alone, and then makes room again. */
 function Ready({ view, all, far }: { view: View; all: number; far: boolean }) {
   const gone = all - view.seconds, from = Math.min(SAYS, all * 0.4), warns = !!view.note && gone >= from && gone < from + WARN
   return (
     <>
-      {/* "Switch sides" first, then to which one */}
-      {view.turns && <p className="sub">{view.sub}</p>}
-      <h2 className="head">{view.head}</h2>
-      {!view.turns && (view.side || view.again) && <p className="sub">{view.sub}</p>}
+      {/* quietly what comes, then which side, then what to do */}
+      <h2 className="name">{view.turns ? view.sub : view.again ? `${view.head}, ${small(view.again)}` : view.head}</h2>
+      {view.side && <p className="head">{view.side}</p>}
       <div className="grid w-full justify-items-center">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={warns ? 'note' : 'say'} {...fresh(0.05)}><Say text={warns ? view.note! : view.line} data-care={(warns && view.care) || undefined} /></motion.div>
+          <motion.div key={warns ? 'note' : 'say'} {...fresh(0.05)}><Say text={warns ? view.note! : view.line} below={!!view.side} data-care={(warns && view.care) || undefined} /></motion.div>
         </AnimatePresence>
       </div>
       {far && <div role="timer" aria-live="off" className="count">{view.seconds}</div>}
@@ -175,8 +175,8 @@ function Stopped({ pl, solo, lacks, few, onHurts }: { pl: Clock; solo?: boolean;
   const { view, item } = pl
   return (
     <>
-      <h2 className="head">{view.name}</h2>
-      {view.side && !lacks && <p className="sub">{view.side}</p>}
+      <h2 className="name">{view.name}</h2>
+      {view.side && !lacks && <p className="head">{view.side}</p>}
       <p className="say" data-len="d">{item.ex.how}</p>
       <div className="answers pointer-events-auto">
         <Cap data-do="hurts" className="text-pain" onClick={onHurts}>It hurts</Cap>

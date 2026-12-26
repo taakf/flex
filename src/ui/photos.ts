@@ -1,5 +1,7 @@
 import all from '@/room/photos.json'
 import type { Exercise, Spot } from '@/engine/types'
+import { filmOf } from '@/stage/film'
+import type { Size } from './size'
 
 /* One photograph of every exercise, in the same room and the same light. Three files each: the photograph, a small one around her for the lists,
    and one grey picture that says where she is, which muscle is stretched and how she moves when she breathes. */
@@ -35,6 +37,10 @@ export const tileOf = (id: string) => photos[id]?.tile ?? [0, 0.3, 1, 0.5]
 export const spotsOf = (id: string) => photos[id]?.spots
 export const lineOf = (id: string) => photos[id]?.line ?? 0.58
 export const zoomOf = (id: string) => photos[id]?.zoom ?? 1
+/** How high she may reach above her floor, as a share of the picture: above that lie the pieces of the session. */
+const REACH = 0.514
+/** How large she is drawn. In her film she may stand higher than at its end: then the camera stays further away, and the room with it. */
+export const sizeOf = (id: string) => Math.min(zoomOf(id), REACH / (0.735 - (filmOf(id)?.top ?? 0.735 - REACH)))
 export const wholeOf = (id: string) => photos[id]?.whole ?? 0
 export const reachOf = (id: string) => photos[id]?.reach ?? 0
 export const large = (id: string) => file(id)
@@ -46,5 +52,11 @@ export const pictureOf = (id: string, bed?: boolean, has = drawn) => (bed && has
 export function feetOf(ex: Exercise, bed?: boolean, has = drawn): string | undefined {
   const id = ex.feet && pictureOf(ex.feet, bed, has)
   return id && has(id) ? id : undefined
+}
+/** On a page of words she stands as high as there is empty wall above her: so more of the words is seen at once. `moves`: she is seen in her film there. */
+export function liftOf(id: string, s: Size, moves = false) {
+  if (s.land) return 0
+  const z = sizeOf(id), high = s.fw * 1.5, top = Math.min(boxOf(id)[1], (moves && filmOf(id)?.top) || 1)
+  return Math.round(Math.min(Math.max(s.fy + high * (0.735 * (1 - z) + top * z) - s.st - 62, 0), 160 * s.k))
 }
 export const files = (id: string) => [large(id), small(id), ...(mapsOf(id) ? [mapsOf(id)!] : [])]

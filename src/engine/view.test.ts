@@ -124,7 +124,7 @@ describe('what the screen says', () => {
   })
   it('where it should pull is said early in the first hold of every exercise but the first', () => {
     const { seen } = moments(begin(all[0].items))
-    const said = new Set(seen.filter((x) => x.v.line.startsWith('Feel it')).map((x) => x.v.ex.id))
+    const said = new Set(seen.filter((x) => x.v.line.startsWith('Feel ')).map((x) => x.v.ex.id))
     expect([...said].sort()).toEqual(['heelsit', 'lungereach', 'puppy', 'splitfloor'])
   })
   it('the wide sit: first the feet, with a stop at the full point for two months, then hold still with loose feet', () => {
@@ -149,8 +149,8 @@ describe('what the screen says', () => {
   it('how strong it should pull is said once, gently in the first week', () => {
     // six sessions in place of fourteen: in the studies the stronger pull was as good or better from the start, the first week is for getting to know the positions
     const line = (sessions: number) => { const r: Run = { ...begin(all[0].items), phase: 'work', t: 22 }; return viewOf(r, sessions).line }
-    for (const n of [0, 5]) expect(line(n)).toBe('Medium strong, no pain')
-    for (const n of [6, 400]) expect(line(n)).toBe('Strong, but no pain')
+    for (const n of [0, 5]) expect(line(n)).toBe('Medium pull, no pain')
+    for (const n of [6, 400]) expect(line(n)).toBe('Strong pull, no pain')
     expect(viewOf({ ...begin(all[0].items), phase: 'work', t: 40 }, 0).line).not.toBe(line(0))
   })
 })

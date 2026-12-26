@@ -23,7 +23,7 @@ const PINCH = 'Hip pinches in front? Knee further out, hips higher.'
 const HELPER = 'Can hurt your neck, learn with a helper. Dizzy, tingling? Come out.'
 
 // ── said once, before the very first time ────────────────────────────────────
-const SLIDE = 'Dry floor, slide slowly, hands ready.'
+const SLIDE = 'Front heel off the mat, slide slowly.', APART = 'Feet off the mat, slide slowly.'
 const SOFT = 'Kneel on something soft: carpet, towel, T-shirt.'
 
 // ── how to come out ──────────────────────────────────────────────────────────
@@ -64,13 +64,13 @@ const list: Exercise[] = [
   // ── front split ────────────────────────────────────────────────────────────
   { id: 'halfsplit', name: 'Half split', how: 'Hips back, front leg straight, long back', hold: 'Long back, chest forward', feel: 'Feel it behind your thigh, not your knee', sides: SPLIT,
     press: ['Press your heel down', 'Relax, chest forward'], risk: UNDERBUTT, works: { ham: 1, calf: 0.3 } },
-  { id: 'splitfloor', name: 'Front split', how: 'Hips face forward, slide your heel out', ease: 'Come up, more weight on your hands', hold: 'Back kneecap down, sink', feel: 'Feel it behind your front thigh', sides: SPLIT, mind: HEELS,
+  { id: 'splitfloor', name: 'Front split', how: 'Hips face forward, slide your heel out', ease: 'Come up, more weight on your hands', hold: 'Back kneecap down, sink', feel: 'Feel the back of your front leg', sides: SPLIT, mind: HEELS,
     press: ['Press both legs down', 'Relax, sink'], risk: UNDERBUTT, first: SLIDE, out: OUTSPLIT, home: { blocks: 'splitblocks' }, works: { ham: 1, hipflex: 0.7 } },
-  { id: 'splitblocks', name: 'Front split', how: 'Hands on the blocks, slide your heel out', hold: 'Chest tall, sink', kit: 'blocks', feel: 'Feel it behind your front thigh', sides: SPLIT, mind: HEELS,
+  { id: 'splitblocks', name: 'Front split', how: 'Hands on the blocks, slide your heel out', hold: 'Chest tall, sink', kit: 'blocks', feel: 'Feel the back of your front leg', sides: SPLIT, mind: HEELS,
     press: ['Press both legs down', 'Relax, sink'], risk: UNDERBUTT, first: SLIDE, out: OUTSPLIT, works: { ham: 1, hipflex: 0.9 } },
-  { id: 'splitmid', name: 'Front split', how: 'Hips face forward, chest up, slide out', hold: 'Chest up, sink', feel: 'Feel it behind your front thigh', sides: SPLIT, mind: HEELS,
+  { id: 'splitmid', name: 'Front split', how: 'Hips face forward, chest up, slide out', hold: 'Chest up, sink', feel: 'Feel the back of your front leg', sides: SPLIT, mind: HEELS,
     press: ['Press both legs down', 'Relax, sink'], risk: UNDERBUTT, out: OUTSPLIT, home: { blocks: 'splitblocks' }, works: { ham: 1, hipflex: 0.8 } },
-  { id: 'splithalf', name: 'Front split', how: 'Hips face forward, chest up, slide out', hold: 'Chest up, sink', feel: 'Feel it behind your front thigh', sides: SPLIT, mind: HEELS,
+  { id: 'splithalf', name: 'Front split', how: 'Hips face forward, chest up, slide out', hold: 'Chest up, sink', feel: 'Feel the back of your front leg', sides: SPLIT, mind: HEELS,
     press: ['Press both legs down', 'Relax, sink'], risk: UNDERBUTT, out: OUTSPLIT, works: { ham: 1, hipflex: 0.9 } },
   { id: 'splitlow', name: 'Front split', how: 'Hips face forward, sit tall, slide out', hold: 'Sit tall, sink', feel: 'Feel it mid thigh, not under your butt', sides: SPLIT, mind: HEELS,
     press: ['Press both legs down', 'Relax, sink'], risk: DEEP, out: OUTSPLIT, works: { ham: 1, hipflex: 1 } },
@@ -92,7 +92,7 @@ const list: Exercise[] = [
   { id: 'halffrog', name: 'Half frog', how: 'One leg straight to the side, sink back', hold: 'Hips back, sink', feel: 'Feel it in your inner thighs, not knees', sides: { say: ['Left leg straight', 'Right leg straight'] },
     press: ['Press both legs down', 'Relax, sink back'], risk: 'Knee pulls inside? Bend it a little. Hip pinches? Come higher.', works: { add: 1 } },
   { id: 'middlefloor', name: 'Middle split', how: 'Butt back, slide your feet wider', ease: 'Feet closer, more weight on your hands', hold: 'Butt back, slowly wider', feel: 'Feel it in your inner thighs, not knees',
-    risk: 'Knee pulls inside? Tighten your thighs, come up a little.', first: SLIDE, out: OUTMIDDLE, works: { add: 1 } },
+    risk: 'Knee pulls inside? Tighten your thighs, come up a little.', first: APART, out: OUTMIDDLE, works: { add: 1 } },
   { id: 'middlemid', name: 'Middle split', how: 'Down on your forearms, butt back, slide wider', hold: 'Butt back, slowly wider', feel: 'Feel it in your inner thighs, not knees',
     risk: HIP, out: OUTMIDDLE, works: { add: 1 } },
   { id: 'middlehalf', name: 'Middle split', how: 'On your forearms, butt back, slide wider', hold: 'Butt back, slowly wider', feel: 'Feel it in your inner thighs, not knees',

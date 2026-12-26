@@ -141,29 +141,31 @@
   .low { position: absolute; left: var(--bx); width: var(--bw); top: var(--by); text-align: center; }
   .low > * { position: absolute; left: 24px; right: 24px; }
   .low .stack { top: calc(var(--u) * 52); bottom: calc(var(--u) * 78); display: flex; flex-direction: column; align-items: center; }
-  .low .sub + .head { margin-top: calc(var(--u) * 2); }
-.low .sub:first-child { margin-top: 0; }
+  /* quiet: what it is called. Below it what counts */
+  .low .name { font-size: max(17px, calc(var(--u) * 22)); line-height: 1.27; font-weight: 600; letter-spacing: -0.01em; color: var(--ink2); text-wrap: balance; }
+  .low .name + .head { margin-top: calc(var(--u) * 2); }
 .low .stack[data-block='hold'] { top: calc(var(--u) * 100); bottom: 0; }
-  .low .head { font-size: calc(var(--u) * 34); line-height: calc(var(--u) * 40); font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; }
-  .low .sub { margin-top: calc(var(--u) * 2); font-size: max(17px, calc(var(--u) * 22)); line-height: 1.27; font-weight: 500; color: var(--ink2); }
+  .low .head { font-size: calc(var(--u) * 32); line-height: calc(var(--u) * 38); font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; }
   .low .num { font-size: calc(var(--u) * 160); line-height: 0.98; font-weight: 300; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  /* read from the floor, two metres away: as large as its length allows, and never grey */
-  .low .say { margin-top: calc(var(--u) * 14); font-size: max(24px, calc(var(--u) * 46)); line-height: 1.08; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
-  .low .say[data-len='b'] { font-size: max(22px, calc(var(--u) * 39)); }
+  /* read from the floor, two metres away: always the same size, and never grey */
+  .low .say { margin-top: calc(var(--u) * 10); font-size: max(22px, calc(var(--u) * 39)); line-height: 1.08; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
   .low .say[data-len='c'] { font-size: max(20px, calc(var(--u) * 32)); line-height: 1.12; letter-spacing: -0.025em; }
   .low .say[data-len='d'] { margin-top: calc(var(--u) * 10); font-size: max(18px, calc(var(--u) * 26)); line-height: 1.2; letter-spacing: -0.015em; }
   .low .stack[data-block='hold'] .say { margin-top: calc(var(--u) * 6); }
   .low .note { margin-top: calc(var(--u) * 6); font-size: max(17px, calc(var(--u) * 26)); line-height: 1.27; font-weight: 600; color: var(--ink2); }
   /* how long until it begins: seen from the mat, but quieter than the seconds of the hold */
-  .low .count { margin-top: auto; margin-bottom: calc(var(--u) * 7); font-size: calc(var(--u) * 72); line-height: 0.9; font-weight: 300; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
-  .low .answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin-top: auto; }
+  .low .count { margin: auto 0; font-size: calc(var(--u) * 88); line-height: 0.84; font-weight: 400; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+  .low .answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; margin-top: auto; }
   .low .answers .cap { height: max(46px, calc(var(--u) * 56)); padding: 0 6px; font-size: max(16px, calc(var(--u) * 18)); }
   .low .helper { display: flex; gap: 10px; }
   .low .helper .cap { height: max(48px, calc(var(--u) * 60)); }
   .keys { display: flex; gap: 12px; }
-  .keys .round { width: max(48px, calc(var(--u) * 60)); height: max(48px, calc(var(--u) * 60)); font-size: calc(var(--u) * 22); }
+  .keys .round { background: var(--fill2); width: max(48px, calc(var(--u) * 60)); height: max(48px, calc(var(--u) * 60)); font-size: calc(var(--u) * 22); }
   .keys .main { flex: 1; width: auto; min-width: 0; height: max(48px, calc(var(--u) * 60)); padding: 0 clamp(16px, calc(var(--u) * 24), 26px); font-size: max(17px, calc(var(--u) * 19)); gap: 8px; }
   .keys .main > .right { font-size: max(22px, calc(var(--u) * 30)); font-weight: 400; letter-spacing: -0.03em; }
+  /* on its side the bar above is empty during a hold: she and the seconds stand at the same height */
+  [data-lies='side'] .low .stack[data-block='hold'] { top: calc(var(--u) * 62); }
+  [data-lies='side'] .low .num { font-size: calc(var(--u) * 176); }
   /* in bed at night the seconds are not the brightest thing in the room */
   .night .low .stack[data-block='hold'] { color: #a3917f; }
 
