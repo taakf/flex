@@ -41,7 +41,7 @@ export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) =>
               <span className="tall absolute inset-x-0 top-0 overflow-hidden" style={{ height: high }} data-top={top}><Painted id={id} rows={[top, low]} alt="" draggable={false} loading={i > 2 ? 'lazy' : undefined} decoding="async" className="absolute left-0 w-full" style={{ top: -top * 1.5 * W }} /></span>
               {/* out of the dark and into it again: no edges */}
               <i className="absolute inset-x-0 -top-px h-[22%] bg-linear-to-b from-bg from-[2px] to-transparent" /><i className="absolute inset-x-0 h-[24%] bg-linear-to-t from-bg from-[2px] to-transparent" style={{ bottom: s.land ? 35 : -1 }} />
-              <span className={cn('absolute inset-x-0 bottom-0 flex items-end justify-between', s.land ? 'gap-2 pb-1' : 'gap-4 px-6 pb-4')}><span className={s.land ? cn('font-semibold whitespace-nowrap', W < 200 && 'text-[15px]') : 't28'}>{g.title}</span><Steps step={Math.max(reached, 1)} all={all} className={s.land ? 'text-[18px] leading-6' : 'text-[28px] leading-[34px]'} /></span>
+              <span className={cn('absolute inset-x-0 bottom-0 flex items-end justify-between', s.land ? 'gap-2 pb-1' : 'gap-4 px-6 pb-4')}><span className={s.land ? cn('font-semibold whitespace-nowrap', W < 200 && (W < 165 ? 'text-[13px] tracking-tight' : 'text-[15px]')) : 't28'}>{g.title}</span><Steps step={Math.max(reached, 1)} all={all} className={s.land ? (W < 165 ? 'text-[15px] leading-6' : 'text-[18px] leading-6') : 'text-[28px] leading-[34px]'} /></span>
             </button>
           )
         })}
