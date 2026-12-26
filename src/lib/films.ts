@@ -1,7 +1,7 @@
 import { nextSession, plan } from '@/engine/plan'
 import type { State } from '@/engine/types'
 import { dayKey } from './day'
-import { drawn, pictureOf } from '@/stage/figure'
+import { drawn, pictureOf } from '@/ui/photos'
 import { filmed, filmFile, filmOf } from '@/stage/film'
 import { comes } from './update'
 

@@ -39,7 +39,7 @@ async function picture(request: Request) {
   if (hit) return hit
   const r = await fetch(request).catch(() => null)
   // no internet: on the screen an older drawing is better than none; the download ahead (not an image request) must still fail
-  if (!r) return (request.destination === 'image' && /-(warm|hot|s)\.webp$/.test(new URL(request.url).pathname) ? await c.match(request, { ...SAME, ignoreSearch: true }) : undefined) ?? Response.error()
+  if (!r) return (request.destination === 'image' && /\.webp$/.test(new URL(request.url).pathname) ? await c.match(request, { ...SAME, ignoreSearch: true }) : undefined) ?? Response.error()
   if (!r.ok) return r
   // the whole picture first, then two copies: a half-read answer would keep this worker busy and block the next version
   const body = await r.blob()
@@ -52,7 +52,7 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url)
   if (e.request.method !== 'GET' || u.origin !== root.origin || !u.pathname.startsWith(root.pathname)) return
   // pictures, films, and the recorded voice
-  if (['ex/', 'film/', 'voice/'].some((p) => u.pathname.startsWith(root.pathname + p))) { e.respondWith(picture(e.request)); return }
+  if (['room/', 'film/', 'voice/'].some((p) => u.pathname.startsWith(root.pathname + p))) { e.respondWith(picture(e.request)); return }
   e.respondWith((async () => {
     const c = await caches.open(APP)
     const hit = await c.match(e.request.mode === 'navigate' ? new URL('index.html', root) : e.request, { ...SAME, ignoreSearch: e.request.mode === 'navigate' })

@@ -3,7 +3,7 @@ import { levelOf, plan, trains } from '@/engine/plan'
 import { INSTEAD } from '@/engine/hurt'
 import { SESSIONS, TRACKS } from '@/engine/program'
 import type { Kit, State } from '@/engine/types'
-import { drawn, everything, feetOf, files, pictureOf, small } from '@/stage/figure'
+import { card, drawn, everything, feetOf, files, pictureOf, small } from '@/ui/photos'
 import { clipsFor, everyClip } from './clips'
 import { comes } from './update'
 
@@ -33,12 +33,13 @@ export function needed(s: State, there = drawn): string[] {
   return [...ids].filter((id) => there(id))
 }
 
-/** The files in the order they are fetched: today, then the small pictures of everything (the lists work without internet, too), then the coming days. */
+/** The files in the order they are fetched: today, then the small pictures of everything (the lists work without internet, too), then the coming days,
+    and last the cards of everything. */
 export function wanted(s: State): string[] {
   const ids = needed(s), now = new Set(plan(s).items.flatMap((i) => [i.ex.id, i.ex.feet ?? '']))
   // the voice only for those who listen to it: today first here, too
   const heard = (xs: string[]) => (s.voice ? clipsFor(xs.flatMap((id) => EX[id.replace('_bed', '')] ?? [])) : [])
-  return [...new Set([...ids.filter((id) => now.has(id)).flatMap(files), ...heard([...now]), ...everything.map(small), ...ids.flatMap(files), ...heard(ids)])]
+  return [...new Set([...ids.filter((id) => now.has(id)).flatMap(files), ...heard([...now]), ...everything.map(small), ...ids.flatMap(files), ...heard(ids), ...everything.map(card)])]
 }
 
 let running = false
@@ -52,7 +53,7 @@ export function warmUp(s: State) {
     const full = (url: string) => new URL(url, location.href).href
     const have = new Set((await store.keys()).map((r) => r.url))
     // pictures that were redrawn since: the old ones are not needed any more
-    const current = new Set([...everything.flatMap(files), ...everyClip()].map(full))
+    const current = new Set([...everything.flatMap(files), ...everything.map(card), ...everyClip()].map(full))
     // only what is missing: asking for everything again after each session would cost battery
     for (const url of wanted(s)) {
       if (have.has(full(url))) continue
@@ -64,6 +65,6 @@ export function warmUp(s: State) {
         else await r.arrayBuffer()
       } catch { return }
     }
-    for (const url of have) if (!current.has(url)) await store.delete(url)
+    for (const url of have) if (!current.has(url) && !url.includes('/film/')) await store.delete(url)
   })().catch(() => { /* no storage in private mode */ }).finally(() => { running = false })
 }

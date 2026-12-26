@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { found, hurts, missingOf, notHurt, placeOf, plan, quiet, setLevel, settle, stalled, takeOut, without, type Plan } from '@/engine/plan'
-import { LEAD } from '@/engine/run'
+import { found, hurts, minutesOf, missingOf, notHurt, placeOf, plan, quiet, setLevel, settle, stalled, takeOut, without, type Plan, type Question } from '@/engine/plan'
+import { begin as clockOf, LEAD } from '@/engine/run'
+import { single } from '@/engine/single'
 import { readLive, saveLive, type Live } from '@/engine/live'
-import { copied, countLeft, end, sits, smallQuestion, start, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
+import { copied, countLeft, end, rate, sits, smallQuestion, start, stepUp, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
 import { exportText, keepData, parse, update, useStore } from '@/engine/store'
-import type { Kit, Need, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
+import type { Felt, Kit, Need, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
 import { dayKey } from '@/lib/day'
 import { setSound, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, setVoice, wakeVoice } from '@/lib/voice'
@@ -32,17 +33,24 @@ export interface Flex {
   /** the session on the screen, or one that was left in the middle and can go on */
   live: Live | null
   ended: Ended | null
+  /** one stretch on its own: it counts for nothing and leaves no trace */
+  solo: Live | null
   /** one small question on the first screen, if there is one */
   small?: Small
   /** the few lines before the very first session are due */
   intro: boolean
   start: (short: boolean) => void
+  /** this one, right now, on its own */
+  alone: (id: string) => void
+  leaveAlone: (n: Now) => void
   /** "Shall I speak?" was answered: now the first session begins */
   introduced: (speak: boolean) => void
   leaveIntro: () => void
   goOn: () => void
   drop: () => void
   setPlace: (p: Place) => void
+  /** just up, or not any more: only for today, or for every morning */
+  early: (yes: boolean, always?: boolean) => void
   /** it is not here today, or it is after all */
   notHere: (n: Need, gone?: boolean) => void
   sore: (yes: boolean, where?: Part[]) => void
@@ -60,12 +68,17 @@ export interface Flex {
   leave: (n: Now) => void
   /** a yes of today becomes a "not yet" */
   takeBack: (track: string) => void
+  /** how the split of today felt; and the answer when the next step is offered */
+  rate: (felt: Felt) => void
+  stepUp: (q: Question, yes: boolean) => void
   /** `read`: a line that is said only once was on the page */
   close: (read?: string) => void
   choose: (track: string, lv: number) => void
   takeOut: (track: string) => void
   setSound: (m: SoundMode) => void
   setVoice: (on: boolean) => void
+  /** everything quiet at once, and back to how it was */
+  mute: (yes: boolean) => void
   setRoom: (r: Room) => void
   setKit: (k: Kit, on: boolean) => void
   load: (text: string) => boolean
@@ -77,6 +90,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
   const [screen, setScreen] = useState<Screen>('today')
   const [live, setLive] = useState<Live | null>(() => readLive())
   const [ended, setEnded] = useState<Ended | null>(null)
+  const [solo, setSolo] = useState<Live | null>(null)
   const [intro, setIntro] = useState<null | { short: boolean }>(null)
 
   const today = dayKey(now)
@@ -90,7 +104,9 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
   // in bed the sounds follow the silent switch of the phone
   useEffect(() => { setSound(state.sound, place === 'bed') }, [state.sound, place])
   useEffect(() => { setVoice(!!state.voice) }, [state.voice])
-  useEffect(() => { mayUpdate(screen === 'today' && calm && !intro) }, [screen, calm, intro])
+  useEffect(() => { mayUpdate(screen === 'today' && calm && !intro && !solo) }, [screen, calm, intro, solo])
+  // what was on before everything was made quiet
+  const heard = useRef<{ sound: SoundMode; voice: boolean }>({ sound: 'on', voice: false })
   useEffect(() => { if (ready && screen === 'today') { warmUp(state); fetchFilms(state) } }, [ready, screen, state, now])
 
   // every minute, and whenever the app comes back to the front
@@ -117,7 +133,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
   }, [])
 
   return {
-    state, now, today, plan: full, short, place, needs, missing, screen, live, ended, small, intro: !!intro,
+    state, now, today, plan: full, short, place, needs, missing, screen, live, ended, solo, small, intro: !!intro,
     done: state.log.some((e) => e.d === today) && !live,
     start: (isShort) => {
       wakeSound()
@@ -125,6 +141,17 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       keepData()
       if (!state.told.includes('intro')) { setIntro({ short: isShort }); return }
       begin(isShort, state)
+    },
+    alone: (id) => {
+      wakeSound()
+      wakeVoice()
+      const items = single(id), t = Date.now()
+      setSolo({ plan: { ...full, items, asks: [], minutes: minutesOf(items) }, run: clockOf(items), start: t, at: t })
+    },
+    leaveAlone: (n) => {
+      sleepSound(n.live.run.over ? 5500 : 200)
+      if (!n.live.run.over) hush()
+      setSolo(null)
     },
     introduced: (speak) => {
       const s = { ...tell(state, 'intro'), voice: speak }
@@ -150,6 +177,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       update(() => e.state)
     },
     setPlace: (p) => update((s) => ({ ...s, bed: p === 'bed' ? today : undefined, place: p === 'bed' ? s.place : p })),
+    early: (yes, always) => update((s) => ({ ...(always ? tell(s, 'up') : s), up: yes ? undefined : always ? 'always' : today })),
     notHere: (n, gone = true) => update((s) => (gone ? without(s, n, today) : found(s, n, today))),
     sore: (yes, where) => update((s) => ({ ...s, sore: yes ? today : undefined, soreAt: yes && where?.length ? where : undefined })),
     hurts: (spot, sudden) => update((s) => hurts(s, spot, today, sudden)),
@@ -190,11 +218,31 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       update(() => e.state)
       setEnded(e)
     },
+    rate: (f) => {
+      if (!ended) return
+      const e = rate(ended, f, today)
+      update(() => e.state)
+      setEnded(e)
+    },
+    stepUp: (q, yes) => {
+      if (!ended) return
+      const e = stepUp(ended, q, yes, today)
+      update(() => e.state)
+      setEnded(e)
+    },
     close: (read) => { if (read) update((s) => tell(s, read)); setNow(new Date()); setScreen('today') },
     choose: (track, lv) => update((s) => setLevel(settle(s, today), track, lv, today)),
     takeOut: (track) => update((s) => takeOut(s, track)),
     setSound: (m) => { update((s) => ({ ...s, sound: m })); setSound(m, place === 'bed'); if (m !== 'off') wakeSound() },
     setVoice: (on) => { update((s) => ({ ...s, voice: on })); setVoice(on); if (on) wakeVoice() },
+    mute: (yes) => {
+      if (yes) heard.current = { sound: state.sound, voice: !!state.voice }
+      const { sound, voice } = yes ? { sound: 'off' as const, voice: false } : { sound: heard.current.sound === 'off' ? 'on' as const : heard.current.sound, voice: heard.current.voice }
+      update((s) => ({ ...s, sound, voice }))
+      setSound(sound, place === 'bed')
+      setVoice(voice)
+      if (!yes) { wakeSound(); wakeVoice() }
+    },
     setRoom: (room) => update((s) => ({ ...s, room })),
     setKit: (k, on) => update((s) => ({ ...s, kit: on ? [...new Set([...s.kit, k])] : s.kit.filter((x) => x !== k), place: !on && s.kit.length === 1 && s.kit[0] === k ? 'anywhere' : s.place })),
     load: (text) => { const s = parse(text); if (s) update(() => s); return !!s },

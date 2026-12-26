@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { fresh } from '@/engine/store'
 import { needed, wanted } from './offline'
-import { drawn, everything, files, small } from '@/stage/figure'
+import { card, drawn, everything, files, small } from '@/ui/photos'
 
 describe('pictures fetched ahead of time', () => {
   // the first session of the morning has other exercises, so the clock stands at eight in the evening
@@ -29,7 +29,8 @@ describe('pictures fetched ahead of time', () => {
     const all = wanted(fresh()), place = (u: string) => all.indexOf(u)
     expect(new Set(all).size).toBe(all.length)
     for (const id of everything) expect(place(small(id)), id).toBeGreaterThanOrEqual(0)
-    for (const u of files('jackknife')) expect(place(u)).toBeLessThan(place(small('needle')))
-    for (const u of files('middlefloor').slice(0, -1)) expect(place(u)).toBeGreaterThan(place(small('needle')))
+    for (const u of files('jackknife')) expect(place(u)).toBeLessThan(place(small('oversplit')))
+    for (const id of everything) expect(place(card(id)), id).toBeGreaterThan(place(small(id)))
+    expect(place(card('jackknife'))).toBeGreaterThan(place(files('frog')[0]))
   })
 })

@@ -1,107 +1,95 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { useFlex } from '@/app/useFlex'
-import { nextRung, pains, type Question } from '@/engine/plan'
-import { asking } from '@/engine/view'
-import type { SoundMode } from '@/engine/types'
-import { Ground } from '@/look/Ground'
-import { Hero } from '@/look/Hero'
-import { readInk } from '@/look/geo'
-import { Tabs, type Tab } from '@/look/Tabs'
-import { Ask } from '@/screens/Ask'
-import { Done } from '@/screens/Done'
-import { Hurts } from '@/screens/Hurts'
-import { Install } from '@/screens/Install'
-import { Intro } from '@/screens/Intro'
-import { Ladder } from '@/screens/Ladder'
-import { List } from '@/screens/List'
-import { Player } from '@/screens/Player'
-import { Progress } from '@/screens/Progress'
-import { Settings } from '@/screens/Settings'
-import { Stalled } from '@/screens/Stalled'
-import { Today } from '@/screens/Today'
+import { pains } from '@/engine/plan'
+import { Done } from '@/pages/Done'
+import { Goal, Goals } from '@/pages/Goals'
+import { Hurts } from '@/pages/Hurts'
+import { Player } from '@/pages/Player'
+import { Install, Intro, Stalled } from '@/pages/Rare'
+import { Settings } from '@/pages/Settings'
+import { Stretch, Stretches } from '@/pages/Stretches'
+import { Today } from '@/pages/Today'
+import { SOFT } from '@/ui/ease'
+import { useSize } from '@/ui/size'
+import { Tabs, type Tab } from '@/ui/Tabs'
 
 type Nav = Navigator & { standalone?: boolean }
 /** Safari on the iPhone, not opened from the home screen. */
 const inTab = (navigator as Nav).standalone === false && /iPhone|iPod/.test(navigator.userAgent)
 
-type At = 'today' | 'list' | 'progress' | 'ladder' | 'next' | 'hurts' | 'settings' | 'stalled'
-
-/** Every word is placed by its size, so nothing is drawn before the typeface is there. */
-function useType() {
-  const [ready, set] = useState(false)
-  useEffect(() => {
-    let on = true
-    const go = () => { if (on) { readInk(); set(true) } }
-    const late = setTimeout(go, 2500)
-    void Promise.all([document.fonts.load('560 40px Commissioner'), document.fonts.load('430 20px Commissioner')]).then(go, go)
-    return () => { on = false; clearTimeout(late) }
-  }, [])
-  return ready
-}
+/** Pages that lie on top of one another; the last one is seen. */
+type Open = { page: 'goal' | 'stretch'; id: string } | { page: 'stalled'; id: string } | { page: 'hurts'; id: '' }
 
 export default function App() {
-  const ready = useType()
-  return ready ? <Pages /> : null
-}
-
-function Pages() {
+  useSize()
   const [here, setHere] = useState(!inTab)
-  const [at, setAt] = useState<At>('today')
-  const flex = useFlex(here, at === 'today')
-  const { state, screen, live, today } = flex
+  const [tab, setTab] = useState<Tab>('today')
+  const [open, setOpen] = useState<Open[]>([])
+  const [sheet, setSheet] = useState(false)
   const [short, setShort] = useState(false)
-  const [goal, setGoal] = useState('front')
-  const [q, setQ] = useState<Question>()
-  const [stall, setStall] = useState('front')
-  /** the page "It hurts" has asked its second question: one thing at a time, so the bar steps aside */
-  const [asks, setAsks] = useState(false)
-  const loud = useRef<SoundMode>('on')
-  useEffect(() => { if (state.sound !== 'off') loud.current = state.sound }, [state.sound])
+  const [filter, setFilter] = useState('all')
+  const flex = useFlex(here, tab === 'today' && !open.length && !sheet)
+  const { state, screen, live, today, solo } = flex
+  const quiet = state.sound === 'off' && !state.voice
 
-  // in bed everything but the figure is black, and so is the edge of the phone
-  const night = (screen === 'play' && live?.plan.place === 'bed') || (screen === 'done' && flex.place === 'bed')
+  // in bed everything but the words is black, and they are low
+  const night = (screen === 'play' && live?.plan.place === 'bed') || (screen !== 'play' && !solo && flex.place === 'bed')
   useEffect(() => {
     document.documentElement.classList.toggle('night', night)
-    document.documentElement.dataset.room = state.room ?? 'blue'
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--page').trim())
-  }, [night, state.room])
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', night ? '#000000' : '#0b0908')
+  }, [night])
 
   // the second half of a double tap would land on whatever the first half brought up
   const last = useRef({ t: 0, x: -100, y: 0 }), shown = useRef(0)
-  useLayoutEffect(() => { shown.current = performance.now() }, [screen, at, flex.intro, here])
+  useLayoutEffect(() => { shown.current = performance.now() }, [screen, open.length, flex.intro, here, solo])
   const oneTap = (e: MouseEvent) => {
     const l = last.current
     // detail 0: a key, not a finger
-    if (e.detail > 0 && Math.abs(e.timeStamp - Math.max(l.t, shown.current)) < 400 && Math.hypot(e.clientX - l.x, e.clientY - l.y) < 40) e.stopPropagation()
+    if (e.detail > 0 && Math.abs(e.timeStamp - Math.max(l.t, shown.current)) < 350 && Math.hypot(e.clientX - l.x, e.clientY - l.y) < 40) e.stopPropagation()
     else last.current = { t: e.timeStamp, x: e.clientX, y: e.clientY }
   }
 
-  const home = () => setAt('today')
-  const page = !here ? <Install key="install" onHere={() => setHere(true)} />
-    : screen === 'play' && live ? (
-      <motion.div key={`play${live.start}`} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.22, delay: 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
-        <Player start={{ state, live }} place={live.plan.place} sound={state.sound} voice={!!state.voice}
-          onSound={() => flex.setSound(state.sound === 'off' ? loud.current : 'off')} onVoice={() => flex.setVoice(!state.voice)}
-          keep={flex.keep} onOver={flex.finish} onLeave={flex.leave} />
-      </motion.div>
-    ) : screen === 'done' && flex.ended ? <Done key="done" flex={flex} onClose={flex.close} />
-      : flex.intro ? <Intro key="intro" onStart={flex.introduced} onBack={flex.leaveIntro} />
-        : at === 'list' ? <List key="list" plan={live?.plan ?? (short ? flex.short : flex.plan)} onBack={home} />
-          : at === 'progress' ? <Progress key="progress" state={state} onBack={home} onGoal={(id) => { setGoal(id); setAt('ladder') }} />
-            : at === 'ladder' ? <Ladder key="ladder" state={state} goal={goal} onBack={() => setAt('progress')} onLevel={flex.choose} onNext={(x) => { setQ(x); setAt('next') }} />
-              : at === 'next' && q ? <Ask key="next" ask={asking(state, q)} bed={false} onAnswer={(yes) => { const to = nextRung(state, q.track); if (yes && to !== undefined) flex.choose(q.track, to); setAt('ladder') }} />
-                : at === 'settings' ? <Settings key="settings" flex={flex} onBack={home} />
-                  : at === 'stalled' ? <Stalled key="stalled" state={state} track={stall} onPick={flex.stalled} onBack={home} />
-                    : at === 'hurts' ? <Hurts key="hurts" tabbed onAsk={setAsks} hurt={pains(state)} sore={state.sore === today} soreAt={state.soreAt} onBack={home} onPick={flex.hurts} onSore={flex.sore} onGone={(spot) => flex.quiet(true, spot)} onUndo={flex.notHurt} />
-                      : <Today key="today" flex={flex} short={short} onShort={setShort} go={(to) => { if (to === 'stalled' && flex.small?.kind === 'stall') setStall(flex.small.track); setAt(to) }} />
-
-  const main = here && screen !== 'play' && screen !== 'done' && !flex.intro && !(at === 'hurts' && asks)
-  const tab = main && (['today', 'list', 'progress', 'hurts', 'settings'] as string[]).includes(at) ? (at as Tab) : undefined
+  const push = (o: Open) => setOpen((x) => [...x, o]), back = () => setOpen((x) => x.slice(0, -1))
+  const home = !here || screen !== 'today' || flex.intro || solo ? undefined : tab
+  const full = !here ? <Install key="install" onHere={() => setHere(true)} />
+    : solo ? <Player key={`solo${solo.start}`} start={{ state, live: solo }} place="anywhere" solo quiet={quiet} onQuiet={flex.mute} keep={flex.keep} onOver={flex.leaveAlone} onLeave={flex.leaveAlone} onHurts={(spot, sudden) => { flex.hurts(spot, sudden); flex.leaveAlone({ state, live: solo }); setOpen([{ page: 'hurts', id: '' }]) }} />
+      : screen === 'play' && live ? <Player key={`play${live.start}`} start={{ state, live }} place={live.plan.place} quiet={quiet} onQuiet={flex.mute} keep={flex.keep} onOver={flex.finish} onLeave={flex.leave} />
+        : screen === 'done' && flex.ended ? <Done key="done" flex={flex} onClose={(read) => { setTab('today'); setOpen([]); flex.close(read) }} />
+          : flex.intro ? <Intro key="intro" onStart={flex.introduced} onBack={flex.leaveIntro} /> : undefined
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-page text-ink" onClickCapture={oneTap}>
-      <Ground><Hero><AnimatePresence initial={false}>{page}</AnimatePresence><Tabs at={tab} dot={!!state.hurt || state.sore === today} onGo={setAt} /></Hero></Ground>
-    </main>
+    <MotionConfig reducedMotion="user">
+      <main className="fixed inset-0 overflow-hidden bg-bg text-ink" onClickCapture={oneTap}>
+        {home && (
+          <motion.div className="absolute inset-0" animate={{ x: open.length ? '-24%' : 0, opacity: open.length ? 0.4 : 1 }} transition={{ type: 'spring', duration: 0.5, bounce: 0 }} inert={open.length > 0}>
+            <AnimatePresence initial={false}>
+              <motion.div key={home} className="absolute inset-0 bg-bg" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.24 } }} exit={{ opacity: 0, transition: { duration: 0.1, delay: 0.14 } }}>
+                {home === 'today' ? <Today flex={flex} short={short} onShort={setShort} onStretch={(id) => push({ page: 'stretch', id })} onSettings={() => setSheet(true)} onStalled={(id) => push({ page: 'stalled', id })} />
+                  : home === 'goals' ? <Goals state={state} onGoal={(id) => push({ page: 'goal', id })} />
+                    : <Stretches goal={filter} onGoal={setFilter} onStretch={(id) => push({ page: 'stretch', id })} />}
+              </motion.div>
+            </AnimatePresence>
+            <Tabs at={home} onGo={setTab} />
+          </motion.div>
+        )}
+        <AnimatePresence>
+          {home && open.map((o, i) => (
+            o.page === 'goal' ? <Goal key={`${i}${o.id}`} state={state} goal={o.id} onBack={back} onStretch={(id) => push({ page: 'stretch', id })} />
+              : o.page === 'stretch' ? <Stretch key={`${i}${o.id}`} id={o.id} state={state} onBack={back} onDo={() => flex.alone(o.id)} onLevel={flex.choose} />
+                : (
+                  <motion.div key={`${i}${o.page}`} className="absolute inset-0 z-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.24 }}>
+                    {o.page === 'stalled' ? <Stalled state={state} track={o.id} onPick={flex.stalled} onBack={back} />
+                      : <Hurts hurt={pains(state)} sore={state.sore === today} soreAt={state.soreAt} onBack={back} onPick={flex.hurts} onSore={flex.sore} onGone={(spot) => flex.quiet(true, spot)} />}
+                  </motion.div>
+                )
+          ))}
+        </AnimatePresence>
+        <AnimatePresence initial={false}>
+          {full && <motion.div key={full.key} className="absolute inset-0 z-30" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.36, ease: SOFT } }} exit={{ opacity: 0, transition: { duration: 0.24 } }}>{full}</motion.div>}
+        </AnimatePresence>
+        <Settings flex={flex} open={sheet && !!home} onOpen={setSheet} onHurts={() => { setSheet(false); push({ page: 'hurts', id: '' }) }} />
+      </main>
+    </MotionConfig>
   )
 }

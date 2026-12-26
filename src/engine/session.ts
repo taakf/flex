@@ -1,10 +1,10 @@
 import { dayKey, daysBetween } from '@/lib/day'
 import { OUT } from './hurt'
 import { counts, readLive, saveLive, type Live } from './live'
-import { askQuiet, easier, exerciseOf, finish, higher, homeKey, hurts, nextSession, pains, plan, rebuilt, reply, settle, stalls, tooEasy, without, type Answer, type Plan, type Question } from './plan'
+import { askQuiet, easier, exerciseOf, finish, higher, homeKey, hurts, nextSession, pains, plan, rated, rebuilt, reply, settle, sooner, stalls, tooEasy, without, type Answer, type Plan, type Question } from './plan'
 import { again as once, answered, back, begin, didOf, LEAD, share, withItems, type Run } from './run'
 import { update } from './store'
-import type { Exercise, Kit, Need, PlayItem, Session, Spot, State } from './types'
+import type { Exercise, Felt, Kit, Need, PlayItem, Session, Spot, State } from './types'
 
 /* Everything that can happen to a session from the first tap to the last, without any screen:
    what is known goes in, what is known afterwards comes out. */
@@ -102,6 +102,8 @@ export interface Ended {
   answers: Answer[]
   before: State
   minutes: number
+  /** the split that was trained today as it is on its ladder: how did it feel? */
+  hero?: string
 }
 
 /** Over, or left early. One finished exercise is enough for the day to count. */
@@ -114,12 +116,23 @@ export function end({ state, live }: Now): Ended {
   const part = share(run) < 0.5 && !did.has(live.plan.session.hero)
   const o = { minutes, eased: live.eased, hurt: live.hurt, part }
   const before = saved ? finish(state, planOf(live), did, new Date(live.start), o) : state
-  return after(before, answers, today(live), saved, minutes)
+  const { hero } = live.plan.session, last = before.log.at(-1)
+  const real = saved && did.has(hero) && !!last && !last.short && !last.light && !last.bed && !last.sore && !last.hurt && !last.part && !live.eased?.includes(hero) && run.items.some((i) => i.track === hero && !i.standIn && !i.prep)
+  return { ...after(before, answers, today(live), saved, minutes), ...(real && !answers.some((a) => a.q.track === hero) ? { hero } : {}) }
 }
+
+/** "How was the front split?" */
+export function rate(e: Ended, felt: Felt, day: string): Ended {
+  return e.hero ? { ...after(rated(e.before, e.hero, felt), e.answers, day, e.saved, e.minutes), hero: e.hero } : e
+}
+
+/** "Too easy", and the next picture may come at once: the question about it. */
+export const mayStep = (e: Ended): Question | undefined => (e.hero ? sooner(e.state, e.hero) : undefined)
+export const stepUp = (e: Ended, q: Question, yes: boolean, day: string): Ended => after(e.before, [...e.answers, { q, yes, sure: true }], day, e.saved, e.minutes)
 
 /** What the answers change comes after everything that was done. */
 function after(before: State, answers: Answer[], day: string, saved: boolean, minutes: number): Ended {
-  const state = answers.reduce((s, a) => reply(s, a.q, a.yes, day), before), next = nextSession(state)
+  const state = answers.reduce((s, a) => reply(s, a.q, a.yes, day, a.sure), before), next = nextSession(state)
   return { saved, state, next, picture: exerciseOf(state, next.hero), minutes, answers, before }
 }
 
@@ -137,10 +150,13 @@ export const takeBack = (e: Ended, track: string, day: string): Ended => after(e
 
 // ── small questions on the first screen, one at a time ───────────────────────
 
-/** quiet: does it still hurt there? sit: the one injury that can cost a year begins with pain while sitting. stall: what stops the split? copy: keep a copy of the progress, once a month */
-export type Small = { kind: 'quiet'; spot: Spot } | { kind: 'sit' } | { kind: 'stall'; track: string } | { kind: 'copy' }
+/** quiet: does it still hurt there? sit: the one injury that can cost a year begins with pain while sitting. stall: what stops the split? copy: keep a copy of the progress, once a month.
+    up: somebody who always trains right after getting up would never get to the deep ones */
+export type Small = { kind: 'quiet'; spot: Spot } | { kind: 'sit' } | { kind: 'stall'; track: string } | { kind: 'copy' } | { kind: 'up' }
 
 const COPY = 30
+/** So many mornings in a row. */
+const MORNINGS = 6
 /** After so many front split days the app asks about the sit bone. */
 const SIT = 8
 const fronts = (s: State) => s.log.filter((e) => e.s === 'A' && !e.short && !e.part).length
@@ -151,6 +167,8 @@ export function smallQuestion(s: State, day: string): Small | undefined {
   const n = Math.floor(fronts(s) / SIT)
   if (n > 0 && !pains(s).some((x) => x.spot === 'sitbone') && !s.told.includes(`sit:${n}`)) return { kind: 'sit' }
   if (s.hurt) return undefined
+  const whole = s.log.filter((e) => !e.short)
+  if (!s.up && !s.told.includes('up') && whole.length >= MORNINGS && whole.slice(-MORNINGS).every((e) => e.am)) return { kind: 'up' }
   const track = stalls(s, day)
   if (track) return { kind: 'stall', track }
   const first = s.log[0]?.d

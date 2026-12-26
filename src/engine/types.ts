@@ -227,7 +227,13 @@ export interface LogEntry {
   hurt?: boolean
   /** ladders that were made easier on that day */
   eased?: string[]
+  /** how the split of the day felt */
+  felt?: Felt
+  /** just up: something softer came in place of what bends the back far */
+  am?: boolean
 }
+
+export type Felt = 'easy' | 'right' | 'hard'
 
 /** What can be sore. Only what pulls there is made softer. */
 export type Part = 'behind' | 'inner' | 'front' | 'upper'
@@ -269,6 +275,8 @@ export interface State {
   stall?: { track: string; what?: 'front' | 'back' | 'inner' | 'pinch' | 'unsure'; from: string }
   sound: SoundMode
   voice?: boolean
+  /** up for an hour already, so that the back may bend far in the morning, too: the day it was said, or always */
+  up?: string
   /** the colour of the room; blue when left out */
   room?: Room
 }

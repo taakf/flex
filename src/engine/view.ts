@@ -118,6 +118,8 @@ export interface Asking {
   title: string
   /** what to look for before saying yes */
   text: string
+  /** the text is what has to be true, not a remark */
+  signs?: boolean
   yes: string
   no: string
 }
@@ -127,9 +129,9 @@ export function asking(s: State, q: Question): Asking {
   const now = exerciseOf(s, q.track)
   const about = { ex: q.next ? EX[q.next] : now, now }
   switch (q.kind) {
-    case 'next': return { ...about, head: 'Ready for this?', title: levels.find((l) => l.ex === q.next)?.step ?? EX[q.next!].name, text: q.ready, yes: 'Yes', no: 'Not yet' }
+    case 'next': return { ...about, head: 'Ready for this?', title: levels.find((l) => l.ex === q.next)?.step ?? EX[q.next!].name, text: q.ready, signs: true, yes: 'Yes, that is true', no: 'Not yet' }
     case 'choice': return { ...about, head: 'Add this one?', title: EX[q.next!].name, text: levels.find((l) => l.ex === q.next)!.choice!, yes: 'Yes', no: 'No' }
-    case 'higher': return { ...about, head: `${levels.at(-1)!.higher!.ask}?`, title: levels.at(-1)!.higher!.ask, text: q.ready, yes: 'Yes', no: 'Not yet' }
+    case 'higher': return { ...about, head: `${levels.at(-1)!.higher!.ask}?`, title: levels.at(-1)!.higher!.ask, text: q.ready, signs: true, yes: 'Yes, that is true', no: 'Not yet' }
     case 'back': return { ...about, head: 'Back to this one?', title: levels.find((l) => l.ex === q.next)?.step ?? EX[q.next!].name, text: q.ready, yes: 'Yes', no: 'No, stay' }
   }
 }
