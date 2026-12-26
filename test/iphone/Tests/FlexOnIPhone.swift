@@ -68,7 +68,7 @@ final class FlexOnIPhone: XCTestCase {
       shot("view-more"); tree(safari, "view-more")
       tap(add, "add to home screen, second try", wait: 10)
     }
-    sleep(6); shot("add"); tree(safari, "add")
+    sleep(6); shot("add"); tree(safari, "add"); sleep(8); shot("add-later")
     // the dialog can stay empty for a while (Add is grey then), and a tip about the keyboard may lie over it
     let last = [safari.navigationBars.buttons["Add"], safari.buttons["Add"]]
     tap(last, "add", wait: 45); sleep(4)
