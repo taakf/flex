@@ -106,7 +106,7 @@ void main() {
     if (moving > 0.) she = mix(she, texture(reel, vec2(q.x, min(q.y, .999) * part)).rgb, moving);
     float hers = smoothstep(.18, .78, shade(q, k, .4));
     if (flip > .5 && whole < .5) she = max(she + (empty(r) - empty(f)) * (1. - hers), 0.);
-    if (toned > 0.) she = mix(painted(she), she, hers);
+    if (toned > 0.) she = mix(painted(she), she, max(hers, smoothstep(.05, .16, dot(she - empty(r), vec3(.3, .59, .11)))));
     // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
     vec2 e = min(q, 1. - q);
     c = mix(c, she, her * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)))));
@@ -120,8 +120,8 @@ void main() {
       float wide = pow(max(m, .8 * w) * skin, 1.1), core = pow(max(m, .55 * w) * skin, 2.2);
       float g = glow * her * (1. + .5 * dusk);
       c = mix(c, dodge(c, vec3(.40, .25, .11)), clamp(max(core * early, wide * late) * g * (1. + flare * .5), 0., 1.));
-      c = screen(c, vec3(1., .50, .21) * clamp(wide * (.20 * late + .20 * flare) * g, 0., 1.));
-      c = screen(c, vec3(1., .70, .44) * clamp(core * (.12 * early + .13 * late + .30 * flare) * g, 0., 1.));
+      c = screen(c, vec3(1., .50, .21) * clamp(wide * (.05 * early + .20 * late + .20 * flare) * g, 0., 1.));
+      c = screen(c, vec3(1., .70, .44) * clamp(core * (.20 * early + .13 * late + .30 * flare) * g, 0., 1.));
     }
   }
   else c = mix(c, deep, veil * .55);

@@ -1,4 +1,5 @@
 import { useEffect, useState, type HTMLAttributes } from 'react'
+import { cn } from 'cn'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Now } from '@/engine/session'
 import { kneels } from '@/engine/hurt'
@@ -134,8 +135,10 @@ function Ready({ view, all }: { view: View; all: number }) {
   const gone = all - view.seconds, from = Math.min(SAYS, all * 0.4), warns = !!view.note && gone >= from && gone < from + WARN
   return (
     <>
+      {/* "Switch sides" first, then to which one */}
+      {view.turns && <p className="sub">{view.sub}</p>}
       <h2 className="head">{view.head}</h2>
-      {(view.side || view.again) && <p className="sub">{view.sub}</p>}
+      {!view.turns && (view.side || view.again) && <p className="sub">{view.sub}</p>}
       <div className="grid w-full justify-items-center">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={warns ? 'note' : 'say'} {...fresh(0.05)}><Say text={warns ? view.note! : view.line} data-care={(warns && view.care) || undefined} /></motion.div>
@@ -187,7 +190,7 @@ function Parts({ parts, sizes, part, inside, n }: { parts: number[]; sizes: numb
   return (
     <div aria-hidden className="flex min-w-0 flex-1 gap-1">
       {parts.map((x, i) => (
-        <span key={i} className="relative block h-[3px] overflow-hidden rounded-full bg-fill2" style={{ flexGrow: sizes[i], flexBasis: 0 }}>
+        <span key={i} className={cn('relative block h-[3px] overflow-hidden rounded-full transition-colors duration-300', i === part ? 'bg-ink/40' : 'bg-fill2')} style={{ flexGrow: sizes[i], flexBasis: 0 }}>
           <i className="absolute inset-0 origin-left rounded-full bg-ink" style={{ transform: `scaleX(${Math.min(x + (i === part ? inside / Math.max(n, 1) : 0), 1)})` }} />
         </span>
       ))}

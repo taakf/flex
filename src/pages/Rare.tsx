@@ -32,13 +32,14 @@ export function Install({ onHere }: { onHere: () => void }) {
 /** Before the very first session: what the light means, when to stop, and whether the phone should speak. The answer starts it. */
 export function Intro({ onStart, onBack }: { onStart: (speak: boolean) => void; onBack: () => void }) {
   const s = useSize()
-  useScene({ id: 'lungereach', lit: 1, high: true, poster: true, ring: 0 })
+  // she stays as she was on the page before, and the light goes on
+  useScene({ id: 'splitfloor', lit: 1, high: true, poster: true, ring: 0 })
   return (
     <div className="absolute inset-0" data-screen="intro">
       <Round label="Back" data-do="close" className="absolute" style={{ left: s.bx + 24, top: s.st + 1 }} onClick={onBack}><Back /></Round>
       <Top bar>
         <h1 className={s.land ? 't28' : 't34'}>The light shows where it should pull</h1>
-        <p className="t22 mt-2">A medium pull is enough. Sharp pain or tingling: go less deep.</p>
+        <p className="t22 mt-2">A medium pull is enough. Sharp pain or tingling? Come out.</p>
       </Top>
       <Awake time={0.9}><Low>
         <Main data-do="speak" onClick={() => onStart(true)}>Start with voice</Main>

@@ -55,9 +55,9 @@ export function restOf({ spot, from, until }: Hurt, today: string): string {
 }
 export const QUIET = Object.fromEntries(Object.entries(PLACE).map(([k, x]) => [k, `Is ${small(x)} OK again?`])) as Record<Spot, string>
 
-/** "9 stretches, with a wall and a bed", "6 stretches in bed, no split" */
-export const countOf = (rows: Row[], needs: Need[] = [], { bed, bare }: { bed?: boolean; /** the split itself is not in it */ bare?: boolean } = {}) =>
-  `${rows.length} ${rows.length > 1 ? 'stretches' : 'stretch'}${bed ? ' in bed' : ''}${bare ? ', no split' : needs.length ? `, with ${list(needs.map((n) => NEEDS[n]))}` : ''}`
+/** "9 stretches, with a wall and a bed", "6 stretches in bed" */
+export const countOf = (rows: Row[], needs: Need[] = [], bed = false) =>
+  `${rows.length} ${rows.length > 1 ? 'stretches' : 'stretch'}${bed ? ' in bed' : ''}${needs.length ? `, with ${list(needs.map((n) => NEEDS[n]))}` : ''}`
 
 /** The ladder of a goal that one is on: the last one that has begun. */
 export const trackOf = (s: State, goal: string) => { const { way } = GOALS.find((x) => x.id === goal)!; return way.findLast((k) => s.tracks[k] && (levelOf(s, k) || s.tracks[k].n)) ?? way[0] }

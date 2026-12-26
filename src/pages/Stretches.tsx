@@ -87,7 +87,8 @@ export function Stretch({ id, state, grown, onBack, onDo, onLevel }: { id: strin
   useScene({ id, run, lit: 0.85, high: true })
   // large: how it is done. Below it: where one feels it, what to watch out for, and how one gets out
   const more = [ex.feel, ex.risk, ex.out && `Getting out: ${small(ex.out)}`, ex.need && `You need ${NEEDS[ex.need]}`].flatMap((x) => (x ? [end(capital(x))] : [])).join(' ')
-  const step = home?.lv === undefined ? undefined : stepName(home.track, ex)
+  // eight steps share the name of a split: there the step says which one it is. Whatever has a name of its own says what it is for
+  const step = home?.lv !== undefined && Object.values(EX).some((e) => e.id !== id && e.name === ex.name) ? stepName(home.track, ex) : undefined
   return (
     <Over name={ex.name} grown={grown} onBack={onBack} foot={may ? <Main data-do="alone" right={doseOf({ items: single(id), ex })} onClick={onDo}>Start</Main> : undefined}>
       <div data-ex={id}>

@@ -17,6 +17,8 @@ SIDE = {"reachback": ([(250, -300), (800, -300), (800, 737), (250, 480)], .640),
         "ploughbed": ([(293, 440), (355, 495), (560, 482), (560, 582), (363, 583), (300, 522)], None)}
 # a thing of thin bars that no outline catches: its own floor stays between them, as bright as the room
 FRAME = {"machine": [(15, 440), (200, 380), (300, 380), (480, 470), (440, 600), (180, 610), (80, 560)]}
+# she sits on the floor, and the photograph has forgotten the dark right under her: middle, size, strength
+SITS = {"knot": (.566, .738, .17, .022, .72)}
 def patch(P, soft, z=1.):
     k = 4; P = (np.float32(P) - [250, FLOOR * 750]) * z + [250, FLOOR * 750]; M = np.zeros((H * 1, W * 1), np.uint8); q = np.zeros((750 * k, 500 * k), np.uint8); cv2.fillPoly(q, [np.int32(np.float32(P) * k)], 255); M = cv2.resize(q, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255; return cv2.GaussianBlur(M, (0, 0), soft)
 def line_of(e):
@@ -46,12 +48,19 @@ def bake(e, zoom=1., line=None, I=None, m=None):
     I = I.astype(np.float32); m = m.astype(np.float32) / 255; line = line_of(e) if line is None else line; l, r = own_line(e, I, m); l, r = (l or r), (r or l)
     el = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)); body = (m > .02).astype(np.uint8); near = cv2.dilate(body, el(9)) > 0
     P = fill(I, ~near, (3, 6, 12, 24, 48, 96, 192), 1.4)                                            # the wall and floor right beside her
-    dist = cv2.distanceTransform(1 - body, cv2.DIST_L2, 5); below = np.maximum.accumulate(body, 0) > 0; reach = np.where(below, 230, 120)
+    dist = cv2.distanceTransform(1 - body, cv2.DIST_L2, 5); below = np.maximum.accumulate(body, 0) > 0; reach = cv2.GaussianBlur(np.where(below, 230, 120).astype(np.float32), (0, 0), 60)
     N0 = np.where(near[..., None], P, I); y, x = np.mgrid[0:H, 0:W].astype(np.float32); own = ((l or -.2) + ((r or -.2) - (l or -.2)) * np.clip((x / W - .1) / .8, 0, 1)) * H
     # the floor as it would be without her: the one room with this photograph's own line and its own brightness, read where she is far away
     O = room(W, H, own / H) + 1.; g = fill(np.log((np.clip(I, 0, None) + 1.) / O), (dist > reach) & (np.abs(y - own) > 40), (24, 48, 96, 192, 384), 2.6); far = O * np.exp(np.clip(g, -1.2, 1.2)) - 1.
     here = (FLOOR + (line - FLOOR) / zoom) * H; on = step(y - own, 4, 30) * step(y - here, 2, 26) * (1 - step(dist, reach * .45, reach)); b = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
     dark = np.clip(b(N0, 2.) + 1.5, .5, None) / (b(far, 2.) + 1.5); shade = np.clip(dark.min(2), .25, 1); add = np.clip(b(N0, 2.5) - b(far, 2.5) - .8, 0, 60)
+    # a mirror image hangs on her: a lone spot of light away from her is a leftover
+    n, lab, st, _ = cv2.connectedComponentsWithStats((add.max(2) > 2.5).astype(np.uint8) if add.ndim == 3 else (add > 2.5).astype(np.uint8)); lone = np.zeros(m.shape, np.float32)
+    for k in range(1, n):
+        q = lab == k
+        if st[k, 4] < 9000 and dist[q].min() > 14: lone[q] = 1
+    lone = 1 - np.clip(cv2.GaussianBlur(cv2.dilate(lone, el(25)), (0, 0), 6) * 1.2, 0, 1); add = add * (lone[..., None] if add.ndim == 3 else lone)
+    if e in SITS: cx, cy, rx, ry, k = SITS[e]; shade = shade * (1 - k * np.exp(-((x / W - cx) / rx) ** 2 - ((y / H - cy) / ry) ** 2))
     side = patch(SIDE[e][0], 2.2 if e in ("wallwalk", "forearmstand") else 1.) if e in SIDE else None; frame = patch(FRAME[e], 26) if e in FRAME else None; J2 = I.copy()
     if side is not None: line = FLOOR - (FLOOR - line) * zoom
     a = m[..., None]; edge = (a > .02) & (a < .985); F = np.where(edge, np.clip((I - (1 - a) * P) / np.maximum(a, .06), 0, 255), I); F = np.where(a > .3, F, np.minimum(F, b(I, 3) + 40))

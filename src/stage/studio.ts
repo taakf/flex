@@ -512,7 +512,7 @@ export class Studio {
     const home: Rect = [s.fx, s.fy + (s.low - s.floor) * v.stand.v, s.fw, s.fw * 1.5], mix = (a: Rect, b: Rect) => a.map((x, i) => x + (b[i] - x) * g) as Rect
     const t = this.tile, whole = small(home, v.near.v), room = t ? mix(small(t.film, 1 / z), whole) : whole, film = small(room, z), clip = t ? mix(t.clip, [0, 0, s.W, s.H]) : ([0, 0, s.W, s.H] as Rect)
     const night = this.scene?.night, paint = blend(...this.paints, v.paint.v), h = this.hold ?? this.lastHold, floor = room[1] + 0.735 * room[3]
-    const press = v.press.v, x = Math.max(this.seenShare, press) * (1 - press) + press, k1 = 0.15 + 0.85 * Math.min(x / 0.45, 1), k2 = Math.min(Math.max((x - 0.15) / 0.85, 0), 1)
+    const press = v.press.v, x = Math.max(this.seenShare, press) * (1 - press) + press, k1 = 0.5 + 0.5 * Math.min(x / 0.45, 1), k2 = Math.min(Math.max((x - 0.15) / 0.85, 0), 1)
     const b = breath(this.still ?? this.sighs), glows = calm ? 1 : press > 0.02 ? 1 - press * 0.12 + press * 0.24 * Math.cos((h?.t ?? 0) * Math.PI) ** 2 : 0.95 + 0.1 * b
     // while something is pressed the whole half circle is only that: a few large pieces
     const part = h?.press ? partOf(h) : undefined, all = part ? part[1] - part[0] : h?.all ?? 1, over = h ? h.t - (part?.[0] ?? 0) : 0, step = Math.ceil(all / 60), n = Math.max(Math.round(all / step), 1)
@@ -526,7 +526,7 @@ export class Studio {
     one('line', v.line.v); one('same', this.on?.id ? 1 - Math.min(Math.abs(v.line.v - lineOf(this.on.id)) / 0.006, 1) : 0); one('whole', this.on?.id ? wholeOf(this.on.id) : 0)
     one('her', p?.photo ? v.her.v : 0); one('moving', this.strip ? v.moving.v : 0); one('part', this.part); one('breathing', calm ? 0 : b * v.alive.v); one('reach', this.on?.id ? reachOf(this.on.id) : 0)
     one('bright', v.bright.v); one('veil', v.veil.v); one('high', v.high.v * g); one('foot', g); one('top', s.st + 45); one('side', s.land ? 0.86 * g : 0); one('dim', v.dim.v)
-    one('glow', v.glow.v * glows * (v.alive.v + (1 - v.alive.v) * (this.on?.pose ?? 1) ** 3)); one('early', k1); one('late', k2); one('flare', v.flare.v)
+    one('glow', v.glow.v * glows * (v.alive.v + (1 - v.alive.v) * (this.on?.pose ?? 1) ** 2)); one('early', k1); one('late', k2); one('flare', v.flare.v)
     four('arc', [s.fx + s.fw / 2, floor, 0.464 * s.fw, 1]); four('marks', [n, over / step, 8 * s.k * (part ? 1.9 : 1), v.marks.v])
     one('sun', this.sun); one('dusk', night ? 1 : 0)
     const parts = new Float32Array(16)
