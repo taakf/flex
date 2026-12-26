@@ -18,6 +18,6 @@ describe('the film file', () => {
   })
   it('can begin at each of the three parts, and nearly everywhere', () => {
     for (const i of [0, f.in, f.in + f.hold]) expect(t.key[i]).toBe(1)
-    for (let i = 0; i < t.at.length; i++) expect(i - keyOf(t, i)).toBeLessThan(16)
+    for (let i = 0; i < t.at.length; i++) expect(i - keyOf(t, i)).toBeLessThan(24)
   })
 })

@@ -29,7 +29,7 @@ export function Stretches({ goal, onGoal, onStretch }: { goal: string; onGoal: (
         <div className="sideways mt-[14px] gap-2" style={{ marginInline: -24, paddingInline: 24 }} role="radiogroup" aria-label="Goal">
           {[['all', 'All'], ...GOALS.map((g) => [g.id, SHORT[g.id]])].map(([id, text]) => <button key={id} type="button" role="radio" aria-checked={id === goal} data-on={id === goal || undefined} data-chip={id} className="press chip" onClick={(e) => { onGoal(id); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }) }}>{text}</button>)}
         </div>
-        <div className={cn('mt-[18px] grid gap-x-3 gap-y-5', s.land ? 'grid-cols-4' : 'grid-cols-2')}>
+        <div className={cn('mt-[18px] grid items-start gap-x-3 gap-y-5', s.land ? 'grid-cols-4' : 'grid-cols-2')}>
           {shown.map((id, i) => (
             <button key={id} type="button" data-ex={id} className="press tile min-w-0" onClick={() => onStretch(id)}>
               <img src={card(id)} alt="" draggable={false} loading={i > 7 ? 'lazy' : undefined} decoding="async" className="block aspect-[1/1.08] w-full rounded-[20px] bg-[#1a1512] object-cover" />

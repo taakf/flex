@@ -19,6 +19,9 @@ import { cn } from 'cn'
 /** Of a tall photograph the part she is in: its middle stands in the middle of a wide card. */
 const at = (id: string) => { const [, t, , b] = boxOf(id); return `50% ${Math.round(((t + b) / 2) * 100 + 8)}%` }
 
+/** What the card of a goal shows: where it ends, or, while there is no picture of that, the last of its steps there is one of. */
+const pictureFor = (g: (typeof GOALS)[number]) => [g.picture, ...g.way.flatMap((t) => TRACKS[t].levels.map((l) => l.ex)).reverse()].find(drawn)
+
 /** How far the arc of a goal is lit: the same arc everywhere, however many steps there are. */
 const share = (step: number, all: number, marks: number) => Math.round((step / all) * marks)
 
@@ -30,12 +33,13 @@ export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) =>
         <div className="flex items-baseline justify-between"><h1 className="t0">Goals</h1>{days > 0 && <p className="s15 text-ink2">{days} {days > 1 ? 'days' : 'day'} trained</p>}</div>
         <div className={cn('mt-4 grid gap-[10px]', s.land ? 'grid-cols-3' : 'grid-cols-2')}>
           {GOALS.map((g, i) => {
-            const [reached, all] = wayOf(state, g.id), step = Math.max(reached, 1), wide = !i && !s.land
+            const [reached, all] = wayOf(state, g.id), step = Math.max(reached, 1), wide = !i && !s.land, pic = pictureFor(g)
             return (
               <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, step ${step} of ${all}`} className={cn('press card', wide && 'col-span-2')} style={{ height: wide ? 238 : 188 }} onClick={() => onGoal(g.id)}>
-                {drawn(g.picture) && <img src={wide ? large(g.picture) : card(g.picture)} alt="" draggable={false} loading={i > 4 ? 'lazy' : undefined} style={wide ? { objectPosition: at(g.picture) } : undefined} />}
+                {pic && <img src={wide ? large(pic) : card(pic)} alt="" draggable={false} loading={i > 4 ? 'lazy' : undefined} style={wide ? { objectPosition: at(pic) } : undefined} />}
                 <span className="in">
-                  <span className="min-w-0 flex-1"><b className="block leading-[21px] font-[620] tracking-[-0.014em]">{g.title}</b><span className="s13 text-ink2">Step {step} of {all}</span></span>
+                  {/* on a small card the name has the whole width: beside the arc it would run over her */}
+                  <span className="min-w-0 flex-1"><b className={cn('block leading-[21px] font-[620] tracking-[-0.014em]', !wide && 'mr-[-46px] text-balance')}>{g.title}</b><span className={cn('s13 text-ink2', !wide && 'block pt-[5px]')}>Step {step} of {all}</span></span>
                   <Arc n={wide ? 25 : 15} on={share(step, all, wide ? 25 : 15)} r={wide ? 36 : 18} len={wide ? 10 : 6} w={wide ? 2.2 : 1.8} className="mb-0.5" />
                 </span>
               </button>

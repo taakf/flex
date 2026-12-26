@@ -6,12 +6,14 @@ import { canPlay, Reel } from '@/stage/reel'
 import { poseOf } from '@/stage/score'
 import { drawn, heatOf, large, small } from './photos'
 
-/* She, in her room. The photograph is there at once; where there is a film it takes over with its first picture, from exactly the same place.
+/* She, in her room. The photograph is there at once; where there is a film it comes up over it, in exactly the same place.
    The light in the muscle is a layer of its own, so it is as soft over a film as over a photograph. */
 
 const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 /** seconds in which one moment melts into another one that looks nearly the same */
 const MELT = 0.24
+/** seconds in which the film comes up over the photograph: it is a touch lighter, and that must not be seen as a blink */
+const RISE = 0.32
 /** seconds until the light is there, and until it is gone */
 const LIGHT = 0.8
 
@@ -55,7 +57,7 @@ const Shot = memo(function Shot({ id, mirror, mode = 'hold', lit = false, heat, 
   const runs = !!f || lit
   useEffect(() => {
     if (!runs) return
-    let raf = 0, last = performance.now(), clock = 0, on = Number(glow.current?.dataset.at ?? 0), pose = 1, stop = false, melt = 1, first = true
+    let raf = 0, last = performance.now(), clock = 0, on = Number(glow.current?.dataset.at ?? 0), pose = 1, stop = false, melt = 1, first = true, up = 0
     const photo = img.current
     const canvas = f && canPlay() ? document.createElement('canvas') : undefined, before = canvas && document.createElement('canvas'), pen = canvas?.getContext('2d', { alpha: false }), old = before?.getContext('2d', { alpha: false })
     let frame: VideoFrame | undefined
@@ -71,7 +73,7 @@ const Shot = memo(function Shot({ id, mirror, mode = 'hold', lit = false, heat, 
       const dt = Math.min((now - last) / 1000, 0.1), r = reel.current
       last = now
       clock += dt
-      if (r && f && canvas && pen && before && old && !(calm && !first)) {
+      if (r && f && canvas && pen && before && old && !(calm && up === 1)) {
         const due = r.tick(calm ? 1 / f.fps : dt)
         if (due) {
           // a jump: what was there stays below and the new moment melts into it
@@ -87,8 +89,9 @@ const Shot = memo(function Shot({ id, mirror, mode = 'hold', lit = false, heat, 
           if (melt < 1) { pen.globalAlpha = 1; pen.drawImage(before, 0, 0) }
           pen.globalAlpha = melt * melt * (3 - 2 * melt)
           pen.drawImage(frame, 0, 0, canvas.width, canvas.height)
-          if (first) { first = false; canvas.style.opacity = '1' }
+          first = false
         }
+        if (!first && up < 1) { up = calm ? 1 : Math.min(up + dt / RISE, 1); canvas.style.opacity = (up * up * (3 - 2 * up)).toFixed(3) }
       }
       if (glow.current) {
         on = live.current.lit ? Math.min(on + dt / LIGHT, 1) : Math.max(on - dt / LIGHT, 0)

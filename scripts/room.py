@@ -10,9 +10,9 @@ W, H = 832, 1248
 def cut(im, box, ratio, share, size):
     """a piece around her, as wide as `share` of it is hers; low down there is a little more room for the words on a card"""
     w, h = im.size; x0, y0, x1, y1 = box[0] * w, (box[1] - .02) * h, box[2] * w, box[3] * h
-    cw = min(max((x1 - x0) / share, (y1 - y0) / .84 * ratio), w); ch = cw / ratio
+    cw = min(max((x1 - x0) / share, (y1 - y0) / (.84 if ratio == 1 else .66) * ratio), w); ch = cw / ratio
     if ch > h: ch = h; cw = ch * ratio
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2 + (.02 if ratio == 1 else .09) * ch; x = min(max(cx - cw / 2, 0), w - cw); y = min(max(cy - ch / 2, 0), h - ch)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2 + (.02 if ratio == 1 else .11) * ch; x = min(max(cx - cw / 2, 0), w - cw); y = min(max(cy - ch / 2, 0), h - ch)
     return im.crop((round(x), round(y), round(x + cw), round(y + ch))).resize((size, round(size / ratio)), Image.LANCZOS)
 
 def main(boxes, heat, *dirs):
@@ -22,7 +22,7 @@ def main(boxes, heat, *dirs):
         b = B.get(e.removesuffix('_bed'))
         if not b: none.append(e); continue
         im = Image.open(p).convert('RGB'); m = f'{heat}/{e}_heat.png'; has = os.path.exists(m)
-        v = hashlib.sha1(open(p, 'rb').read() + b''.join(open(x, 'rb').read() for x in (m, f'{heat}/{e}_her.png') if os.path.exists(x)) + json.dumps(b).encode()).hexdigest()[:8]
+        v = hashlib.sha1(b"3" + open(p, 'rb').read() + b''.join(open(x, 'rb').read() for x in (m, f'{heat}/{e}_her.png') if os.path.exists(x)) + json.dumps(b).encode()).hexdigest()[:8]
         all_[e] = dict(v=v, box=[round(x, 3) for x in b], **({'heat': True} if has else {}), **({'spots': P[e]} if e in P else {})); mark = f'{OUT}/{e}.webp'
         old = OLD.get(e, {}).get('v')
         if old == v and os.path.exists(mark): continue

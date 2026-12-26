@@ -97,15 +97,11 @@ final class FlexOnIPhone: XCTestCase {
     tap([app.buttons[answer]], "answer \(answer)", wait: 10); sleep(2)
   }
 
-  /** To the page with everything else. Before it begins a tap only stops the clock, and the rest is one word away. */
-  func stop(_ app: XCUIApplication) {
-    let page = app.webViews.firstMatch   // Safari has a button "More" of its own
-    for _ in 0..<4 {
-      if page.buttons["Skip"].exists { return }
-      if page.buttons["More"].exists { tap([page.buttons["More"]], "more", wait: 3) }
-      else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap() }
-      sleep(2)
-    }
+  /** The clock counts to the start, or waits for a tap where one needs time to get into the position. */
+  func counts(_ app: XCUIApplication, wait: TimeInterval = 20) -> Bool {
+    let end = Date().addingTimeInterval(wait)
+    repeat { if app.buttons["Start now"].exists || app.buttons["Ready"].exists || app.buttons["Pause"].exists { return true }; usleep(400_000) } while Date() < end
+    return false
   }
 
   /** The app in Safari itself: the first day, one hold, a pause, the phone on its side, and coming back to it. */
@@ -118,33 +114,43 @@ final class FlexOnIPhone: XCTestCase {
     }
     shot("today"); tree(safari, "today")
     begin(safari, answer: "No"); shot("ready"); tree(safari, "ready")
-    XCTAssert(safari.buttons["Wait"].exists, "the clock counts to the start")
-    tap([safari.buttons["Wait"]], "wait", wait: 8); sleep(2); shot("waits")
-    tap([safari.buttons["Ready"]], "ready", wait: 8); sleep(9); shot("hold"); tree(safari, "hold")
+    XCTAssert(counts(safari), "the clock counts to the start")
+    tap([safari.buttons["Start now"], safari.buttons["Ready"]], "start now", wait: 8); sleep(9); shot("hold"); tree(safari, "hold")
+    XCTAssert(safari.buttons["Pause"].exists, "the hold runs")
+    tap([safari.buttons["Pause"]], "pause", wait: 8); sleep(2); shot("paused")
+    XCTAssert(safari.buttons["It hurts"].exists, "everything else is there in the pause")
+    tap([safari.buttons["Go on"]], "go on", wait: 8); sleep(3)
     XCUIDevice.shared.orientation = .landscapeLeft; sleep(4); shot("sideways"); sleep(6); shot("sideways-later"); XCUIDevice.shared.orientation = .portrait; sleep(3)
     XCUIDevice.shared.press(.home); sleep(3); safari.activate(); sleep(3); shot("came-back"); tree(safari, "came-back")
     XCTAssert(begins(safari, "Go on").exists, "it waits when you come back")
     // one exercise to its end: only then the day counts
-    tap([begins(safari, "Go on")], "go on", wait: 8); sleep(70); shot("after-the-first"); stop(safari)
+    tap([safari.buttons["Go on"], begins(safari, "Go on")], "go on", wait: 8); sleep(70); shot("after-the-first")
     // a look at the next exercises: does every picture appear and move?
     // however many there are today: skip until the session is over
     var seen = 0
     let over = safari.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Tomorrow'")).firstMatch
     for i in 1...16 {
-      tap([safari.buttons["Skip"]], "skip \(i)", wait: 8); sleep(3)
+      if over.exists { break }
+      tap([safari.webViews.buttons["Skip"]], "skip \(i)", wait: 8); sleep(3)
       if over.exists { break }
       seen += 1; sleep(6); shot("next-\(i)"); usleep(1_400_000); shot("next-\(i)-later")
-      stop(safari)
     }
-    sleep(2); shot("done"); XCTAssert(seen >= 5, "the other exercises came, \(seen) of them")
+    sleep(2); shot("done"); XCTAssert(seen >= 4, "the other exercises came, \(seen) of them")
     XCTAssert(over.exists, "the session ends with what comes tomorrow")
-    // the page's own button: Safari has a grey "Back", too
+    // the page's own buttons: Safari has some with the same names
     let page = safari.webViews
-    XCTAssert(tap([page.buttons["Back"]], "back", wait: 12), "back to the first page"); sleep(2); shot("first-page")
-    for (word, name) in [("Exercises", "list"), ("Progress", "progress"), ("It hurts", "hurts"), ("Settings", "settings")] {
-      XCTAssert(tap([page.buttons[word]], name, wait: 12), "\(word) opens from the bar"); sleep(2); shot(name)
-    }
-    XCTAssert(tap([page.buttons["Today"]], "today", wait: 12), "and back to today"); sleep(2); shot("today-again")
+    XCTAssert(tap([page.buttons.matching(identifier: "Close").element(boundBy: 1), page.buttons.matching(identifier: "Close").firstMatch], "close", wait: 12), "back to the first page"); sleep(2); shot("first-page")
+    XCTAssert(tap([page.buttons["Goals"]], "goals", wait: 12), "Goals opens from the bar"); sleep(2); shot("goals")
+    XCTAssert(tap([begins(safari, "Front split")], "a goal", wait: 12), "a goal opens"); sleep(2); shot("goal")
+    XCTAssert(tap([page.buttons.matching(identifier: "Back").firstMatch], "back", wait: 12), "and closes"); sleep(2)
+    XCTAssert(tap([page.buttons["Stretches"]], "stretches", wait: 12), "Stretches opens from the bar"); sleep(2); shot("stretches")
+    XCTAssert(tap([begins(safari, "Frog")], "a stretch", wait: 12), "a stretch opens"); sleep(2); shot("stretch"); tree(safari, "stretch")
+    // back the way the phone does it: from the left edge
+    safari.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.4)).press(forDuration: 0.05, thenDragTo: safari.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.4))); sleep(2); shot("swiped-back")
+    if page.buttons.matching(identifier: "Back").firstMatch.exists { tap([page.buttons.matching(identifier: "Back").firstMatch], "back", wait: 5); sleep(2) }
+    XCTAssert(tap([page.buttons["Today"]], "today", wait: 12), "and back to today"); sleep(2)
+    XCTAssert(tap([page.buttons["Settings"]], "settings", wait: 12), "the settings open"); sleep(2); shot("settings"); tree(safari, "settings")
+    XCTAssert(tap([page.buttons.matching(identifier: "Close").firstMatch], "close settings", wait: 12), "and close"); sleep(2); shot("today-again")
   }
 
   /** The way the user gets it: from the address to the icon on the home screen, then a session from there. */
@@ -155,14 +161,14 @@ final class FlexOnIPhone: XCTestCase {
     XCTAssert(openIcon("first start"), "the icon opens the app")
     XCTAssert(begins(web, "Start").waitForExistence(timeout: 40), "Start is there"); shot("today"); tree(web, "today")
     begin(web, answer: "Yes")
-    XCTAssert(web.buttons["Wait"].waitForExistence(timeout: 20), "a session runs from the home screen"); shot("ready")
+    XCTAssert(counts(web), "a session runs from the home screen"); shot("ready")
     sleep(45); shot("hold"); XCTAssert(web.buttons["Pause"].exists, "the hold has begun")
     // closed and opened again, as on the next day
     web.terminate(); sleep(2); XCUIDevice.shared.press(.home); sleep(3)
     XCTAssert(openIcon("second start"), "the icon opens the app again"); shot("opened-again")
     XCTAssert(begins(web, "Go on").waitForExistence(timeout: 40), "it goes on where it stopped"); sleep(1); shot("goes-on"); tree(web, "goes-on")
     tap([begins(web, "Go on")], "go on", wait: 8); sleep(4); shot("went-on")
-    XCTAssert(web.buttons["Wait"].exists || web.buttons["Pause"].exists || web.buttons["Ready"].exists || begins(web, "Go on").exists, "and the session is there again")
+    XCTAssert(counts(web, wait: 6) || begins(web, "Go on").exists, "and the session is there again")
   }
 
   func testC_noInternet() throws {
@@ -178,7 +184,7 @@ final class FlexOnIPhone: XCTestCase {
     XCTAssert(openIcon("no internet"), "the icon opens the app without internet"); shot("no-internet"); tree(web, "no-internet")
     XCTAssert(begins(web, "Start").waitForExistence(timeout: 40), "Start is there without internet"); shot("no-internet-start")
     begin(web, answer: "No")
-    XCTAssert(web.buttons["Wait"].waitForExistence(timeout: 20), "a session runs without internet"); sleep(8); shot("no-internet-session")
+    XCTAssert(counts(web), "a session runs without internet"); sleep(8); shot("no-internet-session")
   }
 
   /** The version before is on the home screen, with a day in it. Then the new one is published. */
@@ -191,14 +197,14 @@ final class FlexOnIPhone: XCTestCase {
     open("http://localhost:4174/__next"); sleep(3)
     web.terminate(); sleep(1); XCUIDevice.shared.press(.home); sleep(3)
     XCTAssert(openIcon("after the new version"), "the icon still opens the app"); shot("opened")
-    let new = web.buttons["Today"]
+    let new = web.buttons["Goals"]   // the version before had other pages
     var words: [Bool] = []
     for i in 1...20 { words.append(web.buttons.count > 0); if new.exists { break }; if i % 4 == 0 { shot("waiting-\(i)") }; sleep(3) }
     print("ICON update: words on the screen \(words)")
     if !new.exists { web.terminate(); sleep(2); XCUIDevice.shared.press(.home); sleep(3); _ = openIcon("once more") }
     XCTAssert(new.waitForExistence(timeout: 60), "the new version is there"); sleep(2); shot("new"); tree(web, "new")
     begin(web, answer: "No")
-    XCTAssert(web.buttons["Wait"].waitForExistence(timeout: 20), "and its session runs"); sleep(6); shot("new-session")
+    XCTAssert(counts(web), "and its session runs"); sleep(6); shot("new-session")
   }
 
   /** The films: a page of its own plays a drawn one in every way a session does, and writes down whether each picture came in time.

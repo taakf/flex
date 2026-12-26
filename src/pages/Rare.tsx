@@ -12,10 +12,12 @@ import { useState } from 'react'
 /* The three pages that are seen only once or rarely: put it on the home screen, before the very first session, and when a split stands still. */
 
 export function Install({ onHere }: { onHere: () => void }) {
+  const s = useSize()
   const steps = [{ text: 'Tap Share', signs: [Ellipsis, Share] }, { text: 'Tap Add to Home Screen', hint: 'Not there? Tap More first.', signs: [SquarePlus] }, { text: 'Tap Add, then open it from there', signs: [] }]
   return (
     <div className="absolute inset-0 overflow-hidden bg-bg" data-screen="install">
-      <Film id="split" />
+      {/* on a small phone the three lines need more room than there is below her */}
+      <div className="absolute inset-0" style={s.H < 640 && !s.land ? { transform: 'translateY(-19%)' } : undefined}><Film id="split" /></div>
       <div className="block-low px-6 text-left!">
         <h1 className="t1">Put Flex on your home screen</h1>
         <ol className="mt-4">
