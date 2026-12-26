@@ -1,7 +1,7 @@
 """Puts the photographs into the app:  python scripts/room.py BOXES.json PHOTODIR MAPDIR
 PHOTODIR/ID.png (1248 x 1872) and ID.json from studio/oneroom.py: line, zoom, whole; MAPDIR/ID_maps.png and ID_maps.json: her outline, the muscle, how she breathes; without them the picture stands still
 public/room/ID.webp large, ID-t.webp a piece around her for the lists, ID-m.webp the maps; src/room/photos.json says where she is in each.
-BOXES.json: {id: [left, top, right, bottom]} as shares; spots.json beside it: places one can point at on the standing body."""
+BOXES.json: {id: [left, top, right, bottom]} as shares; spots.json beside it: places one can point at on the standing body; metre.json: how large she is in it."""
 import glob, hashlib, json, os, sys
 from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np
@@ -34,7 +34,7 @@ def clean(im, her):
     return Image.fromarray(np.clip(F + (m - F) * a + .5, 0, 255).astype(np.uint8)), int(k.sum())
 
 def main(boxes, photos, maps):
-    B = json.load(open(boxes)); spots = os.path.join(os.path.dirname(boxes), 'spots.json'); P = json.load(open(spots)) if os.path.exists(spots) else {}
+    B = json.load(open(boxes)); spots = os.path.join(os.path.dirname(boxes), 'spots.json'); P = json.load(open(spots)) if os.path.exists(spots) else {}; METRE = os.path.join(os.path.dirname(boxes), 'metre.json'); METRE = json.load(open(METRE)) if os.path.exists(METRE) else {}
     src = {os.path.basename(p)[:-4]: p for p in sorted(glob.glob(photos + '/*.png'))}; os.makedirs(OUT, exist_ok=True); os.makedirs(ROOT + '/src/room', exist_ok=True)
     def one(e):
         p, b, m, j = src[e], B[e.removesuffix('_bed')], f'{maps}/{e}_maps.png', f'{maps}/{e}_maps.json'; has = os.path.exists(m) and os.path.exists(j); r = json.load(open(p[:-4] + '.json'))
@@ -44,7 +44,7 @@ def main(boxes, photos, maps):
         if has: a = cv2.imread(m, 0); im, dust = clean(im, a[:, :624])
         im.save(mark, quality=95, method=6); t, rect = tile(im, b); t.save(f'{OUT}/{e}-t.webp', quality=82, method=6)
         if has: Image.fromarray(a).convert('RGB').save(f'{OUT}/{e}-m.webp', quality=78, method=6)
-        return e, dict(v=v, box=[round(x, 3) for x in b], tile=rect, **r, **({'reach': json.load(open(j))['reach']} if has else {}), **({'spots': P[e]} if e in P else {})), dust
+        return e, dict(v=v, box=[round(x, 3) for x in b], tile=rect, **r, **({'reach': json.load(open(j))['reach']} if has else {}), **({'m': METRE[e]} if e in METRE else {}), **({'spots': P[e]} if e in P else {})), dust
     ids = [e for e in src if e.removesuffix('_bed') in B]
     with ThreadPoolExecutor(6) as pool: done = list(pool.map(one, ids))
     all_ = {e: d for e, d, _ in done}

@@ -145,13 +145,14 @@ void main() {
     c = mix(c, deep, veil * mix(.55, .08, shade(q, k, .8)));
 
     if (glow > 0.) {
-      // a warm light from inside, on skin only: cloth and wool stay as they are
+      // a warm light from inside, on skin. Through dark cloth it only comes where that is lit anyway: its folds turn warm, black stays black
       float here = min(outline(k, .6), shade(q, k, .6)), lum = min(dot(textureLod(photo, k, 2.).rgb, vec3(.3, .59, .11)), mix(1., shot, moving)), skin = clamp((lum - .10) / .16, 0., 1.) * here;
       float m = texture(maps, at(k, vec2(0.))).r, w = texture(maps, at(k, vec2(.25, 0.))).r;
       float wide = pow(max(m, .8 * w) * skin, 1.1), core = pow(max(m, .55 * w) * skin, 2.2);
       float g = glow * her * (1. + .5 * dusk) * (1. + .45 * veil);
       // everything else on her steps back a little
       c *= 1. - .16 * glow * her * here * (1. - clamp(wide * 1.6, 0., 1.));
+      c *= 1. + vec3(2.7, 1.5, .5) * pow(max(m, .8 * w), 1.1) * here * (1. - smoothstep(.07, .15, lum)) * g * max(early * .8, late);
       c = mix(c, dodge(c, vec3(.46, .29, .12)), clamp(max(core * early, wide * late) * g * (1. + flare * .5), 0., 1.));
       c = screen(c, vec3(1., .50, .21) * clamp(wide * (.09 * early + .27 * late + .20 * flare) * g, 0., 1.));
       c = screen(c, vec3(1., .70, .44) * clamp(core * (.30 * early + .21 * late + .30 * flare) * g, 0., 1.));

@@ -23,7 +23,11 @@ export const pictureFor = (g: (typeof GOALS)[number]) => [g.picture, ...g.way.fl
 /** How much of the photograph is seen: from a little above her head to a little below her, where the floor is empty and dark. There stands the title: nothing ever lies on her. */
 const topOf = (id: string) => Math.max(boxOf(id)[1] - 0.05, 0.02), lowOf = (id: string) => Math.min(Math.max(boxOf(id)[3], 0.735) + 0.095, 0.925)
 
-const Steps = ({ step, all, className }: { step: number; all: number; className?: string }) => <span className={cn('tn font-light', className)}>{step}<span className="text-ink3">/{all}</span></span>
+/** The half circle of the session, small: one piece for every step, lit as far as one has got. */
+function Steps({ step, all, wide }: { step: number; all: number; wide: number }) {
+  const w = wide / 11, r = (wide - w) / 2, gap = (w * 0.75) / r, one = Math.PI / all, at = (a: number) => `${wide / 2 - r * Math.cos(a)} ${wide / 2 - r * Math.sin(a)}`
+  return <svg aria-hidden width={wide} height={wide / 2 + 1} fill="none" strokeWidth={w} className="shrink-0">{Array.from({ length: all }, (_, i) => <path key={i} d={`M${at(i * one + (i ? gap / 2 : 0))}A${r} ${r} 0 0 1 ${at((i + 1) * one - (i < all - 1 ? gap / 2 : 0))}`} stroke={i < step ? 'var(--acc)' : 'var(--ink)'} strokeOpacity={i < step ? 1 : 0.2} />)}</svg>
+}
 
 export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) => void }) {
   const s = useSize(), W = s.land ? (s.W - s.sl - s.sr - 72) / 3 : s.W
@@ -41,7 +45,7 @@ export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) =>
               <span className="tall absolute inset-x-0 top-0 overflow-hidden" style={{ height: high }} data-top={top}><Painted id={id} rows={[top, low]} alt="" draggable={false} loading={i > 2 ? 'lazy' : undefined} decoding="async" className="absolute left-0 w-full" style={{ top: -top * 1.5 * W }} /></span>
               {/* out of the dark and into it again: no edges */}
               <i className="absolute inset-x-0 -top-px h-[22%] bg-linear-to-b from-bg from-[2px] to-transparent" /><i className="absolute inset-x-0 h-[24%] bg-linear-to-t from-bg from-[2px] to-transparent" style={{ bottom: s.land ? 35 : -1 }} />
-              <span className={cn('absolute inset-x-0 bottom-0 flex items-end justify-between', s.land ? 'gap-2 pb-1' : 'gap-4 px-6 pb-4')}><span className={s.land ? cn('font-semibold whitespace-nowrap', W < 200 && (W < 165 ? 'text-[13px] tracking-tight' : 'text-[15px]')) : 't28'}>{g.title}</span><Steps step={Math.max(reached, 1)} all={all} className={s.land ? (W < 165 ? 'text-[15px] leading-6' : 'text-[18px] leading-6') : 'text-[28px] leading-[34px]'} /></span>
+              <span className={cn('absolute inset-x-0 bottom-0 flex items-end justify-between', s.land ? 'gap-2 pb-1' : 'gap-4 px-6 pb-4')}><span className={s.land ? cn('font-semibold whitespace-nowrap', W < 200 && (W < 165 ? 'text-[13px] tracking-tight' : 'text-[15px]')) : 't28'}>{g.title}</span><span className={s.land ? 'pb-1' : 'pb-[7px]'}><Steps step={Math.max(reached, 1)} all={all} wide={s.land ? 34 : 54} /></span></span>
             </button>
           )
         })}

@@ -131,7 +131,7 @@ function Place({ state, track, lv, onLevel }: { state: State; track: string; lv:
       {mine && lv > 0 && !more && <div className="mt-4 flex"><Cap data-do="easier" onClick={() => { setWent(true); onLevel(track, lv - 1) }}>Too hard? One step back</Cap></div>}
       {coming && (
         <>
-          <div className="mt-4 flex"><Cap data-do="up" onClick={() => onLevel(track, lv)}>{q.kind === 'choice' ? 'Add it' : 'Yes, move up'}</Cap></div>
+          <div className="mt-4 flex"><Cap data-do="up" onClick={() => onLevel(track, lv)}>{q.kind === 'choice' ? 'Add it' : 'Yes, start this step'}</Cap></div>
         </>
       )}
       {lv < now && <div className="mt-4 flex">{sure ? <Cap data-do="down-sure" onClick={() => { setSure(false); onLevel(track, lv) }}>Yes, train this one again</Cap> : <Cap data-do="down" onClick={() => setSure(true)}>Go back to it</Cap>}</div>}

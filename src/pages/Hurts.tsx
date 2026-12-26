@@ -21,13 +21,13 @@ import { cn } from 'cn'
    A knee that only hurts on the hard floor needs a towel, not a week. On its side the phone has no room beside her: there the places stand in two columns. */
 
 /** Left of her and right of her, from the top down, so that no line crosses another one. */
-const LEFT: Spot[] = ['shoulder', 'wrist', 'groin', 'quad', 'knee'], RIGHT: Spot[] = ['neck', 'back', 'hip', 'sitbone', 'thigh', 'foot'], ORDER: Spot[] = ['neck', 'shoulder', 'back', 'wrist', 'hip', 'sitbone', 'thigh', 'groin', 'quad', 'knee', 'foot']
+const LEFT: Spot[] = ['shoulder', 'wrist', 'groin', 'quad', 'knee'], RIGHT: Spot[] = ['neck', 'back', 'hip', 'sitbone', 'thigh', 'calf', 'foot'], ORDER: Spot[] = ['neck', 'shoulder', 'back', 'wrist', 'hip', 'sitbone', 'thigh', 'groin', 'quad', 'knee', 'calf', 'foot']
 /** the middle of her body, her head and her floor in the photograph, as shares */
 const MIDDLE = 0.509, HEAD = 0.119, FLOOR = 0.735
 /** the least room one label needs, and the gap between it and its line */
 const EACH = 46, GAP = 10
 /** these lie on her back: the line ends in an empty ring */
-const BEHIND: Spot[] = ['back', 'sitbone', 'thigh']
+const BEHIND: Spot[] = ['back', 'sitbone', 'thigh', 'calf']
 
 interface Props {
   onBack: () => void
@@ -118,7 +118,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
         )}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={`${says}${spot ?? ''}`} className="pointer-events-none absolute inset-0 [&_button]:pointer-events-auto" data-says={says} {...(rest ? { 'data-rest': rest.hurt.spot, 'data-days': rest.hurt.until } : {})} {...fresh(0.05, 0.3)}>
-            {rest ? page(restOf(rest.hurt, rest.hurt.from), <><b className="t22 block text-ink">{rest.next ? `Next: ${small(rest.next.name)}` : 'That was it for today'}</b>{rest.sudden && 'Swollen or getting worse? See a doctor.'}</>,
+            {rest ? page(restOf(rest.hurt, rest.hurt.from), <><b className="t22 block text-ink">{rest.next ? `Next: ${small(rest.next.name)}` : 'That’s it for today'}</b>{rest.sudden && 'Swollen or getting worse? See a doctor.'}</>,
               rest.next ? two(<Cap data-do="rest-on" onClick={() => onRested!('on')}>Go on</Cap>, <Cap data-do="rest-stop" onClick={() => onRested!('stop')}>Stop here</Cap>) : <Main data-do="rest-stop" onClick={() => onRested!('stop')}>Stop here</Main>)
               : kneel === 'ask' ? page('Only when you kneel on it?', undefined, two(<Cap data-do="floor-yes" onClick={() => setFloor('yes')}>Yes</Cap>, <Cap data-do="floor-no" onClick={() => setFloor('no')}>No</Cap>), name('knee'))
                 : kneel === 'yes' ? page('Put something soft under it', 'A folded towel or T-shirt. Still hurts then? Tap “It hurts” again.', <Main data-do="floor-on" onClick={onKneel}>Go on</Main>)

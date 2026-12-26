@@ -100,7 +100,10 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
       </div>
       {other && <button type="button" data-do="short" className="press tn absolute flex h-11 items-center rounded-full pr-4 text-ink2 opacity-[calc(1-var(--o)*2)] group-data-up:pointer-events-none" style={{ left: s.bx + 24, bottom: foot + 6 }} onClick={() => flex.start(!short)}><span>{other[0]} <span className="font-medium text-ink">{other[1]} min</span></span></button>}
       <div className="absolute flex gap-3" style={{ left: s.bx + 24, width: s.bw - 48, bottom: foot - 60 }}>
-        {none ? <Main data-do="rests" quiet onClick={onHurts}>Something is OK again</Main> : <Main data-do={live ? 'goon' : 'start'} quiet={done} right={`${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(short && !done) }}>{live ? 'Go on' : done ? 'Start now' : 'Start'}</Main>}
+        {none ? <Main data-do="rests" quiet onClick={onHurts}>Something is OK again</Main>
+          // done: nothing asks for more, but one can
+          : done ? <button type="button" data-do="start" className="press tn flex h-[60px] flex-1 items-center text-ink2" onClick={() => flex.start(false)}><span>Do it now <span className="font-medium text-ink">{left} min</span></span></button>
+          : <Main data-do={live ? 'goon' : 'start'} right={`${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(short) }}>{live ? 'Go on' : 'Start'}</Main>}
         <Round label="Change today" data-do="sheet" className="size-[60px]! bg-fill2 text-[22px]!" onClick={onSheet}><Tune /></Round>
       </div>
     </div>

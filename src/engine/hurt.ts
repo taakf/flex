@@ -5,7 +5,7 @@ import type { Hurt, Muscle, Part, Spot } from './types'
 /** In the order of the list on the screen. */
 export const SPOTS: { id: Spot; name: string }[] = [
   { id: 'sitbone', name: 'Under butt' },
-  { id: 'hip', name: 'Hip' },
+  { id: 'hip', name: 'Hip or groin' },
   { id: 'groin', name: 'Inner thigh' },
   { id: 'knee', name: 'Knee' },
   { id: 'back', name: 'Back' },
@@ -15,6 +15,7 @@ export const SPOTS: { id: Spot; name: string }[] = [
   { id: 'foot', name: 'Foot or ankle' },
   { id: 'thigh', name: 'Back of leg' },
   { id: 'quad', name: 'Front of thigh' },
+  { id: 'calf', name: 'Calf' },
 ]
 
 const SPLITS = ['halfsplit', 'splitfloor', 'splitblocks', 'splitmid', 'splithalf', 'splitlow', 'split', 'oversplitback', 'oversplit', 'oversplitboth', 'standsplit']
@@ -50,6 +51,8 @@ export const OUT: Record<Spot, string[]> = {
   thigh: [...FOLDS, ...SPLITS, ...WIDE, ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND, 'needle'],
   // the hip opened to the front, the knee bent all the way, or both: that muscle crosses both joints
   quad: ['lungereach', 'sidequad', ...FOOTHELD, ...SPLITS.slice(1), ...LIZARDS, ...BRIDGES, ...DEEPBACK, 'cheststandfloor', 'heelsit', 'insteplift', 'kneelpoint'],
+  // it crosses the knee: a straight leg with the foot pulled up or flat on the floor makes it long. Sitting on the heels presses it, pointing hard tenses it
+  calf: ['halfsplit', 'widestand', 'pikefold', 'foldthrough', 'roundfold', 'lyingpike', 'ploughbed', 'plough', 'standsplit', 'heelsit', 'insteplift', 'kneelpoint'],
 }
 
 /** What comes in its place; without an entry nothing does. */
@@ -66,6 +69,7 @@ export const INSTEAD: Partial<Record<Spot, Record<string, string>>> = {
   neck: { puppychin: 'puppy', lbhlying: 'legtoshoulder', lbh: 'legtoshoulder', lbback: 'legtoshoulder', lbh2: 'tortoise', knottowel: 'tortoise', knot: 'tortoise' },
   shoulder: { reachback: 'heelpull', lungehead: 'heelpull', legtoshoulder: 'foottoface', lbhlying: 'foottoface', lbh: 'foottoface', lbback: 'foottoface', lizardunder: 'lizardlow' },
   wrist: { insteplift: 'heelsit' },
+  calf: { widestand: 'straddle' },
   thigh: Object.fromEntries(['foottoface', 'legtoshoulder', 'lbhlying', 'lbh', 'lbback'].map((x) => [x, 'cradlelying'])),
   quad: { ...Object.fromEntries(SPLITS.slice(1).map((x) => [x, 'halfsplit'])), ...Object.fromEntries(BRIDGES.map((x) => [x, 'chestedge'])) },
 }

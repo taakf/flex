@@ -15,7 +15,7 @@ import { there } from '@/ui/Room'
 
 /* The one clock of a session, with its sounds, its voice and the screen that stays on. */
 
-/** Something hurts there now: until when it rests, and what comes in the session instead. Nothing left: that was it for today. */
+/** Something hurts there now: until when it rests, and what comes in the session instead. Nothing left: that is it for today. */
 export interface Rested { hurt: Hurt; next?: Exercise }
 
 export interface Player {
