@@ -42,10 +42,11 @@ describe('the words', () => {
       expect(new Set(names).size, t).toBe(names.length)
     }
   })
-  it('every step but the last says what to look for, as one whole sentence', () => {
+  it('every step but the last says what to look for, as one question', () => {
     for (const t of Object.values(TRACKS)) t.levels.forEach((l, n) => {
       if (n === t.levels.length - 1 && !l.higher) return expect(l.ready, `${t.id} ${l.ex}`).toBe('')
-      expect(l.ready, `${t.id} ${l.ex}`).toMatch(/^[A-Z].+\.$/)
+      expect(l.ready, `${t.id} ${l.ex}`).toMatch(/^[A-Z][^.?!]+\?$/)
+      expect(l.ready.split(/\s+/).length, l.ready).toBeLessThanOrEqual(12)
     })
   })
   it('one side is always named, never "this side" or "other side"', () => {

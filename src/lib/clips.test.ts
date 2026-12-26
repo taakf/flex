@@ -3,7 +3,7 @@ import { ALL, EX } from '@/engine/exercises'
 import { hurts, plan, setLevel } from '@/engine/plan'
 import { TRACKS } from '@/engine/program'
 import { SAY, SPOTS } from '@/engine/hurt'
-import { advance, answered, begin, go, type Run } from '@/engine/run'
+import { advance, begin, type Run } from '@/engine/run'
 import { makeEasier, start } from '@/engine/session'
 import { simulate } from '@/engine/simulate'
 import type { State } from '@/engine/types'
@@ -22,7 +22,7 @@ const known = new Set([...COMMON, ...LAYERS, ...ALL.flatMap(wordsOf), ...Object.
 function heard(r: Run) {
   const said = [news(null, r)]
   for (let k = 0; !r.over && k < 1e4; k++) {
-    const next = r.phase === 'wait' ? go(r) : r.phase === 'ask' ? answered(r) : advance(r, 0.9).run
+    const next = advance(r, 0.9).run
     said.push(news(r, next))
     r = next
   }
@@ -32,7 +32,7 @@ function heard(r: Run) {
 describe('the recorded voice', () => {
   it('knows every sentence that is ever said', () => {
     const missing = new Set<string>()
-    const hear = (s: State, key: string, hour = 20, short = false) => { const p = plan(s, at(key, hour), short); for (const x of heard(begin(p.items, p.asks))) if (!known.has(x)) missing.add(x) }
+    const hear = (s: State, key: string, hour = 20, short = false) => { const p = plan(s, at(key, hour), short); for (const x of heard(begin(p.items))) if (!known.has(x)) missing.add(x) }
     const long = simulate({ count: 700 }).plans, slow = simulate({ count: 60, yes: () => false }).plans
     for (const plans of [long, slow]) for (let n = 0; n < plans.length; n += plans === long ? 23 : 7) for (const add of [0, 1]) {
       const { state } = plans[n], key = addDays(START, n + 1), s = add ? { ...state, log: state.log.slice(0, -1) } : state

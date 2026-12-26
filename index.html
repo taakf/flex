@@ -8,6 +8,8 @@
     <meta name="robots" content="noindex" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
+    <!-- her room reaches up to the top edge, under the clock of the phone -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Flex" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" type="image/png" href="%BASE_URL%favicon.png" />
@@ -27,8 +29,15 @@
     <!-- /start -->
     <title>Flex</title>
     <style>html,body{background:#0b0908;margin:0}</style>
-    <!-- a file that did not arrive would leave the screen black: open the app once more by itself -->
-    <script>addEventListener('error',function(e){try{if(e.target.tagName==='SCRIPT'&&!sessionStorage.again){sessionStorage.again=1;setTimeout(function(){location.reload()},600)}}catch(x){}},true)</script>
+    <!-- a file that did not arrive would leave the screen black: open the app once more by itself, and then say what is wrong -->
+    <script>
+      addEventListener('error', function (e) {
+        var t = e.target
+        if (t.tagName !== 'SCRIPT' && !(t.tagName === 'LINK' && t.rel === 'stylesheet')) return
+        try { if (!sessionStorage.again) { sessionStorage.again = 1; setTimeout(function () { location.reload() }, 600); return } } catch (x) {}
+        setTimeout(function () { document.body.innerHTML = '<p style="margin:45vh 24px 0;font:600 22px/28px -apple-system,system-ui,sans-serif;color:#f8f3ed">No connection.<br>Open Flex again when you have one.</p>' }, 300)
+      }, true)
+    </script>
   </head>
   <body>
     <div id="root"></div>

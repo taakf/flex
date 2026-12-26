@@ -22,7 +22,7 @@ export default defineConfig({
       injectRegister: false,
       injectManifest: {
         // the exercise pictures are stored by the service worker as they are needed
-        globPatterns: ['**/*.{html,js,css,woff2,webmanifest}', 'icon-*.png'],
+        globPatterns: ['**/*.{html,js,css,woff2,webmanifest}', 'assets/*.webp', 'icon-*.png'],
         globIgnores: ['room/**', 'start/**'],
       },
       manifest: {

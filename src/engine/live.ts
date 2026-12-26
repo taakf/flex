@@ -1,7 +1,9 @@
+import { dayKey } from '@/lib/day'
 import { EX } from './exercises'
-import type { Answer, Plan, Question } from './plan'
-import { TRACKS } from './program'
+import type { Plan, Question } from './plan'
+import { SESSIONS, TRACKS } from './program'
 import { didOf, type Run } from './run'
+import type { LogEntry } from './types'
 
 /* A session that was left in the middle, so that a phone call or a closed app loses nothing. */
 
@@ -10,8 +12,6 @@ export interface Live {
   run: Run
   start: number
   at: number
-  /** the questions of today that were answered */
-  answers?: Answer[]
   /** somebody said "Too easy": the question on the screen, and where the session goes on after a "not yet" */
   early?: { q: Question; run: Run }
   /** ladders that were made easier today */
@@ -30,23 +30,36 @@ export function saveLive(l: Live | null) {
   } catch { /* storage blocked: only the way back is lost */ }
 }
 
-/** Until the seventh version a session had one question. */
+const stored = (): Live | null => { try { return JSON.parse(localStorage.getItem(KEY) ?? 'null') as Live | null } catch { return null } }
+
+/** Until the seventh version the clock could wait for a tap, and a question came right after its exercise. */
 function older(l: Live | null): Live | null {
-  if (!l?.plan || !l.run || l.plan.asks) return l
-  const { ask: q } = l.plan as unknown as { ask?: Question }, { ask: n } = l.run as unknown as { ask?: number }
-  return { ...l, plan: { ...l.plan, asks: q ? [q] : [] }, run: { ...l.run, asks: n === undefined ? [] : [n] } }
+  if (!l?.plan || !Array.isArray(l.run?.items)) return l
+  const r = l.run, phase = r.phase as string, last = r.n + 1 >= r.items.length
+  const run: Run = phase === 'wait' ? { ...r, phase: 'ready', t: 0 } : phase !== 'ask' || l.early ? r : last ? { ...r, phase: 'work', t: r.items[r.n].seconds - 1 } : { ...r, n: r.n + 1, phase: 'ready', t: 0 }
+  return { ...l, plan: { ...l.plan, asks: Array.isArray(l.plan.asks) ? l.plan.asks : [] }, run }
 }
+
+/** Written by an older version of the app that had other exercises: it cannot go on. */
+const fits = (l: Live) => l.run.items.every((i) => TRACKS[i.track] && EX[i.ex?.id] && i.slot !== undefined)
 
 /** The session that can go on; with `old` the one that was left too long ago for that. */
 export function readLive(old = false, now = Date.now()): Live | null {
   try {
-    const l = older(JSON.parse(localStorage.getItem(KEY) ?? 'null') as Live | null)
-    if (!l || !Array.isArray(l.run?.items) || l.run.over || now - l.at > KEEP !== old) return null
-    // written by an older version of the app that had other ladders
-    if (!l.run.items.every((i) => TRACKS[i.track] && EX[i.ex?.id] && i.slot !== undefined)) return null
-    return l
+    const l = older(stored())
+    return !l || !Array.isArray(l.run?.items) || l.run.over || now - l.at > KEEP !== old || !fits(l) ? null : l
   } catch { return null }
 }
 
 /** One finished exercise is enough for the day to count. */
 export const counts = (r: Run) => didOf(r).size > 0
+
+/** What was done of a session that cannot go on, because its exercises are not in the app any more: the day still counts. */
+export function leftover(): LogEntry | undefined {
+  try {
+    const l = older(stored())
+    if (!l || !Array.isArray(l.run?.items) || fits(l) || !counts(l.run)) return undefined
+    const all = l.run.items.reduce((s, i) => s + i.seconds, 0), did = Object.values(l.run.work).reduce((s, x) => s + x, 0), s = l.plan?.session?.id
+    return { d: dayKey(new Date(l.start)), s: SESSIONS.some((x) => x.id === s) ? s : 'A', m: Math.max(1, Math.round((l.run.total || did) / 60)), ...(did < all / 2 ? { part: true } : {}) }
+  } catch { return undefined }
+}

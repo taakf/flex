@@ -11,129 +11,129 @@ import type { BedSlot, Grow, Session, Stages, Track } from './types'
 const tracks: Track[] = [
   // ── front split day ────────────────────────────────────────────────────────
   { id: 'fold', title: 'Forward fold', goal: 'the deep front fold', levels: [
-    { ex: 'jackknife', ready: 'Your knees are almost straight, chest still on your thighs.' },
-    { ex: 'pikefold', ready: 'Your belly rests on your thighs.' },
+    { ex: 'jackknife', ready: 'Are your knees almost straight, chest still on your thighs?' },
+    { ex: 'pikefold', ready: 'Does your belly rest on your thighs?' },
     { ex: 'foldthrough', sets: 3, grow: [20, 20, 30], rest: 'pikefold', ready: '' },
   ] },
   // `shift`: foot to head and the raised split take turns, the front of the hip gets only one of them in a session
   { id: 'hipflex', title: 'Front of the hips', goal: 'the front split', cold: 0, shift: 1, levels: [
     // one day of the plain lunge, then the long muscle down the thigh joins: it goes over the knee, so only a bent knee reaches it
-    { ex: 'lungereach', ask: 1, ready: 'You lean over without arching your low back.' },
+    { ex: 'lungereach', ask: 1, ready: 'Can you lean over without arching your low back?' },
     // the plain lunge stays as the first set: in the split the back knee is straight
-    { ex: 'heelpull', first: 'lungereach', ready: 'You kneel tall with your heel at your butt.' },
-    { ex: 'reachback', first: 'heelpull', rest: 'heelpull', ready: 'Your fingers reach your foot.', needs: [['back', 2]] },
+    { ex: 'heelpull', first: 'lungereach', ready: 'Can you kneel tall with your heel at your butt?' },
+    { ex: 'reachback', first: 'heelpull', rest: 'heelpull', ready: 'Do your fingers reach your foot?', needs: [['back', 2]] },
     { ex: 'lungehead', first: 'heelpull', rest: 'heelpull', grow: [20, 30, 45], ready: '', needs: [['front', 4]] },
   ] },
   // the split itself from the first day on: hands on the floor, and lower step by step
   { id: 'front', title: 'Front split', goal: 'the front split', cold: 4, levels: [
-    { ex: 'splitfloor', step: 'Hands on the floor', ask: 3, again: 2, twice: true, ready: 'Your hands carry little, your chest comes up.' },
-    { ex: 'splitmid', step: 'Chest rising', ask: 3, again: 2, twice: true, ready: 'Your chest is up, fingertips touch the floor.' },
-    { ex: 'splithalf', step: 'Half way down', ask: 3, again: 2, twice: true, ready: 'Only a fist fits under your front thigh.' },
-    { ex: 'splitlow', step: 'A fist off the floor', ask: 3, again: 2, twice: true, ready: 'Only a flat hand fits under your front thigh.' },
+    { ex: 'splitfloor', step: 'Hands on the floor', ask: 3, again: 2, twice: true, ready: 'Can you lift your chest and put little weight on your hands?' },
+    { ex: 'splitmid', step: 'Chest rising', ask: 3, again: 2, twice: true, ready: 'Is your chest up, with only your fingertips on the floor?' },
+    { ex: 'splithalf', step: 'Half way down', ask: 3, again: 2, twice: true, ready: 'Does only a fist fit under your front thigh?' },
+    { ex: 'splitlow', step: 'A fist off the floor', ask: 3, again: 2, twice: true, ready: 'Does only a flat hand fit under your front thigh?' },
     // not only when it is flat: a raised leg is what closes the last gap
-    { ex: 'split', step: 'Flat', ask: 3, again: 2, twice: true, ready: 'Two fingers from the floor, no groin or butt pain.' },
-    { ex: 'oversplitback', step: 'Back foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Your hips touch the floor, no groin or butt pain.' },
-    { ex: 'oversplit', step: 'Front foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Your hips touch down, knee and groin feel nothing.' },
-    { ex: 'oversplitboth', step: 'Both feet up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Hips on the floor again, no groin or butt pain.',
+    { ex: 'split', step: 'Flat', ask: 3, again: 2, twice: true, ready: 'Are you two fingers from the floor, without groin or butt pain?' },
+    { ex: 'oversplitback', step: 'Back foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Do your hips touch the floor, without groin or butt pain?' },
+    { ex: 'oversplit', step: 'Front foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
+    { ex: 'oversplitboth', step: 'Both feet up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Are your hips on the floor again, without groin or butt pain?',
       higher: { ask: 'One layer higher', how: '# layers under each leg, sink slowly' } },
   ] },
   { id: 'shoulders', title: 'Shoulders and chest', goal: 'backbends', levels: [
-    { ex: 'puppy', ready: 'Your forehead rests on the floor, arms straight.' },
+    { ex: 'puppy', ready: 'Does your forehead rest on the floor with straight arms?' },
     { ex: 'puppychin', ready: '' },
   ] },
   { id: 'back', title: 'Backbend', goal: 'backbends', levels: [
     // the arms only hang: nothing for the wrists to get ready for yet
-    { ex: 'chestedge', ask: 6, ready: 'Your hands reach the floor, nothing pinches.' },
+    { ex: 'chestedge', ask: 6, ready: 'Do your hands reach the floor without any pinching?' },
     // the hang over the edge stays as the first set. The first push-up starts from there: feet high, hands on the floor, the easy way for stiff shoulders
-    { ex: 'bridgeup', prep: 'wrists', first: 'chestedge', sets: 2, ask: 6, ready: 'Your arms are straight, shoulders above your hands.' },
-    { ex: 'bridge', prep: 'wrists', first: 'chestedge', sets: 2, ask: 6, ready: 'You breathe calmly on straight arms.' },
-    { ex: 'bridgelong', prep: 'wrists', first: 'chestedge', sets: 2, ask: 6, ready: 'Your arms point straight up from the floor.' },
-    { ex: 'elbowbridge', prep: 'wrists', sets: 3, grow: [10, 10, 15], rest: 'bridgelong', ask: 6, ready: 'Both elbows rest, you breathe calmly.' },
-    { ex: 'bridgeclose', prep: 'wrists', sets: 2, ask: 8, again: 4, ready: 'You can walk your hands in once more.' },
+    { ex: 'bridgeup', prep: 'wrists', first: 'chestedge', sets: 2, ask: 6, ready: 'Are your arms straight, with your shoulders above your hands?' },
+    { ex: 'bridge', prep: 'wrists', first: 'chestedge', sets: 2, ask: 6, ready: 'Can you breathe calmly on straight arms?' },
+    { ex: 'bridgelong', prep: 'wrists', first: 'chestedge', sets: 2, ask: 6, ready: 'Do your arms point straight up from the floor?' },
+    { ex: 'elbowbridge', prep: 'wrists', sets: 3, grow: [10, 10, 15], rest: 'bridgelong', ask: 6, ready: 'Do both elbows rest while you breathe calmly?' },
+    { ex: 'bridgeclose', prep: 'wrists', sets: 2, ask: 8, again: 4, ready: 'Can you walk your hands in once more?' },
     // a stretch, so it comes before the standing ones, which are half strength. From here on a bridge comes first: it keeps what was won and warms the back
-    { ex: 'scorpion', prep: 'wrists', first: 'bridgeclose', sets: 2, grow: [15, 20, 25], ask: 8, again: 4, ready: 'Your toes come closer to your head, low back quiet.' },
+    { ex: 'scorpion', prep: 'wrists', first: 'bridgeclose', sets: 2, grow: [15, 20, 25], ask: 8, again: 4, ready: 'Do your toes come closer to your head, without low back pain?' },
     // feet to head goes on in the turns between
-    { ex: 'wallwalk', prep: 'wrists', rest: 'scorpion', ask: 6, ready: 'You walk down and up calmly.' },
-    { ex: 'dropback', prep: 'wrists', rest: 'scorpion', ask: 6, choice: 'This is strength and balance more than stretching.', ready: 'You reach the bed softly and push back up.' },
-    { ex: 'standup', prep: 'wrists', rest: 'scorpion', ask: 6, choice: 'This is strength and balance more than stretching.', ready: 'You land softly and stand up again.' },
+    { ex: 'wallwalk', prep: 'wrists', rest: 'scorpion', ask: 6, ready: 'Can you walk down and up calmly?' },
+    { ex: 'dropback', prep: 'wrists', rest: 'scorpion', ask: 6, choice: 'This is strength and balance more than stretching.', ready: 'Can you reach the bed softly and push back up?' },
+    { ex: 'standup', prep: 'wrists', rest: 'scorpion', ask: 6, choice: 'This is strength and balance more than stretching.', ready: 'Can you land softly and stand up again?' },
     // the standing one needs the split too
-    { ex: 'standscorpion', prep: 'wrists', first: 'bridgeclose', sets: 1, grow: [60, 60, 60], rest: 'scorpion', ask: 6, ready: 'You hold your foot steadily.', needs: [['hipflex', 3]] },
+    { ex: 'standscorpion', prep: 'wrists', first: 'bridgeclose', sets: 1, grow: [60, 60, 60], rest: 'scorpion', ask: 6, ready: 'Can you hold your foot steadily?', needs: [['hipflex', 3]] },
     { ex: 'needle', prep: 'wrists', first: 'bridgeclose', sets: 1, grow: [60, 60, 60], rest: 'scorpion', ready: '' },
   ] },
   // joins after the bridge, with the forearm stand: the legs are up, but nothing is on the neck yet
   { id: 'stand', title: 'Chest stand', goal: 'the chest stand', levels: [
-    { ex: 'forearmstand', grow: [15, 20, 30], ask: 8, again: 4, ready: 'In Chest to floor your chest and chin rest easily.', needs: [['back', 3]] },
-    { ex: 'cheststandwall', prep: 'chinlift', grow: [15, 20, 30], ask: 8, again: 4, ready: 'Your feet leave the wall for a breath.', needs: [['shoulders', 1]] },
-    { ex: 'cheststand', prep: 'chinlift', grow: [10, 10, 15], ask: 14, again: 4, ready: 'Four calm weeks up there, neck quiet.' },
-    { ex: 'cheststandfloor', prep: 'chinlift', sets: 3, grow: [10, 10, 10], rest: 'cheststandwall', ask: 6, ready: 'Your feet rest on the floor, neck quiet.' },
+    { ex: 'forearmstand', grow: [15, 20, 30], ask: 8, again: 4, ready: 'In Chest to floor, do your chest and chin rest easily?', needs: [['back', 3]] },
+    { ex: 'cheststandwall', prep: 'chinlift', grow: [15, 20, 30], ask: 8, again: 4, ready: 'Can your feet leave the wall for a breath?', needs: [['shoulders', 1]] },
+    { ex: 'cheststand', prep: 'chinlift', grow: [10, 10, 15], ask: 14, again: 4, ready: 'Have you had four calm weeks up there, without neck pain?' },
+    { ex: 'cheststandfloor', prep: 'chinlift', sets: 3, grow: [10, 10, 10], rest: 'cheststandwall', ask: 6, ready: 'Do your feet rest on the floor, without neck pain?' },
     { ex: 'forearmscorpion', grow: [10, 10, 15], ready: '' },
   ] },
 
   // ── middle split day ───────────────────────────────────────────────────────
   { id: 'frog', title: 'Frog', goal: 'the middle split', cold: 0, levels: [
-    { ex: 'frog', ready: 'Your hips sit back level with your knees.' },
+    { ex: 'frog', ready: 'Are your hips back, level with your knees?' },
     // one leg straight: the long inner thigh muscles only stretch with a straight knee, as in the split
     { ex: 'halffrog', first: 'frog', ready: '' },
   ] },
   { id: 'middle', title: 'Middle split', goal: 'the middle split', cold: 4, levels: [
-    { ex: 'middlefloor', step: 'Hands on the floor', ask: 3, again: 2, twice: true, ready: 'Your forearms reach the floor.' },
-    { ex: 'middlemid', step: 'On your forearms', ask: 3, again: 2, twice: true, ready: 'You lie on your forearms and breathe calmly.' },
-    { ex: 'middlehalf', step: 'Half way down', ask: 3, again: 2, twice: true, ready: 'Only a fist fits under your hips.' },
-    { ex: 'middlelow', step: 'A fist off the floor', ask: 3, again: 2, twice: true, ready: 'Only a flat hand fits under your hips.' },
+    { ex: 'middlefloor', step: 'Hands on the floor', ask: 3, again: 2, twice: true, ready: 'Do your forearms reach the floor?' },
+    { ex: 'middlemid', step: 'On your forearms', ask: 3, again: 2, twice: true, ready: 'Can you rest on your forearms and breathe calmly?' },
+    { ex: 'middlehalf', step: 'Half way down', ask: 3, again: 2, twice: true, ready: 'Does only a fist fit under your hips?' },
+    { ex: 'middlelow', step: 'A fist off the floor', ask: 3, again: 2, twice: true, ready: 'Does only a flat hand fit under your hips?' },
     // the legs have to be named: whoever sits upright has the hips on the floor at any width
-    { ex: 'middle', step: 'Flat', ask: 3, again: 2, twice: true, ready: 'Legs in one line, hips two fingers from the floor.' },
-    { ex: 'middleoverhalf', step: 'One leg up, one bent', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Your hips touch the floor, no pinch in your groin.' },
-    { ex: 'middleover1', step: 'One leg up', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Your hips touch down, knee and groin feel nothing.' },
-    { ex: 'middleover', step: 'Both legs up', first: 'middle', last: 'middle', sets: 3, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Your hips touch the floor again, no pinch in your groin.',
+    { ex: 'middle', step: 'Flat', ask: 3, again: 2, twice: true, ready: 'Are your legs in one line, hips two fingers off the floor?' },
+    { ex: 'middleoverhalf', step: 'One leg up, one bent', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, without a pinch in your groin?' },
+    { ex: 'middleover1', step: 'One leg up', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
+    { ex: 'middleover', step: 'Both legs up', first: 'middle', last: 'middle', sets: 3, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor again, without a groin pinch?',
       higher: { ask: 'One layer higher', how: '# layers under each leg, sink slowly' } },
   ] },
   { id: 'straddle', title: 'Wide fold', goal: 'the middle split', levels: [
-    { ex: 'widestand', ready: 'Your hands reach the floor with a flat back.' },
-    { ex: 'straddle', ready: 'Your elbows reach the floor.' },
-    { ex: 'pancake', ready: 'Your belly touches the floor.' },
+    { ex: 'widestand', ready: 'Do your hands reach the floor with a flat back?' },
+    { ex: 'straddle', ready: 'Do your elbows reach the floor?' },
+    { ex: 'pancake', ready: 'Does your belly touch the floor?' },
     { ex: 'pancakeflat', ready: '' },
   ] },
   // `shift`: a leg behind the head and the plough never meet in one session, the neck carries only one of them
   { id: 'lying', title: 'Lying fold', goal: 'the deep front fold', shift: 1, levels: [
-    { ex: 'lyingpike', prep: 'headpress', ready: 'Your feet reach past your head, even with bent knees.', needs: [['fold', 1]] },
+    { ex: 'lyingpike', prep: 'headpress', ready: 'Do your feet reach past your head, even with bent knees?', needs: [['fold', 1]] },
     // the first weight on the neck: only when the back rounds and the legs fold flat
-    { ex: 'ploughbed', prep: 'headpress', first: 'lyingpike', sets: 2, grow: [20, 30, 45], rest: 'lyingpike', ask: 6, ready: 'It feels light and your neck is quiet.', needs: [['fold', 2]] },
-    { ex: 'plough', prep: 'headpress', first: 'lyingpike', sets: 2, grow: [20, 30, 45], rest: 'lyingpike', ask: 6, ready: 'Your toes rest and you breathe easily.' },
-    { ex: 'kneesears', prep: 'headpress', first: 'lyingpike', sets: 2, grow: [20, 30, 45], rest: 'lyingpike', ask: 6, ready: 'Your shins rest on the floor.' },
+    { ex: 'ploughbed', prep: 'headpress', first: 'lyingpike', sets: 2, grow: [20, 30, 45], rest: 'lyingpike', ask: 6, ready: 'Does it feel light, without any neck pain?', needs: [['fold', 2]] },
+    { ex: 'plough', prep: 'headpress', first: 'lyingpike', sets: 2, grow: [20, 30, 45], rest: 'lyingpike', ask: 6, ready: 'Do your toes rest on the floor while you breathe easily?' },
+    { ex: 'kneesears', prep: 'headpress', first: 'lyingpike', sets: 2, grow: [20, 30, 45], rest: 'lyingpike', ask: 6, ready: 'Do your shins rest on the floor?' },
     { ex: 'frontbend', prep: 'headpress', first: 'lyingpike', sets: 2, grow: [15, 20, 30], rest: 'lyingpike', ready: '' },
   ] },
   // the shape both leg goals need, from the second day on: hip bent deep, knee out, and the whole weight on it
   { id: 'lizard', title: 'Lizard', goal: 'legs behind the back', levels: [
-    { ex: 'lizard', ready: 'Your forearms reach the floor.' },
-    { ex: 'lizardlow', ready: 'Your shoulder fits under your knee.' },
+    { ex: 'lizard', ready: 'Do your forearms reach the floor?' },
+    { ex: 'lizardlow', ready: 'Does your shoulder fit under your knee?' },
     { ex: 'lizardunder', ready: '' },
   ] },
   // one leg: to the face, over the shoulder, behind the neck, down the back
   { id: 'hips', title: 'One leg behind', goal: 'a leg behind the head', levels: [
-    { ex: 'cradlelying', ready: 'Your shin is level, tailbone stays on the floor.' },
-    { ex: 'cradle', ready: 'Your shin is level and close to your chest.' },
-    { ex: 'foottoface', ready: 'Your foot comes close to your forehead.' },
-    { ex: 'legtoshoulder', ready: 'Your knee stays hooked by itself.' },
+    { ex: 'cradlelying', ready: 'Is your shin level while your tailbone stays on the floor?' },
+    { ex: 'cradle', ready: 'Is your shin level and close to your chest?' },
+    { ex: 'foottoface', ready: 'Does your foot come close to your forehead?' },
+    { ex: 'legtoshoulder', ready: 'Does your knee stay hooked by itself?' },
     // not "low on your neck": the back needs the shin lower than that, and the neck is glad about it
-    { ex: 'lbhlying', prep: 'headpress', first: 'cradle', sets: 2, grow: [10, 15, 30], rest: 'foottoface', ask: 6, ready: 'Your shin rests on your shoulders, your head is free.', needs: [['fold', 1]] },
+    { ex: 'lbhlying', prep: 'headpress', first: 'cradle', sets: 2, grow: [10, 15, 30], rest: 'foottoface', ask: 6, ready: 'Does your shin rest on your shoulders, with your head free?', needs: [['fold', 1]] },
     // sitting up loads the neck and brings the foot no lower: nobody has to do it to go on
-    { ex: 'lbh', prep: 'headpress', first: 'cradle', sets: 2, grow: [10, 20, 30], rest: 'foottoface', ask: 6, choice: 'Sitting loads your neck more. Your other goals don’t need it.', ready: 'You sit tall with free hands.' },
+    { ex: 'lbh', prep: 'headpress', first: 'cradle', sets: 2, grow: [10, 20, 30], rest: 'foottoface', ask: 6, choice: 'Sitting is harder on your neck, and optional.', ready: 'Can you sit tall with free hands?' },
     { ex: 'lbback', prep: 'headpress', first: 'cradle', sets: 2, grow: [10, 15, 20], rest: 'foottoface', ready: '' },
   ] },
   // both legs: under the arms first, then behind the head, then crossed behind the back
   { id: 'knot', title: 'Both legs behind', goal: 'legs behind the back', levels: [
-    { ex: 'tortoisebent', ready: 'Your shoulders fit under your knees.' },
-    { ex: 'tortoise', ready: 'Your shoulders lie under your knees, chest near the floor.' },
-    { ex: 'tortoiseclasp', ready: 'Your hands hold each other, neck and knees feel fine.' },
-    { ex: 'lbh2', prep: 'headpress', first: 'tortoise', sets: 2, grow: [10, 20, 30], rest: 'tortoiseclasp', ask: 6, ready: 'Thirty calm seconds, one leg behind your back works on both sides.', needs: [['hips', 5]] },
-    { ex: 'knottowel', prep: 'headpress', first: 'tortoise', sets: 2, grow: [10, 10, 15], rest: 'tortoiseclasp', ask: 8, again: 4, ready: 'Both feet come out in front, nothing tingles.', needs: [['hips', 6]] },
+    { ex: 'tortoisebent', ready: 'Do your shoulders fit under your knees?' },
+    { ex: 'tortoise', ready: 'Do your shoulders lie under your knees, chest near the floor?' },
+    { ex: 'tortoiseclasp', ready: 'Do your hands hold each other, with neck and knees feeling fine?' },
+    { ex: 'lbh2', prep: 'headpress', first: 'tortoise', sets: 2, grow: [10, 20, 30], rest: 'tortoiseclasp', ask: 6, ready: 'Thirty calm seconds, and each leg alone goes behind your back?', needs: [['hips', 5]] },
+    { ex: 'knottowel', prep: 'headpress', first: 'tortoise', sets: 2, grow: [10, 10, 15], rest: 'tortoiseclasp', ask: 8, again: 4, ready: 'Do both feet come out in front, without tingling?', needs: [['hips', 6]] },
     { ex: 'knot', prep: 'headpress', first: 'tortoise', sets: 2, grow: [10, 20, 30], rest: 'tortoiseclasp', ready: '' },
   ] },
 
   // ── both days ──────────────────────────────────────────────────────────────
   { id: 'instep', title: 'Top of the feet', goal: 'pointed feet', levels: [
-    { ex: 'heelsit', ready: 'You sit all the way down and breathe calmly.' },
-    { ex: 'insteplift', first: 'heelsit', grow: [30, 45, 60], ask: 8, again: 4, ready: 'Your knees lift easily.' },
+    { ex: 'heelsit', ready: 'Can you sit all the way down and breathe calmly?' },
+    { ex: 'insteplift', first: 'heelsit', grow: [30, 45, 60], ask: 8, again: 4, ready: 'Do your knees lift easily?' },
     // both feet at once, then each alone. Every second time only the first
     { ex: 'kneelpoint', first: 'insteplift', rest: 'insteplift', grow: [30, 30, 45], ready: '' },
   ] },

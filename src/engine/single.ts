@@ -33,6 +33,6 @@ export function mayDo(s: State, id: string): boolean {
 export function single(id: string): PlayItem[] {
   const ex = EX[id], track = homeOf(id)?.track ?? 'front', seconds = ex.tempo ? Math.round(60 / ex.tempo) * ex.tempo : ex.care ? 20 : 60
   return Array.from({ length: ex.care || ex.tempo ? 1 : 2 }, (_, set) => (ex.sides ? ([0, 1] as const) : [undefined]).map((side, i): PlayItem => ({
-    ex, track, slot: 0, side, set, seconds, move: ex.tempo ? seconds : set || ex.still || ex.care ? 0 : 15, ready: set || i ? 12 : 20, beats: [], ...(ex.care && !i ? { wait: true } : {}),
+    ex, track, slot: 0, side, set, seconds, move: ex.tempo ? seconds : set || ex.still || ex.care ? 0 : 15, ready: set || i ? 15 : ex.care ? 45 : 25, beats: [],
   }))).flat()
 }

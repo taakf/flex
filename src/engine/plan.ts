@@ -2,6 +2,7 @@ import { addDays, dayKey, daysBetween, isMorning } from '@/lib/day'
 import { EX } from './exercises'
 import { HIGHER, INSTEAD, LONGREST, NOPUSH, OUT, PARTS, REST, SAY, TWICE } from './hurt'
 import { GOALS, SESSIONS, TRACKS, growth } from './program'
+import { secondsOf } from './run'
 import type { Felt, Beat, Exercise, Hurt, Kit, Level, Need, Part, Place, PlayItem, Session, Slot, Spot, State, TrackState } from './types'
 
 export interface Plan {
@@ -20,7 +21,7 @@ export interface Plan {
   early?: boolean
   /** what has to be there today, in the order it is needed */
   needs: Need[]
-  /** the questions of today, two at most, each right after its exercise */
+  /** the questions of today, two at most: they come when everything is done, the split first */
   asks: Question[]
 }
 
@@ -42,10 +43,11 @@ type Stage = 0 | 1 | 2
 
 /** Sessions of one kind until the next stage of the dose: the first week, then longer splits, a second set of what helps and presses, then the full time. */
 const BORDERS = [3, 10]
-/** Seconds to get into position; they shrink as the exercises become familiar. The clock can always be made to wait. */
-const READY = { fresh: 30, next: [20, 15, 12], side: [15, 12, 10], again: [10, 8, 8] }
-/** Seconds more after an exercise that is left in a certain way. */
-const OUTOF = 5
+/** Seconds to get into position: after the tap on Start, before something else, before what needs care or something that has to be fetched, and before
+    the other side or once more. They never shrink: getting there takes as long on every day, and whoever is faster taps "next". */
+const READY = { first: 30, fresh: 30, fetch: 45, care: 30, next: 20, same: 15 }
+const readyFor = (e: Exercise, fresh: boolean) =>
+  fresh ? (e.care || e.kit || (e.need && e.need !== 'wall') ? READY.fetch : READY.fresh) : e.care || e.kit === 'machine' ? READY.care : READY.next
 /** Minutes. No session gets longer. What gives way, one after the other: the second set for the shoulders and for the legs behind head and back,
     then that of the folds and the feet. The third set of the split goes last. */
 const MOST = 26
@@ -283,8 +285,9 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   const base = slot.seconds?.[hero && stage === 2 && !longest(s, c.session) ? 1 : stage] ?? 60
   let seconds = level.grow ? growth(level.grow, own ? t.n : 9) : base
   let sets = level.sets ?? setsOf(slot, c)
-  if (!level.sets && ((c.plain > 0 && ['shoulders', 'hips', 'knot'].includes(track.id)) || (c.plain > 1 && ['fold', 'lying', 'instep'].includes(track.id)))) sets = 1
-  if (c.plain > 2 && hero && !level.grow) sets = Math.min(sets, 2)
+  if (!level.sets && ((c.plain > 0 && ['shoulders', 'hips', 'knot'].includes(track.id)) || (c.plain > 1 && ['fold', 'lying'].includes(track.id)) || (c.plain > 2 && track.id === 'instep'))) sets = 1
+  if (c.plain > 3 && !hero) sets = Math.min(sets, 2)
+  if (c.plain > 4 && hero && !level.grow) sets = Math.min(sets, 2)
   if (track.id === 'hipflex' && extra(s, c) === 'front') sets++
   if (track.id === 'frog' && extra(s, c) === 'inner') sets++
   if (c.short) { sets = slot.short!.sets; if (slot.short!.seconds !== 'hold') seconds = slot.short!.seconds }
@@ -323,11 +326,10 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
       const move = e.tempo ? time : feet ? FEET.seconds : set > 0 || e.still ? 0 : c.short ? 20 : time >= 60 ? 15 : 10
       items.push({
         ex: e, track: track.id, slot: index, side, set, seconds: time, move,
-        ready: same ? (side === undefined ? READY.again : READY.side)[stage] : fresh ? READY.fresh : READY.next[stage],
+        ready: same ? READY.same : readyFor(e, fresh),
         beats: push && set > 0 ? presses(e, time) : deeper(e, time, !!feet),
         ...(feet ? { feet } : {}),
         ...(fresh ? { fresh } : {}),
-        ...(!same && (e.care || e.kit === 'machine' || (fresh && (e.kit || (e.need && e.need !== 'wall')))) ? { wait: true } : {}),
         ...(o.prep ? { prep: true } : {}),
         ...(o.standIn ? { standIn: true } : {}),
       })
@@ -375,7 +377,7 @@ function bedItems(c: Context): PlayItem[] {
       return {
         ex, track: b.track, slot: index, side, set, seconds, standIn: true,
         move: ex.tempo ? seconds : feet ? FEET.seconds : set > 0 || ex.still ? 0 : 15,
-        ready: set > 0 || side ? (side === undefined ? READY.again : READY.side)[c.stage] : fresh ? READY.fresh : READY.next[c.stage],
+        ready: set > 0 || side ? READY.same : readyFor(ex, fresh),
         beats: deeper(ex, seconds, !!feet),
         ...(feet ? { feet } : {}),
         ...(fresh && !set && !side ? { fresh } : {}),
@@ -386,7 +388,7 @@ function bedItems(c: Context): PlayItem[] {
 
 // ── the whole session ────────────────────────────────────────────────────────
 
-export const minutesOf = (items: PlayItem[]) => Math.max(1, Math.round(items.reduce((t, i) => t + i.ready + i.seconds, 0) / 60))
+export const minutesOf = (items: PlayItem[]) => Math.max(1, Math.round(secondsOf(items) / 60))
 
 function contextOf(state: State, now: Date, short: boolean): Context {
   const today = dayKey(now)
@@ -415,7 +417,7 @@ export function plan(state: State, now = new Date(), short = false): Plan {
       // the back of the front leg is what stops the split: one more set for it, right before the hips
       if (slot.track === 'fold' && extra(s, c) === 'back') {
         const it = pick('halfsplit', c)
-        if (it) items.push(...([0, 1] as const).map((side): PlayItem => ({ ex: it.ex, track: 'fold', slot: index, side, set: 9, seconds: 60, move: side ? 0 : 15, ready: (side ? READY.side : READY.next)[c.stage], beats: deeper(it.ex, 60), prep: true })))
+        if (it) items.push(...([0, 1] as const).map((side): PlayItem => ({ ex: it.ex, track: 'fold', slot: index, side, set: 9, seconds: 60, move: side ? 0 : 15, ready: side ? READY.same : READY.next, beats: deeper(it.ex, 60), prep: true })))
       }
       return items
     })
@@ -424,11 +426,11 @@ export function plan(state: State, now = new Date(), short = false): Plan {
     // one preparation is enough for two exercises that need the same one
     const had = new Set<string>()
     const one = raw().filter((x) => { if (!x.ex.why || !x.prep) return true; const dup = had.has(x.ex.id); had.add(x.ex.id); return !dup })
-    // getting out of some positions takes a moment: the next exercise waits for it
-    return one.map((x, n) => (n && one[n - 1].ex.id !== x.ex.id && one[n - 1].ex.out && x.ex.from !== one[n - 1].ex.id ? { ...x, ready: x.ready + OUTOF } : x))
+    // after the tap on Start the phone has to be put down first
+    return one.map((x, n) => (n ? x : { ...x, ready: Math.max(x.ready, READY.first) }))
   }
   let items = build()
-  while (minutesOf(items) > MOST && c.plain < 3) { c.plain++; items = build() }
+  while (minutesOf(items) > MOST && c.plain < 5) { c.plain++; items = build() }
   const needs = [...new Set(items.map((i) => i.ex.need).filter((x): x is Need => !!x && x !== 'wall'))]
   return { session, items, minutes: minutesOf(items), place: c.place, short, needs, asks: asksOf(items, c), ...(c.light ? { light: true } : {}), ...(c.sore ? { sore: true, ...(s.soreAt?.length ? { soreAt: s.soreAt } : {}) } : {}), ...(c.hurt.length ? { hurt: c.hurt[0] } : {}), ...(c.swapped ? { early: true } : {}) }
 }
@@ -482,8 +484,7 @@ export function question(s: State, track: string): Question | undefined {
   const { levels } = TRACKS[track]
   const level = levels[levelOf(s, track)]
   const to = nextRung(s, track)
-  // one leg after the other: the stiffer one decides
-  const q = { track, now: level.ex, ready: EX[level.ex].sides ? `Both sides: ${level.ready.replace(/^./, (x) => x.toLowerCase())}` : level.ready }
+  const q = { track, now: level.ex, ready: level.ready }
   if (to === undefined || !open(s, track, Math.min(to, end(track)))) return undefined
   if (to > end(track)) return { ...q, kind: 'higher' }
   return { ...q, kind: levels[to].choice ? 'choice' : 'next', next: levels[to].ex }
@@ -495,8 +496,7 @@ const calmed = (s: State, id: string, today: string) => !!s.calm && today < s.ca
 /** Which goal a ladder leads to or helps with: the first ones are the most important. */
 const rank = (id: string) => GOALS.findIndex((g) => g.way.includes(id) || g.help.includes(id))
 
-/** Two questions at most in a session, each right after the exercise it is about: the split first, then the ladders that have waited longest,
-    and among those the ones of the more important goal. */
+/** Two questions at most after a session: the split first, then the ladders that have waited longest, and among those the ones of the more important goal. */
 function asksOf(items: PlayItem[], c: Context): Question[] {
   const { s, session } = c
   // the same session once more on one day asks nothing: a step wants two different days
@@ -513,7 +513,7 @@ function asksOf(items: PlayItem[], c: Context): Question[] {
   const first = (id: string) => Number(id === session.hero)
   const due = real.filter((id) => id !== eased && late(id) >= 0 && !calmed(s, id, c.today) && question(s, id)).sort((a, b) => first(b) - first(a) || late(b) - late(a) || rank(a) - rank(b))
   const asks = [...(eased ? [back(eased)] : []), ...due.map((id) => question(s, id)!)].slice(0, MANY)
-  return asks.sort((a, b) => real.indexOf(a.track) - real.indexOf(b.track))
+  return asks.sort((a, b) => first(b.track) - first(a.track))
 }
 
 export function reply(s: State, q: Question, yes: boolean, today: string, sure = false): State {
@@ -523,7 +523,8 @@ export function reply(s: State, q: Question, yes: boolean, today: string, sure =
   if (q.kind === 'back') return yes ? setLevel(s, q.track, rungOf(s, q.track) - 1, today) : put({ ...t, kept: today })
   if (!yes) {
     if (q.kind === 'choice') return { ...put({ ...t, ask: t.n + 1 }), told: [...s.told, `no:${q.track}`] }
-    return put({ ...t, yes: 0, no: (t.no ?? 0) + 1, ask: t.n + (level.again ?? AGAIN) })
+    // the splits ask every second time. Everything else asks less often the longer it takes, or there would be two questions on every single day: "Too easy" is always there
+    return put({ ...t, yes: 0, no: (t.no ?? 0) + 1, ask: t.n + (level.again ?? AGAIN) + (level.twice ? 0 : Math.min(t.no ?? 0, 2)) })
   }
   if (level.twice && !t.yes && !sure) return put({ ...t, yes: 1, no: 0, ask: t.n + 1 })
   return setLevel(s, q.track, nextRung(s, q.track) ?? rungOf(s, q.track), today)
@@ -578,7 +579,7 @@ export function easier(state: State, p: Plan, n: number, now: Date): PlayItem[] 
     else if (!ex.sides) { if (!changed.some((x) => x.ex.id === ex.id && x.set === i.set)) changed.push(calm({ ...base, side: undefined, seconds: round(Math.max(45, i.seconds * 2), ex) })) }
     else for (const side of [0, 1] as const) changed.push(calm({ ...base, side, seconds: round(Math.max(20, i.seconds / 2), ex) }))
   }
-  if (changed[0]) changed[0] = { ...changed[0], ready: READY.next[c.stage] }
+  if (changed[0]) changed[0] = { ...changed[0], ready: READY.next }
   return [...p.items.slice(0, n), ...changed, ...p.items.slice(n).filter((i) => i.slot !== here.slot)]
 }
 

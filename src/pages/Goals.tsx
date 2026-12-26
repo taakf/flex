@@ -1,92 +1,90 @@
-import { trackOf } from '@/app/words'
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { ChevronDown } from 'lucide-react'
 import { EX } from '@/engine/exercises'
 import { daysTrained, exerciseOf, levelOf, nextRung, trains, wayOf } from '@/engine/plan'
 import { GOALS, TRACKS } from '@/engine/program'
 import type { State } from '@/engine/types'
 import { stepName } from '@/engine/view'
-import { Arc } from '@/ui/Arc'
-import { Thumb } from '@/ui/bits'
-import { Film } from '@/ui/Film'
-import { Tick } from '@/ui/icons'
-import { boxOf, card, drawn, large } from '@/ui/photos'
-import { Push } from '@/ui/Push'
-import { Scroller } from '@/ui/Scroller'
+import { capital } from '@/app/words'
+import { Pic } from '@/ui/bits'
+import { SOFT } from '@/ui/ease'
+import { List } from '@/ui/List'
+import { Over } from '@/ui/Over'
+import { boxOf, drawn, large } from '@/ui/photos'
+import { ahead, openFrom, useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
 import { cn } from 'cn'
 
-/* Where it all leads: seven goals, each with one mark for every step, and behind each its steps from the first to the last. */
+/* Where it all leads: seven goals, one large picture each, and how far one is. Behind each: where one stands, what comes next, what is done. */
 
-/** Of a tall photograph the part she is in: its middle stands in the middle of a wide card. */
-const at = (id: string) => { const [, t, , b] = boxOf(id); return `50% ${Math.round(((t + b) / 2) * 100 + 8)}%` }
+/** Of a goal the picture where it ends, or, while there is none of that, the last of its steps there is one of. */
+export const pictureFor = (g: (typeof GOALS)[number]) => [g.picture, ...g.way.flatMap((t) => TRACKS[t].levels.map((l) => l.ex)).reverse()].find(drawn)!
+/** How much of the photograph is seen: from a little above her head to a little below the floor. The feet are the goal of one of them. */
+const topOf = (goal: string, id: string) => (goal === 'feet' ? 0.4 : Math.max(boxOf(id)[1] - 0.05, 0.02)), LOW = 0.8
 
-/** What the card of a goal shows: where it ends, or, while there is no picture of that, the last of its steps there is one of. */
-const pictureFor = (g: (typeof GOALS)[number]) => [g.picture, ...g.way.flatMap((t) => TRACKS[t].levels.map((l) => l.ex)).reverse()].find(drawn)
-
-/** How far the arc of a goal is lit: the same arc everywhere, however many steps there are. */
-const share = (step: number, all: number, marks: number) => Math.round((step / all) * marks)
+const Steps = ({ step, all, className }: { step: number; all: number; className?: string }) => <span className={cn('tn font-light', className)}>{step}<span className="text-ink3">/{all}</span></span>
 
 export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) => void }) {
-  const s = useSize(), days = daysTrained(state)
+  const s = useSize(), days = daysTrained(state), W = s.land ? (s.W - 4) / 3 : s.W
   return (
-    <Scroller>
-      <div data-page="goals">
-        <div className="flex items-baseline justify-between"><h1 className="t0">Goals</h1>{days > 0 && <p className="s15 text-ink2">{days} {days > 1 ? 'days' : 'day'} trained</p>}</div>
-        <div className={cn('mt-4 grid gap-[10px]', s.land ? 'grid-cols-3' : 'grid-cols-2')}>
-          {GOALS.map((g, i) => {
-            const [reached, all] = wayOf(state, g.id), step = Math.max(reached, 1), wide = !i && !s.land, pic = pictureFor(g)
-            return (
-              <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, step ${step} of ${all}`} className={cn('press card', wide && 'col-span-2')} style={{ height: wide ? 238 : 188 }} onClick={() => onGoal(g.id)}>
-                {pic && <img src={wide ? large(pic) : card(pic)} alt="" draggable={false} loading={i > 4 ? 'lazy' : undefined} style={wide ? { objectPosition: at(pic) } : undefined} />}
-                <span className="in">
-                  {/* on a small card the name has the whole width: beside the arc it would run over her */}
-                  <span className="min-w-0 flex-1"><b className={cn('block leading-[21px] font-[620] tracking-[-0.014em]', !wide && 'mr-[-46px] text-balance')}>{g.title}</b><span className={cn('s13 text-ink2', !wide && 'block pt-[5px]')}>Step {step} of {all}</span></span>
-                  <Arc n={wide ? 25 : 15} on={share(step, all, wide ? 25 : 15)} r={wide ? 36 : 18} len={wide ? 10 : 6} w={wide ? 2.2 : 1.8} className="mb-0.5" />
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-    </Scroller>
-  )
-}
-
-export function Goal({ state, goal, onBack, onStretch }: { state: State; goal: string; onBack: () => void; onStretch: (id: string) => void }) {
-  const o = GOALS.find((x) => x.id === goal)!, now = exerciseOf(state, trackOf(state, goal)), [reached, all] = wayOf(state, goal)
-  return (
-    <Push name={o.title} onBack={onBack}>
-      <Scroller her={<Film id={now.id} label={now.name} />} under low={30}>
-        <div data-goal={goal}>
-          <div className="flex items-end justify-between gap-3"><div><h1 className="t1" style={{ fontSize: 36 }}>{o.title}</h1><p className="mt-[3px] text-ink2">Step {Math.max(reached, 1)} of {all}</p></div><Arc n={31} on={share(Math.max(reached, 1), all, 31)} r={48} len={12} w={2.2} className="mb-1" /></div>
-          {o.way.map((t, i) => <Steps key={t} state={state} track={t} title={i ? TRACKS[t].title : undefined} onStretch={onStretch} />)}
-          {o.help.length > 0 && <p className="mt-8 text-ink2">Helps on the way</p>}
-          {o.help.map((t) => <Steps key={t} state={state} track={t} title={o.help.length > 1 ? TRACKS[t].title : undefined} onStretch={onStretch} />)}
-        </div>
-      </Scroller>
-    </Push>
-  )
-}
-
-/** One ladder: what is behind one, the step one is on, what is ahead. */
-function Steps({ state, track, title, onStretch }: { state: State; track: string; title?: string; onStretch: (id: string) => void }) {
-  const { levels } = TRACKS[track], on = trains(state, track), now = on ? levelOf(state, track) : -1, next = on ? nextRung(state, track) : 0
-  return (
-    <div className="mt-4">
-      {title && <p className="s13 mt-5 mb-1 text-ink2">{title}</p>}
-      <ol>
-        {levels.map((l, i) => {
-          const is = i === now ? 'now' : i < now ? 'ok' : 'far'
+    <List name="goals">
+      <div className={s.land ? 'grid grid-cols-3 gap-0.5' : ''} style={s.land ? { paddingTop: s.st + 52 } : undefined}>
+        {GOALS.map((g, i) => {
+          const [reached, all] = wayOf(state, g.id), id = pictureFor(g), top = s.land ? LOW - 0.52 : topOf(g.id, id)
           return (
-            <li key={l.ex}>
-              <button type="button" data-rung={l.ex} data-is={is} aria-current={i === now ? 'step' : undefined} className={cn('press flex w-full items-center gap-[14px]', is === 'now' ? '-mx-3 my-1 w-[calc(100%+24px)] rounded-[22px] bg-fill px-3 py-[10px]' : 'py-[9px]')} onClick={() => onStretch(l.ex)}>
-                <em className={cn('s15 tn grid w-[22px] place-items-center not-italic', is === 'now' ? 'font-semibold text-acc' : 'text-ink3')}>{is === 'ok' ? <span className="text-[17px] text-ink2"><Tick /></span> : i + 1}</em>
-                <Thumb id={l.ex} className={is === 'far' ? 'opacity-60' : ''} />
-                <span className="min-w-0 flex-1"><span className={cn('block', is === 'far' && 'text-ink2')}>{stepName(track, EX[l.ex])}</span>{i === next && i !== now && <span className="s13 text-ink3">Next</span>}</span>
-              </button>
-            </li>
+            <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, step ${Math.max(reached, 1)} of ${all}`} className={cn('relative block w-full overflow-hidden text-left', i && !s.land && 'mt-0.5')} style={{ height: (LOW - top) * 1.5 * W }}
+              onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.tall'), id, true); onGoal(g.id) }}>
+              <span className="tall absolute inset-0 overflow-hidden" data-top={top}><img src={large(id)} alt="" draggable={false} loading={i > 2 ? 'lazy' : undefined} decoding="async" className="absolute left-0 w-full" style={{ top: -top * 1.5 * W }} /></span>
+              <i className="absolute inset-x-0 bottom-0 h-[150px] bg-linear-to-t from-bg/85 to-transparent" />
+              <span className="absolute inset-x-6 bottom-4 flex items-end justify-between gap-4"><span className="t28">{g.title}</span><Steps step={Math.max(reached, 1)} all={all} className="text-[28px] leading-[34px]" /></span>
+            </button>
           )
         })}
-      </ol>
+      </div>
+      <i className="pointer-events-none absolute inset-x-0 top-0 bg-linear-to-b from-bg/75 to-transparent" style={{ height: s.st + 110 }} />
+      <div className="absolute inset-x-6 flex items-baseline justify-between" style={{ top: s.st + 4, ...(s.land ? { left: s.sl + 4 } : {}) }}><h1 className="t34">Goals</h1>{days > 0 && <p className="text-ink2">{days} {days > 1 ? 'days' : 'day'}</p>}</div>
+    </List>
+  )
+}
+
+export function Goal({ state, goal, grown, onBack, onStretch }: { state: State; goal: string; grown?: boolean; onBack: () => void; onStretch: (id: string) => void }) {
+  const g = GOALS.find((x) => x.id === goal)!, [reached, all] = wayOf(state, goal)
+  useScene({ id: pictureFor(g), high: true })
+  return (
+    <Over name={g.title} grown={grown} onBack={onBack}>
+      <div data-goal={goal}>
+        <div className="flex items-end justify-between gap-4"><h1 className="t34">{g.title}</h1><Steps step={Math.max(reached, 1)} all={all} className="text-[34px] leading-10" /></div>
+        {g.way.map((t) => <Ladder key={t} state={state} track={t} title={g.way.length > 1 ? TRACKS[t].title : undefined} onStretch={onStretch} />)}
+        {g.help.length > 0 && <h2 className="t22 mt-10 mb-2">Helps on the way</h2>}
+        {g.help.map((t) => { const ex = exerciseOf(state, t); return <Row key={t} id={ex.id} name={capital(stepName(t, ex))} sub={`Step ${levelOf(state, t) + 1} of ${TRACKS[t].levels.length}`} onClick={() => onStretch(ex.id)} /> })}
+      </div>
+    </Over>
+  )
+}
+
+function Row({ id, name, sub, is, onClick }: { id: string; name: string; sub?: string; is?: string; onClick: () => void }) {
+  return (
+    <button type="button" data-rung={id} data-is={is} aria-current={is === 'now' ? 'step' : undefined} className="press flex w-full items-center gap-4 py-2 text-left" onPointerDown={() => ahead([id])} onClick={onClick}>
+      <Pic id={id} className="h-24 w-32" /><span className="min-w-0 flex-1"><b className="block font-semibold text-balance">{name}</b>{sub && <span className={cn('block pt-0.5', is === 'now' ? 'text-acc' : 'text-ink2')}>{sub}</span>}</span>
+    </button>
+  )
+}
+
+/** One ladder: the step one is on, what comes after it, and, folded, what is behind one. */
+function Ladder({ state, track, title, onStretch }: { state: State; track: string; title?: string; onStretch: (id: string) => void }) {
+  const { levels } = TRACKS[track], on = trains(state, track), now = on ? levelOf(state, track) : -1, next = on ? nextRung(state, track) : 0, [open, setOpen] = useState(false)
+  const row = (i: number) => <li key={levels[i].ex}><Row id={levels[i].ex} is={i === now ? 'now' : i < now ? 'ok' : 'far'} name={capital(stepName(track, EX[levels[i].ex]))} sub={i === now ? 'Now' : i === next ? 'Next' : undefined} onClick={() => onStretch(levels[i].ex)} /></li>
+  return (
+    <div className="mt-5">
+      {title && <h2 className="t22 mt-9 mb-2">{title}</h2>}
+      <ol>{levels.flatMap((_, i) => (i >= Math.max(now, 0) ? [row(i)] : []))}</ol>
+      {now > 0 && (
+        <>
+          <button type="button" data-do="behind" aria-expanded={open} className="press mt-1 flex h-12 items-center gap-1 text-ink2" onClick={() => setOpen(!open)}>{now} {now > 1 ? 'steps' : 'step'} behind you<motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25, ease: SOFT }}><ChevronDown size={18} strokeWidth={2.2} /></motion.span></button>
+          <AnimatePresence initial={false}>{open && <motion.ol className="overflow-hidden" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: SOFT }}>{levels.flatMap((_, i) => (i < now ? [row(i)] : [])).reverse()}</motion.ol>}</AnimatePresence>
+        </>
+      )}
     </div>
   )
 }

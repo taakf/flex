@@ -1,7 +1,7 @@
 /* Says what to do out loud, if that is turned on: recorded sentences, one after the other. If one of them has no recording,
    or it cannot be fetched, the voice of the phone says the whole line: never two voices in one line. */
-import type { Run } from '@/engine/run'
-import { viewOf } from '@/engine/view'
+import { beatNow, type Run } from '@/engine/run'
+import { STILL, viewOf } from '@/engine/view'
 import { recorded, sentences, silent } from './clips'
 import { setTalk, speaker, wakeSound } from './sound'
 
@@ -46,13 +46,14 @@ async function clip(ctx: AudioContext, url: string): Promise<AudioBuffer> {
   return b
 }
 
+/** the phone itself is speaking */
+let phoning = false
 function silence() {
   line++
   for (const s of playing) { try { s.stop() } catch { /* not started yet */ } }
   playing = []
-  const s = synth()
-  // stopping right before speaking can swallow the new words on the iPhone: only when something is being said
-  if (s && (s.speaking || s.pending)) s.cancel()
+  // stopping right before speaking can swallow the new words on the iPhone, and the silent first one that every later one needs: only what is being said
+  if (phoning) { phoning = false; synth()?.cancel() }
 }
 
 function phone(text: string) {
@@ -62,31 +63,39 @@ function phone(text: string) {
   if (best) u.voice = best
   u.lang = best?.lang ?? 'en-US'
   u.rate = 0.92
+  phoning = true
+  u.onend = () => { phoning = false }
   s.speak(u)
 }
 
 export function say(text: string) {
   if (!on || !text) return
   silence()
-  const mine = line, said = sentences(text).filter((x) => !silent(x)), urls = said.map(recorded), to = speaker()
+  const mine = line, said = sentences(text).filter((x) => !silent(x)), urls = said.map(recorded)
   if (!said.length) return
-  if (!to || urls.some((u) => !u)) { phone(said.join(' ')); return }
-  const { ctx, level } = to
-  Promise.all(urls.map((u) => clip(ctx, u!))).then((all) => {
-    if (mine !== line || ctx.state !== 'running') return
-    const loud = ctx.createGain()
-    loud.gain.value = level
-    loud.connect(ctx.destination)
-    let at = ctx.currentTime + (speaker()?.after ?? 0.05)
-    playing = all.map((b) => {
-      const s = ctx.createBufferSource()
-      s.buffer = b
-      s.connect(loud)
-      s.start(at)
-      at += b.duration + BREATH
-      return s
-    })
-  }).catch(() => { if (mine === line) phone(text) })
+  if (urls.some((u) => !u)) { phone(said.join(' ')); return }
+  void (async () => {
+    const to = await speaker()
+    if (mine !== line) return
+    if (!to) { phone(said.join(' ')); return }
+    const { ctx, level, after } = to
+    try {
+      const all = await Promise.all(urls.map((u) => clip(ctx, u!)))
+      if (mine !== line || ctx.state !== 'running') return
+      const loud = ctx.createGain()
+      loud.gain.value = level
+      loud.connect(ctx.destination)
+      let at = ctx.currentTime + after()
+      playing = all.map((b) => {
+        const s = ctx.createBufferSource()
+        s.buffer = b
+        s.connect(loud)
+        s.start(at)
+        at += b.duration + BREATH
+        return s
+      })
+    } catch { if (mine === line) phone(said.join(' ')) }
+  })()
 }
 
 export const hush = silence
@@ -99,16 +108,16 @@ export function news(before: Run | null, now: Run): string {
   if (now.phase === 'ask') return before?.phase === 'ask' ? '' : 'One question.'
   const v = viewOf(now)
   const was = before && now.n === before.n && before.phase !== 'ask' ? viewOf(before) : undefined
-  if (v.figure === 'out') return was ? '' : sentence(v.line)
-  if (!was || was.figure === 'out') {
+  if (v.doing === 'out') return was ? '' : sentence(v.line)
+  if (!was || was.doing === 'out') {
     if (v.again) return sentence(v.again, v.side)
-    // a warning is always said, not only shown
-    return sentence(v.name, v.line, v.side, v.loud ? v.note : undefined, now.phase === 'wait' ? 'Tap when you are ready' : undefined)
+    // a warning before something risky is always said, not only shown
+    return sentence(v.name, v.side, v.line, v.care ? v.note : undefined)
   }
   if (now.phase !== 'work') return ''
-  // what the feet do begins with the hold itself, and nobody looks at the phone then
-  if (before!.phase !== 'work') return v.feet ? sentence(v.line) : ''
-  if (v.press !== was.press) return v.press ? sentence(v.line) : ''
-  if (v.line !== was.line && (v.figure === 'dip' || v.line.startsWith('Now stay'))) return sentence(v.line)
-  return ''
+  // nobody looks at the phone when the hold begins
+  if (before!.phase !== 'work') return v.doing === 'feet' || v.doing === 'rock' ? sentence(v.line) : ''
+  const beat = beatNow(now)
+  if (beat && beat !== beatNow(before!)) return sentence(beat.text)
+  return v.line !== was.line && v.line.startsWith(STILL) ? sentence(v.line) : ''
 }

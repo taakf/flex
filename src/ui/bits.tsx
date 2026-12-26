@@ -1,29 +1,33 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { cn } from 'cn'
-import { drawn, large, small } from './photos'
+import { SOFT } from './ease'
+import { drawn, small } from './photos'
 
 /* The few things everything is made of. */
 
 type Button = ButtonHTMLAttributes<HTMLButtonElement> & { [k: `data-${string}`]: unknown }
 
 /** A round button with a sign; its name is always said. */
-export const Round = ({ label, glass, className, ...p }: Button & { label: string; glass?: boolean }) =>
-  <button type="button" aria-label={label} className={cn('press round', glass && 'glass', className)} {...p} />
+export const Round = ({ label, className, ...p }: Button & { label: string }) => <button type="button" aria-label={label} className={cn('press round', className)} {...p} />
 
-/** The one large button of a page. */
-export const Main = ({ quiet, className, ...p }: Button & { quiet?: boolean }) => <button type="button" className={cn('press main', quiet && 'quiet', className)} {...p} />
+/** The one large button of a page: what happens on the left, how long it takes on the right. */
+export const Main = ({ quiet, right, className, children, ...p }: Button & { quiet?: boolean; right?: ReactNode }) =>
+  <button type="button" className={cn('press main', quiet && 'quiet', !right && 'justify-center!', className)} {...p}><span>{children}</span>{right && <span className="right">{right}</span>}</button>
 
-export const Pill = ({ on, glass, className, ...p }: Button & { on?: boolean; glass?: boolean }) =>
-  <button type="button" data-on={on || undefined} aria-pressed={on} className={cn('press pill', !on && (glass ? 'glass' : 'bg-fill'), className)} {...p} />
+/** One of two or three answers. */
+export const Cap = ({ on, className, ...p }: Button & { on?: boolean }) => <button type="button" data-on={on || undefined} className={cn('press cap', className)} {...p} />
+
+/** A word that can be tapped, without anything around it. */
+export const Word = ({ className, ...p }: Button) => <button type="button" className={cn('press word', className)} {...p} />
 
 /** One of a few: the light behind the chosen one slides over. */
 export function Seg<T extends string>({ name, all, on, onPick, className }: { name: string; all: [T, string][]; on: T; onPick: (x: T) => void; className?: string }) {
   return (
-    <div role="radiogroup" aria-label={name} className={cn('glass flex h-11 rounded-full p-[3px]', className)}>
+    <div role="radiogroup" aria-label={name} className={cn('flex h-11 rounded-full bg-fill p-[3px]', className)}>
       {all.map(([id, text]) => (
-        <button key={id} type="button" role="radio" aria-checked={id === on} data-pick={id} className={cn('s15 tn relative rounded-full px-[17px] font-medium whitespace-nowrap transition-colors duration-200', id === on ? 'font-semibold text-ink' : 'text-ink2')} onClick={() => onPick(id)}>
-          {id === on && <motion.i layoutId={`seg-${name}`} className="absolute inset-0 rounded-full bg-fill2" transition={{ type: 'spring', duration: 0.4, bounce: 0.12 }} />}
+        <button key={id} type="button" role="radio" aria-checked={id === on} data-pick={id} className={cn('tn relative flex-1 rounded-full px-4 text-center whitespace-nowrap', id === on ? 'font-semibold text-dark' : 'text-ink2')} onClick={() => onPick(id)}>
+          {id === on && <motion.i layoutId={`seg-${name}`} className="absolute inset-0 rounded-full bg-(--main)" transition={{ duration: 0.28, ease: SOFT }} />}
           <span className="relative">{text}</span>
         </button>
       ))}
@@ -31,13 +35,6 @@ export function Seg<T extends string>({ name, all, on, onPick, className }: { na
   )
 }
 
-/** A small square picture of an exercise. */
-export const Thumb = ({ id, className }: { id: string; className?: string }) => (drawn(id) ? <img src={small(id)} alt="" loading="lazy" decoding="async" draggable={false} className={cn('thumb', className)} /> : <i className={cn('thumb block', className)} />)
-
-/** Her picture as the head of a page that scrolls. */
-export const Head = ({ id, children }: { id: string; children?: ReactNode }) => (
-  <div className="film">
-    <div className="shot">{drawn(id) && <img src={large(id)} alt="" draggable={false} style={{ backgroundImage: `url("${small(id)}")`, backgroundSize: 'cover', backgroundPosition: 'center' }} />}{children}</div>
-    <i className="low-shade" /><i className="top-shade" />
-  </div>
-)
+/** A small picture of an exercise, cut to her. */
+export const Pic = ({ id, className, ...p }: { id: string; className?: string; [k: `data-${string}`]: unknown }) =>
+  drawn(id) ? <img src={small(id)} alt="" loading="lazy" decoding="async" draggable={false} className={cn('pic', className)} {...p} /> : <i className={cn('pic', className)} {...p} />

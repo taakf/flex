@@ -1,8 +1,8 @@
 import { dayKey, daysBetween } from '@/lib/day'
 import { OUT } from './hurt'
-import { counts, readLive, saveLive, type Live } from './live'
+import { counts, leftover, readLive, saveLive, type Live } from './live'
 import { askQuiet, easier, exerciseOf, finish, higher, homeKey, hurts, nextSession, pains, plan, rated, rebuilt, reply, settle, sooner, stalls, tooEasy, without, type Answer, type Plan, type Question } from './plan'
-import { again as once, answered, back, begin, didOf, LEAD, share, withItems, type Run } from './run'
+import { again as once, back, begin, didOf, LEAD, share, withItems, type Run } from './run'
 import { update } from './store'
 import type { Exercise, Felt, Kit, Need, PlayItem, Session, Spot, State } from './types'
 
@@ -15,20 +15,18 @@ const today = (l: Live) => dayKey(new Date(l.start))
 /** The plan with the items as they are now, after everything that was changed on the way. */
 const planOf = (l: Live): Plan => ({ ...l.plan, items: l.run.items })
 const with_ = (l: Live, run: Run): Live => ({ ...l, plan: { ...l.plan, items: run.items }, run })
-/** The questions of today that were not answered yet. */
-const open = (l: Live): Question[] => l.plan.asks.filter((q) => !l.answers?.some((a) => a.q.track === q.track))
-/** The question on the screen: about the exercise that is just over, or about one that is too easy. */
-export const asked = (l: Live): Question | undefined => (l.run.phase !== 'ask' ? undefined : l.early?.q ?? open(l).find((q) => q.track === l.run.items[l.run.n].track))
+/** The question on the screen in the middle of a session: only after "Too easy". The others come at the end. */
+export const asked = (l: Live): Question | undefined => (l.run.phase === 'ask' ? l.early?.q : undefined)
 
 export function start(state: State, now: Date, short: boolean): Now {
   const p = plan(state, now, short)
-  return { state: settle(state, dayKey(now)), live: { plan: p, run: begin(p.items, p.asks), start: now.getTime(), at: now.getTime() } }
+  return { state: settle(state, dayKey(now)), live: { plan: p, run: begin(p.items), start: now.getTime(), at: now.getTime() } }
 }
 
 /** Other items from here on, without the question about this ladder. */
 const others = (live: Live, run: Run, items: PlayItem[], track: string): Live => {
-  const asks = open(live).filter((q) => q.track !== track), l = with_(live, withItems(run, items, asks))
-  return { ...l, plan: { ...l.plan, asks } }
+  const l = with_(live, withItems(run, items))
+  return { ...l, plan: { ...l.plan, asks: l.plan.asks.filter((q) => q.track !== track) } }
 }
 
 /** The exercise on the screen easier, only for today. Whoever needs that is not asked for more on the same day. */
@@ -48,7 +46,7 @@ export function harder(now: Now): Now {
   return q ? { ...now, live: { ...now.live, early: { q, run }, run: { ...run, phase: 'ask', lead: 0 } } } : now
 }
 
-const again = (state: State, live: Live): Live => with_(live, withItems(live.run, rebuilt(state, planOf(live), live.run.n, new Date(live.start)), open(live)))
+const again = (state: State, live: Live): Live => with_(live, withItems(live.run, rebuilt(state, planOf(live), live.run.n, new Date(live.start))))
 
 /** What this exercise needs is not here: something else comes, only today. */
 export function notHere({ state, live }: Now, need: Need): Now {
@@ -69,26 +67,25 @@ export function itHurts({ state, live }: Now, spot: Spot, sudden: boolean): Now 
   return { state: s, live: { ...again(s, l), hurt: true } }
 }
 
-/** This hold once more, or the one before when it has only just begun: never one that hurts now, or that needs something that is not here. */
+/** This hold once more, or the one before when it has only just begun: never one that hurts now, or that needs something that is not here.
+    Right after "next" it leads exactly to where one was. */
 export function goBack({ state, live }: Now): Now {
   const { run } = live
   const prior = run.items[run.n - 1]?.ex
   const missing = state.missing?.d === today(live) ? state.missing.needs : []
   const gone = !prior || pains(state).some((x) => OUT[x.spot].includes(prior.id)) || (!!prior.need && missing.includes(prior.need))
-  return { state, live: { ...live, run: gone || (run.phase === 'work' && run.t > 5) ? once(run) : back(run) } }
+  const before = !gone && ((!!run.left && run.phase === 'ready') || run.phase !== 'work' || run.t <= 5)
+  return { state, live: { ...live, run: before ? back(run) : once(run) } }
 }
 
-/** The question was answered; closing it without an answer means not yet. */
+/** The answer after "Too easy". */
 export function answer({ state, live }: Now, yes: boolean): Now {
   const { early, ...l } = live
-  if (early) {
-    // not yet: this exercise goes on where it was. Yes: the next picture at once, and it stays
-    if (!yes) return { state, live: { ...l, run: { ...early.run, lead: early.run.phase === 'work' ? LEAD : 0 } } }
-    const { state: s, items } = higher(state, planOf(l), l.run.n, new Date(l.start))
-    return { state: s, live: others(l, early.run, items, early.q.track) }
-  }
-  const q = asked(live)
-  return { state, live: { ...live, run: answered(live.run), answers: q ? [...(live.answers ?? []), { q, yes }] : live.answers } }
+  if (!early) return { state, live }
+  // not yet: this exercise goes on where it was. Yes: the next picture at once, and it stays
+  if (!yes) return { state, live: { ...l, run: { ...early.run, lead: early.run.phase === 'work' ? LEAD : 0 } } }
+  const { state: s, items } = higher(state, planOf(l), l.run.n, new Date(l.start))
+  return { state: s, live: others(l, early.run, items, early.q.track) }
 }
 
 export interface Ended {
@@ -102,8 +99,10 @@ export interface Ended {
   answers: Answer[]
   before: State
   minutes: number
-  /** the split that was trained today as it is on its ladder: how did it feel? */
+  /** the split that was trained today as it is on its ladder: how did it feel? Only where nothing else is asked */
   hero?: string
+  /** the questions of today that have no answer yet */
+  asks: Question[]
 }
 
 /** Over, or left early. One finished exercise is enough for the day to count. */
@@ -111,44 +110,52 @@ export function end({ state, live }: Now): Ended {
   const { run } = live
   const saved = counts(run)
   const minutes = Math.max(1, Math.round(run.total / 60))
-  const answers = saved ? live.answers ?? [] : []
-  const did = didOf(run)
+  const did = didOf(run), asks = saved && !live.hurt ? live.plan.asks.filter((q) => did.has(q.track) && !live.eased?.includes(q.track)) : []
   const part = share(run) < 0.5 && !did.has(live.plan.session.hero)
   const o = { minutes, eased: live.eased, hurt: live.hurt, part }
   const before = saved ? finish(state, planOf(live), did, new Date(live.start), o) : state
   const { hero } = live.plan.session, last = before.log.at(-1)
   const real = saved && did.has(hero) && !!last && !last.short && !last.light && !last.bed && !last.sore && !last.hurt && !last.part && !live.eased?.includes(hero) && run.items.some((i) => i.track === hero && !i.standIn && !i.prep)
-  return { ...after(before, answers, today(live), saved, minutes), ...(real && !answers.some((a) => a.q.track === hero) ? { hero } : {}) }
+  const e: Ended = { saved, state: before, next: nextSession(before), picture: exerciseOf(before, nextSession(before).hero), answers: [], before, minutes, asks }
+  return real && !asks.length ? { ...e, hero } : e
 }
-
-/** "How was the front split?" */
-export function rate(e: Ended, felt: Felt, day: string): Ended {
-  return e.hero ? { ...after(rated(e.before, e.hero, felt), e.answers, day, e.saved, e.minutes), hero: e.hero } : e
-}
-
-/** "Too easy", and the next picture may come at once: the question about it. */
-export const mayStep = (e: Ended): Question | undefined => (e.hero ? sooner(e.state, e.hero) : undefined)
-export const stepUp = (e: Ended, q: Question, yes: boolean, day: string): Ended => after(e.before, [...e.answers, { q, yes, sure: true }], day, e.saved, e.minutes)
 
 /** What the answers change comes after everything that was done. */
-function after(before: State, answers: Answer[], day: string, saved: boolean, minutes: number): Ended {
+function after(e: Ended, before: State, answers: Answer[], day: string): Ended {
   const state = answers.reduce((s, a) => reply(s, a.q, a.yes, day, a.sure), before), next = nextSession(state)
-  return { saved, state, next, picture: exerciseOf(state, next.hero), minutes, answers, before }
+  return { ...e, state, next, picture: exerciseOf(state, next.hero), answers, before, asks: e.asks.filter((q) => !answers.some((a) => a.q.track === q.track)) }
 }
+
+/** The answer to a question at the end. `sure`: "Too easy" was said right before it, so one yes is enough. */
+export const say = (e: Ended, q: Question, yes: boolean, day: string, sure = false): Ended => after(e, e.before, [...e.answers.filter((a) => a.q.track !== q.track), { q, yes, ...(sure ? { sure } : {}) }], day)
+/** A yes that is taken back is a "not yet". The other answers stay. */
+export const takeBack = (e: Ended, track: string, day: string): Ended => after(e, e.before, e.answers.map((a) => (a.q.track === track ? { ...a, yes: false } : a)), day)
+
+/** "How was the front split?" */
+export const rate = (e: Ended, felt: Felt, day: string): Ended => (e.hero ? after(e, rated(e.before, e.hero, felt), e.answers, day) : e)
+/** "Too easy", and the next picture may come at once: the question about it. */
+export const mayStep = (e: Ended): Question | undefined => (e.hero && !e.answers.some((a) => a.q.track === e.hero) ? sooner(e.state, e.hero) : undefined)
 
 /** A session that was left too long ago to go on: what was done counts for its own day. True if there was one. */
 export function countLeft(now = Date.now()): boolean {
-  const live = readLive(true, now)
+  const live = readLive(true, now), old = live ? undefined : leftover()
+  if (old) { saveLive(null); update((s) => ({ ...s, log: [...s.log, old] })); return true }
   if (!live) return false
   saveLive(null)
   update((state) => end({ state, live }).state)
   return true
 }
 
-/** A yes that is taken back is a "not yet". The other answers stay. */
-export const takeBack = (e: Ended, track: string, day: string): Ended => after(e.before, e.answers.map((a) => (a.q.track === track ? { ...a, yes: false } : a)), day, e.saved, e.minutes)
+/** The page of a session could not be drawn: what was done of it counts, and it does not come back. */
+export function rescue() {
+  try {
+    const live = readLive()
+    saveLive(null)
+    if (live) update((state) => end({ state, live }).state)
+  } catch { saveLive(null) }
+}
 
-// ── small questions on the first screen, one at a time ───────────────────────
+// ── small questions after a session, one on a day ────────────────────────────
 
 /** quiet: does it still hurt there? sit: the one injury that can cost a year begins with pain while sitting. stall: what stops the split? copy: keep a copy of the progress, once a month.
     up: somebody who always trains right after getting up would never get to the deep ones */
@@ -183,10 +190,10 @@ export const sits = (s: State): State => ({ ...s, told: [...s.told.filter((x) =>
 /** The copy was made, or not wanted this time: it comes again in a month. */
 export const copied = (s: State, day: string): State => ({ ...s, told: [...s.told.filter((x) => !x.startsWith('copy:')), `copy:${day}`] })
 
-/** What is said once below "Done for today". The app cannot call anybody, the phone can. After three evenings in bed in a row: what the bed can do and what it cannot. */
+/** What is said once at the end. The app cannot call anybody, the phone can. After three evenings in bed in a row: what the bed can do and what it cannot. */
 export function onceLine(s: State): { id: string; say: string } | undefined {
   if (!s.log.length) return undefined
-  if (!s.told.includes('call')) return { id: 'call', say: 'Tell Siri: “Set an alarm every day at 9 pm.”' }
+  if (!s.told.includes('call')) return { id: 'call', say: 'Want a reminder? Tell Siri: “Set an alarm every day at 9 pm.”' }
   if (!s.told.includes('bedline') && s.log.length >= 3 && s.log.slice(-3).every((e) => e.bed)) return { id: 'bedline', say: 'The floor builds the split, the bed keeps it.' }
 }
 

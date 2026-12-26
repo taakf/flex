@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { addDays } from '@/lib/day'
 import { OUT } from './hurt'
 import { nextSession, setLevel } from './plan'
-import { advance, answered, go, share, skip, type Run } from './run'
-import { answer, asked, canHarder, goBack, chooseWay, copied, end, harder, itHurts, makeEasier, notHere, onceLine, sits, smallQuestion, start, takeBack, tell, type Now } from './session'
+import { advance, go, LEAD, share, skip, type Run } from './run'
+import { answer, asked, canHarder, goBack, chooseWay, copied, end, harder, itHurts, makeEasier, notHere, onceLine, say, sits, smallQuestion, start, takeBack, tell, type Ended, type Now } from './session'
 import { simulate } from './simulate'
 import { fresh } from './store'
 import type { State } from './types'
@@ -16,10 +16,10 @@ const START = '2027-01-04'
 const at = (n: number, hour = 20) => { const [y, m, d] = addDays(START, n).split('-').map(Number); return new Date(y, m - 1, d, hour) }
 const trained = simulate({ count: 60, yes: () => false })
 
-/** Go on until this is true, tapping whenever the clock waits. */
+/** Go on until this is true, without touching the phone. */
 function until(x: Now, stop: (r: Run) => boolean): Now {
   let r = x.live.run
-  for (let k = 0; k < 1e5 && !r.over && !stop(r); k++) r = r.phase === 'wait' ? go(r) : r.phase === 'ask' ? answered(r) : advance(r, 0.25).run
+  for (let k = 0; k < 1e5 && !r.over && !stop(r); k++) r = advance(r, 0.25).run
   return { ...x, live: { ...x.live, run: r } }
 }
 const over = (x: Now) => until(x, () => false)
@@ -52,53 +52,61 @@ describe('from the first tap to the last', () => {
   })
 })
 
-describe('the question', () => {
-  const { state } = trained.plans[3]
-  // two on that day: first about the front of the hips, then about the split
-  const hip = until(on(state, 4), (r) => r.phase === 'ask'), front = (yes?: boolean) => until(yes === undefined ? { ...hip, live: { ...hip.live, run: answered(hip.live.run) } } : answer(hip, yes), (r) => r.phase === 'ask')
-  const split = front()
-  it('each comes with its own exercise, and the answers are kept apart', () => {
-    expect([asked(hip.live)?.track, asked(split.live)?.track]).toEqual(['hipflex', 'front'])
-    const e = end(over(answer(front(true), true)))
-    expect(e.answers.map((a) => [a.q.track, a.yes])).toEqual([['hipflex', true], ['front', true]])
-    expect([e.state.tracks.hipflex.lv, e.state.tracks.front.yes]).toEqual([1, 1])
-    // only one of them is taken back
-    const x = takeBack(e, 'front', addDays(START, 4))
-    expect([x.state.tracks.hipflex.lv, x.state.tracks.front.yes, x.state.tracks.front.no]).toEqual([1, 0, 1])
-    const y = takeBack(x, 'hipflex', addDays(START, 4))
-    expect([y.state.tracks.hipflex.lv, y.state.tracks.hipflex.yes, y.state.tracks.front.no]).toEqual([0, 0, 1])
-    expect(y.answers.map((a) => a.yes)).toEqual([false, false])
+describe('the questions at the end', () => {
+  const { state } = trained.plans[3], day = addDays(START, 4)
+  const tracks = (e: Ended) => e.asks.map((q) => q.track)
+  const about = (e: Ended, track: string) => e.asks.find((q) => q.track === track)!
+  it('nothing interrupts the session; the split is asked about first', () => {
+    const x = over(on(state, 4)), e = end(x)
+    expect(x.live.run.phase).not.toBe('ask')
+    expect(tracks(e)).toEqual(['front', 'hipflex'])
+    // where something is asked nobody also asks how it felt
+    expect(e.hero).toBeUndefined()
   })
-  it('a yes is saved, and can be taken back afterwards', () => {
-    const e = end(over(answer(split, true)))
-    expect(e.state.tracks.front).toMatchObject({ yes: 1 })
-    const back = takeBack(e, 'front', addDays(START, 4)).state
-    expect(back.tracks.front).toMatchObject({ yes: 0, no: 1, n: e.state.tracks.front.n })
-    expect(back.log).toEqual(e.state.log)
+  it('each answer is kept apart and can be taken back on its own', () => {
+    const e = end(over(on(state, 4))), a = say(e, about(e, 'front'), true, day)
+    expect(tracks(a)).toEqual(['hipflex'])
+    const b = say(a, about(a, 'hipflex'), true, day)
+    expect(tracks(b)).toEqual([])
+    expect(b.answers.map((k) => [k.q.track, k.yes])).toEqual([['front', true], ['hipflex', true]])
+    expect([b.state.tracks.hipflex.lv, b.state.tracks.front.yes]).toEqual([1, 1])
+    // only one of them is taken back
+    const x = takeBack(b, 'front', day)
+    expect([x.state.tracks.hipflex.lv, x.state.tracks.front.yes, x.state.tracks.front.no]).toEqual([1, 0, 1])
+    const y = takeBack(x, 'hipflex', day)
+    expect([y.state.tracks.hipflex.lv, y.state.tracks.hipflex.yes, y.state.tracks.front.no]).toEqual([0, 0, 1])
+    expect(y.answers.map((k) => k.yes)).toEqual([false, false])
+    // the day itself is the same whatever was answered
+    expect(y.state.log).toEqual(e.state.log)
+    expect(y.state.tracks.front.n).toBe(e.state.tracks.front.n)
   })
   it('without an answer nothing changes and it comes again', () => {
-    const e = end(over(hip))
+    const e = end(over(on(state, 4)))
     expect(e.answers).toEqual([])
     expect(e.state.tracks.front.yes).toBeUndefined()
     const next = simulate({ count: 2, start: e.state, yes: () => false })
     expect(next.plans.some((p) => p.answers.some((a) => a.q.track === 'front'))).toBe(true)
   })
   it('whoever makes that exercise easier is not asked for more on the same day', () => {
-    const x = until(on(state, 4), working('front'))
-    const y = makeEasier(x)
-    expect(y.live.plan.asks.map((q) => q.track)).toEqual(['hipflex'])
+    const y = makeEasier(until(on(state, 4), working('front')))
     expect(y.live.eased).toEqual(['front'])
-    const z = until(y, (r) => r.phase === 'ask')
-    expect(z.live.run.over).toBe(true)
-    expect(end(z).state.tracks.front.n).toBe(state.tracks.front.n)
+    const e = end(over(y))
+    expect(tracks(e)).toEqual(['hipflex'])
+    expect(e.state.tracks.front.n).toBe(state.tracks.front.n)
     // another exercise made easier: the question still comes
-    const other = makeEasier(until(on(state, 4), working('hipflex')))
-    expect(asked(until(other, (r) => r.phase === 'ask').live)?.track).toBe('front')
+    expect(tracks(end(over(makeEasier(until(on(state, 4), working('hipflex'))))))).toEqual(['front'])
   })
-  it('is not asked twice when something changes after it', () => {
-    const y = makeEasier(until(answer(split, false), working('instep')))
-    expect(until(y, (r) => r.phase === 'ask').live.run.over).toBe(true)
-    expect(end(over(y)).state.tracks.front).toMatchObject({ no: 1 })
+  it('an exercise that was left out is not asked about', () => {
+    const x = until(on(state, 4), working('front'))
+    let r = x.live.run
+    while (r.items[r.n].track === 'front') r = skip({ ...r, hand: true })
+    const e = end(over({ ...x, live: { ...x.live, run: r } }))
+    expect(tracks(e)).toEqual(['hipflex'])
+    // the whole split done, but not the end of the session: it is asked about all the same
+    expect(tracks(end(until(on(state, 4), working('instep'))))).toContain('front')
+  })
+  it('when something hurts nothing is asked', () => {
+    expect(tracks(end(over(itHurts(until(on(state, 4), working('instep')), 'wrist', false))))).toEqual([])
   })
 })
 
@@ -117,7 +125,7 @@ describe('too easy', () => {
     const y = answer(q, false)
     expect(y.state).toBe(x.state)
     expect(y.live.early).toBeUndefined()
-    expect(y.live.run).toEqual({ ...x.live.run, lead: 8 })
+    expect(y.live.run).toEqual({ ...x.live.run, lead: LEAD })
     // it is no answer about the ladder: the usual question comes on its day
     expect(end(over(y)).answers).toEqual([])
   })
@@ -135,10 +143,11 @@ describe('too easy', () => {
     // the third split day: the split is asked about, and the front of the hips
     const y = answer(harder(until(on(trained.plans[3].state, 4), working('front'))), true)
     expect(y.live.run.items[y.live.run.n].ex.id).toBe('splitmid')
-    expect(y.live.plan.asks.map((a) => a.track)).toEqual(['hipflex'])
-    expect(end(over(y)).state.tracks.front).toMatchObject({ lv: 1, n: 1 })
+    const e = end(over(y))
+    expect(e.asks.map((a) => a.track)).toEqual(['hipflex'])
+    expect(e.state.tracks.front).toMatchObject({ lv: 1, n: 1 })
     const z = answer(harder(until(on(trained.plans[3].state, 4), working('hipflex'))), true)
-    expect(asked(until(z, (r) => r.phase === 'ask').live)?.track).toBe('front')
+    expect(end(over(z)).asks.map((a) => a.track)).toEqual(['front'])
   })
   it('it hurts, or the app is closed, while that question is on the screen', () => {
     const y = itHurts(q, 'hip', false)
@@ -201,6 +210,18 @@ describe('changes on the way', () => {
     const hurt = itHurts(early, 'sitbone', false)
     expect(goBack({ ...hurt, live: { ...hurt.live, run: { ...hurt.live.run, phase: 'work', t: 2 } } }).live.run.n).toBe(hurt.live.run.n)
     expect(goBack(on(fresh(), 0)).live.run.n).toBe(0)
+  })
+  it('back right after "next": exactly to where one was, with what was done', () => {
+    const x = until(on(fresh(), 0), working('front')), { run } = x.live
+    const y = goBack({ ...x, live: { ...x.live, run: skip(run) } })
+    expect(y.live.run).toMatchObject({ n: run.n, t: run.t, phase: 'work', lead: LEAD, work: run.work })
+    // not to one that hurts since then
+    const hurt = itHurts({ ...x, live: { ...x.live, run: skip(run) } }, 'sitbone', false), there = goBack(hurt).live.run
+    expect(OUT.sitbone).toContain(run.items[run.n].ex.id)
+    expect(OUT.sitbone).not.toContain(there.items[there.n].ex.id)
+    // once the next one has begun, back is the one before
+    const later = go(skip(run))
+    expect(goBack({ ...x, live: { ...x.live, run: later } }).live.run).toMatchObject({ n: later.n - 1, phase: 'ready' })
   })
   it('it hurts in the last exercise: the session is over, and what was done counts', () => {
     // the feet are the last thing on that day

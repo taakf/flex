@@ -32,10 +32,14 @@ export function setTalk(yes: boolean) {
   if (!yes && mode === 'off') sleepSound()
 }
 
-/** What the voice plays through: past the filter that makes the tones soft. `after`: seconds to wait so that a tone and the first word do not meet. */
-export function speaker(): { ctx: AudioContext; level: number; after: number } | null {
-  if (!ctx || ctx.state !== 'running') return null
-  return { ctx, level: bed ? 0.45 : 1, after: Math.max(0.05, toned + 0.7 - ctx.currentTime) }
+/** What the voice plays through: past the filter that makes the tones soft. Right after a tap the sound of the phone may still be waking up: that is
+    waited for, but not for long. `after`: seconds to wait so that a tone and the first word do not meet. */
+export async function speaker(): Promise<{ ctx: AudioContext; level: number; after: () => number } | null> {
+  const c = ctx
+  if (!c) return null
+  if (c.state !== 'running') void c.resume().catch(() => {})
+  for (const until = performance.now() + 700; c === ctx && c.state !== 'running' && performance.now() < until;) await new Promise((r) => { setTimeout(r, 30) })
+  return c === ctx && c.state === 'running' ? { ctx: c, level: bed ? 0.45 : 1, after: () => Math.max(0.05, toned + 0.7 - c.currentTime) } : null
 }
 
 /** Call from a tap: phones only allow sound after one. */
@@ -45,13 +49,16 @@ export function wakeSound() {
   if (!ctx) {
     const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!Ctx) return
-    ctx = new Ctx()
-    out = ctx.createGain()
-    out.gain.value = bed ? 0.3 : 0.55
-    const soft = ctx.createBiquadFilter()
-    soft.type = 'lowpass'
-    soft.frequency.value = 2400
-    out.connect(soft).connect(ctx.destination)
+    // a phone that gives no sound right now: the session begins all the same
+    try {
+      ctx = new Ctx()
+      out = ctx.createGain()
+      out.gain.value = bed ? 0.3 : 0.55
+      const soft = ctx.createBiquadFilter()
+      soft.type = 'lowpass'
+      soft.frequency.value = 2400
+      out.connect(soft).connect(ctx.destination)
+    } catch { ctx = null; out = null; return }
   }
   if (ctx.state !== 'running') void ctx.resume().catch(() => {})
   if (!hum) {
@@ -91,21 +98,21 @@ function tone(freq: number, at: number, length: number, level: number) {
   }
 }
 
-/** start: hold it now. side: other side, or once more. change: look, a new exercise. press, release, deeper: inside a hold.
-    ask: a question on the screen. done: finished. */
+/** start: hold it now. still: enough of in and out. side: other side, or once more. change: look, a new exercise.
+    press, release, deeper: inside a hold. done: finished. */
 export function play(cue: Sound) {
   if (mode === 'off' || !ctx) return
   if (ctx.state !== 'running') void ctx.resume().catch(() => {})
   toned = ctx.currentTime
   switch (cue) {
     case 'start': tone(392, 0, 2.6, 0.5); break
+    case 'still': tone(261.63, 0, 2.6, 0.34); break
     case 'side': tone(523.25, 0, 1.5, 0.4); tone(392, 0.3, 2.2, 0.4); break
     case 'change': tone(392, 0, 1.4, 0.36); tone(523.25, 0.26, 1.6, 0.38); tone(659.25, 0.52, 2.4, 0.38); break
     // up for press, down for let go: told apart with closed eyes
     case 'press': tone(329.63, 0, 0.9, 0.34); tone(493.88, 0.2, 1.3, 0.36); break
     case 'release': tone(493.88, 0, 0.9, 0.3); tone(246.94, 0.2, 2.2, 0.4); break
     case 'deeper': tone(293.66, 0, 1.8, 0.24); break
-    case 'ask': tone(440, 0, 1.6, 0.3); tone(587.33, 0.32, 2.2, 0.3); break
     case 'done': tone(261.63, 0, 4.4, 0.42); tone(392, 0.24, 4.2, 0.34); tone(523.25, 0.5, 4.4, 0.3); break
   }
 }

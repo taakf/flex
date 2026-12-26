@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionGlobalConfig } from 'motion/react'
 import { answer, asked, canHarder, chooseWay, goBack, harder, itHurts, makeEasier, notHere, type Now } from '@/engine/session'
-import { advance, go, LEAD, left, skip, stay, toGo, type Run } from '@/engine/run'
+import { advance, LEAD, left, skip, toGo, type Run } from '@/engine/run'
 import { practice } from '@/engine/plan'
 import { asking, viewOf, type Asking, type View } from '@/engine/view'
-import type { Exercise, Kit, Need, PlayItem, Spot } from '@/engine/types'
+import type { Kit, Need, PlayItem, Spot } from '@/engine/types'
 import { play, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, news, say } from '@/lib/voice'
 import { keepAwake } from '@/lib/wake'
+import { momentOf } from '@/stage/moment'
+import type { Moment } from '@/stage/studio'
 
 /* The one clock of a session, with its sounds, its voice and the screen that stays on. */
 
@@ -18,31 +20,25 @@ export interface Player {
   /** a question, while it is on the screen */
   ask?: Asking
   paused: boolean
-  /** 0 to 1: how far into the hold. Read by the figure every frame */
-  heat: RefObject<number>
+  /** what the room shows right now: asked for every picture */
+  moment: () => Moment
   /** goes up by one with everything that is worth a look: a new exercise, the other side, press, let go */
   beat: number
-  /** one entry per exercise: how much of it is done */
+  /** one entry per exercise: how much of it is done, and how long it is compared to the others */
   parts: number[]
   part: number
-  /** how long each exercise is, compared to the others */
   sizes: number[]
   /** minutes until the end */
   minutes: number
-  /** what comes after this exercise */
-  after?: Exercise
-  /** every exercise that is still to come, in its order */
-  later: Exercise[]
+  /** the exercises that are still to come, in their order */
+  later: string[]
   pause: () => void
   goOn: () => void
-  /** "I'm ready" */
-  go: () => void
-  /** "wait for me" */
-  wait: () => void
   answer: (yes: boolean) => void
-  /** this hold once more, or the one before when it has just begun */
+  /** exactly back after "next"; else this hold once more, or the one before when it has just begun */
   back: () => void
-  skip: () => void
+  /** the hold right now, or on to the next exercise */
+  next: () => void
   easier: () => void
   /** "Too easy"; left out where the next picture keeps its own time */
   harder?: () => void
@@ -54,24 +50,25 @@ export interface Player {
 
 interface Props {
   start: Now
+  bed: boolean
   keep: (n: Now) => void
   onOver: (n: Now) => void
   onLeave: (n: Now) => void
-  /** told every frame while the clock runs: for what moves with it (the floor, the line, the field of a press) */
-  onTick?: (r: Run) => void
 }
 
 /** Only while developing: ?speed=20, and the tests can stop the clock. */
 const clock = { speed: import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('speed') ?? 1) : 1 }
+/** Minutes the screen stays on while a question waits. */
+const PATIENCE = 5
 
-export function usePlayer({ start, keep, onOver, onLeave, onTick }: Props): Player {
+export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player {
   const at = useRef<Now>(start)
   const [shown, setShown] = useState<Now>(start)
   const [paused, setPaused] = useState(false)
   const [beat, setBeat] = useState(0)
-  const heat = useRef(0.35)
-  const calls = useRef({ keep, onOver, onTick })
-  useEffect(() => { calls.current = { keep, onOver, onTick } })
+  const stands = useRef(false)
+  const calls = useRef({ keep, onOver })
+  useEffect(() => { calls.current = { keep, onOver }; stands.current = paused })
   const sessions = useMemo(() => practice(start.state), [start])
 
   const set = useCallback((n: Now, store = true) => {
@@ -85,15 +82,17 @@ export function usePlayer({ start, keep, onOver, onLeave, onTick }: Props): Play
   // for the tests: any moment of a session at once
   useEffect(() => { if (import.meta.env.DEV) Object.assign(window, { flex: { clock, at, motion: MotionGlobalConfig, to: (r: Partial<Run>) => set(put({ ...at.current.live.run, ...r }), false) } }) }, [set, put])
 
-  // one clock for the whole session
+  // one clock for the whole session; while a question stands on the screen nothing runs
+  const asks = shown.live.run.phase === 'ask'
   useEffect(() => {
-    if (paused) return
+    if (paused || asks) return
     let raf = 0
     let last = performance.now()
     let kept = last
     const tick = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 1) * clock.speed
-      last = now
+      // the time of the first picture can lie before the start of the clock
+      const dt = Math.max(0, Math.min((now - last) / 1000, 1)) * clock.speed
+      last = Math.max(now, last)
       const before = at.current.live.run
       const { run: r, sound } = advance(before, dt)
       if (r !== before) {
@@ -101,16 +100,14 @@ export function usePlayer({ start, keep, onOver, onLeave, onTick }: Props): Play
         if (sound) { play(sound); if (sound !== 'start' && sound !== 'deeper') setBeat((b) => b + 1) }
         say(news(before, r))
         if (r.over) { setShown(at.current); calls.current.onOver(at.current); return }
-        heat.current = r.phase === 'work' ? 0.35 + 0.65 * Math.min(r.t / r.items[r.n].seconds, 1) : 0.35
-        if (r.n !== before.n || r.phase !== before.phase || left(r) !== left(before) || Math.ceil(r.lead) !== Math.ceil(before.lead)) setShown(at.current)
+        if (r.n !== before.n || r.phase !== before.phase || left(r) !== left(before) || r.t < 0 !== before.t < 0 || Math.ceil(r.lead) !== Math.ceil(before.lead)) setShown(at.current)
         if (r.n !== before.n || now - kept > 5000) { kept = now; calls.current.keep(at.current) }
-        calls.current.onTick?.(r)
       }
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [paused, put])
+  }, [paused, asks, put])
 
   const pause = useCallback(() => {
     if (at.current.live.run.over) return
@@ -119,17 +116,22 @@ export function usePlayer({ start, keep, onOver, onLeave, onTick }: Props): Play
     calls.current.keep(at.current)
   }, [])
 
-  /** Go on from here; what is new on the screen is said. */
+  /** Go on from here; what stands on the screen is said once more. */
   const on = (n: Now) => {
     wakeSound()
-    const r = n.live.run
-    if (n !== at.current && r.phase !== 'work' && !r.over) say(news(null, r))
+    const r = n.live.run, was = at.current.live.run
+    if (!r.over && r !== was) say(news(r.n === was.n && r.phase === 'work' && was.phase === 'ready' ? was : null, r))
+    else if (!r.over && r.phase === 'ready') say(news(null, r))
     set(r.phase === 'work' && !r.over && paused ? { ...n, live: { ...n.live, run: { ...r, lead: LEAD } } } : n)
     setPaused(false)
   }
 
-  useEffect(() => { keepAwake(!paused); return () => keepAwake(false) }, [paused])
-  useEffect(() => { if (at.current.live.run.phase !== 'work') say(news(null, at.current.live.run)) }, [])
+  useEffect(() => {
+    keepAwake(!paused)
+    const later = asks ? setTimeout(() => keepAwake(false), PATIENCE * 60_000) : undefined
+    return () => { clearTimeout(later); keepAwake(false) }
+  }, [paused, asks])
+  useEffect(() => { if (at.current.live.run.phase === 'ready') say(news(null, at.current.live.run)) }, [])
   useEffect(() => {
     // leaving or locking the phone pauses. The sound is let go: iPhones can leave an interrupted one silent for good; going on starts a new one.
     const hide = () => { if (document.visibilityState === 'hidden') { pause(); sleepSound() } }
@@ -140,37 +142,28 @@ export function usePlayer({ start, keep, onOver, onLeave, onTick }: Props): Play
 
   const { run } = shown.live, q = asked(shown.live)
   const item = run.items[run.n]
-  const parts = useMemo(() => {
-    const slots = [...new Set(run.items.map((i) => i.slot))]
-    return slots.map((s) => {
-      const mine = run.items.flatMap((i, n) => (i.slot === s ? [n] : []))
-      return mine.filter((n) => n < run.n || (n === run.n && run.phase === 'ask')).length / mine.length
-    })
-  }, [run.items, run.n, run.phase])
-
-  const sizes = useMemo(() => [...new Set(run.items.map((i) => i.slot))].map((s) => run.items.reduce((n, i) => (i.slot === s ? n + i.seconds + i.ready : n), 0)), [run.items])
-  const later = useMemo(() => run.items.slice(run.n + 1).filter((i, n, all) => i.ex.id !== run.items[run.n].ex.id && all.findIndex((x) => x.ex.id === i.ex.id) === n).map((i) => i.ex), [run.items, run.n])
+  const slots = useMemo(() => [...new Set(run.items.map((i) => i.slot))], [run.items])
+  const parts = useMemo(() => slots.map((s) => { const mine = run.items.flatMap((i, n) => (i.slot === s ? [n] : [])); return mine.filter((n) => n < run.n).length / mine.length }), [slots, run.items, run.n])
+  const sizes = useMemo(() => slots.map((s) => run.items.reduce((n, i) => (i.slot === s ? n + i.seconds + i.ready : n), 0)), [slots, run.items])
+  const later = useMemo(() => [...new Set(run.items.slice(run.n + 1).map((i) => i.ex.id))].filter((id) => id !== run.items[run.n].ex.id), [run.items, run.n])
+  const moment = useCallback(() => momentOf(at.current.live.run, bed, stands.current), [bed])
 
   const change = (f: (n: Now) => Now) => () => on(f(at.current))
   return {
-    run, item, paused, heat, beat, parts, sizes, later,
-    view: viewOf(run.phase === 'ask' ? { ...run, phase: 'ready', clear: true } : run, sessions),
+    run, item, paused, beat, parts, sizes, later, moment,
+    view: viewOf(asks ? { ...run, phase: 'ready', t: 0 } : run, sessions),
     ask: q && asking(shown.state, q),
-    part: [...new Set(run.items.map((i) => i.slot))].indexOf(item.slot),
+    part: slots.indexOf(item.slot),
     minutes: Math.max(1, Math.round(toGo(run) / 60)),
-    after: run.items.slice(run.n + 1).find((i) => i.ex.id !== item.ex.id)?.ex,
     pause,
     goOn: change((n) => n),
-    go: () => { const r = at.current.live.run, n = go(r); play('start'); say(news(r, n)); set(put(n)) },
-    wait: () => set(put(stay(at.current.live.run))),
-    answer: (yes) => {
-      wakeSound()
-      const n = answer(at.current, yes)
-      if (!n.live.run.over && n.live.run.phase !== 'work') say(news(null, n.live.run))
-      set(n)
-    },
+    answer: (yes) => on(answer(at.current, yes)),
     back: change(goBack),
-    skip: change((n) => put(skip(n.live.run))),
+    next: () => {
+      const n = put(skip(at.current.live.run)), r = n.live.run
+      if (r.phase === 'work' && at.current.live.run.phase === 'ready') play('start')
+      on(n)
+    },
     easier: change(makeEasier),
     harder: paused && canHarder(shown) ? change(harder) : undefined,
     notHere: (need) => on(notHere(at.current, need)),

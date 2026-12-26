@@ -5,8 +5,8 @@ import { EX } from './exercises'
 import { OUT, SPOTS } from './hurt'
 import { levelOf, notHurt, placeOf, pains, plan, quiet, rungOf, setLevel, stalled, trains } from './plan'
 import { SESSIONS, TRACKS } from './program'
-import { advance, go, skip, stay } from './run'
-import { answer, asked, canHarder, chooseWay, copied, end, goBack, harder, itHurts, makeEasier, notHere, smallQuestion, start, takeBack, type Now } from './session'
+import { advance, go, skip } from './run'
+import { answer, asked, canHarder, chooseWay, copied, end, goBack, harder, itHurts, makeEasier, mayStep, notHere, rate, say, smallQuestion, start, takeBack, type Now } from './session'
 import { fresh, parse } from './store'
 import type { Kit, Need, State } from './types'
 import { asking, viewOf } from './view'
@@ -31,7 +31,7 @@ function check(x: Now, day: string, place: string) {
   const { run } = x.live
   const rest = run.items.slice(run.n)
   for (const i of rest) {
-    if (!(i.seconds > 0 && i.seconds <= 180 && i.ready >= 5 && i.ready <= 40 && EX[i.ex.id])) throw new Error(`odd item ${JSON.stringify(i)}`)
+    if (!(i.seconds > 0 && i.seconds <= 180 && i.ready >= 5 && i.ready <= 45 && EX[i.ex.id])) throw new Error(`odd item ${JSON.stringify(i)}`)
     if (i.beats.some((b) => b.at >= i.seconds)) throw new Error(`a beat after the end: ${i.ex.id}`)
     if (place === 'bed' && !BED.has(i.ex.id)) throw new Error(`${i.ex.id} in bed`)
   }
@@ -46,11 +46,11 @@ function look(x: Now, sessions: number) {
     const q = asked(x.live)
     if (!q) throw new Error('a question without a question')
     const a = asking(x.state, q)
-    if (!a.title || !a.text || !a.yes || !a.no || words(a.text) > 14) throw new Error(`question: ${JSON.stringify(a)}`)
+    if (!a.head || !a.text || !a.yes || !a.no || words(a.text) > 12) throw new Error(`question: ${JSON.stringify(a)}`)
     return
   }
   const v = viewOf(run, sessions)
-  if (!v.line || !v.name || words(v.name) > 4 || words(v.line) > 9 || !(v.seconds >= 0 && v.seconds < 200)) throw new Error(`screen: ${v.name} | ${v.line} | ${v.seconds}`)
+  if (!v.line || !v.name || !v.head || words(v.name) > 4 || words(v.line) > 9 || !(v.seconds >= 0 && v.seconds < 200)) throw new Error(`screen: ${v.name} | ${v.line} | ${v.seconds}`)
   if (v.note && words(v.note) > 13) throw new Error(`note: ${v.note}`)
 }
 
@@ -91,14 +91,13 @@ function live(seed: number, days: number) {
     while (!x.live.run.over && x.live.run.n / x.live.run.items.length < patience) {
       if (++steps > 9000) throw new Error('it never ends')
       const { run } = x.live
-      if (run.phase === 'wait') x = { ...x, live: { ...x.live, run: go(run) } }
-      else if (run.phase === 'ask') { count.asked++; x = answer(x, r() < agree) }
+      if (run.phase === 'ask') { count.asked++; x = answer(x, r() < agree) }
       else {
         const tap = r()
         const put = (q: typeof run) => { x = { ...x, live: { ...x.live, run: q } } }
         if (tap < 0.0012) put(skip(run))
         else if (tap < 0.0019) x = goBack(x)
-        else if (tap < 0.0024) put(stay(run))
+        else if (tap < 0.0024) x = goBack({ ...x, live: { ...x.live, run: skip(run) } })
         else if (tap < 0.0036) put(go(run))
         else if (tap < 0.0044) x = makeEasier(x)
         else if (tap < 0.0048) x = notHere(x, one(NEEDS))
@@ -115,9 +114,12 @@ function live(seed: number, days: number) {
     }
     // closed and opened again in between: what is stored is enough to go on
     x = JSON.parse(JSON.stringify(x)) as Now
-    const e = end(x)
+    let e = end(x)
     if (e.saved && e.state.log.length !== x.state.log.length + 1) throw new Error('not counted once')
     if (!e.saved && e.state !== x.state) throw new Error('counted although nothing was done')
+    // the questions at the end: most are answered, some are left, some are taken back
+    for (const q of e.asks) if (r() < 0.9) { count.asked++; const a = asking(e.state, q); if (!a.text.endsWith('?')) throw new Error(a.text); e = say(e, q, r() < agree, day) }
+    if (e.hero && r() < 0.7) { e = rate(e, one(['easy', 'right', 'hard'] as const), day); const q = mayStep(e); if (q && r() < agree) e = say(e, q, true, day, true) }
     s = e.answers.length && r() < 0.1 ? takeBack(e, one(e.answers).q.track, day).state : e.state
     for (const k of Object.keys(s.tracks)) if (!(rungOf(s, k) >= 0 && levelOf(s, k) < TRACKS[k].levels.length && Number.isFinite(s.tracks[k].n))) throw new Error(`ladder ${k}: ${JSON.stringify(s.tracks[k])}`)
     // saved and read again it is the same

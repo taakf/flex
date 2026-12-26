@@ -68,9 +68,14 @@ const listeners = new Set<() => void>()
 
 export const getState = () => state
 
+let lost = false
+/** The last change could not be written: the storage of the phone is full, or blocked. */
+export const unsaved = () => lost
+
 export function update(change: (s: State) => State) {
   state = change(state)
-  try { localStorage.setItem(KEY, JSON.stringify(named(state))) } catch { /* storage full or blocked: keep going in memory */ }
+  // storage full or blocked: keep going in memory
+  try { localStorage.setItem(KEY, JSON.stringify(named(state))); lost = false } catch { lost = true }
   listeners.forEach((l) => l())
 }
 

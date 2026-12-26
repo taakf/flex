@@ -3,38 +3,36 @@
 @source not "../test";
 @source not "../docs";
 
-/* Flex: one dark, warm room with one lamp, and her in it. Everything else is type, air and one colour: orange is what works right now,
-   the muscle, the seconds, the step one is on. Nothing else is orange. */
+/* Flex: one dark, warm room with one lamp, and her in it. The room is drawn on one canvas behind everything (stage/studio.ts); here is only what lies
+   on top of it: type, air and one colour. Orange is light, and light is what works right now: the muscle, the seconds that are over, today. */
 
 :root {
   --bg: #0b0908;
   --ink: #f8f3ed;
   --ink2: rgb(248 243 237 / 0.68);
   --ink3: rgb(248 243 237 / 0.5);
-  --line: rgb(248 243 237 / 0.11);
-  --fill: rgb(248 243 237 / 0.1);
-  --fill2: rgb(248 243 237 / 0.17);
+  --line: rgb(255 214 180 / 0.12);
+  --fill: rgb(255 214 180 / 0.12);
+  --fill2: rgb(255 214 180 / 0.2);
   --dark: #17110c;
   --acc: #ffb680;
   --main: #f8f3ed;
-  --glass: rgb(52 45 40 / 0.42);
   --soft: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* one point on a phone 393 wide; set in ui/size.ts, like the place of her film */
+  /* one point on a phone 393 wide; set in ui/size.ts, like the place of the words */
   --u: 1px;
 }
-/* in bed: black gives no light, the words are warm and low, and she is dimmed */
+/* in bed at night: black gives no light, the words are warm and low, and the lamp is half as bright */
 :root.night {
   --bg: #000;
   --ink: #cdb9a7;
-  --ink2: rgb(205 185 167 / 0.68);
-  --ink3: rgb(205 185 167 / 0.5);
-  --line: rgb(205 185 167 / 0.1);
-  --fill: rgb(205 185 167 / 0.1);
-  --fill2: rgb(205 185 167 / 0.17);
+  --ink2: rgb(205 185 167 / 0.7);
+  --ink3: rgb(205 185 167 / 0.54);
+  --line: rgb(205 160 120 / 0.13);
+  --fill: rgb(205 160 120 / 0.13);
+  --fill2: rgb(205 160 120 / 0.21);
   --dark: #0d0906;
   --acc: #d58d5a;
-  --main: #a8937f;
-  --glass: rgb(28 22 18 / 0.6);
+  --main: #cdb9a7;
 }
 
 @theme inline {
@@ -52,10 +50,10 @@
   --color-foreground: var(--ink);
   --color-popover: transparent;
   --color-popover-foreground: var(--ink);
-  --color-primary: #e39a63;
+  --color-primary: var(--acc);
   --color-primary-foreground: #fff;
   --color-muted: var(--ink3);
-  --color-input: rgb(255 255 255 / 0.16);
+  --color-input: rgb(255 214 180 / 0.2);
   --color-ring: var(--ink);
   --font-sans: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif;
   --ease-soft: var(--soft);
@@ -70,7 +68,6 @@
     background: var(--bg);
     color: var(--ink);
     font: 400 17px/22px var(--font-sans);
-    letter-spacing: -0.011em;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior: none;
@@ -86,81 +83,60 @@
 }
 
 @layer components {
-  /* ── type ── */
-  .t0 { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.025em; }
-  .t1 { font-size: max(32px, calc(var(--u) * 42)); line-height: 1.095; font-weight: 640; letter-spacing: -0.031em; text-wrap: balance; }
-  .t2 { font-size: max(23px, calc(var(--u) * 28)); line-height: 1.21; font-weight: 640; letter-spacing: -0.024em; }
-  .t3 { font-size: 22px; line-height: 28px; font-weight: 620; letter-spacing: -0.02em; }
-  .s15 { font-size: 15px; line-height: 20px; letter-spacing: -0.006em; }
-  .s13 { font-size: 13px; line-height: 18px; letter-spacing: 0; }
+  /* ── type: seven sizes, and no others ── */
+  .t64 { font-size: min(64px, 16.4vw); line-height: 1.02; font-weight: 700; letter-spacing: -0.035em; }
+  .t44 { font-size: min(44px, 11.6vw); line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
+  .t34 { font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; }
+  .t28 { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.018em; text-wrap: balance; }
+  .t22 { font-size: 22px; line-height: 28px; font-weight: 600; text-wrap: balance; }
+  .s13 { font-size: 13px; line-height: 18px; }
   .tn { font-variant-numeric: tabular-nums; }
+  [data-lies="side"] .t64 { font-size: 52px; }
+  [data-lies="side"] .t44 { font-size: 36px; }
 
-  /* ── what one taps ── */
-  /* pressed at once, let go softly */
-  .press { transition: scale 0.3s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.25s; }
-  .press:active { scale: 0.955; opacity: 0.8; transition-duration: 0.06s; }
-  .glass { background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.28), inset 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 8px 24px rgb(0 0 0 / 0.22); }
+  /* ── what one taps: pressed at once, let go softly ── */
+  .press { transition: scale 0.25s var(--soft), opacity 0.25s; }
+  .press:active { scale: 0.97; opacity: 0.82; transition-duration: 0.06s; }
   .round { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--fill); font-size: 20px; }
-  .round.glass { background: var(--glass); }
-  .main { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 58px; border-radius: 29px; background: var(--main); color: var(--dark); font-size: 18px; font-weight: 620; letter-spacing: -0.016em; white-space: nowrap; }
-  .main svg { font-size: 18px; }
+  .main { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; height: 60px; border-radius: 30px; padding: 0 28px; background: var(--main); color: var(--dark); font-size: 19px; font-weight: 700; white-space: nowrap; }
+  .main > .right { font-weight: 500; font-variant-numeric: tabular-nums; }
   .main.quiet { background: var(--fill2); color: var(--ink); }
-  .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 22px; padding: 0 17px; font-size: 15px; font-weight: 500; letter-spacing: -0.006em; white-space: nowrap; }
-  .pill svg { font-size: 19px; }
-  .pill[data-on] { background: var(--main); color: var(--dark); font-weight: 600; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
-  .chip { flex: none; height: 36px; border-radius: 18px; padding: 0 15px; background: var(--fill); font-size: 15px; font-weight: 500; white-space: nowrap; letter-spacing: -0.006em; position: relative; }
-  .chip::after { content: ""; position: absolute; inset: -4px 0; }
-  .chip[data-on] { background: var(--main); color: var(--dark); font-weight: 600; }
+  .cap { flex: 1 1 0; min-width: 0; height: 60px; border-radius: 30px; padding: 0 12px; background: var(--fill2); text-align: center; font-weight: 600; white-space: nowrap; }
+  .cap[data-on] { background: var(--main); color: var(--dark); }
+  .word { height: 44px; font-weight: 600; white-space: nowrap; }
 
-  /* ── her ── */
-  /* the room is always there, also while she is still on her way */
-  .film { position: absolute; left: var(--fx); top: var(--fy); width: var(--fw); height: calc(var(--fw) * 1.5); pointer-events: none; background: url('./room/empty.webp') center / 100% 100%; }
-  .film > .shot, .film > .shot > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .film .shot { transition: filter 0.45s var(--soft); }
-  .film[data-dim] .shot { filter: brightness(0.6) saturate(0.92); }
-  .night .film .shot { filter: brightness(0.42); }
-  .film > .low-shade { position: absolute; inset: 0; background: linear-gradient(transparent 56%, var(--bg) 97%); }
-  .film > .top-shade { position: absolute; left: 0; right: 0; top: calc(var(--fy) * -1); height: 150px; background: linear-gradient(rgb(0 0 0 / 0.5), transparent); }
-  /* paused: the words up there stay clear of a hand that reaches up */
-  .film > .top-shade::after { content: ''; position: absolute; inset: 0 0 -70px; background: linear-gradient(rgb(10 9 8 / 0.9) 62%, transparent); opacity: 0; transition: opacity 0.3s; }
-  .film[data-dim] > .top-shade::after { opacity: 1; }
-  /* narrower than the phone, or beside the words: her room fades into the dark */
-  [data-lies="small"] .film { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
-  [data-lies="side"] .film { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 90%, transparent); }
-  /* the muscle that is stretched: a light from inside. The first layer brightens skin, the second one shows through dark cloth */
-  .heat { background: rgb(138 80 38); mix-blend-mode: color-dodge; -webkit-mask: var(--m) 0 0/100% 100%; mask: var(--m) 0 0/100% 100%; opacity: 0; }
-  .heat.deep { background: rgb(190 84 24); mix-blend-mode: screen; }
-
-  /* ── the block with the clock ── */
-  .block-low { position: absolute; left: 0; right: 0; bottom: max(var(--sb), 20px); text-align: center; }
-  [data-lies="side"] .block-low { left: var(--sl); right: calc(100% - var(--fx) - 24px); top: calc(var(--st) + 46px); bottom: var(--sb); display: flex; flex-direction: column; justify-content: center; }
-  .dial { position: relative; height: calc(var(--u) * 158); margin-top: calc(var(--u) * 22); }
-  .dial > svg { position: absolute; left: 50%; top: 0; width: calc(var(--u) * 308); height: auto; translate: -50% 0; transition: opacity 0.3s; }
-  .dial > .num { position: absolute; left: 0; right: 0; top: calc(var(--u) * 50); font-size: calc(var(--u) * 88); line-height: 1; font-weight: 300; letter-spacing: -0.048em; font-variant-numeric: tabular-nums; }
-  .dial > .hint { position: absolute; left: 0; right: 0; top: calc(var(--u) * 34); font-size: max(13px, calc(var(--u) * 15)); line-height: 1.3; color: var(--ink2); }
-  .cue { display: grid; place-items: center; height: max(40px, calc(var(--u) * 46)); margin-top: calc(var(--u) * -4); padding: 0 24px; color: var(--ink2); font-size: max(15px, calc(var(--u) * 17)); line-height: 1.3; text-wrap: balance; }
-  .cue[data-strong] { color: var(--acc); font-size: max(18px, calc(var(--u) * 22)); line-height: 1.22; font-weight: 600; letter-spacing: -0.018em; }
-  .keys { display: flex; justify-content: center; align-items: center; gap: calc(var(--u) * 26); margin-top: calc(var(--u) * 20); }
-  .keys .round { width: calc(var(--u) * 54); height: calc(var(--u) * 54); min-width: 46px; min-height: 46px; font-size: calc(var(--u) * 22); }
-  .keys .round.go { width: calc(var(--u) * 72); height: calc(var(--u) * 72); font-size: calc(var(--u) * 29); background: var(--main); color: var(--dark); }
-
-  /* ── the arc ── */
-  .mark { stroke: rgb(248 243 237 / 0.24); stroke-linecap: round; transition: stroke 0.35s; }
-  .mark[data-on] { stroke: var(--acc); }
-
-  /* ── pages that scroll ── */
+  /* ── the room, and what lies in it ── */
+  .room { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+  .room-plain { position: absolute; z-index: 1; left: var(--fx); top: var(--fy); width: var(--fw); height: calc(var(--fw) * 1.5); pointer-events: none; -webkit-mask-image: linear-gradient(#000 56%, transparent 97%); mask-image: linear-gradient(#000 56%, transparent 97%); }
+  .night .room-plain { filter: brightness(0.5); }
+  .page { position: absolute; inset: 0; z-index: 2; }
   .scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; }
-  .scroll::-webkit-scrollbar, .sideways::-webkit-scrollbar { display: none; }
-  .sideways { display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .edge { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--sb) + 98px); background: linear-gradient(transparent, var(--bg) 78%); pointer-events: none; }
-  .thumb { flex: none; width: 60px; height: 60px; border-radius: 14px; object-fit: cover; background: #1d1815 url('./room/empty.webp') center / cover; }
-  .night .thumb, .night .card img, .night .tile img { filter: brightness(0.55); }
-  .card { position: relative; display: block; width: 100%; border-radius: 24px; overflow: hidden; background: #1a1512 url('./room/empty.webp') center / cover; isolation: isolate; }
-  .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 50%, rgb(11 9 8 / 0.84) 90%); z-index: 1; }
-  .card > .in { position: absolute; left: 16px; right: 14px; bottom: 14px; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 6px; }
-  .set { border-radius: 24px; background: var(--fill); padding: 0 16px; }
-  .set > * { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 50px; }
+  .scroll::-webkit-scrollbar { display: none; }
+  /* what scrolls goes into the dark below the clock of the phone and above the buttons */
+  .shade-top { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--st) + 76px); background: linear-gradient(var(--bg) calc(var(--st) + 30px), transparent); pointer-events: none; }
+  .shade-low { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, var(--bg) 80px); pointer-events: none; }
+  /* on its side the words end where she begins: no hard edge through her hand */
+  [data-lies="side"] :is(.shade-top, .shade-low) { -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent); mask-image: linear-gradient(90deg, #000 78%, transparent); }
+  .pic { display: block; flex: none; border-radius: 16px; object-fit: cover; background: #1a1411; }
+  .night .pic, .night .tall > img { filter: brightness(0.5); }
+
+  /* ── the session: everything has its place below her floor ── */
+  .low { position: absolute; left: var(--bx); width: var(--bw); top: var(--by); text-align: center; }
+  .low > * { position: absolute; left: 24px; right: 24px; }
+  .low .head { font-size: calc(var(--u) * 34); line-height: calc(var(--u) * 40); font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; }
+  .low .sub { font-size: max(15px, calc(var(--u) * 17)); line-height: calc(var(--u) * 24); color: var(--ink2); }
+  .low .sub[data-strong] { font-size: max(17px, calc(var(--u) * 22)); font-weight: 600; color: var(--ink); }
+  .low .num { font-size: calc(var(--u) * 128); line-height: 1; font-weight: 300; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .low .say { font-size: max(18px, calc(var(--u) * 22)); line-height: 1.27; font-weight: 600; text-wrap: balance; }
+  .low .say[data-large] { font-size: max(21px, calc(var(--u) * 28)); line-height: 1.215; letter-spacing: -0.018em; }
+  .low .note { margin-top: calc(var(--u) * 6); font-size: max(15px, calc(var(--u) * 17)); line-height: 1.3; font-weight: 400; color: var(--ink2); text-wrap: balance; }
+  .keys { display: flex; justify-content: center; gap: calc(var(--u) * 24); }
+  .keys .round { width: max(48px, calc(var(--u) * 60)); height: max(48px, calc(var(--u) * 60)); font-size: calc(var(--u) * 22); }
+  .keys .round.go { background: var(--main); color: var(--dark); font-size: calc(var(--u) * 25); }
+
+  /* ── the sheet ── */
+  .sheet { background: #1d1612 !important; }
+  .night .sheet { background: #120d0a !important; }
+  .set > * { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 52px; }
   .set > * + * { border-top: 0.5px solid var(--line); }
-  .sheet { background: rgb(38 31 27 / 0.86) !important; -webkit-backdrop-filter: blur(40px) saturate(170%); backdrop-filter: blur(40px) saturate(170%); box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.28); }
 }

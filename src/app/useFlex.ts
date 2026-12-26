@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { found, hurts, minutesOf, missingOf, notHurt, placeOf, plan, quiet, setLevel, settle, stalled, takeOut, without, type Plan, type Question } from '@/engine/plan'
-import { begin as clockOf, LEAD } from '@/engine/run'
+import { again, begin as clockOf, LEAD } from '@/engine/run'
 import { single } from '@/engine/single'
 import { readLive, saveLive, type Live } from '@/engine/live'
-import { copied, countLeft, end, rate, sits, smallQuestion, start, stepUp, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
+import { copied, countLeft, end, rate, say, sits, smallQuestion, start, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
 import { exportText, keepData, parse, update, useStore } from '@/engine/store'
 import type { Felt, Kit, Need, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
 import { dayKey } from '@/lib/day'
@@ -35,7 +35,7 @@ export interface Flex {
   ended: Ended | null
   /** one stretch on its own: it counts for nothing and leaves no trace */
   solo: Live | null
-  /** one small question on the first screen, if there is one */
+  /** one small question after the session, if there is one */
   small?: Small
   /** the few lines before the very first session are due */
   intro: boolean
@@ -68,9 +68,10 @@ export interface Flex {
   leave: (n: Now) => void
   /** a yes of today becomes a "not yet" */
   takeBack: (track: string) => void
-  /** how the split of today felt; and the answer when the next step is offered */
+  /** how the split of today felt */
   rate: (felt: Felt) => void
-  stepUp: (q: Question, yes: boolean) => void
+  /** the answer to a question about the next step; `sure`: "Too easy" was said right before it */
+  say: (q: Question, yes: boolean, sure?: boolean) => void
   /** `read`: a line that is said only once was on the page */
   close: (read?: string) => void
   choose: (track: string, lv: number) => void
@@ -83,6 +84,13 @@ export interface Flex {
   setKit: (k: Kit, on: boolean) => void
   load: (text: string) => boolean
 }
+
+/** A session carries the state it began with: what was switched on or off meanwhile stays as it is. */
+const heardNow = (next: State) => update((s) => ({ ...next, sound: s.sound, voice: s.voice }))
+/** After so many minutes away one is cold again: then there is the whole time to get ready, not only a short count-in. */
+const AWAY = 10 * 60_000
+/** The page at the end goes away by itself when nobody has looked at it for so long. */
+const STALE = 5 * 60_000
 
 export function useFlex(ready: boolean, calm: boolean): Flex {
   const state = useStore()
@@ -111,8 +119,12 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
 
   // every minute, and whenever the app comes back to the front
   useEffect(() => {
+    let seen = Date.now()
     const look = () => {
+      const away = Date.now() - seen
+      seen = Date.now()
       if (document.visibilityState !== 'visible') return
+      if (away > STALE) setScreen((x) => (x === 'done' ? 'today' : x))
       if (countLeft()) { setLive(null); setScreen('today') }
       setNow(new Date())
     }
@@ -165,7 +177,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     goOn: () => {
       wakeSound()
       wakeVoice()
-      setLive((l) => l && { ...l, run: { ...l.run, lead: l.run.phase === 'work' ? LEAD : 0 } })
+      setLive((l) => l && { ...l, run: Date.now() - l.at > AWAY && l.run.phase === 'work' ? again(l.run) : { ...l.run, lead: l.run.phase === 'work' ? LEAD : 0 } })
       setScreen('play')
     },
     // what was done before it counts, like after a long break
@@ -174,7 +186,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       const e = end({ state, live })
       saveLive(null)
       setLive(null)
-      update(() => e.state)
+      heardNow(e.state)
     },
     setPlace: (p) => update((s) => ({ ...s, bed: p === 'bed' ? today : undefined, place: p === 'bed' ? s.place : p })),
     early: (yes, always) => update((s) => ({ ...(always ? tell(s, 'up') : s), up: yes ? undefined : always ? 'always' : today })),
@@ -188,7 +200,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     copied: () => update((s) => copied(s, today)),
     keep: (n) => {
       if (!readLive()) return // already counted: the player that fades out must not write it back
-      if (n.state !== latest.current) { latest.current = n.state; update(() => n.state) }
+      if (n.state !== latest.current) { latest.current = n.state; heardNow(n.state) }
       saveLive({ ...n.live, at: Date.now() })
     },
     finish: (n) => {
@@ -196,7 +208,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       sleepSound(n.live.run.over ? 5500 : 200)
       saveLive(null)
       setLive(null)
-      update(() => e.state)
+      heardNow(e.state)
       if (!e.saved) { setScreen('today'); return }
       setEnded(e)
       setScreen('done')
@@ -207,7 +219,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       hush()
       const l = { ...n.live, at: Date.now() }
       const begun = Object.keys(l.run.work).length > 0 || l.run.t > 5 || l.run.n > 0
-      update(() => n.state)
+      heardNow(n.state)
       saveLive(begun ? l : null)
       setLive(begun ? l : null)
       setScreen('today')
@@ -215,19 +227,19 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     takeBack: (track) => {
       if (!ended) return
       const e = takeBack(ended, track, today)
-      update(() => e.state)
+      heardNow(e.state)
       setEnded(e)
     },
     rate: (f) => {
       if (!ended) return
       const e = rate(ended, f, today)
-      update(() => e.state)
+      heardNow(e.state)
       setEnded(e)
     },
-    stepUp: (q, yes) => {
+    say: (q, yes, sure) => {
       if (!ended) return
-      const e = stepUp(ended, q, yes, today)
-      update(() => e.state)
+      const e = say(ended, q, yes, today, sure)
+      heardNow(e.state)
       setEnded(e)
     },
     close: (read) => { if (read) update((s) => tell(s, read)); setNow(new Date()); setScreen('today') },

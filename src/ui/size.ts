@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 /* The phone is measured once, and every page takes its sizes from here. One line counts everywhere: the floor she is on.
-   Upright her film is as wide as the phone and her floor lies a little above the middle; below it is the page.
+   Upright her picture is as wide as the phone and her floor lies a little above the middle; below it are the words.
    On its side she stands on the right half and the words on the left one. */
 
 export interface Size {
@@ -15,16 +15,22 @@ export interface Size {
   land: boolean
   /** everything below her is this much larger or smaller than on a phone 393 wide */
   k: number
-  /** her film: width, left, top */
+  /** the words: left edge and width, and the line their places are counted from: upright her floor */
+  bx: number
+  bw: number
+  by: number
+  /** her picture: width, left, top */
   fw: number
   fx: number
   fy: number
 }
 
-/** shares of the film: how high she reaches at most, and where her floor lies */
+/** shares of the picture: how high she reaches at most, and where her floor lies */
 const TOP = 0.12, FLOOR = 0.735
-/** where her floor lies on the page, and how high the block with the clock is */
-const LINE = 0.492, BLOCK = 372
+/** where her floor lies on the page; from where to where the words of a session reach, counted from there */
+const LINE = 0.492, FROM = 44, TO = 390
+/** on its side: the bar above the words */
+const BAR = 52
 
 const between = (a: number, x: number, b: number) => Math.min(Math.max(x, a), b)
 
@@ -33,10 +39,11 @@ export function measure(W: number, H: number, [t, r, b, l]: number[]): Size {
   if (land) {
     // as high as the page, but never wider than its half; what is left over is above and below her
     const half = (W - sr - sl) / 2, high = FLOOR + 0.04 - TOP, fw = Math.min((H - st) / high / 1.5, half * 1.08), fh = fw * 1.5
-    return { W, H, st, sr, sb, sl, land, k: between(0.55, (H - st - sb - 54) / BLOCK, 1.3), fw, fx: sl + half + (half - fw) / 2, fy: st + (H - st - high * fh) / 2 - TOP * fh }
+    const k = between(0.55, (H - st - sb - BAR) / (TO - FROM), 1.3), fx = sl + half + (half - fw) / 2
+    return { W, H, st, sr, sb, sl, land, k, bx: sl, bw: fx + 24 - sl, by: st + BAR - FROM * k, fw, fx, fy: st + (H - st - high * fh) / 2 - TOP * fh }
   }
   const floor = LINE * H, fw = Math.min(W, (floor - st * 0.6) / ((FLOOR - TOP) * 1.5))
-  return { W, H, st, sr, sb, sl, land, k: between(0.6, Math.min((H - sb - floor - 28) / BLOCK, W / 360), 1.14), fw, fx: (W - fw) / 2, fy: floor - FLOOR * 1.5 * fw }
+  return { W, H, st, sr, sb, sl, land, k: between(0.6, Math.min((H - sb - floor - 8) / TO, W / 360), 1.14), bx: 0, bw: W, by: floor, fw, fx: (W - fw) / 2, fy: floor - FLOOR * 1.5 * fw }
 }
 
 function safe(): number[] {
@@ -56,7 +63,7 @@ const all = new Set<() => void>()
 function look() {
   size = measure(innerWidth, innerHeight, safe())
   const s = document.documentElement.style, px = (n: number) => `${n.toFixed(2)}px`
-  for (const [name, n] of Object.entries({ '--st': size.st, '--sb': size.sb, '--sl': size.sl, '--sr': size.sr, '--u': size.k, '--fw': size.fw, '--fx': size.fx, '--fy': size.fy })) s.setProperty(name, px(n))
+  for (const [name, n] of Object.entries({ '--st': size.st, '--sb': size.sb, '--sl': size.sl, '--sr': size.sr, '--u': size.k, '--fw': size.fw, '--fx': size.fx, '--fy': size.fy, '--bx': size.bx, '--bw': size.bw, '--by': size.by })) s.setProperty(name, px(n))
   document.documentElement.dataset.lies = size.land ? 'side' : size.fw < size.W - 1 ? 'small' : 'up'
   all.forEach((f) => f())
 }

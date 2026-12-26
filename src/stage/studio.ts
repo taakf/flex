@@ -1,0 +1,450 @@
+import { drawn, large, mapsOf, reachOf } from '@/ui/photos'
+import type { Size } from '@/ui/size'
+import empty from '@/room/empty.webp'
+import { filmOf, loadTape } from './film'
+import { FRAG, VERT } from './light'
+import { breath } from './move'
+import { canPlay, Reel } from './reel'
+import { poseOf } from './score'
+
+/* The one room of the app. It is there from the first moment to the last; pages only say who is in it and how the light is.
+   Three rules hold everywhere:
+   - never two of her at once: what does not look alike does not melt. She goes, the room stays, she comes
+   - whatever changes sides changes in the dark, because the lamp changes sides, too
+   - the clock of the session decides what is seen. Nothing here keeps a time of its own but her breath */
+
+/** the hold on the screen */
+export interface Hold {
+  /** seconds that are over, and how many there are */
+  t: number
+  all: number
+  /** from … to in seconds: something is pressed there */
+  parts: [number, number][]
+  press: boolean
+}
+export interface Moment {
+  id: string
+  mirror: boolean
+  /** picture of her film; nothing: the photograph */
+  film?: number
+  /** this one comes in a moment */
+  soon?: number
+  hold?: Hold
+}
+export interface Scene {
+  /** nobody: the empty room */
+  id?: string
+  mirror?: boolean
+  /** whoever is there stays */
+  stay?: boolean
+  /** she stands this much further to the right than in the middle */
+  shift?: number
+  /** the light in the muscle without a clock, 0 to 1 */
+  lit?: number
+  /** the clock of a session: asked for every picture */
+  run?: () => Moment
+  /** the end of a session: the light flares up once and goes out */
+  flash?: boolean
+  /** something lies on the wall above her */
+  high?: boolean
+  /** in bed at night */
+  night?: boolean
+}
+type Rect = [number, number, number, number]
+/** a picture in a list: where the whole photograph would lie, and what of it is seen */
+export interface Tile { film: Rect; clip: Rect; corner: number }
+
+type Ease = (x: number) => number
+const soft: Ease = (x) => 1 - (1 - x) ** 3.4, both: Ease = (x) => x * x * (3 - 2 * x), late: Ease = (x) => x * x, even: Ease = (x) => x
+interface Value { v: number; from: number; to: number; t: number; time: number; ease: Ease }
+const NAMES = ['her', 'moving', 'alive', 'bright', 'veil', 'glow', 'press', 'arc', 'marks', 'flare', 'grow', 'dim', 'high', 'low'] as const
+type Name = (typeof NAMES)[number]
+
+interface Picture { photo?: WebGLTexture; maps?: WebGLTexture; state: 'comes' | 'there' | 'none' }
+
+const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+/** pictures that stay on the graphics chip: the one that is seen, the one before, and what comes next */
+const KEEP = 5
+const INK = [0.973, 0.953, 0.929], DAY = { lit: [1, 0.714, 0.502], ground: [0.043, 0.035, 0.031] }, NIGHT = { lit: [0.835, 0.553, 0.353], ground: [0, 0, 0] }
+
+async function decode(url: string): Promise<ImageBitmap | HTMLImageElement> {
+  const r = await fetch(url)
+  if (!r.ok) throw new Error(`${r.status} ${url}`)
+  const b = await r.blob()
+  try { return await createImageBitmap(b) } catch {
+    const i = new Image()
+    i.src = URL.createObjectURL(b)
+    await i.decode()
+    return i
+  }
+}
+
+export class Studio {
+  private readonly canvas: HTMLCanvasElement
+  private gl!: WebGL2RenderingContext
+  private at: Record<string, WebGLUniformLocation | null> = {}
+  private wall?: WebGLTexture
+  private strip?: WebGLTexture
+  private pen?: CanvasRenderingContext2D
+  private pictures = new Map<string, Picture>()
+  private size?: Size
+  private dpr = 1
+  private scene?: Scene
+  /** who is on the screen: also while somebody else is wanted already */
+  private on?: { id?: string; mirror: boolean; pose: number; shift: number }
+  private waits = 0
+  private reel?: Reel
+  private reelId?: string
+  private tile?: Tile
+  /** a picture of a list that is about to grow: first the large one has to be there */
+  private opening?: { tile: Tile; id: string; begin: () => void; waits: number }
+  private closing?: () => void
+  private values = Object.fromEntries(NAMES.map((n) => [n, { v: 0, from: 0, to: 0, t: 1, time: 1, ease: even }])) as Record<Name, Value>
+  private sighs = 0
+  private hold?: Hold
+  private share = 0
+  private raf = 0
+  private last = 0
+  private drawn = 0
+  private lost = false
+  /** for the tests: everything stands still at this breath */
+  still?: number
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas
+    for (const n of ['bright', 'grow'] as const) Object.assign(this.values[n], { v: 1, from: 1, to: 1 })
+    this.begin()
+    canvas.addEventListener('webglcontextlost', this.gone)
+    canvas.addEventListener('webglcontextrestored', this.back)
+  }
+
+  private gone = (e: Event) => { e.preventDefault(); this.lost = true }
+  private back = () => { this.lost = false; this.pictures.clear(); this.strip = undefined; this.on = undefined; this.set('her', 0); this.begin(); this.wake() }
+
+  // ── the chip ───────────────────────────────────────────────────────────────
+
+  private begin() {
+    const gl = this.canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' })
+    if (!gl) throw new Error('no webgl2')
+    this.gl = gl
+    const program = gl.createProgram()!
+    for (const [kind, text] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
+      const s = gl.createShader(kind)!
+      gl.shaderSource(s, text)
+      gl.compileShader(s)
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s) ?? 'shader')
+      gl.attachShader(program, s)
+    }
+    gl.linkProgram(program)
+    gl.useProgram(program)
+    gl.bindVertexArray(gl.createVertexArray())
+    for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(program, i)!; this.at[name.replace('[0]', '')] = gl.getUniformLocation(program, name) }
+    ;['wall', 'photo', 'maps', 'reel'].forEach((name, i) => gl.uniform1i(this.at[name], i))
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
+    this.wall = this.texture()
+    void decode(empty).then((b) => { this.fill(this.wall!, b, true); this.wake() }).catch(() => {})
+  }
+
+  private texture() {
+    const { gl } = this, t = gl.createTexture()!
+    gl.bindTexture(gl.TEXTURE_2D, t)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([24, 18, 15, 255]))
+    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
+    return t
+  }
+
+  private fill(t: WebGLTexture, from: TexImageSource, small = false) {
+    const { gl } = this
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(gl.TEXTURE_2D, t)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, from)
+    if (small) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR) }
+    if (typeof ImageBitmap !== 'undefined' && from instanceof ImageBitmap) from.close()
+  }
+
+  /** Have it ready before it is called. */
+  ahead(ids: string[]) { ids.forEach((id) => this.picture(id)); this.tidy() }
+
+  private picture(id: string): Picture {
+    const old = this.pictures.get(id)
+    if (old) { this.pictures.delete(id); this.pictures.set(id, old); return old }
+    const p: Picture = { state: drawn(id) ? 'comes' : 'none' }
+    this.pictures.set(id, p)
+    if (p.state === 'none') return p
+    const maps = mapsOf(id)
+    Promise.all([decode(large(id)), maps ? decode(maps) : undefined]).then(([a, b]) => {
+      if (this.pictures.get(id) !== p || this.lost) return
+      p.photo = this.texture()
+      this.fill(p.photo, a, true)
+      p.maps = this.texture()
+      if (b) this.fill(p.maps, b, true)
+      p.state = 'there'
+      this.wake()
+      // no network and never loaded: the words guide alone, and it is asked for again next time
+    }).catch(() => { p.state = 'none'; setTimeout(() => { if (this.pictures.get(id) === p) this.pictures.delete(id) }, 4000); this.wake() })
+    return p
+  }
+
+  private tidy() {
+    for (const [id, p] of this.pictures) {
+      if (this.pictures.size <= KEEP) return
+      if (id === this.on?.id || id === this.scene?.id) continue
+      if (p.photo) this.gl.deleteTexture(p.photo)
+      if (p.maps) this.gl.deleteTexture(p.maps)
+      this.pictures.delete(id)
+    }
+  }
+
+  // ── what the pages say ─────────────────────────────────────────────────────
+
+  measure(s: Size) {
+    this.size = s
+    this.dpr = Math.min(devicePixelRatio || 1, 3)
+    this.canvas.width = Math.round(s.W * this.dpr)
+    this.canvas.height = Math.round(s.H * this.dpr)
+    this.draw()
+    this.wake()
+  }
+
+  show(scene: Scene | undefined) {
+    const was = this.scene
+    this.scene = scene
+    if (scene && !was && !this.closing && !this.tile && !this.opening) { this.on = undefined; this.set('her', 0); this.set('dim', 0) }
+    if (scene?.flash && !was?.flash) { this.set('flare', 1); this.to('flare', 0, 1.2, both) }
+    if (scene?.id) { this.picture(scene.id); this.tidy() }
+    if (!this.opening) this.seen(!!scene || !!this.closing, was || !scene ? 0.12 : 0.28)
+    this.wake()
+  }
+
+  private seen(yes: boolean, time = 0) { Object.assign(this.canvas.style, { transition: time ? `opacity ${time}s` : 'none', opacity: yes ? '1' : '0' }) }
+
+  /** A picture of a list grows to the whole page: she stands exactly where she stood in it. `begin`: now it lies over the one in the list. */
+  open(tile: Tile, id: string, begin: () => void) {
+    if (calm) return
+    this.opening = { tile, id, begin, waits: 0 }
+    this.picture(id)
+    this.wake()
+  }
+
+  private grows(dt: number): boolean {
+    const o = this.opening!
+    o.waits += dt
+    if (this.picture(o.id).state === 'comes' && o.waits < 0.4) return true
+    this.opening = this.closing = undefined
+    this.tile = o.tile
+    this.on = { id: o.id, mirror: false, pose: 1, shift: 0 }
+    this.set('grow', 0); this.set('her', this.picture(o.id).state === 'there' ? 1 : 0); this.set('dim', 0); this.set('moving', 0); this.set('alive', 1)
+    this.sighs = 0
+    this.to('grow', 1, 0.56, soft)
+    this.draw()
+    this.seen(true)
+    o.begin()
+    return true
+  }
+
+  /** And back into it. */
+  shut(tile: Tile, done: () => void) {
+    if (this.opening || !this.tile || calm) { this.forget(); done(); return }
+    this.tile = tile
+    this.closing = () => { this.forget(); done() }
+    this.to('dim', 0, 0.2, both)
+    this.to('grow', 0, 0.4, soft)
+    this.wake()
+  }
+
+  /** The page is pulled away with a finger: 0 = there, 1 = gone. */
+  pull(x: number) { if (this.tile) { this.set('grow', 1 - x * 0.8); this.wake() } }
+  letGo() { this.to('grow', 1, 0.36, soft); this.wake() }
+  /** The list it came from is gone: the page simply stays as large as it is. */
+  forget() { this.tile = this.opening = this.closing = undefined; this.set('grow', 1); this.seen(!!this.scene); this.wake() }
+
+  /** Words come over her: the room goes down. */
+  dim(x: number, time = 0) {
+    if (Math.abs(this.values.dim.to - x) < 0.002) return
+    if (time) this.to('dim', x, time)
+    else this.set('dim', x)
+    this.wake()
+  }
+
+  // ── one picture after the other ────────────────────────────────────────────
+
+  private set(n: Name, v: number) { Object.assign(this.values[n], { v, from: v, to: v, t: 1, time: 1 }) }
+  private to(n: Name, to: number, time: number, ease: Ease = both) {
+    const x = this.values[n]
+    if (x.to === to) return
+    if (calm && n !== 'veil' && n !== 'glow') time = Math.min(time, 0.2)
+    Object.assign(x, { from: x.v, to, t: 0, time, ease })
+  }
+
+  wake() {
+    if (this.raf || this.lost) return
+    this.last = performance.now()
+    this.raf = requestAnimationFrame(this.frame)
+  }
+
+  private frame = (now: number) => {
+    this.raf = 0
+    const dt = Math.min(Math.max(now - this.last, 0) / 1000, 0.1)
+    this.last = now
+    if (this.lost) return
+    const fast = this.step(dt)
+    // she only breathes: half of the pictures are enough for the eye, and for the battery
+    if (fast || now - this.drawn > 30) { this.draw(); this.drawn = now }
+    if (fast || ((this.scene || this.closing) && !calm && document.visibilityState === 'visible') || this.scene?.run) this.raf = requestAnimationFrame(this.frame)
+  }
+
+  /** Lets time pass; true while something moves that needs every picture. */
+  private step(dt: number): boolean {
+    if (this.opening) return this.grows(dt)
+    const m = this.scene?.run?.(), before = this.values.grow.t
+    let moves = this.follow(m, dt)
+    this.lights(m?.hold)
+    this.sighs += dt
+    for (const n of NAMES) {
+      const x = this.values[n]
+      if (x.t >= 1) continue
+      x.t = Math.min(x.t + dt / Math.max(x.time, 0.001), 1)
+      x.v = x.from + (x.to - x.from) * x.ease(x.t)
+      if (n !== 'veil' && n !== 'glow') moves = true
+    }
+    if (before < 1 && this.values.grow.t >= 1) { const done = this.closing; if (done) done() }
+    return moves
+  }
+
+  private filmFor(id: string | undefined) {
+    if (id !== this.reelId) {
+      this.reel?.close()
+      this.reel = undefined
+      this.reelId = id
+      if (id && filmOf(id) && canPlay() && !calm) loadTape(id).then((tape) => { if (this.reelId === id) { this.reel = new Reel(tape); this.wake() } }).catch(() => { /* never loaded and no network: the photograph guides */ })
+    }
+    return this.reel
+  }
+
+  /** Who is wanted, who is there, and how one becomes the other. */
+  private follow(m: Moment | undefined, dt: number): boolean {
+    const stay = this.scene?.stay ? this.on : undefined, id = m ? m.id : stay ? stay.id : this.scene?.id, mirror = !!(m ? m.mirror : stay ? stay.mirror : this.scene?.mirror), shift = this.scene?.shift ?? 0, { her, bright } = this.values, day = this.scene?.night ? 0.5 : 1
+    const f = id ? filmOf(id) : undefined, wants = f && m?.film !== undefined ? m.film : undefined
+    const reel = this.on?.id === id || !this.on?.id || her.v === 0 ? this.filmFor(m ? id : undefined) : undefined
+    const film = reel && wants !== undefined ? wants : undefined, pose = film === undefined ? 1 : poseOf(f!, film), { on } = this
+    if (!this.scene && !this.closing) return false
+    if (this.closing) return true
+
+    if (on && on.id === id && on.mirror === mirror && on.shift === shift && Math.abs(on.pose - pose) < 0.14) {
+      on.pose = pose
+      this.waits = 0
+      if (id && this.picture(id).state === 'there') this.to('her', 1, 0.42, soft)
+      if (bright.t >= 1 || bright.to === 0.2) this.to('bright', day, 0.5)
+      if (film !== undefined) {
+        const frame = reel!.want(film)
+        if (frame) this.strike(frame)
+        if (reel!.shown >= 0) this.to('moving', 1, 0.2)
+        this.to('alive', 0, 0.2)
+        return true
+      }
+      if (reel && m?.soon !== undefined && f) reel.prepare(m.soon)
+      if (this.values.moving.to === 1) { this.to('moving', 0, 0.3); this.sighs = 0 }
+      this.to('alive', 1, 0.01)
+      return false
+    }
+
+    // somebody else, or she herself somewhere else: first she goes
+    const turns = !!on?.id && !!id && on.mirror !== mirror, other = !turns || on.id !== id || on.shift !== shift || Math.abs(on.pose - pose) >= 0.14
+    if (on?.id && her.v > 0) {
+      if (turns) this.to('bright', 0.2 * day, 0.2, late)
+      if (other) this.to('her', 0, 0.16, late)
+      if (turns ? bright.v > 0.2 * day + 0.004 || (other && her.v > 0.004) : her.v > 0.004) return true
+    }
+    // then she is looked for; the room waits, but not for a film that does not come
+    const p = id ? this.picture(id) : undefined
+    this.waits += dt
+    if (p?.state === 'comes') return true
+    if (film !== undefined && this.waits < 1.2) { const frame = reel!.want(film); if (frame) this.strike(frame); if (reel!.shown < 0) return true }
+    this.waits = 0
+    this.on = { id, mirror, pose, shift }
+    this.set('moving', film !== undefined && reel!.shown >= 0 ? 1 : 0)
+    this.set('alive', film === undefined ? 1 : 0)
+    this.sighs = 0
+    if (p?.state === 'there') { if (other || !on?.id) this.set('her', 0); this.to('her', 1, 0.42, soft) } else this.set('her', 0)
+    this.to('bright', day, 0.5)
+    return true
+  }
+
+  private lights(h: Hold | undefined) {
+    const lit = this.scene?.lit
+    if (h) {
+      if (!this.hold) this.set('arc', 0)
+      this.hold = h
+      this.share = h.t / h.all
+      this.to('veil', 1, 1.8)
+      this.to('glow', 1, 1.8)
+      this.to('arc', 1, 0.9, even)
+      this.to('marks', 1, 0.3)
+      if (h.press) this.to('press', 1, 0.25)
+      else this.to('press', 0, 1.2)
+    } else {
+      this.hold = undefined
+      if (lit !== undefined) this.share = lit
+      const end = this.scene?.flash
+      this.to('veil', lit === undefined ? 0 : 0.55, end ? 1.2 : 0.5)
+      this.to('glow', lit === undefined ? 0 : 1, end ? 1.2 : lit === undefined ? 0.5 : 1.2)
+      this.to('marks', 0, end ? 0.8 : 0.35)
+      this.to('press', 0, 0.3)
+    }
+    this.to('high', this.scene?.high ? 1 : 0, 0.3)
+    if (h) this.lastHold = h
+  }
+  private lastHold?: Hold
+
+  private strike(frame: VideoFrame) {
+    this.strip ??= this.texture()
+    try {
+      if (!this.pen) {
+        this.fill(this.strip, frame)
+        if (this.gl.getError() === this.gl.NO_ERROR) { frame.close(); return }
+      }
+    } catch { /* this phone cannot hand it over directly */ }
+    if (!this.pen) { const c = document.createElement('canvas'); [c.width, c.height] = [frame.displayWidth, frame.displayHeight]; this.pen = c.getContext('2d', { alpha: false })! }
+    this.pen.drawImage(frame, 0, 0)
+    this.fill(this.strip, this.pen.canvas)
+    frame.close()
+  }
+
+  draw() {
+    const { gl, size: s, at, values: v } = this
+    if (!s || this.lost) return
+    const g = v.grow.v, home: Rect = [s.fx + (this.on?.shift ?? 0), s.fy, s.fw, s.fw * 1.5], wide: Rect = [0, s.fy, s.W, s.fw * 1.5]
+    const mix = (a: Rect, b: Rect) => a.map((x, i) => x + (b[i] - x) * g) as Rect
+    const t = this.tile, film = t ? mix(t.film, home) : home, clip = t ? mix(t.clip, [0, 0, s.W, s.H]) : ([0, 0, s.W, s.H] as Rect), room = t ? mix(t.film, wide) : wide
+    const colors = this.scene?.night ? NIGHT : DAY, h = this.hold ?? this.lastHold, floor = film[1] + 0.735 * film[3]
+    const press = v.press.v, x = Math.max(this.share, press) * (1 - press) + press, k1 = 0.15 + 0.85 * Math.min(x / 0.45, 1), k2 = Math.min(Math.max((x - 0.15) / 0.85, 0), 1)
+    const b = breath(this.still ?? this.sighs), glows = calm ? 1 : press > 0.02 ? 1 - press * 0.12 + press * 0.24 * Math.sin(this.sighs * 5.2) ** 2 : 0.95 + 0.1 * b
+    const step = h && h.all > 100 ? 2 : 1, n = h ? Math.max(Math.round(h.all / step), 1) : 1
+    const p = this.on?.id ? this.pictures.get(this.on.id) : undefined
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height)
+    ;[this.wall, p?.photo, p?.maps, this.strip].forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex ?? this.wall ?? null) })
+    const one = (name: string, x: number) => gl.uniform1f(at[name], x), four = (name: string, x: Rect) => gl.uniform4f(at[name], ...x), three = (name: string, x: number[]) => gl.uniform3f(at[name], x[0], x[1], x[2])
+    gl.uniform2f(at.page, s.W, s.H)
+    one('dpr', this.dpr); one('corner', t ? t.corner * (1 - g) : 0); one('flip', this.on?.mirror ? 1 : 0);
+    four('film', film); four('clip', clip); four('room', room)
+    one('her', p?.photo ? v.her.v : 0); one('moving', this.strip ? v.moving.v : 0); one('breathing', calm ? 0 : b * v.alive.v); one('reach', this.on?.id ? reachOf(this.on.id) : 0)
+    one('bright', v.bright.v * (this.scene?.night && this.on === undefined ? 0.5 : 1)); one('veil', v.veil.v); one('high', v.high.v * g); one('side', s.land ? 0.86 * g : 0); one('dim', v.dim.v)
+    one('glow', v.glow.v * glows * (v.alive.v + (1 - v.alive.v) * (this.on?.pose ?? 1) ** 3)); one('early', k1); one('late', k2); one('flare', v.flare.v)
+    four('arc', [s.fx + s.fw / 2, floor, 0.464 * s.fw, v.arc.v]); four('marks', [n, h ? h.t / step + (h.t > 0 ? 1 : 0) : 0, 10 / step, v.marks.v])
+    const parts = new Float32Array(8)
+    h?.parts.slice(0, 4).forEach(([a, z], i) => { parts[i * 2] = a / step; parts[i * 2 + 1] = z / step })
+    gl.uniform2fv(at.press, parts)
+    three('lit', colors.lit); three('ground', colors.ground); three('faint', INK)
+    gl.clearColor(0, 0, 0, 0)
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+  }
+
+  close() {
+    cancelAnimationFrame(this.raf)
+    this.lost = true
+    this.canvas.removeEventListener('webglcontextlost', this.gone)
+    this.canvas.removeEventListener('webglcontextrestored', this.back)
+    this.reel?.close()
+  }
+}

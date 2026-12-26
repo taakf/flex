@@ -23,7 +23,23 @@ const SAYS: Record<string, string> = {
   'only-one-side-q': '', 'stop-today': '',
   'ankle-hurts-q': 'ankle-hurts-front-or-back-q',
   'lift-your-hips': 'lift-your-hips-a-little',
-  'still-pinches-behind-q': '', 'tap-it-hurts': '',
+  'still-pinches-q': '', 'skip-it': '',
+  // plainer words for the clock
+  'rock-slowly-in-and-out': 'slowly-in-and-out', 'now-hold-still': 'now-stay', 'now-hold-still-toes-long': 'now-stay-toes-long',
+  'stop-pulling-hips-forward': 'let-go-hips-forward',
+  'stop-pushing-hips-forward': 'let-go-hips-forward',
+  'stop-pushing-reach-back': 'let-go-reach-back',
+  'stop-pushing-chest-forward': 'let-go-chest-forward',
+  'stop-pushing-sink': 'let-go-sink',
+  'stop-pushing-grow-tall': 'let-go-grow-tall',
+  'stop-pushing-sink-back': 'let-go-sink-back',
+  'stop-pushing-sink-wider': 'let-go-sink-wider',
+  'stop-pushing-get-heavy': 'let-go-get-heavy',
+  'stop-pushing-belly-forward': 'let-go-belly-forward',
+  'stop-pushing-hips-higher': 'let-go-hips-higher',
+  'stop-pushing-sink-lower': 'let-go-sink-lower',
+  'stop-pushing-pull-closer': 'let-go-pull-closer',
+  'stop-pushing-hug-closer': 'let-go-hug-closer',
   'hurts-under-butt-or-groin-q': 'groin-pinch-q',
   'butt-hurts-or-foot-tingles-q': 'hurts-high-up-under-your-butt-q',
   'groin-pinches-q': '', 'legs-apart': '',
@@ -58,8 +74,9 @@ const SAYS: Record<string, string> = {
   'half-frog': '', 'one-leg-straight-to-the-side-sink-back': '', 'lizard': '', 'low-lunge-both-hands-inside-your-front-foot': '', 'lizard-forearms-down': '',
   'forearms-down-inside-your-foot-chest-low': '', 'lizard-shoulder-under': '', 'turn-your-arms-back-clasp-behind-your-back': '',
   'feel-it-in-your-hips-and-shoulders': '', 'hold-a-t-shirt': '', 'arms-forward-again': '', 'free-your-hands-first-then-your-arms': '', 'other-leg-on-top-this-time': '',
-  'lean-on-your-forearm-foot-under-that-armpit': '', 'arm-over-shin-breathe': '', 'arm-off-first-then-lift-your-leg-off': '', 'knot-with-a-towel': '',
-  'one-leg-behind-towel-pulls-the-second-leg': '', 'lean-on-your-forearms': '', 'free-your-arms-first-then-each-foot': '', 'legs-crossed-behind-back': '',
+  'shoulders-on-folded-towels-feet-on-the-bed': 'shoulders-on-folded-towels-shins-on-the-bed',
+  'shin-behind-your-back-foot-under-other-armpit': '', 'arm-over-shin-breathe': '', 'arm-off-first-then-lift-your-leg-off': '', 'knot-with-a-towel': '',
+  'one-leg-behind-towel-pulls-the-second-leg': '', 'lean-back-breathe': '', 'arms-over-shins-breathe': '', 'free-your-arms-first-then-each-foot': '', 'legs-crossed-behind-back': '',
 }
 export const standsIn = Object.entries(SAYS)
 
@@ -85,8 +102,8 @@ export const wordsOf = (e: Exercise) =>
 
 /** What is said in every session, whatever is in it. */
 export const COMMON = [
-  'Switch sides', 'Once more', 'Slowly in and out', 'Now stay', 'Now stay, toes long', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
-  'Medium strong, no pain', 'Strong, but you could smile', 'Up a little, breathe, sink deeper', 'Come higher, softer', 'Tap when you are ready', 'One question', 'Done',
+  'Switch sides', 'Once more', 'Rock slowly in and out', 'Now hold still', 'Now hold still, toes long', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
+  'Up a little, breathe, sink deeper', 'Come higher, softer', 'One question', 'Done',
 ]
 
 /** The highest oversplits count the folded layers. */

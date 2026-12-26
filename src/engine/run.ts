@@ -1,14 +1,13 @@
-import type { Question } from './plan'
 import type { Beat, PlayItem } from './types'
 
-/* The clock of a session, without any screen: time goes in, sounds come out. */
+/* The clock of a session, without any screen: time goes in, sounds come out. It never waits for a tap: whoever needs longer stops it. */
 
 export interface Run {
   items: PlayItem[]
   n: number
-  /** wait: it goes on with a tap. ask: this exercise is over and there is a question about it */
-  phase: 'wait' | 'ready' | 'work' | 'ask'
-  /** seconds into this phase */
+  /** ask: "Too easy" was said, and the clock stands still for one question */
+  phase: 'ready' | 'work' | 'ask'
+  /** seconds into this phase; below zero one still gets out of the exercise before */
   t: number
   /** short count-in after a pause */
   lead: number
@@ -17,38 +16,36 @@ export interface Run {
   /** seconds since the start; pauses do not count */
   total: number
   over: boolean
-  /** a question comes after these items */
-  asks: number[]
+  /** this moment came with a tap, not with the clock */
+  hand?: boolean
+  /** left with "next" just now: the way back leads exactly there */
+  left?: { n: number; t: number; work: Record<string, number> }
   /** the exercise before was left behind: how to get out of it is not said any more */
   clear?: boolean
 }
 
-/** side: same exercise, other side or next set. change: a new exercise. ask: a question, the clock stands still. */
-export type Sound = 'start' | 'side' | 'change' | 'press' | 'release' | 'deeper' | 'ask' | 'done'
+/** start: hold it now. still: enough of in and out. side: same exercise, other side or next set. change: a new exercise. */
+export type Sound = 'start' | 'still' | 'side' | 'change' | 'press' | 'release' | 'deeper' | 'done'
 
 /** seconds to get back into the position after a pause */
 export const LEAD = 8
-/** seconds to get into position after "I'm ready" */
-const SOON = 8
-
-const asksAt = (items: PlayItem[], qs: Question[]) => qs.map((q) => items.findLastIndex((i) => i.track === q.track)).filter((n) => n >= 0)
-
-/** Seconds for getting out of the position before. */
-const OUT = 6
+/** Seconds for getting out of the position before, where it is said how. */
+export const OUT = 6
+/** Seconds after a change by the clock in which "next" still means what was there before. */
+const LATE = 1
 
 /** How to get out of the one before is said the first time, and always when it is a risky one. */
-export function leaving(r: Run): boolean {
-  const last = r.items[r.n - 1]
-  return !r.clear && r.phase === 'ready' && r.t < OUT && !!last?.ex.out && r.items[r.n].ex.from !== last.ex.id && (!!last.ex.care || r.items.some((i) => i.fresh && i.ex.id === last.ex.id))
+export function comesOut(items: PlayItem[], n: number): boolean {
+  const last = items[n - 1]
+  return !!last?.ex.out && !!items[n] && items[n].ex.from !== last.ex.id && (!!last.ex.care || items.some((i) => i.fresh && i.ex.id === last.ex.id))
 }
+/** Right now one gets out of the one before. */
+export const leaving = (r: Run) => r.phase === 'ready' && r.t < 0 && r.n > 0
 
-const opened = (r: Run, clear = false): Run => {
-  const x: Run = { ...r, phase: 'ready', t: 0, lead: 0, clear }
-  return x.items[x.n].wait && !leaving(x) ? { ...x, phase: 'wait' } : x
-}
+const opened = (r: Run, clear = false): Run => ({ ...r, phase: 'ready', t: !clear && comesOut(r.items, r.n) ? -OUT : 0, lead: 0, clear, hand: undefined, left: undefined })
 
-export function begin(items: PlayItem[], qs: Question[] = []): Run {
-  const r: Run = { items, n: 0, phase: 'ready', t: 0, lead: 0, work: {}, total: 0, over: items.length === 0, asks: asksAt(items, qs) }
+export function begin(items: PlayItem[]): Run {
+  const r: Run = { items, n: 0, phase: 'ready', t: 0, lead: 0, work: {}, total: 0, over: items.length === 0 }
   return items.length ? opened(r) : r
 }
 
@@ -60,11 +57,11 @@ const credit = (r: Run, seconds: number): Run['work'] => {
 
 const next = (r: Run): Run => (r.n + 1 < r.items.length ? opened({ ...r, n: r.n + 1 }) : { ...r, over: true })
 
-const cue = (before: PlayItem, r: Run): Sound => (r.over ? 'done' : r.phase === 'ask' ? 'ask' : r.items[r.n].ex.id === before.ex.id ? 'side' : 'change')
+const cue = (before: PlayItem, r: Run): Sound => (r.over ? 'done' : r.items[r.n].ex.id === before.ex.id ? 'side' : 'change')
 
-/** Let `dt` seconds pass. */
+/** Let `dt` seconds pass. The first picture of a page can be older than the moment the clock was started: then no time has passed. */
 export function advance(r: Run, dt: number): { run: Run; sound?: Sound } {
-  if (r.over || r.phase === 'wait' || r.phase === 'ask') return { run: r }
+  if (r.over || r.phase === 'ask' || !(dt > 0)) return { run: r }
   if (r.lead > 0) {
     const lead = Math.max(0, r.lead - dt)
     return { run: { ...r, lead }, sound: lead === 0 && r.phase === 'work' ? 'start' : undefined }
@@ -72,21 +69,15 @@ export function advance(r: Run, dt: number): { run: Run; sound?: Sound } {
   const item = r.items[r.n]
   const t = r.t + dt
   const run = { ...r, t, total: r.total + dt }
-  // out of the one before: now the clock waits
-  if (r.phase === 'ready' && item.wait && !r.clear && t >= OUT) return { run: { ...run, phase: 'wait', t: 0 } }
-  if (r.phase === 'ready') return t < item.ready ? { run } : { run: { ...run, phase: 'work', t: 0 }, sound: 'start' }
+  if (r.phase === 'ready') return t < item.ready ? { run } : { run: { ...run, phase: 'work', t: 0, hand: undefined, left: undefined }, sound: 'start' }
   if (t >= item.seconds) {
-    const worked = { ...run, work: credit(run, item.seconds) }
-    const after: Run = r.asks.includes(r.n) ? { ...worked, phase: 'ask', t: 0 } : next(worked)
+    const after = next({ ...run, work: credit(run, item.seconds) })
     return { run: after, sound: cue(item, after) }
   }
   // in and out is over: stay now
-  if (item.move && !item.ex.tempo && r.t < item.move && t >= item.move) return { run, sound: 'start' }
+  if (item.move && !item.ex.tempo && r.t < item.move && t >= item.move) return { run, sound: 'still' }
   return { run, sound: item.beats.find((b) => b.at > r.t && b.at <= t)?.sound }
 }
-
-/** The question was answered, or closed: on to the next exercise. */
-export const answered = (r: Run): Run => (r.phase === 'ask' ? next({ ...r, asks: r.asks.filter((n) => n !== r.n) }) : r)
 
 /** What to say during the hold right now, if anything. */
 export const beatNow = (r: Run): Beat | undefined => (r.phase === 'work' ? r.items[r.n].beats.findLast((b) => b.at <= r.t) : undefined)
@@ -100,39 +91,44 @@ export function pressLeft(r: Run): number | undefined {
 }
 
 /** Seconds left on the screen. */
-export const left = (r: Run) => Math.max(0, Math.ceil((r.phase === 'work' ? r.items[r.n].seconds : r.items[r.n].ready) - r.t - 1e-6))
+export const left = (r: Run) => Math.max(0, Math.ceil((r.phase === 'work' ? r.items[r.n].seconds : r.items[r.n].ready) - Math.max(r.t, 0) - 1e-6))
 
-/** Seconds until the end of the session, for "8 min left". */
-export const toGo = (r: Run) =>
-  r.over ? 0 : r.items.slice(r.n).reduce((s, i) => s + i.ready + i.seconds, 0) - (r.phase === 'work' ? r.items[r.n].ready : 0) - (r.phase === 'ask' ? r.items[r.n].ready + r.items[r.n].seconds : r.t)
+/** Seconds everything from item n on takes, with the ways out in between. */
+export const secondsOf = (items: PlayItem[], n = 0) => items.slice(n).reduce((s, i, k) => s + i.ready + i.seconds + (k && comesOut(items, n + k) ? OUT : 0), 0)
 
-/** "I'm ready": from waiting to a short count, from the count straight into the hold. */
-export const go = (r: Run): Run =>
-  r.phase === 'wait' ? { ...r, phase: 'ready', t: Math.max(0, r.items[r.n].ready - SOON), lead: 0, clear: true } : r.phase === 'ready' ? { ...r, phase: 'work', t: 0, lead: 0 } : r
+/** Seconds until the end of the session, for "8 minutes left". */
+export const toGo = (r: Run) => (r.over ? 0 : secondsOf(r.items, r.n) - (r.phase === 'work' ? r.items[r.n].ready : 0) - r.t)
 
-/** "Wait for me": the clock stands until the tap. */
-export const stay = (r: Run): Run => (r.phase === 'ready' ? { ...r, phase: 'wait', t: 0, lead: 0 } : r)
+/** Into the hold right now. */
+export const go = (r: Run): Run => (r.phase === 'ready' ? { ...r, phase: 'work', t: 0, lead: 0, hand: true, left: undefined } : r)
 
 /** This hold once more. */
-export const again = (r: Run): Run => ({ ...r, phase: 'ready', t: 0, lead: 0, clear: true })
+export const again = (r: Run): Run => ({ ...r, phase: 'ready', t: 0, lead: 0, clear: true, hand: true, left: undefined })
 
-/** The hold before this one once more; at the very beginning the first one again. */
-export const back = (r: Run): Run => again({ ...r, n: Math.max(r.n - 1, 0) })
+/** The hold before this one once more; at the very beginning the first one again. Right after "next": exactly where one was. */
+export const back = (r: Run): Run =>
+  r.left && r.phase === 'ready' ? { ...r, ...r.left, phase: 'work', lead: LEAD, clear: true, hand: true, left: undefined } : again({ ...r, n: Math.max(r.n - 1, 0) })
 
 const kept = (r: Run): Run => (r.phase === 'work' ? { ...r, work: credit(r, r.t) } : r)
 
-/** Leave out what is left of the exercise on the screen. A question about it is gone too. */
+/** The finger came down just after the clock had gone on by itself. */
+const late = (r: Run) => !r.hand && !r.lead && (r.t < 0 ? r.t + OUT : r.t) < LATE && (r.n > 0 || r.phase === 'work')
+
+/** "Next": while getting ready it begins at once; in the hold what is left of the exercise is left out. */
 export function skip(r: Run): Run {
+  if (r.phase === 'ask' || late(r)) return r
+  if (r.phase === 'ready') return r.t < 0 ? { ...r, t: 0, clear: true, hand: true } : go(r)
   const { track, ex } = r.items[r.n]
   let n = r.n
   while (n + 1 < r.items.length && r.items[n + 1].track === track && r.items[n + 1].ex.id === ex.id) n++
-  return next({ ...kept(r), n, asks: r.asks.filter((k) => k > n) })
+  const x = next({ ...kept(r), n })
+  return x.over ? x : { ...x, hand: true, left: { n: r.n, t: r.t, work: r.work } }
 }
 
 /** Go on with other items from here: made easier, not here, another way at home, it hurts. */
-export function withItems(r: Run, items: PlayItem[], qs: Question[] = []): Run {
-  const x: Run = { ...kept(r), items, asks: asksAt(items, qs).filter((n) => n >= r.n) }
-  return items[r.n] ? { ...opened(x, true), over: false } : { ...x, over: true }
+export function withItems(r: Run, items: PlayItem[]): Run {
+  const x: Run = { ...kept(r), items }
+  return items[r.n] ? { ...opened(x, true), over: false, hand: true } : { ...x, over: true }
 }
 
 /** Ladders that were worked on for at least half of the planned time. */

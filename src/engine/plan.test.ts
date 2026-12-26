@@ -143,11 +143,11 @@ describe('the dose', () => {
     expect(mine(eased.plans, 'B').map((p) => sets(p.plan, 'middle')[0]).slice(10, 15)).toEqual([75, 75, 75, 75, 90])
   })
   it('the feet come on every single day, a minute and a half to two minutes of pointing', () => {
-    for (const { plan: p } of [...beginner.plans, ...climber.plans]) {
-      const time = of(p, 'instep').filter((i) => i.side !== 1).reduce((s, i) => s + i.seconds, 0)
-      expect(time, `${ids(p)}`).toBeGreaterThanOrEqual(90)
-      expect(time, `${ids(p)}`).toBeLessThanOrEqual(120)
-    }
+    // on the few days that would get too long one of the two goes is left out
+    const time = [...beginner.plans, ...climber.plans].map(({ plan: p }) => of(p, 'instep').filter((i) => i.side !== 1).reduce((s, i) => s + i.seconds, 0))
+    expect(Math.min(...time)).toBeGreaterThanOrEqual(45)
+    expect(Math.max(...time)).toBeLessThanOrEqual(120)
+    expect(time.filter((x) => x < 90).length / time.length).toBeLessThan(0.06)
   })
   it('minutes a week: far above what the studies ask for in the splits, and enough for every other goal', () => {
     // more than 10 minutes a week and side for the splits from the first week on, and since two goals hang on them for the hips as well; more than 5 for the other goals.
@@ -178,7 +178,8 @@ describe('the length', () => {
   it('eighteen minutes in the first week, about twenty in the weeks after, and never more than 26', () => {
     // two or three minutes longer than before: that is the way behind the back, and the third go at the split
     for (const p of beginner.plans.slice(0, 6)) expect(p.plan.minutes, `day ${p.day}`).toBeLessThanOrEqual(19)
-    for (const p of beginner.plans.slice(6, 28)) expect(p.plan.minutes, `day ${p.day}`).toBeLessThanOrEqual(22)
+    for (const p of beginner.plans.slice(6, 20)) expect(p.plan.minutes, `day ${p.day}`).toBeLessThanOrEqual(22)
+    for (const p of beginner.plans.slice(20, 28)) expect(p.plan.minutes, `day ${p.day}`).toBeLessThanOrEqual(24)
   })
   it('whoever trains, however the questions are answered', () => {
     const answers: ((q: Question, i: number) => boolean)[] = [(_, i) => i % 2 === 0, (_, i) => i % 5 === 0, (q) => !['front', 'middle'].includes(q.track), (q) => ['front', 'middle'].includes(q.track), (q) => q.kind !== 'choice']
@@ -317,26 +318,16 @@ describe('inside a hold', () => {
     expect(eased.ex.id).toBe('straddle')
     expect(eased.feet).toBeUndefined()
   })
-  it('time to get ready: long for something new, short for the next set', () => {
+  it('time to get ready: the most before what is risky or has to be fetched, the least for the next set', () => {
+    // nothing waits for a tap any more: whoever needs longer stops the clock
     const met = new Set<string>()
     for (const { plan: p } of climber.plans) p.items.forEach((i, n) => {
-      const before = p.items[n - 1]
-      // five seconds more after a position one has to get out of
-      const out = before && before.ex.id !== i.ex.id && before.ex.out && i.ex.from !== before.ex.id ? 5 : 0
-      if (!met.has(i.ex.id)) { expect(i.fresh, i.ex.id).toBe(true); expect(i.ready).toBe(30 + out) }
-      else if (before?.ex.id === i.ex.id) expect(i.ready).toBeLessThanOrEqual(15)
-      else expect(i.ready).toBeGreaterThanOrEqual(12 + out)
+      const same = p.items[n - 1]?.ex.id === i.ex.id
+      if (!met.has(i.ex.id)) expect(i.fresh, i.ex.id).toBe(true)
+      const get = i.ex.care || i.ex.kit || (i.ex.need && i.ex.need !== 'wall')
+      expect(i.ready, `${i.ex.id} ${n}`).toBe(same ? 15 : i.fresh ? (get ? 45 : 30) : i.ex.care || !n ? 30 : 20)
       met.add(i.ex.id)
     })
-  })
-  it('the clock waits for a tap before everything risky, and the first time something has to be fetched', () => {
-    let met = 0
-    for (const { plan: p } of climber.plans) p.items.forEach((i, n) => {
-      const first = p.items[n - 1]?.ex.id !== i.ex.id
-      expect(!!i.wait, `${i.ex.id} ${n}`).toBe(first && (!!i.ex.care || (!!i.fresh && !!i.ex.need && i.ex.need !== 'wall')))
-      if (i.wait) met++
-    })
-    expect(met).toBeGreaterThan(100)
   })
   it('both sides get the same time, the same one first', () => {
     for (const { plan: p } of climber.plans) p.items.forEach((i, n) => {
@@ -374,19 +365,18 @@ describe('taking turns', () => {
 })
 
 describe('the question', () => {
-  it('two at most, each right after an exercise of that day, never on a quiet day', () => {
+  it('two at most, each about an exercise of that day, never on a quiet day', () => {
     // two in place of one: with one a day easy ladders waited for weeks behind the others
     const met = new Set<number>()
     for (const { plan: p } of [...climber.plans, ...mixed.plans]) {
       met.add(p.asks.length)
       expect(p.asks.length).toBeLessThanOrEqual(2)
       expect(new Set(p.asks.map((q) => q.track)).size).toBe(p.asks.length)
-      // in the order of the session, and the split is never left out for another ladder
-      const place = p.asks.map((q) => p.items.findIndex((i) => i.track === q.track))
-      expect(place).toEqual([...place].sort((a, b) => a - b))
+      // the split comes first and is never left out for another ladder
+      if (p.asks.some((q) => q.track === p.session.hero)) expect(p.asks[0].track).toBe(p.session.hero)
       for (const q of p.asks) {
         expect(p.items.some((i) => i.track === q.track && !i.standIn && !i.prep), q.track).toBe(true)
-        expect(q.ready).toMatch(/\.$/)
+        expect(q.ready).toMatch(/[.?]$/)
         expect(p.short || p.light || p.sore || p.hurt || p.place === 'bed').toBeFalsy()
       }
     }
@@ -457,9 +447,15 @@ describe('the question', () => {
     expect(order.slice(order.indexOf('bridgeclose'))).toEqual(['bridgeclose', 'scorpion', 'wallwalk', 'dropback', 'standup', 'standscorpion', 'needle'])
     for (const id of order.slice(order.indexOf('wallwalk'))) expect(TRACKS.back.levels.find((l) => l.ex === id)!.rest, id).toBe('scorpion')
   })
-  it('one leg after the other: the question names both, so that the stiffer one decides', () => {
-    expect(question(fresh(), 'front')!.ready).toBe('Both sides: your hands carry little, your chest comes up.')
-    expect(question(fresh(), 'middle')!.ready).toBe('Your forearms reach the floor.')
+  it('who says "not yet" is asked less and less often, only the splits stay at every second time', () => {
+    const wait = (track: string, times: number) => {
+      let s: State = { ...fresh(), tracks: { ...fresh().tracks, [track]: { lv: 0, n: 3 } } }
+      const waits: number[] = []
+      for (let k = 0; k < times; k++) { const n = s.tracks[track].n; s = reply(s, question(s, track)!, false, day(14)); waits.push(s.tracks[track].ask! - n) }
+      return waits
+    }
+    expect(wait('front', 4)).toEqual([2, 2, 2, 2])
+    expect(wait('fold', 4)).toEqual([2, 3, 4, 4])
   })
   it('three times made easier: stay with the picture before?', () => {
     const base = setLevel(beginner.plans[27].state, 'hipflex', 1)

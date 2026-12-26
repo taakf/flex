@@ -32,7 +32,7 @@ export interface Exercise {
   out?: string
   /** only for what is not a stretch: why it is here, shown in place of the goal */
   why?: string
-  /** risky for the neck or the spine: the warning is big and spoken, and it starts only with a tap */
+  /** risky for the neck or the spine: the warning comes every time, is spoken, and there is more time to get ready */
   care?: boolean
   /** goes in once, slowly, and stays: no in-and-out before it, nothing said in between */
   still?: boolean
@@ -52,7 +52,7 @@ export interface Exercise {
   without?: string
   /** two of what it needs */
   pair?: boolean
-  /** what of the person's own it uses: the clock waits for it, too */
+  /** what of the person's own it uses */
   kit?: Kit
   /** at home: the same exercise with something the person has */
   home?: Partial<Record<Kit, string>>
@@ -72,7 +72,7 @@ export interface Level {
   ex: string
   /** the rung in at most 5 words, for the ladder on the progress page; the name of the exercise when left out */
   step?: string
-  /** what the user notices when it is time to move on, at most 12 words */
+  /** the question whether it is time to move on, at most 12 words: yes means move on */
   ready: string
   /** what the first set is, when it is not the exercise itself */
   first?: string
@@ -175,8 +175,6 @@ export interface PlayItem {
   prep?: boolean
   /** a softer version of the same picture, for today */
   soft?: boolean
-  /** the clock waits for a tap before it: something has to be fetched, or it is a risky one */
-  wait?: boolean
 }
 
 /** Where the person is today. Anywhere needs nothing. */

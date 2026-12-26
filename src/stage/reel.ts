@@ -1,63 +1,51 @@
-import type { StageMode } from './move'
-import { after, turnTo, type Parts } from './score'
 import { keyOf, type Tape } from './tape'
 
-/* Plays a film picture by picture. A video element cannot do what is needed here: on an iPhone it hangs for a moment whenever it jumps back,
-   and with little battery it does not start by itself. So the pictures go to the decoder one by one, a few ahead of the clock,
-   in whatever order the exercise wants. The hold comes round without anybody seeing where. */
+/* Gives any picture of a film, a few of them ahead of the clock. A video element cannot do what is needed here: on an iPhone it hangs for a moment
+   whenever it jumps, and with little battery it does not start by itself. So the pictures go to the decoder one by one, and the clock of the
+   session decides which one is seen: she can never be earlier or later than the seconds on the screen. */
 
 /** pictures ready before their time: enough for a hiccup, few enough for the memory of a phone */
 const AHEAD = 8
-
-interface Step { src: number; /** begins elsewhere: melt into it */ cut?: boolean }
-export interface Shown extends Step { frame: VideoFrame }
+/** so far ahead it is quicker to go through the pictures in between than to begin elsewhere */
+const NEAR = 12
 
 export const canPlay = () => typeof VideoDecoder !== 'undefined' && typeof EncodedVideoChunk !== 'undefined'
 
 export class Reel {
-  /** the picture on the screen */
-  at: number
-  /** times it had nothing to show when a picture was due */
+  /** the picture that was handed out last */
+  shown = -1
+  /** times it had nothing new to show although a picture was due */
   late = 0
   private readonly tape: Tape
-  private readonly f: Parts & { fps: number }
-  private mode: StageMode
   private decoder?: VideoDecoder
   private seq = 0
-  /** given to the decoder and not back yet; without a step: only needed to get to a later one */
-  private asked = new Map<number, Step | undefined>()
-  private ready: Shown[] = []
-  /** the last picture that was asked for, and the last one the decoder was given: a picture follows only on the one before it */
-  private cursor: number
-  private fed = -2
-  private jump = false
-  private clock = 0
-  private rate = 1
+  /** given to the decoder and not back yet: which picture it is */
+  private asked = new Map<number, number>()
+  private ready = new Map<number, VideoFrame>()
+  /** the last picture the decoder was given; nothing before `low` is needed any more */
+  private fed = -1
+  private low = Infinity
   private tries = 0
 
-  constructor(tape: Tape, f: Parts & { fps: number }, start: number, mode: StageMode) {
+  constructor(tape: Tape) {
     this.tape = tape
-    this.f = f
-    this.mode = mode
-    this.at = start
-    this.cursor = start - 1
     this.open()
-    this.ask({ src: start })
-    this.cursor = start
-    this.feed()
   }
 
   private open() {
-    this.fed = -2
     this.asked.clear()
+    this.fed = -1
+    this.low = Infinity
     const decoder: VideoDecoder = new VideoDecoder({
       output: (frame) => {
-        const n = frame.timestamp, step = this.asked.get(n)
-        this.asked.delete(n)
-        if (step && this.decoder === decoder) this.ready.push({ ...step, frame })
-        else frame.close()
+        const n = this.asked.get(frame.timestamp)
+        this.asked.delete(frame.timestamp)
+        if (n === undefined || n < this.low || this.decoder !== decoder) { frame.close(); return }
+        this.ready.get(n)?.close()
+        this.ready.set(n, frame)
+        this.tries = 0
       },
-      // the phone takes the decoder away while the app is in the background: begin anew at the picture that is shown
+      // the phone takes the decoder away while the app is in the background: open a new one
       error: () => { if (this.decoder === decoder) this.again() },
     })
     this.decoder = decoder
@@ -65,86 +53,54 @@ export class Reel {
   }
 
   private again() {
-    this.drop()
-    if (this.decoder?.state !== 'closed') try { this.decoder?.close() } catch { /* already gone */ }
+    this.empty()
+    const d = this.decoder
     this.decoder = undefined
-    if (++this.tries > 6) return
-    this.open()
-    this.cursor = this.at
-    this.feed()
+    if (d && d.state !== 'closed') try { d.close() } catch { /* already gone */ }
+    if (++this.tries <= 6) this.open()
   }
 
-  private ask(step?: Step, src = step!.src) {
-    const { tape } = this, n = this.seq++
-    this.asked.set(n, step)
-    this.decoder!.decode(new EncodedVideoChunk({ type: tape.key[src] ? 'key' : 'delta', timestamp: n, data: tape.data.subarray(tape.at[src], tape.at[src] + tape.size[src]) }))
-    this.fed = src
+  private empty() {
+    for (const f of this.ready.values()) f.close()
+    this.ready.clear()
   }
 
-  private waiting() { let n = this.ready.length; for (const s of this.asked.values()) if (s) n++; return n }
+  has(n: number) { return this.shown === n || this.ready.has(n) }
 
-  private feed() {
-    if (this.decoder?.state !== 'configured') { if (this.decoder?.state === 'closed') this.again(); return }
-    while (this.waiting() < AHEAD) {
-      const next = this.jump ? this.cursor : after(this.f, this.cursor, this.mode)
-      if (next === this.cursor && !this.jump) return
-      if (next !== this.fed + 1 || this.fed < 0) for (let k = keyOf(this.tape, next); k < next; k++) this.ask(undefined, k)
-      this.ask({ src: next, cut: this.jump })
-      this.jump = false
-      this.cursor = next
+  /** Have the pictures from n on ready soon. */
+  prepare(n: number) {
+    const { tape, decoder: d } = this, all = tape.at.length
+    if (!d) return
+    if (d.state === 'closed') { this.again(); return }
+    if (n < (this.shown < 0 ? this.low : this.shown) || n > this.fed + NEAR) {
+      // elsewhere: it begins at the key picture before
+      this.empty()
+      this.asked.clear()
+      this.fed = keyOf(tape, n) - 1
+      this.shown = -1
+      this.low = n
+    } else if (this.shown >= 0) this.low = this.shown + 1
+    while (this.fed < Math.min(n + AHEAD, all - 1) && d.decodeQueueSize < 2 * NEAR) {
+      const k = ++this.fed, seq = this.seq++
+      this.asked.set(seq, k)
+      d.decode(new EncodedVideoChunk({ type: tape.key[k] ? 'key' : 'delta', timestamp: seq, data: tape.data.subarray(tape.at[k], tape.at[k] + tape.size[k]) }))
     }
   }
 
-  private drop(from = 0) {
-    this.ready.splice(from).forEach((r) => r.frame.close())
+  /** The picture that is due: n, or while that is not ready the last one before it. Nothing if it is on the screen already. Whoever takes it closes it. */
+  want(n: number): VideoFrame | undefined {
+    this.prepare(n)
+    let best = -1
+    for (const k of this.ready.keys()) if (k <= n && k > best) best = k
+    if (best < 0 || best === this.shown) { if (this.shown !== n) this.late++; return undefined }
+    const frame = this.ready.get(best)!
+    for (const [k, f] of this.ready) if (k <= best) { this.ready.delete(k); if (k < best) f.close() }
+    this.shown = best
+    return frame
   }
-
-  /** Something else is wanted from now on. */
-  turn(mode: StageMode) {
-    if (mode === this.mode) return
-    this.mode = mode
-    const { to, rate = 1 } = turnTo(this.f, this.at, mode, this.f.fps)
-    this.rate = rate
-    if (to !== undefined) {
-      this.drop()
-      for (const n of this.asked.keys()) this.asked.set(n, undefined)
-      this.cursor = to
-      this.jump = true
-    } else {
-      // what was asked for ahead stays as far as it is still right
-      let i = this.at, good = true
-      this.ready.forEach((r, k) => { if (!good) return; const n = after(this.f, i, mode); if (r.src === n) i = n; else { good = false; this.drop(k) } })
-      for (const [n, s] of this.asked) { if (!s) continue; const w = after(this.f, i, mode); if (good && s.src === w) i = w; else { good = false; this.asked.set(n, undefined) } }
-      this.cursor = i
-    }
-    this.feed()
-  }
-
-  /** `dt` seconds later: the picture that is due now, if it is a new one. Whoever takes it closes it. */
-  tick(dt: number): Shown | undefined {
-    this.feed()
-    this.clock = Math.min(this.clock + dt * this.f.fps * this.rate, AHEAD)
-    if (this.clock < 1) return undefined
-    if (!this.ready.length) { if (this.waiting() || this.jump) this.late++; this.clock = 1; return undefined }
-    let due: Shown | undefined, cut = false
-    while (this.clock >= 1 && this.ready.length) {
-      due?.frame.close()
-      due = this.ready.shift()!
-      cut ||= !!due.cut
-      this.clock -= 1
-    }
-    this.at = due!.src
-    if (this.at === this.f.in + this.f.hold) this.rate = 1
-    this.tries = 0
-    this.feed()
-    return { ...due!, cut }
-  }
-
-  /** still on its way to somewhere else, or arrived for good */
-  get resting() { return !this.jump && !this.waiting() }
 
   close() {
-    this.drop()
+    this.empty()
     const d = this.decoder
     this.decoder = undefined
     this.asked.clear()

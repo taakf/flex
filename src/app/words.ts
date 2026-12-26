@@ -1,9 +1,12 @@
 import { EX } from '@/engine/exercises'
 import { GOALS, TRACKS } from '@/engine/program'
-import type { Exercise, Muscle, PlayItem, Session, Spot, State } from '@/engine/types'
+import type { Exercise, Muscle, Need, PlayItem, Session, Spot, State } from '@/engine/types'
 import { levelOf } from '@/engine/plan'
+import { NEEDS } from '@/engine/view'
 
 /* The words of the pages, apart from the sentences of the exercises themselves. */
+
+export const capital = (x: string) => x.replace(/^./, (c) => c.toUpperCase()), small = (x: string) => x.replace(/^./, (c) => c.toLowerCase())
 
 export interface Row { key: string; slot: number; ex: Exercise; track: string; items: PlayItem[] }
 /** One row for each exercise of the day, in its order. */
@@ -45,10 +48,12 @@ const MUSCLES: Record<Muscle, string> = {
 /** Where an exercise works most. */
 export const muscleOf = (ex: Exercise) => MUSCLES[(Object.entries(ex.works) as [Muscle, number][]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'ham']
 
-export const QUIET: Record<Spot, string> = {
-  sitbone: 'Is it quiet under your butt again?', hip: 'Is the front of your hip quiet again?', groin: 'Is your inner thigh quiet again?', knee: 'Is your knee quiet again?',
-  back: 'Is your low back quiet again?', neck: 'Is your neck quiet again?', shoulder: 'Is your shoulder quiet again?', wrist: 'Is your wrist quiet again?', foot: 'Is your foot quiet again?',
-}
+/** What hurts, at the beginning of a sentence. */
+export const PLACE: Record<Spot, string> = { sitbone: 'The spot under your butt', hip: 'Your hip', groin: 'Your inner thigh', knee: 'Your knee', back: 'Your low back', neck: 'Your neck', shoulder: 'Your shoulder', wrist: 'Your wrist', foot: 'Your foot' }
+export const QUIET = Object.fromEntries(Object.entries(PLACE).map(([k, x]) => [k, `Is ${small(x)} OK again?`])) as Record<Spot, string>
+
+/** "You need a wall and a folded blanket." */
+export const needLine = (needs: Need[]) => `You need ${list(needs.map((n) => NEEDS[n]))}.`
 
 /** The ladder of a goal that one is on: the last one that has begun. */
 export const trackOf = (s: State, goal: string) => { const { way } = GOALS.find((x) => x.id === goal)!; return way.findLast((k) => s.tracks[k] && (levelOf(s, k) || s.tracks[k].n)) ?? way[0] }
