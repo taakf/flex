@@ -4,14 +4,19 @@ bodies(name, files, w, h) -> the same for all of her (BiRefNet, in the drawing p
 import os, sys, json, time, shutil; sys.path[:0] = ["G:/Flex 3D/tools"]
 import numpy as np, cv2
 _S = None
+def card():
+    """the graphics card while there is room on it (others work there, too), else the processor"""
+    import torch
+    try: return "cuda" if torch.cuda.is_available() and torch.cuda.mem_get_info()[0] > 2.2e9 and not os.environ.get("NOCARD") else "cpu"
+    except Exception: return "cpu"
 def _hair(a, size):
     global _S; import torch
     if _S is None:
         from transformers import SegformerForSemanticSegmentation
-        torch.set_num_threads(int(os.environ.get("THREADS", "6"))); _S = SegformerForSemanticSegmentation.from_pretrained(r"G:\Flex 3D\models\seg_clothes").eval()
+        torch.set_num_threads(int(os.environ.get("THREADS", "6"))); _S = SegformerForSemanticSegmentation.from_pretrained(r"G:\Flex 3D\models\seg_clothes").eval().to(card())
     h, w = a.shape[:2]; k = size / max(h, w); b = cv2.resize(np.clip(a.astype(np.float32) * 1.6, 0, 255), (round(w * k / 32) * 32, round(h * k / 32) * 32), interpolation=cv2.INTER_AREA)[..., ::-1] / 255
     x = torch.tensor(((b - [.485, .456, .406]) / [.229, .224, .225]).astype(np.float32)).permute(2, 0, 1)[None]
-    with torch.no_grad(): return _S(x).logits.softmax(1)[0, 2].numpy()
+    with torch.no_grad(): return _S(x.to(_S.device)).logits.softmax(1)[0, 2].cpu().numpy()
 def quiet(T):
     """no flicker from one picture to the next"""
     T = T.astype(np.float32); U = T.copy(); U[1:-1] = (T[:-2] + 2 * T[1:-1] + T[2:]) / 4; return U

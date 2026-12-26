@@ -133,7 +133,7 @@
 /* above a button that stays: a short one, so that the last line of a page that just fits is read in full */
 .shade-low.tight { background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 60%, transparent) 16px, color-mix(in srgb, var(--bg) 95%, transparent) 29px, var(--bg) 36px); }
   /* on its side the words end where she begins: no hard edge through her hand */
-  [data-lies="side"] :is(.shade-top, .shade-low):not([data-wide]) { -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent); mask-image: linear-gradient(90deg, #000 78%, transparent); }
+  [data-lies="side"] :is(.shade-top, .shade-low):not([data-wide]) { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
   .pic { display: block; flex: none; border-radius: 16px; object-fit: cover; background: var(--sheet); }
   .night .pic, .night .tall > img { filter: brightness(0.5); }
 
