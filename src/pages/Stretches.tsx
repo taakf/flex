@@ -89,7 +89,7 @@ function Place({ state, track, lv, onLevel }: { state: State; track: string; lv:
       {mine && top && (more > 0 || q?.kind === 'higher') && (
         <div className="mt-4 flex gap-[10px]">
           {more > 0 && <Cap data-do="lower" onClick={() => onLevel(track, rungOf(state, track) - 1)}>One lower</Cap>}
-          {q?.kind === 'higher' && <Cap data-do="higher" onClick={() => onLevel(track, rungOf(state, track) + 1)}>One more towel</Cap>}
+          {q?.kind === 'higher' && <Cap data-do="higher" onClick={() => onLevel(track, rungOf(state, track) + 1)}>One higher</Cap>}
         </div>
       )}
       {coming && (
