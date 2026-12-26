@@ -15,6 +15,8 @@ uniform float edgeless;
 uniform vec4 film, clip, room;
 // where the wall meets the floor, as a share of the picture; is that where it is in her photograph, too; and does she need the room of her photograph (a wall beside her, a machine)
 uniform float line, same, whole, foot;
+// on which side the lamp stands, 0 left to 1 right: it goes over when she turns round, so that it always lights her as in her photograph
+uniform float lamp;
 // how much of her is there, how much of that is the film, how far she has breathed in, and how far that moves her
 uniform float her, moving, breathing, reach;
 // the share of a film picture that is the picture; below it lies her outline, a quarter of the size. 1: an older film without it
@@ -81,15 +83,16 @@ float near(vec2 q, vec2 k) {
 }
 
 // the seconds at p: x = how much of one is here, y = how much of it is lit. One piece for every second, so close that from the mat they are one band
-vec2 ticks(vec2 p, float soft) {
+// z = something is pressed in this second
+vec3 ticks(vec2 p, float soft) {
   vec2 d = vec2(p.x - arc.x, arc.y - p.y);
   float r = length(d), n = marks.x, u = (PI - atan(max(d.y, 0.), d.x)) / PI * n, i = clamp(floor(u), 0., n - 1.), thick = marks.z;
-  if (r > arc.z + 2. + soft || r < arc.z - thick * 2.2 - soft || d.y < -soft) return vec2(0.);
-  // where something is pressed the band is twice as thick
-  for (int k = 0; k < 8; k++) if (press[k].y > 0. && i + .5 > press[k].x && i + .5 < press[k].y) thick = marks.z * 1.9;
-  vec2 h = vec2(max(PI * arc.z / n - 2.6, 1.6), thick) * .5, x = abs(vec2((u - i - .5) * PI * r / n, r - arc.z + h.y)) - h + min(2.4, h.x);
+  if (r > arc.z + 2. + soft || r < arc.z - thick * 1.2 - soft || d.y < -soft) return vec3(0.);
+  float hot = 0.;
+  for (int k = 0; k < 8; k++) if (press[k].y > 0. && i + .5 > press[k].x && i + .5 < press[k].y) hot = 1.;
+  vec2 h = vec2(max(PI * r / n - (n < 40. ? 4. : 2.6), 1.6), thick) * .5, x = abs(vec2((u - i - .5) * PI * r / n, r - arc.z + h.y)) - h + min(2.4, h.x);
   float here = clamp(.5 - (length(max(x, 0.)) + min(max(x.x, x.y), 0.) - min(2.4, h.x)) / soft, 0., 1.) * clamp(arc.w * (n + 6.) - i, 0., 1.);
-  return vec2(here, clamp(marks.y - i, 0., 1.));
+  return vec3(here, clamp(marks.y - i, 0., 1.), hot);
 }
 
 void main() {
@@ -104,7 +107,9 @@ void main() {
   vec2 f = vec2(flip > .5 ? 1. - r.x : r.x, r.y);
   if (flip > .5) q.x = 1. - q.x;
   if (whole > .5) r = f;
-  vec3 c = painted(empty(r)), deep = painted(vec3(.0235, .0157, .0118));
+  vec2 over = vec2(1. - r.x, r.y);
+  vec3 bare = whole > .5 || lamp <= 0. ? empty(r) : lamp >= 1. ? empty(over) : mix(empty(r), empty(over), lamp);
+  vec3 c = painted(bare), deep = painted(vec3(.0235, .0157, .0118));
   bool inside = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.;
   // the lamp lies on the floor around her, too: so black cloth stands out against it, and one sees where her hips are
   vec2 lies = (q - vec2(.5, .775)) / vec2(.46, .115);
@@ -118,19 +123,20 @@ void main() {
     vec2 b = vec2(textureLod(maps, at(q, vec2(0., .5)), 0.).r, textureLod(maps, at(q, vec2(.25, .5)), 0.).r) - .498;
     vec2 k = q - b * 2. * reach * breathing / vec2(1248., 1872.);
     vec3 she = texture(photo, k).rgb;
-    if (moving > 0.) she = mix(she, texture(reel, vec2(q.x, min(q.y, .999) * part)).rgb, moving);
+    float shot = 0.;
+    if (moving > 0.) { vec3 now = texture(reel, vec2(q.x, min(q.y, .999) * part)).rgb; shot = dot(now, vec3(.3, .59, .11)); she = mix(she, now, moving); }
     float hers = smoothstep(.18, .78, shade(q, k, .4));
-    if (flip > .5 && whole < .5) she = max(she + (empty(r) - empty(f)) * (1. - hers), 0.);
+    if ((flip > .5 || lamp > 0.) && whole < .5) she = max(she + (bare - empty(f)) * (1. - hers), 0.);
     // a film knows the dark floor only in coarse steps: where nothing but the room is seen, the room is drawn
     // (a mirror image counts close to her and ends softly, in a film a shadow, too: single specks further away are none.
     // In the photograph her shadow stays whole behind her; in front of her it is the dark mirror image of her clothes, and that ends softly)
-    vec3 o = she - empty(r); float up = max(o.r, max(o.g, o.b)), down = -min(o.r, min(o.g, o.b)), by = whole < .5 && max(up - .006, down) > .005 && hers < .99 ? smoothstep(.0, .32, near(q, k)) : 0., dark = mix(1. - smoothstep(.742, .772, q.y) * (1. - smoothstep(.02, .13, outline(k, 5.))), by, moving);
-    if (whole < .5) she = mix(empty(r), she, max(hers, max(smoothstep(.005, mix(.05, .024, dark), down) * dark, smoothstep(.012, .06, up) * by)));
+    vec3 o = she - bare; float up = max(o.r, max(o.g, o.b)), down = -min(o.r, min(o.g, o.b)), by = whole < .5 && max(up - .006, down) > .005 && hers < .99 ? smoothstep(.0, .32, near(q, k)) : 0., dark = mix(1. - smoothstep(.742, .772, q.y) * (1. - smoothstep(.02, .13, outline(k, 5.))), by, moving);
+    if (whole < .5) she = mix(bare, she, max(hers, max(smoothstep(.005, mix(.05, .024, dark), down) * dark, smoothstep(.012, .06, up) * by)));
     // a shadow on this floor is never a hole in it
-    if (whole < .5) she = mix(max(she, empty(r) * .58), she, hers);
+    if (whole < .5) she = mix(max(she, bare * .58), she, hers);
     // against a coloured wall she needs a little more light on her, or she looks cut out
     if (toned > 0.) she = mix(she, screen(she * 1.30, vec3(.026, .016, .009)), toned * hers);
-    if (toned > 0.) she = mix(painted(she), she, max(hers * mix(.80, 1., smoothstep(.10, .45, dot(she, vec3(.3, .59, .11)))), smoothstep(mix(.05, .13, moving), mix(.16, .24, moving), dot(she - empty(r), vec3(.3, .59, .11))) * by));
+    if (toned > 0.) she = mix(painted(she), she, max(hers * mix(.80, 1., smoothstep(.10, .45, dot(she, vec3(.3, .59, .11)))), smoothstep(mix(.05, .13, moving), mix(.16, .24, moving), dot(she - bare, vec3(.3, .59, .11))) * by));
     // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
     vec2 e = min(q, 1. - q);
     c = mix(c, she, her * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)))));
@@ -140,7 +146,7 @@ void main() {
 
     if (glow > 0.) {
       // a warm light from inside, on skin only: cloth and wool stay as they are
-      float here = min(outline(k, .6), shade(q, k, .6)), lum = dot(textureLod(photo, k, 2.).rgb, vec3(.3, .59, .11)), skin = clamp((lum - .10) / .16, 0., 1.) * here;
+      float here = min(outline(k, .6), shade(q, k, .6)), lum = min(dot(textureLod(photo, k, 2.).rgb, vec3(.3, .59, .11)), mix(1., shot, moving)), skin = clamp((lum - .10) / .16, 0., 1.) * here;
       float m = texture(maps, at(k, vec2(0.))).r, w = texture(maps, at(k, vec2(.25, 0.))).r;
       float wide = pow(max(m, .8 * w) * skin, 1.1), core = pow(max(m, .55 * w) * skin, 2.2);
       float g = glow * her * (1. + .5 * dusk) * (1. + .45 * veil);
@@ -168,11 +174,11 @@ void main() {
 
   if (arc.w > 0.) {
     float free = 1. - smoothstep(.04, .42, inside ? shade(q, q, 1.2) * her : 0.);
-    vec2 t = ticks(p, 1. / dpr);
-    c = mix(c, mix(faint, lit, t.y), t.x * marks.w * mix(.24, 1., t.y) * free);
+    vec3 t = ticks(p, 1. / dpr);
+    c = mix(c, mix(faint, lit, max(t.y, t.z)), t.x * marks.w * mix(mix(.24, .46, t.z), 1., t.y) * free);
     // a trace of it on the polished floor
     if (p.y > arc.y) {
-      vec2 m = ticks(vec2(p.x, 2. * arc.y - p.y), 5.);
+      vec3 m = ticks(vec2(p.x, 2. * arc.y - p.y), 5.);
       c += lit * m.x * m.y * .10 * marks.w * exp(-(p.y - arc.y) / 34.) * free;
     }
     // and a breath of light around the lit ones

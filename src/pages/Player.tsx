@@ -9,6 +9,7 @@ import type { Exercise, Kit, Need, Place, Spot } from '@/engine/types'
 import { usePlayer, type Player as Clock } from '@/app/usePlayer'
 import { NONE_WORDS } from '@/app/things'
 import { filmOf, loadTape } from '@/stage/film'
+import { flips } from '@/stage/score'
 import { Cap, Main, Round, Seg } from '@/ui/bits'
 import { fresh, SOFT } from '@/ui/ease'
 import { Close, Loud, Mute, Next, Prev } from '@/ui/icons'
@@ -19,8 +20,8 @@ import { useSize } from '@/ui/size'
 import { touch } from '@/ui/touch'
 import { Hurts } from './Hurts'
 
-/* The session. While she gets ready one sees what comes, what to do, and how long until it begins. When the hold begins the lamp goes down:
-   then there is only she, the seconds, and the one thing to think of. A tap anywhere stops the clock, and the light comes back.
+/* The session. While she gets ready one sees what comes and what to do; how long until it begins stands on the button. When the hold begins the lamp
+   goes down: then there is only she, the seconds, and the one thing to think of. A large number always means: hold. A tap anywhere stops the clock, and the light comes back.
    What is read from the mat always begins at the same height and never moves. */
 
 interface Props {
@@ -42,8 +43,8 @@ interface Props {
 const KITS: Record<Kit | 'none', string> = { blocks: 'Blocks', machine: 'Machine', none: 'Without' }
 const nothing = () => {}
 const u = (n: number) => `calc(var(--u) * ${n})`
-/** A hold of a minute or more counts in minutes until its end, a shorter one in seconds: the number never changes its kind on the way. */
-const clock = (left: number, all: number) => (all >= 60 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : `${left}`)
+/** From a minute on in minutes, below that plain seconds. */
+const clock = (left: number) => (left >= 60 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : `${left}`)
 
 export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver, onLeave, onHurts }: Props) {
   const s = useSize(), bed = place === 'bed', pl = usePlayer({ start, bed, keep: solo ? nothing : keep, onOver, onLeave })
@@ -69,13 +70,11 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
   // on the smallest pages there is room for one row: without the thing it needs, too easy or too hard means nothing
   const lacks = !solo && ex.need ? ex.need : undefined, few = !!lacks && s.k < 0.78
   const ways = !solo && place === 'home' && view.doing === 'get' && !view.again ? waysOf(start.state.kit, exerciseOf(start.state, item.track), item.ex.id) : undefined
-  /** the seconds until it begins stand large below the words; on the smallest pages there is no room, and they stay on the button */
-  const far = s.k >= 0.74 && !(s.land && s.bw < 350)
   const told = first && run.n === 0 && holds && run.t < 8
+  // the other side: first only that, while she comes out of the old one; then she lies the other way round, and with her come the words
+  const turns = get && !!view.turns, turning = turns && !paused && !run.clear && run.t < Math.max(flips(filmOf(pictureOf(ex.id, bed)), item.ready), TURN)
   /** one thing at a time: what belongs together stands together, comes together, and is gone before the next comes */
-  const block = asks ? undefined : waits && !paused ? 'waits' : paused ? 'paused' : out ? `out${run.n}` : view.lead !== undefined ? 'lead' : get ? `get${run.n}` : `hold${run.n}`
-  // the other side: first she is gone, then the words come with her
-  const turns = get && !!view.turns
+  const block = asks ? undefined : waits && !paused ? 'waits' : paused ? 'paused' : out ? `out${run.n}` : view.lead !== undefined ? 'lead' : turning ? `turn${run.n}` : get ? `get${run.n}` : `hold${run.n}`
   const off = (time: number) => ({ opacity: 0, transition: { duration: time, ease: SOFT } }), on = { opacity: 1, transition: { duration: 0.28, delay: 0.1, ease: SOFT } }
   return (
     <div className="absolute inset-0" data-screen="play" data-ex={ex.id} data-phase={paused ? 'paused' : asks ? 'ask' : waits ? 'wait' : view.lead ? 'lead' : view.press ? 'press' : get ? 'ready' : 'work'} data-doing={view.doing} data-side={item.side} data-left={view.seconds} data-n={run.n}>
@@ -95,16 +94,17 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
               {waits && !paused ? <><h2 className="head">{view.head}</h2><p className="say">{view.line}</p>{view.note && <p className="say" data-len={view.note.length > 45 ? 'd' : 'c'} data-care>{view.note}</p>}</>
                 : paused ? <Stopped pl={pl} solo={solo} lacks={lacks} few={few} onHurts={() => setHurting(true)} />
                   : out ? <><h2 className="head">{view.head}</h2><Say text={view.line} /></>
-                    : view.lead !== undefined ? <><h2 className="name">{view.name}</h2>{view.side && <p className="head">{view.side}</p>}<Say text={ex.how} below={!!view.side} />{far && <div role="timer" aria-live="off" className="count">{view.lead}</div>}</>
-                      : get ? <Ready view={view} all={item.ready} far={far} />
-                        : <Hold view={view} all={item.seconds} />}
+                    : view.lead !== undefined ? <><h2 className="name">{view.name}</h2>{view.side && <p className="head">{view.side}</p>}<Say text={ex.how} below={!!view.side} /></>
+                      : turning ? <h2 className="say">Switch sides</h2>
+                        : get ? <Ready view={view} all={item.ready} />
+                          : <Hold view={view} />}
             </motion.div>
           )}
         </AnimatePresence>
-        <motion.div className="keys pointer-events-auto" inert={(holds && !quick) || (waits && !paused) || asks} style={{ top: u(326), pointerEvents: (holds && !quick) || (waits && !paused) || asks ? 'none' : undefined }} initial={false} animate={holds ? off(0.3) : (waits && !paused) || asks ? off(0.12) : on}>
+        <motion.div className="keys pointer-events-auto" inert={(holds && !quick) || (waits && !paused) || asks} style={{ top: u(326), pointerEvents: (holds && !quick) || (waits && !paused) || asks ? 'none' : undefined }} initial={false} animate={holds || (waits && !paused) || asks ? off(0.12) : on}>
           <Round label="Back" data-do="back" onClick={pl.back}><Prev /></Round>
           {/* the same button as on the first page: what it does on the left, the seconds on the right */}
-          <Main data-do="main" className="go" right={paused ? (get ? view.seconds : clock(view.seconds, item.seconds)) : get && !out && !far ? view.seconds : !far ? view.lead : undefined} onClick={() => { touch(); if (paused) pl.goOn(); else if (out) pl.next(); else if (!holds) pl.now() }}>{paused ? 'Go on' : out ? 'Next' : 'Start now'}</Main>
+          <Main data-do="main" className="go" right={paused && !get ? clock(view.seconds) : out ? undefined : view.lead ?? (get ? view.seconds : ' ')} onClick={() => { touch(); if (paused) pl.goOn(); else if (out) pl.next(); else if (!holds) pl.now() }}>{paused ? 'Go on' : out ? 'Next' : 'Start now'}</Main>
           <Round label="Next" data-do="skip" onClick={pl.next}><Next /></Round>
         </motion.div>
         {/* the neck and the spine: nothing begins before somebody is there */}
@@ -135,34 +135,32 @@ const small = (x: string) => x[0].toLowerCase() + x.slice(1)
 /** The one thing to do now: it is read from the mat, two metres away. Always the same size; only a long one, or one with a side above it, is a little smaller, and a warning of two sentences once more. */
 const Say = ({ text, below, ...p }: { text: string; below?: boolean } & HTMLAttributes<HTMLParagraphElement>) => <p aria-live="polite" className="say" data-len={text.length > 45 ? 'd' : text.length <= 40 && !below ? undefined : 'c'} {...p}>{text}</p>
 
-/** Into the position: what comes, on which side, and what to do. What to watch out for comes after that, alone, and then makes room again. */
-function Ready({ view, all, far }: { view: View; all: number; far: boolean }) {
-  const gone = all - view.seconds, from = Math.min(SAYS, all * 0.4), warns = !!view.note && gone >= from && gone < from + WARN
+/** Into the position: what comes, on which side, and what to do. That stays. What to watch out for comes a little later below it, and stays, too. */
+function Ready({ view, all }: { view: View; all: number }) {
+  const warns = !!view.note && all - view.seconds >= Math.min(SAYS, all * 0.4)
   return (
     <>
       {/* quietly what comes, then which side, then what to do */}
-      <h2 className="name">{view.turns ? view.sub : view.again ? `${view.head}, ${small(view.again)}` : view.head}</h2>
+      <h2 className="name">{view.turns ? view.name : view.again ? `${view.head}, ${small(view.again)}` : view.head}</h2>
       {view.side && <p className="head">{view.side}</p>}
-      <div className="grid w-full justify-items-center">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={warns ? 'note' : 'say'} {...fresh(0.05)}><Say text={warns ? view.note! : view.line} below={!!view.side} data-care={(warns && view.care) || undefined} /></motion.div>
-        </AnimatePresence>
-      </div>
-      {far && <div role="timer" aria-live="off" className="count">{view.seconds}</div>}
+      <Say text={view.line} below={!!view.side} />
+      <AnimatePresence initial={false}>{warns && <motion.p key="note" className="mind" data-care={view.care || undefined} {...fresh(0.05, 0.4)}>{view.note}</motion.p>}</AnimatePresence>
     </>
   )
 }
-/** seconds until the warning comes, and how long it stands there alone */
-const SAYS = 8, WARN = 7
+/** seconds until the warning comes */
+const SAYS = 5
+/** seconds "Switch sides" stands alone where there is no film of it */
+const TURN = 1.6
 
 /** The hold: only the seconds, as large as they go, and one sentence. While something is pressed the short count stands there, in orange, and the half circle is only that. */
-function Hold({ view, all }: { view: View; all: number }) {
+function Hold({ view }: { view: View }) {
   const press = view.press !== undefined, hot = press ? { color: 'var(--acc)' } : undefined
   return (
     <>
       <div className="grid justify-items-center">
         <AnimatePresence initial={false}>
-          <motion.div key={press ? 'press' : 'all'} role="timer" aria-live="off" className="num col-start-1 row-start-1" style={hot} initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1, transition: { duration: 0.5, ease: SOFT, opacity: { duration: 0.28, delay: 0.08 } } }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>{press ? view.press : clock(view.seconds, all)}</motion.div>
+          <motion.div key={press ? 'press' : 'all'} role="timer" aria-live="off" className="num col-start-1 row-start-1" style={hot} initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1, transition: { duration: 0.5, ease: SOFT, opacity: { duration: 0.28, delay: 0.08 } } }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>{press ? view.press : clock(view.seconds)}</motion.div>
         </AnimatePresence>
       </div>
       <AnimatePresence mode="wait" initial={false}>

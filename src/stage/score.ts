@@ -51,6 +51,20 @@ export function rock(f: Parts | undefined, t: number, pace: number, far = 1): Ac
   return { at: x < 0.5 ? f.in + f.hold + Math.round(p * (f.out - 1)) : Math.round((1 - p) * (f.in - 1)) }
 }
 
+/** Seconds until she lies the other way round, where she first comes out of the old side. */
+export function flips(f: Parts | undefined, T: number) {
+  const way = f ? (f.in - 1) / f.fps : 0, back = f ? (f.out - 1) / f.fps / QUICK : 0
+  return f && T >= way + back + 0.6 ? back : 0
+}
+
+/** Too hard today: she goes in only this far, stays there, and comes out from there. */
+export const EASED = 0.45
+export function eased(f: Parts | undefined, a: Act, pose = EASED): Act {
+  if (!f) return a
+  const top = Math.round(pose * (f.in - 1)), at = a.at ?? top
+  return { ...a, at: at < f.in ? Math.min(at, top) : Math.max(at, f.in + f.hold + Math.round((1 - pose) * (f.out - 1))) }
+}
+
 /** The page of one stretch: the position first, then once slowly out of it and back in, then the position again, over and over. */
 export function tour(f: Parts | undefined, t: number): Act {
   if (!f) return {}

@@ -153,8 +153,8 @@
   .low .say[data-len='d'] { margin-top: calc(var(--u) * 10); font-size: max(18px, calc(var(--u) * 26)); line-height: 1.2; letter-spacing: -0.015em; }
   .low .stack[data-block='hold'] .say { margin-top: calc(var(--u) * 6); }
   .low .note { margin-top: calc(var(--u) * 6); font-size: max(17px, calc(var(--u) * 26)); line-height: 1.27; font-weight: 600; color: var(--ink2); }
-  /* how long until it begins: seen from the mat, but quieter than the seconds of the hold */
-  .low .count { margin: auto 0; font-size: calc(var(--u) * 88); line-height: 0.84; font-weight: 400; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+  /* what to watch out for: it comes below what to do, and stays */
+  .low .mind { margin-top: calc(var(--u) * 16); font-size: max(17px, calc(var(--u) * 24)); line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; color: var(--acc); text-wrap: balance; }
   .low .answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; margin-top: auto; }
   .low .answers .cap { height: max(46px, calc(var(--u) * 56)); padding: 0 6px; font-size: max(16px, calc(var(--u) * 18)); }
   .low .helper { display: flex; gap: 10px; }
