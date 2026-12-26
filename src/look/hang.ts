@@ -7,7 +7,7 @@ import type { Joint } from '@/stage/marks'
 interface Hang { part: 'ankle' | 'shin' | 'knee' | 'toes' | 'thigh'; dir: 'down' | 'up' }
 const FOOT: Hang = { part: 'ankle', dir: 'down' }
 const HANG: Record<string, Hang> = {
-  ...Object.fromEntries(['lungereach', 'heelpull', 'reachback', 'lungehead', 'halfsplit', 'splitfloor', 'splitblocks', 'splitmid', 'splithalf', 'splitlow', 'split', 'oversplitback', 'oversplit', 'oversplitboth', 'standsplit', 'middleoverhalf'].map((id) => [id, FOOT])),
+  ...Object.fromEntries(['lungereach', 'heelpull', 'reachback', 'lungehead', 'halfsplit', 'splitfloor', 'splitblocks', 'splitmid', 'splithalf', 'splitlow', 'split', 'oversplitback', 'oversplit', 'oversplitboth', 'standsplit', 'middleoverhalf', 'halffrog', 'lizard', 'lizardlow', 'lizardunder'].map((id) => [id, FOOT])),
   middleover1: { part: 'shin', dir: 'down' },
   figure4: { part: 'ankle', dir: 'up' },
   cradlelying: { part: 'ankle', dir: 'up' },
@@ -33,5 +33,5 @@ export const facing = (ex: Exercise, mirror: boolean) => (ex.sides ? mirror : TU
 /** The way she is seen first: as in the first set of a session. */
 export const asFirst = (ex: Exercise) => facing(ex, !!ex.sides?.flip)
 
-/** The big words of the hold hang on her toes: these two are the same but for the toes. */
-export const TOES: Record<string, Joint> = { toesit: 'toesL', heelsit: 'toesL' }
+/** The big words of the hold hang on her toes: that is what this one is about. */
+export const TOES: Record<string, Joint> = { heelsit: 'toesL' }

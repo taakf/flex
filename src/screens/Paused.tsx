@@ -17,7 +17,7 @@ export function pausedAt(g: Geo, id: string, mirror: boolean, of?: 'side'): Plac
   return put(id, { of, ...(g.land ? { x: g.spine + 20, w: g.W - g.spine - 40 - g.sr * 0.6 } : { x: g.bx, w: g.bw }), bottom, h: bottom - g.st - 2, mirror })
 }
 
-const NONE: Record<Need, string> = { roll: 'No towel here', towels: 'No towels here', wall: 'No free wall here', bed: 'No bed here', lift: 'No blanket here' }
+const NONE: Record<Need, string> = { roll: 'No towel here', towel: 'No towel here', towels: 'No towels here', wall: 'No free wall here', bed: 'No bed here', lift: 'No blanket here' }
 
 interface Props {
   g: Geo
@@ -53,7 +53,7 @@ export function Paused({ g, item, bed, id, sound, voice, onSound, onVoice, playe
   const top = g.land ? g.st + 2 : pauseMat(g) + (g.small ? 18 : 32 * k)
   const t = fit(ex.risk ?? ex.how, { width: w, size: g.how, lines: 3 })
   const line = g.small || g.land ? 46 : 52 * k, row = { lineHeight: `${line}px` }
-  const grid = top + t.lines.length * t.size * 1.16 + (g.small ? 8 : g.land ? 4 : 18 * k), below = grid + line * (ex.need ? 4 : 3)
+  const grid = top + t.lines.length * t.size * 1.16 + (g.small ? 8 : g.land ? 4 : 18 * k), below = grid + line * ((player.harder ? 4 : 3) + (ex.need ? 1 : 0))
   const act = (name: string, label: string, onClick: () => void) => <button data-do={name} className="press min-w-16 justify-self-start whitespace-nowrap" style={row} onClick={onClick}>{label}</button>
   return (
     <motion.div className="absolute inset-0 z-50" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.2, delay: 0.3 } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
@@ -65,6 +65,7 @@ export function Paused({ g, item, bed, id, sound, voice, onSound, onVoice, playe
         {act('back', 'One back', player.back)}
         {act('skip', 'Skip', player.skip)}
         {act('easier', 'Easier', player.easier)}
+        {player.harder && act('harder', 'Too easy', player.harder)}
         {act('hurts', 'It hurts', onHurts)}
         {act('end', 'Leave', player.leave)}
         <span className="flex" style={{ fontSize: g.sm, gap: 26 * k }}>

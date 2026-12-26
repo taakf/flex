@@ -26,8 +26,8 @@ export function rowsOf(items: PlayItem[]): Row[] {
   return rows
 }
 
-/** Two of them look the same but for the toes: there the feet stand for the whole. */
-const FEET: Record<string, readonly [number, number, number, number]> = { toesit: [0.54, 0.52, 0.92, 0.78], heelsit: [0.58, 0.55, 0.96, 0.81], kneelpoint: [0.58, 0.7, 0.96, 0.96] }
+/** These are about the feet: there the feet stand for the whole. */
+const FEET: Record<string, readonly [number, number, number, number]> = { heelsit: [0.58, 0.55, 0.96, 0.81], kneelpoint: [0.58, 0.7, 0.96, 0.96] }
 
 const time = (s: number) => (s >= 120 && s % 60 === 0 ? `${s / 60} min` : `${s} s`)
 export const doseOf = ({ items, ex }: Row): string[] => {

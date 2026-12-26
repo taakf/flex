@@ -4,6 +4,8 @@ import type { BedSlot, Grow, Session, Stages, Track } from './types'
    Nine independent readers each wrote a program of their own, five judges compared all ten without knowing which
    was which, and this one is built from what won: the splits themselves from the first day in small steps, the stretches that open them right before them, and more
    time in the splits as the weeks go by. Every ladder starts at its first picture and ends at the goal.
+   Seventh version: every exercise is a goal, a step of one, or opens exactly what stops one. Whatever served none of them is out, and both legs
+   behind the back have their own way from the second day on.
    Reasons, sources and what nobody knows: docs/PROGRAM.md */
 
 const tracks: Track[] = [
@@ -15,10 +17,11 @@ const tracks: Track[] = [
   ] },
   // `shift`: foot to head and the raised split take turns, the front of the hip gets only one of them in a session
   { id: 'hipflex', title: 'Front of the hips', goal: 'the front split', cold: 0, shift: 1, levels: [
-    { ex: 'lungereach', ready: 'You lean over without arching your low back.' },
+    // one day of the plain lunge, then the long muscle down the thigh joins: it goes over the knee, so only a bent knee reaches it
+    { ex: 'lungereach', ask: 1, ready: 'You lean over without arching your low back.' },
     // the plain lunge stays as the first set: in the split the back knee is straight
     { ex: 'heelpull', first: 'lungereach', ready: 'You kneel tall with your heel at your butt.' },
-    { ex: 'reachback', first: 'heelpull', rest: 'heelpull', ready: 'Your fingers reach your foot.', needs: [['back', 3]] },
+    { ex: 'reachback', first: 'heelpull', rest: 'heelpull', ready: 'Your fingers reach your foot.', needs: [['back', 2]] },
     { ex: 'lungehead', first: 'heelpull', rest: 'heelpull', grow: [20, 30, 45], ready: '', needs: [['front', 4]] },
   ] },
   // the split itself from the first day on: hands on the floor, and lower step by step
@@ -39,8 +42,8 @@ const tracks: Track[] = [
     { ex: 'puppychin', ready: '' },
   ] },
   { id: 'back', title: 'Backbend', goal: 'backbends', levels: [
-    { ex: 'chestpillow', ready: 'Your head rests on the floor, nothing pinches.' },
-    { ex: 'chestedge', prep: 'wrists', ask: 6, ready: 'Your hands reach the floor, nothing pinches.' },
+    // the arms only hang: nothing for the wrists to get ready for yet
+    { ex: 'chestedge', ask: 6, ready: 'Your hands reach the floor, nothing pinches.' },
     // the hang over the edge stays as the first set. The first push-up starts from there: feet high, hands on the floor, the easy way for stiff shoulders
     { ex: 'bridgeup', prep: 'wrists', first: 'chestedge', sets: 2, ask: 6, ready: 'Your arms are straight, shoulders above your hands.' },
     { ex: 'bridge', prep: 'wrists', first: 'chestedge', sets: 2, ask: 6, ready: 'You breathe calmly on straight arms.' },
@@ -59,7 +62,7 @@ const tracks: Track[] = [
   ] },
   // joins after the bridge, with the forearm stand: the legs are up, but nothing is on the neck yet
   { id: 'stand', title: 'Chest stand', goal: 'the chest stand', levels: [
-    { ex: 'forearmstand', grow: [15, 20, 30], ask: 8, again: 4, ready: 'In Chest to floor your chest and chin rest easily.', needs: [['back', 4]] },
+    { ex: 'forearmstand', grow: [15, 20, 30], ask: 8, again: 4, ready: 'In Chest to floor your chest and chin rest easily.', needs: [['back', 3]] },
     { ex: 'cheststandwall', prep: 'chinlift', grow: [15, 20, 30], ask: 8, again: 4, ready: 'Your feet leave the wall for a breath.', needs: [['shoulders', 1]] },
     { ex: 'cheststand', prep: 'chinlift', grow: [10, 10, 15], ask: 14, again: 4, ready: 'Four calm weeks up there, neck quiet.' },
     { ex: 'cheststandfloor', prep: 'chinlift', sets: 3, grow: [10, 10, 10], rest: 'cheststandwall', ask: 6, ready: 'Your feet rest on the floor, neck quiet.' },
@@ -67,7 +70,11 @@ const tracks: Track[] = [
   ] },
 
   // ── middle split day ───────────────────────────────────────────────────────
-  { id: 'frog', title: 'Frog', goal: 'the middle split', levels: [{ ex: 'frog', ready: '' }] },
+  { id: 'frog', title: 'Frog', goal: 'the middle split', cold: 0, levels: [
+    { ex: 'frog', ready: 'Your hips sit back level with your knees.' },
+    // one leg straight: the long inner thigh muscles only stretch with a straight knee, as in the split
+    { ex: 'halffrog', first: 'frog', ready: '' },
+  ] },
   { id: 'middle', title: 'Middle split', goal: 'the middle split', cold: 4, levels: [
     { ex: 'middlefloor', step: 'Hands on the floor', ask: 3, again: 2, twice: true, ready: 'Your forearms reach the floor.' },
     { ex: 'middlemid', step: 'On your forearms', ask: 3, again: 2, twice: true, ready: 'You lie on your forearms and breathe calmly.' },
@@ -86,44 +93,60 @@ const tracks: Track[] = [
     { ex: 'pancake', ready: 'Your belly touches the floor.' },
     { ex: 'pancakeflat', ready: '' },
   ] },
-  { id: 'side', title: 'Side bend', goal: 'full-body contortion', levels: [{ ex: 'straddleside', ready: '', needs: [['straddle', 2]] }] },
   // `shift`: a leg behind the head and the plough never meet in one session, the neck carries only one of them
   { id: 'lying', title: 'Lying fold', goal: 'the deep front fold', shift: 1, levels: [
     { ex: 'lyingpike', prep: 'headpress', ready: 'Your feet reach past your head, even with bent knees.', needs: [['fold', 1]] },
-    { ex: 'ploughbed', prep: 'headpress', first: 'lyingpike', sets: 2, grow: [20, 30, 45], rest: 'lyingpike', ask: 6, ready: 'It feels light and your neck is quiet.' },
+    // the first weight on the neck: only when the back rounds and the legs fold flat
+    { ex: 'ploughbed', prep: 'headpress', first: 'lyingpike', sets: 2, grow: [20, 30, 45], rest: 'lyingpike', ask: 6, ready: 'It feels light and your neck is quiet.', needs: [['fold', 2]] },
     { ex: 'plough', prep: 'headpress', first: 'lyingpike', sets: 2, grow: [20, 30, 45], rest: 'lyingpike', ask: 6, ready: 'Your toes rest and you breathe easily.' },
     { ex: 'kneesears', prep: 'headpress', first: 'lyingpike', sets: 2, grow: [20, 30, 45], rest: 'lyingpike', ask: 6, ready: 'Your shins rest on the floor.' },
     { ex: 'frontbend', prep: 'headpress', first: 'lyingpike', sets: 2, grow: [15, 20, 30], rest: 'lyingpike', ready: '' },
   ] },
-  { id: 'hips', title: 'Legs behind the head', goal: 'legs behind the head', levels: [
-    { ex: 'figure4', ready: 'It feels easy and your knee feels nothing.' },
+  // the shape both leg goals need, from the second day on: hip bent deep, knee out, and the whole weight on it
+  { id: 'lizard', title: 'Lizard', goal: 'legs behind the back', levels: [
+    { ex: 'lizard', ready: 'Your forearms reach the floor.' },
+    { ex: 'lizardlow', ready: 'Your shoulder fits under your knee.' },
+    { ex: 'lizardunder', ready: '' },
+  ] },
+  // one leg: to the face, over the shoulder, behind the neck, down the back
+  { id: 'hips', title: 'One leg behind', goal: 'a leg behind the head', levels: [
     { ex: 'cradlelying', ready: 'Your shin is level, tailbone stays on the floor.' },
     { ex: 'cradle', ready: 'Your shin is level and close to your chest.' },
     { ex: 'foottoface', ready: 'Your foot comes close to your forehead.' },
     { ex: 'legtoshoulder', ready: 'Your knee stays hooked by itself.' },
+    // not "low on your neck": the back needs the shin lower than that, and the neck is glad about it
+    { ex: 'lbhlying', prep: 'headpress', first: 'cradle', sets: 2, grow: [10, 15, 30], rest: 'foottoface', ask: 6, ready: 'Your shin rests on your shoulders, your head is free.', needs: [['fold', 1]] },
+    // sitting up loads the neck and brings the foot no lower: nobody has to do it to go on
+    { ex: 'lbh', prep: 'headpress', first: 'cradle', sets: 2, grow: [10, 20, 30], rest: 'foottoface', ask: 6, choice: 'Sitting loads your neck more. Your other goals don’t need it.', ready: 'You sit tall with free hands.' },
+    { ex: 'lbback', prep: 'headpress', first: 'cradle', sets: 2, grow: [10, 15, 20], rest: 'foottoface', ready: '' },
+  ] },
+  // both legs: under the arms first, then behind the head, then crossed behind the back
+  { id: 'knot', title: 'Both legs behind', goal: 'legs behind the back', levels: [
+    { ex: 'tortoisebent', ready: 'Your shoulders fit under your knees.' },
     { ex: 'tortoise', ready: 'Your shoulders lie under your knees, chest near the floor.' },
-    { ex: 'lbhlying', prep: 'headpress', first: 'cradle', sets: 2, grow: [10, 15, 30], rest: 'cradle', ask: 6, ready: 'The leg stays low on your neck without hands.', needs: [['fold', 1]] },
-    { ex: 'lbh', prep: 'headpress', first: 'cradle', sets: 2, grow: [10, 20, 30], rest: 'cradle', ask: 6, ready: 'You sit tall with free hands.' },
-    { ex: 'lbh2', prep: 'headpress', first: 'cradle', sets: 2, grow: [10, 20, 30], rest: 'cradle', ask: 6, ready: 'You breathe calmly, neck quiet.' },
-    // takes turns with both legs behind the head
-    { ex: 'lbback', swap: 'lbh2', prep: 'headpress', first: 'cradle', sets: 2, grow: [10, 15, 20], rest: 'cradle', ready: '' },
+    { ex: 'tortoiseclasp', ready: 'Your hands hold each other, neck and knees feel fine.' },
+    { ex: 'lbh2', prep: 'headpress', first: 'tortoise', sets: 2, grow: [10, 20, 30], rest: 'tortoiseclasp', ask: 6, ready: 'Thirty calm seconds, one leg behind your back works on both sides.', needs: [['hips', 5]] },
+    { ex: 'knottowel', prep: 'headpress', first: 'tortoise', sets: 2, grow: [10, 10, 15], rest: 'tortoiseclasp', ask: 8, again: 4, ready: 'Both feet come out in front, nothing tingles.', needs: [['hips', 6]] },
+    { ex: 'knot', prep: 'headpress', first: 'tortoise', sets: 2, grow: [10, 20, 30], rest: 'tortoiseclasp', ready: '' },
   ] },
 
   // ── both days ──────────────────────────────────────────────────────────────
-  { id: 'toes', title: 'Toes', goal: 'flexible feet', levels: [{ ex: 'toesit', ready: '' }] },
   { id: 'instep', title: 'Top of the feet', goal: 'pointed feet', levels: [
-    { ex: 'heelsit', ask: 12, again: 6, ready: 'You sit all the way down and breathe calmly.' },
-    { ex: 'insteplift', grow: [30, 45, 60], ask: 12, again: 6, ready: 'Your knees lift easily.' },
-    // half a minute for both feet, then half a minute for each: every foot keeps its minute. Every second time only the first
-    { ex: 'kneelpoint', prep: 'insteplift', rest: 'insteplift', grow: [30, 30, 30], ready: '' },
+    { ex: 'heelsit', ready: 'You sit all the way down and breathe calmly.' },
+    { ex: 'insteplift', first: 'heelsit', grow: [30, 45, 60], ask: 8, again: 4, ready: 'Your knees lift easily.' },
+    // both feet at once, then each alone. Every second time only the first
+    { ex: 'kneelpoint', first: 'insteplift', rest: 'insteplift', grow: [30, 30, 45], ready: '' },
   ] },
 ]
 
 export const TRACKS: Record<string, Track> = Object.fromEntries(tracks.map((t) => [t.id, t]))
 
 const once: Stages = [1, 1, 1]
-/** one set in the first seven sessions, then two */
-const twice: Stages = [1, 2, 2]
+/** one set in the first three sessions, then two */
+const later: Stages = [1, 2, 2]
+const twice: Stages = [2, 2, 2]
+/** three goes at every split from the first day on; what grows is how long it stays */
+const three: Stages = [3, 3, 3]
 const hold: Stages = [60, 90, 90]
 const long: Stages = [60, 120, 120]
 
@@ -131,14 +154,13 @@ const line = (track: string, ex: string | undefined, sets: Stages, seconds: BedS
 
 export const SESSIONS: Session[] = [
   { id: 'A', title: 'Front split', hero: 'front', slots: [
-    // the backs of the legs; once the split is nearly flat, it does that work itself
-    { track: 'fold', sets: twice, press: true, fewer: ['front', 5, 1] },
+    // the backs of the legs; once the split has its long holds, it does most of that work itself
+    { track: 'fold', sets: [1, 2, 1], press: true },
     { track: 'hipflex', sets: twice, press: true, short: { seconds: 45, sets: 1 } },
-    { track: 'front', sets: [2, 2, 3], seconds: hold, press: true, short: { seconds: 'hold', sets: 1 } },
-    { track: 'toes', sets: once, grows: { after: 4, ex: 'toesitarms' } },
-    { track: 'instep', sets: once },
+    { track: 'front', sets: three, seconds: [45, 60, 90], press: true, short: { seconds: 'hold', sets: 1 } },
+    { track: 'instep', sets: twice },
     { track: 'shoulders', sets: twice, press: true },
-    { track: 'back', sets: once },
+    { track: 'back', sets: [0, 1, 1] },
     { track: 'stand', sets: once },
   ], bed: [
     // one long hold instead of two short ones: nobody wants to turn over again and again in bed
@@ -146,35 +168,38 @@ export const SESSIONS: Session[] = [
     line('hipflex', 'lungereach', once, long),
     line('hipflex', 'sidequad', once, long, { seconds: 90, sets: 1 }),
     line('instep', 'heelsit', once, 60),
-    line('shoulders', 'puppy', twice, 60),
+    line('shoulders', 'puppy', later, 60),
     line('back', 'chestpillow', once, 60),
   ] },
   { id: 'B', title: 'Middle split', hero: 'middle', slots: [
     // the time of the frog goes to the raised split later
     { track: 'frog', sets: twice, press: true, until: ['middle', 4], short: { seconds: 60, sets: 1 } },
-    { track: 'middle', sets: [2, 2, 3], seconds: hold, press: 3, short: { seconds: 'hold', sets: 2 } },
-    { track: 'straddle', sets: [1, 1, 2], press: 2 },
-    { track: 'side', sets: once, seconds: [30, 30, 30] },
-    { track: 'toes', sets: once, grows: { after: 4, ex: 'toesittwist', seconds: 30 } },
-    { track: 'instep', sets: once },
-    { track: 'lying', sets: [2, 2, 2] },
-    // the ankles had a place here: they serve no goal, so their minutes went to the hips
-    { track: 'hips', sets: [1, 2, 3], press: true },
+    { track: 'middle', sets: three, seconds: [60, 75, 90], press: 3, short: { seconds: 'hold', sets: 2 } },
+    { track: 'straddle', sets: once },
+    { track: 'lying', sets: [0, 0, 2] },
+    // hips and legs last, when everything is warm. The lizard makes room once a leg goes behind the head
+    { track: 'lizard', sets: once, until: ['hips', 4] },
+    { track: 'hips', sets: later, press: true },
+    { track: 'knot', sets: later },
+    { track: 'instep', sets: twice },
   ], bed: [
     line('frog', 'frog', [2, 3, 3], hold, { seconds: 90, sets: 2 }),
     line('straddle', 'straddle', once, long),
     line('instep', 'heelsit', once, 60),
-    line('side', 'twist', once, 30),
-    // the rung of the ladder, but nobody should fall asleep with a leg behind the head
-    { track: 'hips', most: 4, sets: once, seconds: long },
+    // the rungs of the ladders, but nobody should fall asleep with a leg behind the head
+    { track: 'hips', most: 3, sets: once, seconds: long },
+    { track: 'knot', most: 1, sets: once, seconds: 60 },
+    line('hips', 'twist', once, 30),
   ] },
 ]
 
-/** The six goals, most important first: the ladders whose pictures lead to it, and what helps on the way. */
+/** The seven goals, most important first: the ladders whose pictures lead to it, and what helps on the way. */
 export const GOALS: { id: string; title: string; way: string[]; help: string[]; picture: string }[] = [
   { id: 'front', title: 'Front split', way: ['front'], help: ['hipflex'], picture: 'oversplitboth' },
-  { id: 'middle', title: 'Middle split', way: ['middle'], help: ['straddle'], picture: 'middleover' },
-  { id: 'hips', title: 'Legs behind the head', way: ['hips'], help: [], picture: 'lbh2' },
+  { id: 'middle', title: 'Middle split', way: ['middle'], help: ['frog', 'straddle'], picture: 'middleover' },
+  { id: 'knot', title: 'Legs behind the back', way: ['knot'], help: ['lizard'], picture: 'knot' },
+  // one leg. Both of them behind the head is the fourth step of the way above
+  { id: 'hips', title: 'Leg behind the head', way: ['hips'], help: [], picture: 'lbback' },
   { id: 'feet', title: 'Feet', way: ['instep'], help: [], picture: 'kneelpoint' },
   { id: 'fold', title: 'Deep front fold', way: ['fold', 'lying'], help: [], picture: 'frontbend' },
   { id: 'back', title: 'Backbends', way: ['back', 'stand'], help: ['shoulders'], picture: 'cheststandfloor' },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ALL, EX } from './exercises'
-import { SPOTS } from './hurt'
+import { INSTEAD, SPOTS } from './hurt'
 import { GOALS, SESSIONS, TRACKS } from './program'
 
 /* The app has few words. Every one of them is counted here. */
@@ -61,15 +61,20 @@ describe('the program holds together', () => {
   it('every picture, stand-in, preparation and gate exists', () => {
     for (const e of ALL) for (const x of [e.without, e.am, ...Object.values(e.home ?? {})]) if (x && x !== '-') expect(EX[x], `${e.id} ${x}`).toBeDefined()
     for (const t of Object.values(TRACKS)) for (const l of t.levels) {
-      for (const x of [l.ex, l.prep, l.rest, l.first, l.last, l.swap]) if (x) expect(EX[x], `${t.id} ${x}`).toBeDefined()
+      for (const x of [l.ex, l.prep, l.rest, l.first, l.last]) if (x) expect(EX[x], `${t.id} ${x}`).toBeDefined()
       for (const [tr, n] of l.needs ?? []) expect(TRACKS[tr].levels[n], `${tr} ${n}`).toBeDefined()
     }
     for (const s of SESSIONS) {
       expect(TRACKS[s.hero]).toBeDefined()
-      for (const x of s.slots) { expect(TRACKS[x.track], x.track).toBeDefined(); if (x.grows) expect(EX[x.grows.ex]).toBeDefined() }
+      for (const x of s.slots) expect(TRACKS[x.track], x.track).toBeDefined()
       for (const x of s.bed) { expect(TRACKS[x.track], x.track).toBeDefined(); if (x.ex) expect(EX[x.ex], x.ex).toBeDefined() }
     }
-    for (const g of GOALS) for (const k of [...g.way, ...g.help]) expect(TRACKS[k], k).toBeDefined()
+    for (const g of GOALS) { for (const k of [...g.way, ...g.help]) expect(TRACKS[k], k).toBeDefined(); expect(EX[g.picture], g.id).toBeDefined() }
+    // and every ladder leads to one of the goals or helps with one: nothing is in the program for its own sake
+    expect(Object.keys(TRACKS).filter((k) => !GOALS.some((g) => g.way.includes(k) || g.help.includes(k)))).toEqual([])
+    for (const m of Object.values(INSTEAD)) for (const [a, b] of Object.entries(m)) expect(EX[a] && EX[b], `${a} ${b}`).toBeDefined()
+    // "For …" is one line next to the pause button
+    for (const t of Object.values(TRACKS)) expect(t.goal.length, t.goal).toBeLessThanOrEqual(21)
   })
   it('what needs something says what comes instead, and that chain ends', () => {
     for (const e of ALL) {
@@ -82,9 +87,11 @@ describe('the program holds together', () => {
   })
   it('no exercise is left without a place', () => {
     const used = new Set<string>()
-    for (const t of Object.values(TRACKS)) for (const l of t.levels) for (const x of [l.ex, l.prep, l.rest, l.first, l.last, l.swap]) if (x) used.add(x)
+    for (const t of Object.values(TRACKS)) for (const l of t.levels) for (const x of [l.ex, l.prep, l.rest, l.first, l.last]) if (x) used.add(x)
     for (const e of ALL) for (const x of [e.without, e.am, ...Object.values(e.home ?? {})]) if (x) used.add(x)
-    for (const s of SESSIONS) { for (const x of s.slots) if (x.grows) used.add(x.grows.ex); for (const x of s.bed) if (x.ex) used.add(x.ex) }
+    for (const s of SESSIONS) for (const x of s.bed) if (x.ex) used.add(x.ex)
+    // the figure four is only there for a knee that hurts now
+    for (const m of Object.values(INSTEAD)) for (const x of Object.values(m)) used.add(x)
     expect(ALL.map((e) => e.id).filter((id) => !used.has(id))).toEqual([])
   })
   it('there are only stretches: whatever does not add range says why it is there', () => {
@@ -94,6 +101,8 @@ describe('the program holds together', () => {
     for (const e of ALL) if (!e.why) expect(range(e.id), e.id).toBeGreaterThanOrEqual(0.9)
     // what is strength and balance more than stretching is asked for first
     for (const id of ['dropback', 'standup']) expect(TRACKS.back.levels.find((l) => l.ex === id)!.choice).toBeTruthy()
+    // and what loads the neck without being needed for a goal
+    expect(TRACKS.hips.levels.find((l) => l.ex === 'lbh')!.choice).toBeTruthy()
   })
   it('every ladder says what it is for and has its place in a session', () => {
     for (const t of Object.values(TRACKS)) {
@@ -103,7 +112,7 @@ describe('the program holds together', () => {
   })
   it('blocks and the machine are only ever a second way: no step, no bed line and no stand-in needs them', () => {
     const own = ['splitblocks', 'straddleblocks', 'machine']
-    for (const t of Object.values(TRACKS)) for (const l of t.levels) for (const x of [l.ex, l.first, l.last, l.rest, l.prep, l.swap]) expect(own).not.toContain(x)
+    for (const t of Object.values(TRACKS)) for (const l of t.levels) for (const x of [l.ex, l.first, l.last, l.rest, l.prep]) expect(own).not.toContain(x)
     for (const e of ALL) for (const x of [e.without, e.am]) expect(own).not.toContain(x)
   })
 })

@@ -1,11 +1,11 @@
 import { addDays, dayKey } from '@/lib/day'
-import { finish, plan, type Plan, type Question } from './plan'
+import { finish, plan, type Answer, type Plan, type Question } from './plan'
 import { fresh } from './store'
 import type { Muscle, State } from './types'
 
-export interface Did { day: number; plan: Plan; state: State; asked?: Question; yes?: boolean }
+export interface Did { day: number; plan: Plan; state: State; answers: Answer[] }
 
-/** Train for some days and look at what happened. `days(i)` says whether there is training that day, `yes` how the question is answered. */
+/** Train for some days and look at what happened. `days(i)` says whether there is training that day, `yes` how a question is answered. */
 export function simulate(o: {
   count: number
   days?: (i: number) => boolean
@@ -28,9 +28,9 @@ export function simulate(o: {
     if (o.place === 'home') s = { ...s, place: 'home' }
     if (o.sore?.(i)) s = { ...s, sore: dayKey(now) }
     const p = plan(s, now, o.short?.(i) ?? false)
-    const yes = p.ask ? o.yes?.(p.ask, i) ?? true : undefined
-    s = finish(s, p, new Set(p.items.map((x) => x.track)), now, { answers: p.ask ? [{ q: p.ask, yes: yes! }] : [], eased: o.eased?.(i) })
-    plans.push({ day: i, plan: p, state: s, asked: p.ask, yes })
+    const answers = p.asks.map((q) => ({ q, yes: o.yes?.(q, i) ?? true }))
+    s = finish(s, p, new Set(p.items.map((x) => x.track)), now, { answers, eased: o.eased?.(i) })
+    plans.push({ day: i, plan: p, state: s, answers })
   }
   return { state: s, plans }
 }

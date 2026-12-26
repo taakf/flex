@@ -32,7 +32,7 @@ function heard(r: Run) {
 describe('the recorded voice', () => {
   it('knows every sentence that is ever said', () => {
     const missing = new Set<string>()
-    const hear = (s: State, key: string, hour = 20, short = false) => { const p = plan(s, at(key, hour), short); for (const x of heard(begin(p.items, p.ask))) if (!known.has(x)) missing.add(x) }
+    const hear = (s: State, key: string, hour = 20, short = false) => { const p = plan(s, at(key, hour), short); for (const x of heard(begin(p.items, p.asks))) if (!known.has(x)) missing.add(x) }
     const long = simulate({ count: 700 }).plans, slow = simulate({ count: 60, yes: () => false }).plans
     for (const plans of [long, slow]) for (let n = 0; n < plans.length; n += plans === long ? 23 : 7) for (const add of [0, 1]) {
       const { state } = plans[n], key = addDays(START, n + 1), s = add ? { ...state, log: state.log.slice(0, -1) } : state

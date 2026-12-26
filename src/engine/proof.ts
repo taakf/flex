@@ -3,7 +3,8 @@
    work independently of each other fails the tests. */
 
 /** trial: this very exercise in a study of weeks. near: almost the same one. measured: how hard it pulls. coaches: at least two.
- *  own: nothing speaks for it; it is only offered to somebody who has it at home anyway, and `note` says so. */
+ *  own: nothing speaks for it; it is only offered to somebody who has it at home anyway, and `note` says so.
+ *  `note` also stands where people show that it can be done and nobody has written down how it is learned. */
 export type By = 'trial' | 'near' | 'measured' | 'coaches' | 'own'
 export interface Proof { by: By; from: string[]; note?: string }
 
@@ -69,11 +70,8 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   henderson: ['Jamie Henderson', 'https://www.jamiehendersonyoga.com/writings/lbh'],
   bheema: ['Bheemashakti Yoga School', 'https://www.bheemashakti.yoga/legbehindthehead'],
   // ── feet ──
-  flanigan: ['Flanigan 2007', 'https://pubmed.ncbi.nlm.nih.gov/17666175/', true],
   koo: ['Koo 2014', 'https://pubmed.ncbi.nlm.nih.gov/24295566/', true],
-  clarktoes: ['Bernie Clark', 'https://yinyoga.com/yinsights/toe-squat/'],
   clarkankle: ['Bernie Clark', 'https://yinyoga.com/yinsights/ankle-stretch/'],
-  townsend: ['Rachel Townsend', 'https://yogachicago.com/?p=12282'],
   wilson: ['Chloe Wilson', 'https://www.foot-pain-explored.com/ankle-stretches.html'],
   sommertoes: ['Christopher Sommer', 'https://www.gymnasticbodies.com/forum/topic/63-pointing-your-toes/'],
   kadel: ['Nancy Kadel', 'https://pointemagazine.com/?p=5033'],
@@ -102,11 +100,9 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   burrneedle: ['Rosie Burr', 'https://www.youtube.com/watch?v=g7fUtcrpwk4'],
   loganneedle: ['Felicity Logan', 'https://www.youtube.com/watch?v=MEJ3sAPCd68'],
   selection: ['Yoga Selection', 'https://www.yogaselection.com/vrschikasana-scorpion-pose-iyengar-yoga/'],
-  // ── twist, side, neck and wrists ──
+  // ── twist, neck and wrists ──
   yogaint: ['Yoga International', 'https://yogainternational.com/article/view/reclining-abdominal-twist'],
   queensland: ['Queensland Health', 'https://www.hw.qld.gov.au/physical-activity/reclined-twist/'],
-  gudmestad: ['Julie Gudmestad', 'https://www.yogajournal.com/poses/anatomy/side-stretch-satisfaction/'],
-  ace: ['American Council on Exercise', 'https://www.acefitness.org/resources/everyone/exercise-library/212/seated-side-straddle-stretch/'],
   keleher: ['Neil Keleher', 'https://www.sensational-yoga-poses.com/plough-pose.html'],
   polephysio: ['The Pole Physio', 'https://www.thepolephysio.com/post/anatomy-of-a-backbend-part-1'],
   lyt: ['LYT Yoga', 'https://lytyoga.com/pre-yoga-wrist-warm-up'],
@@ -126,15 +122,37 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   fitbook: ['Bastien Brockmann and Steven Greul', 'https://www.fitbook.de/fitness/was-taugt-der-beinspreizer-fuer-fitness-anfaenger'],
   // ── frog ──
   ogawa: ['Ogawa 2020', 'https://pubmed.ncbi.nlm.nih.gov/32019680/', true],
-  // ── head through legs, leg behind the back ──
+  // ── head through legs ──
   spacefold: ['Contortion Space', 'https://www.contortion.space/blog/what-is-frontbending-in-contortion'],
-  spacelbback: ['Contortion Space', 'https://contortion.space/contortortion-poses/leg-behind-back'],
-  // ── arms behind the back, turn ──
-  winksclasp: ['Dani Winks', 'https://www.daniwinksflexibility.com/flexopedia/rear-hand-clasp'],
-  prehabkneel: ['The Prehab Guys', 'https://theprehabguys.com/vimeo-video/kneeling-pec-and-bicep-stretch/'],
-  kassandraback: ['Yoga With Kassandra', 'https://www.yogajournal.com/practice/15-minute-yoga-for-your-back/'],
-  mishler: ['Adriene Mishler', 'https://yogawithadriene.com/wp-content/uploads/2021/05/Yoga-For-Renewal.en_.srt'],
-  hobbs: ['Nicola Jane Hobbs', 'https://www.yogajournal.com/practice/yoga-sequences/yoga-for-core-strength-and-golfing/'],
+  // ── half frog ──
+  winkshalf: ['Dani Winks', 'https://daniwinks.squarespace.com/flexopedia/half-middle-split'],
+  latticeside: ['Lattice Training', 'https://latticetraining.com/blog/flexibility-for-climbers-how-to-improve-your-side-split'],
+  keleheradd: ['Neil Keleher', 'https://sensational-yoga-poses.com/adductor-stretches.html'],
+  // ── lizard: the shoulder gets under the knee ──
+  slaterlizard: ['Harmony Slater', 'https://harmonyslater.com/blog-reflections/2020/4/10/tips-for-helping-to-work-into-eka-pada-sirsasana'],
+  eisentortoise: ['Karin Eisen', 'https://karin-eisen-yoga.squarespace.com/blog/practice-towards-kurmasana-tortoise-pose'],
+  spacelunge: ['Contortion Space', 'https://www.contortion.space/contortion-poses/lunge-with-elbows-on-floor'],
+  bloom: ['Bloom', 'https://www.youtube.com/watch?v=NrKAXoq4C2A'],
+  sell: ['Christina Sell', 'https://yogainternational.com/article/view/kurmasana-tortoise-pose-the-journey-inward'],
+  villella: ['Maria Villella', 'https://www.yogaanytime.com/class-view/1418/video/Yoga-Deep-Exploration-of-the-Hips-by-Maria-Villella'],
+  // ── both legs behind the back: tortoise, both legs lying, one leg, both ──
+  keil: ['David Keil', 'https://www.yoganatomy.com/leg-behind-head/'],
+  dano: ['Cole Dano, GymnasticBodies', 'https://www.gymnasticbodies.com/forum/topic/6397-foot-behind-head'],
+  brightyoga: ['Bright Yoga', 'https://brightyoga.com/2019/04/supta-kurmasana-according-to-body-proportions/'],
+  iyengartortoise: ['B. K. S. Iyengar', 'https://iyengarbks.yoga/pose/kurmasana'],
+  griffinsupta: ['Practicing Ashtanga', 'https://practicingashtanga.com/supta-kurmasana/'],
+  iyengarnidra: ['B. K. S. Iyengar', 'https://iyengarbks.yoga/pose/yoganidrasana'],
+  robson: ['David Robson and Jelena Vesic', 'https://www.youtube.com/watch?v=X1p5r-09bHg'],
+  spaceknot: ['Contortion Space', 'https://www.contortion.space/contortion-poses/human-knot'],
+  steiner: ['Ronald Steiner', 'https://ayi.info/en/ashtangayoga/3rd-series-sthira-bhaga/buddhasana-ronald'],
+  iyengarback: ['B. K. S. Iyengar', 'https://iyengarbks.yoga/pose/buddhasana'],
+  spacelbback: ['Contortion Space', 'https://www.contortion.space/contortion-poses/leg-behind-back'],
+  handbooklegs: ['The Contortionist’s Handbook', 'http://wandererstraining.com/tchb/Legs%20behind%20the%20back.htm'],
+  christine: ['Yenny Christine', 'https://www.youtube.com/watch?v=rwK31vgWjc0'],
+  wikiknot: ['Contortion Wiki', 'https://contortionwiki.org/poses/demarlo_knot'],
+  spacedemarlo: ['Contortion Space', 'https://www.contortion.space/contortion-poses/human-knot-with-ankles-under-opposite-arms'],
+  hyper: ['Hyper149', 'https://www.youtube.com/watch?v=0IrrwHS3zzg'],
+  chistyakova: ['Natalia Chistyakova', 'https://www.youtube.com/watch?v=qmevQ5nl-ec'],
   // ── what needs nothing: foot in the hand, knee over the toes, the lying cradle, the standing wide fold ──
   gmbsplits: ['GMB', 'https://gmb.io/splits/'],
   winksquad: ['Dani Winks', 'https://www.daniwinksflexibility.com/bendy-blog/5-beginner-friendly-quad-stretches'],
@@ -176,6 +194,7 @@ export const PROOF: Record<string, Proof> = {
   middleover1: { by: 'coaches', from: ['winksmiddleover', 'berwick', 'dance', 'taichi'] },
   middleover: { by: 'coaches', from: ['winksmiddleover', 'handbooksplits', 'flanagan'] },
   frog: { by: 'measured', from: ['ogawa', 'antranik', 'winksmiddle', 'fenery'] },
+  halffrog: { by: 'coaches', from: ['winkshalf', 'latticeside', 'keleheradd'] },
   widestand: { by: 'coaches', from: ['lattice', 'hendersonpancake', 'gbstanding', 'sullivan'] },
   straddle: { by: 'coaches', from: ['lasater', 'rizopoulos', 'taekwondo', 'winksmiddle'] },
   pancake: { by: 'coaches', from: ['thurin', 'taekwondo', 'winksmiddle'] },
@@ -198,9 +217,16 @@ export const PROOF: Record<string, Proof> = {
   tortoise: { by: 'coaches', from: ['schumacher', 'iyengar'] },
   lbhlying: { by: 'coaches', from: ['schumacher', 'maehleneck', 'keleherlbh'] },
   lbh: { by: 'coaches', from: ['schumacher', 'maehleneck', 'modestini', 'budig'] },
-  lbh2: { by: 'coaches', from: ['slater2', 'maehle'] },
+  lbh2: { by: 'coaches', from: ['iyengarnidra', 'robson', 'spaceknot', 'slater2', 'maehle'] },
+  // toward both legs behind the back
+  lizard: { by: 'coaches', from: ['slaterlizard', 'bloom', 'spacelunge', 'eisentortoise'] },
+  lizardlow: { by: 'coaches', from: ['spacelunge', 'bloom', 'slaterlizard'] },
+  lizardunder: { by: 'coaches', from: ['slaterlizard', 'eisentortoise', 'sell', 'villella'] },
+  tortoisebent: { by: 'coaches', from: ['keil', 'dano', 'brightyoga', 'sell'] },
+  tortoiseclasp: { by: 'coaches', from: ['iyengartortoise', 'griffinsupta', 'brightyoga'] },
+  knottowel: { by: 'coaches', from: ['christine', 'wikiknot'], note: 'Both legs behind the back: nobody has written down how it is learned. The steps are pieced together from films of people who do it.' },
+  knot: { by: 'coaches', from: ['spacedemarlo', 'hyper', 'chistyakova'], note: 'Both legs behind the back: no stiff adult is documented who got there.' },
 
-  toesit: { by: 'measured', from: ['flanigan', 'clarktoes', 'townsend'] },
   heelsit: { by: 'measured', from: ['koo', 'clarkankle', 'wilson'] },
   insteplift: { by: 'coaches', from: ['clarkankle', 'sommertoes'] },
   kneelpoint: { by: 'coaches', from: ['kadel', 'athletico'] },
@@ -222,7 +248,6 @@ export const PROOF: Record<string, Proof> = {
   forearmscorpion: { by: 'coaches', from: ['winksscorpion', 'eisen', 'selection'] },
 
   twist: { by: 'coaches', from: ['bayram', 'yogaint', 'queensland'] },
-  straddleside: { by: 'coaches', from: ['gudmestad', 'ace'] },
   headpress: { by: 'coaches', from: ['coulter', 'keleher', 'schumacher'] },
   chinlift: { by: 'coaches', from: ['winkspuppy', 'polephysio'] },
   wrists: { by: 'coaches', from: ['lyt', 'prehab', 'winksbridge'] },
@@ -239,9 +264,7 @@ export const PROOF: Record<string, Proof> = {
   straddleblocks: { by: 'coaches', from: ['rizopoulos', 'winksmiddle', 'lasater'] },
   machine: { by: 'own', from: ['fjerstad', 'appletonmachine', 'fitbook'], note: 'Not proven: one study of a machine that opens the legs found no real difference, two trainers advise beginners against it. It is only more comfortable.' },
   foldthrough: { by: 'coaches', from: ['handbook', 'spacefold'] },
-  lbback: { by: 'coaches', from: ['maehleneck', 'slater2', 'spacelbback'] },
-  toesitarms: { by: 'coaches', from: ['prehabkneel', 'winksclasp'] },
-  toesittwist: { by: 'coaches', from: ['kassandraback', 'mishler', 'hobbs'] },
+  lbback: { by: 'coaches', from: ['steiner', 'iyengarback', 'spacelbback', 'handbooklegs'] },
   elbowbridge: { by: 'coaches', from: ['wetzel', 'krat', 'yjdandasana', 'handbookback'] },
   wallwalk: { by: 'coaches', from: ['liuwall', 'heagberg'] },
   dropback: { by: 'coaches', from: ['liustand', 'slaterdrop'] },

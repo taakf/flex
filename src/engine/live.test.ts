@@ -56,6 +56,16 @@ it('keeps the answer, what was made easier and that something hurt', async () =>
   expect(getState().tracks.front).toMatchObject({ n: 1, no: 1 })
   expect(getState().tracks.fold.n).toBe(0)
 })
+it('one from the version with a single question goes on, with its question', async () => {
+  const x = await leftAfter('hipflex')
+  const old = JSON.parse(box.get('flex.live')!), q = { kind: 'next', track: 'front', now: 'splitfloor', next: 'splitmid', ready: 'So.' }, at = old.run.items.findLastIndex((i: { track: string }) => i.track === 'front')
+  for (const [ask, n, asks, places] of [[q, at, [q], [at]], [undefined, undefined, [], []]]) {
+    delete old.plan.asks; delete old.run.asks
+    box.set('flex.live', JSON.stringify({ ...old, plan: { ...old.plan, ask }, run: { ...old.run, ask: n } }))
+    const l = x.readLive(false, start + HOUR)!
+    expect([l.plan.asks, l.run.asks]).toEqual([asks, places])
+  }
+})
 it('one from an older version of the app is not opened', async () => {
   const x = await leftAfter('fold')
   const old = JSON.parse(box.get('flex.live')!)

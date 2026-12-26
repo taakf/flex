@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { MotionGlobalConfig } from 'motion/react'
-import { answer, chooseWay, goBack, itHurts, makeEasier, notHere, type Now } from '@/engine/session'
+import { answer, asked, canHarder, chooseWay, goBack, harder, itHurts, makeEasier, notHere, type Now } from '@/engine/session'
 import { advance, go, LEAD, left, skip, stay, toGo, type Run } from '@/engine/run'
 import { practice } from '@/engine/plan'
 import { asking, viewOf, type Asking, type View } from '@/engine/view'
@@ -15,7 +15,7 @@ export interface Player {
   run: Run
   item: PlayItem
   view: View
-  /** the question of today, while it is on the screen */
+  /** a question, while it is on the screen */
   ask?: Asking
   paused: boolean
   /** 0 to 1: how far into the hold. Read by the figure every frame */
@@ -44,6 +44,8 @@ export interface Player {
   back: () => void
   skip: () => void
   easier: () => void
+  /** "Too easy"; left out where the next picture keeps its own time */
+  harder?: () => void
   notHere: (n: Need) => void
   way: (id: string, w: Kit | 'none') => void
   hurts: (spot: Spot, sudden: boolean) => void
@@ -136,7 +138,7 @@ export function usePlayer({ start, keep, onOver, onLeave, onTick }: Props): Play
     return () => { document.removeEventListener('visibilitychange', hide); removeEventListener('pagehide', pause) }
   }, [pause])
 
-  const { run, plan } = shown.live
+  const { run } = shown.live, q = asked(shown.live)
   const item = run.items[run.n]
   const parts = useMemo(() => {
     const slots = [...new Set(run.items.map((i) => i.slot))]
@@ -153,7 +155,7 @@ export function usePlayer({ start, keep, onOver, onLeave, onTick }: Props): Play
   return {
     run, item, paused, heat, beat, parts, sizes, later,
     view: viewOf(run.phase === 'ask' ? { ...run, phase: 'ready', clear: true } : run, sessions),
-    ask: run.phase === 'ask' && plan.ask ? asking(shown.state, plan.ask) : undefined,
+    ask: q && asking(shown.state, q),
     part: [...new Set(run.items.map((i) => i.slot))].indexOf(item.slot),
     minutes: Math.max(1, Math.round(toGo(run) / 60)),
     after: run.items.slice(run.n + 1).find((i) => i.ex.id !== item.ex.id)?.ex,
@@ -163,13 +165,14 @@ export function usePlayer({ start, keep, onOver, onLeave, onTick }: Props): Play
     wait: () => set(put(stay(at.current.live.run))),
     answer: (yes) => {
       wakeSound()
-      const n = { state: at.current.state, live: answer(at.current.live, yes) }
-      if (!n.live.run.over) say(news(null, n.live.run))
+      const n = answer(at.current, yes)
+      if (!n.live.run.over && n.live.run.phase !== 'work') say(news(null, n.live.run))
       set(n)
     },
     back: change(goBack),
     skip: change((n) => put(skip(n.live.run))),
     easier: change(makeEasier),
+    harder: paused && canHarder(shown) ? change(harder) : undefined,
     notHere: (need) => on(notHere(at.current, need)),
     way: (id, w) => on(chooseWay(at.current, id, w)),
     hurts: (spot, sudden) => on(itHurts(at.current, spot, sudden)),

@@ -44,6 +44,6 @@ it('prints the program', () => {
     console.log(`always yes, day ${d + 1} ${p.session.title} ${p.minutes} min\n   ${line(p)}`)
   }
   const when: Record<string, string[]> = {}
-  for (const p of long.plans) if (p.asked) (when[p.asked.track] ??= []).push(`${Math.round(p.day / 7)}w${p.asked.kind === 'next' ? '' : p.asked.kind[0]}`)
+  for (const p of long.plans) for (const { q } of p.answers) (when[q.track] ??= []).push(`${Math.round(p.day / 7)}w${q.kind === 'next' ? '' : q.kind[0]}`)
   console.log('fastest possible climb:\n  ' + Object.entries(when).map(([t, x]) => `${TRACKS[t].title}: ${x.slice(0, 40).join(' ')}`).join('\n  '))
 })

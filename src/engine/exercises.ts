@@ -16,10 +16,10 @@ const SHIN = 'Never pull the foot. Knee or groin hurts? Toes up, less deep.'
 const LOWBACK = 'Low back pinches? Less deep, butt tight. Only one side? Stop today.'
 const SPINE = 'Can hurt your spine. Low back pinches? Come out slowly.'
 const INSTEP = 'Ankle hurts? Lift your hips. Still pinches behind? Tap It hurts.'
-const TOE = 'Big toe hurts? More weight on your hands.'
 const ARMS = 'Arms tingle or shoulder pinches? Hands wider.'
 const NECK = 'Never turn your head. Tingling? Come out slowly.'
 const NERVE = 'Knee or groin hurts, neck or arm tingles? Come out slowly.'
+const PINCH = 'Hip pinches in front? Knee further out, hips higher.'
 const HELPER = 'Can hurt your neck, learn with a helper. Dizzy, tingling? Come out.'
 
 // ── said once, before the very first time ────────────────────────────────────
@@ -32,6 +32,7 @@ const OUTMIDDLE = 'Weight on your hands, walk your feet in.'
 const OUTROLL = 'Roll to your side to get up.'
 const OUTNECK = 'Hands on your back, roll down slowly.'
 const OUTLEG = 'Hold your foot, lift it off slowly.'
+const OUTKNOT = 'Free your arms first, then each foot.'
 const OUTBRIDGE = 'Chin to your chest, lower slowly.'
 
 const HEELS = 'Imagine your heels sliding apart'
@@ -88,6 +89,8 @@ const list: Exercise[] = [
   // ── middle split ───────────────────────────────────────────────────────────
   { id: 'frog', name: 'Frog', how: 'Knees wide, slide your hips back', hold: 'Hips back, sink', feel: 'Feel it in your inner thighs, not knees',
     press: ['Press your knees down', 'Let go, sink back'], risk: 'Knees hurt? Pad them. Hip pinches? Knees closer, tailbone up.', works: { add: 1 } },
+  { id: 'halffrog', name: 'Half frog', how: 'One leg straight to the side, sink back', hold: 'Hips back, sink', feel: 'Feel it in your inner thighs, not knees', sides: { say: ['Left leg straight', 'Right leg straight'] },
+    press: ['Press both legs down', 'Let go, sink back'], risk: 'Knee pulls inside? Bend it a little. Hip pinches? Come higher.', works: { add: 1 } },
   { id: 'middlefloor', name: 'Middle split', how: 'Butt back, slide your feet wider', hold: 'Butt back, slowly wider', feel: 'Feel it in your inner thighs, not knees',
     risk: 'Knee pulls inside? Tighten your thighs, come up a little.', first: SLIDE, out: OUTMIDDLE, works: { add: 1 } },
   { id: 'middlemid', name: 'Middle split', how: 'Down on your forearms, butt back, slide wider', hold: 'Butt back, slowly wider', feel: 'Feel it in your inner thighs, not knees',
@@ -120,9 +123,6 @@ const list: Exercise[] = [
     press: ['Press your heels down', 'Let go, belly forward'], risk: FOLD, works: { add: 1, ham: 0.8 } },
   { id: 'pancakeflat', name: 'Flat wide fold', how: 'Belly, chest, then chin down', hold: 'Belly down, chest long', feel: 'Feel it in your inner thighs',
     press: ['Press your heels down', 'Let go, sink wider'], risk: FOLD, works: { add: 1, ham: 0.8 } },
-  { id: 'straddleside', name: 'Wide side bend', how: 'Chest open, reach for your foot', hold: 'Chest up, reach over', feel: 'Feel it along your side', sides: { say: ['Lean to the right', 'Lean to the left'] },
-    risk: FOLD, works: { side: 1, add: 0.5 } },
-
   // ── deep front fold ────────────────────────────────────────────────────────
   { id: 'jackknife', name: 'Jackknife', how: 'Hold your ankles, chest on thighs, hips up', hold: 'Chest stays, hips up', feel: 'Feel it mid thigh, not under your butt',
     press: ['Press your heels down', 'Let go, hips higher'], risk: FOLD, out: 'Hands on your thighs, come up slowly.', am: 'halfsplit', works: { ham: 1, round: 0.8 } },
@@ -143,7 +143,16 @@ const list: Exercise[] = [
   { id: 'frontbend', name: 'Deep front fold', how: 'Shoulders on folded towels, curl your hips over', hold: 'Neck still, breathe', still: true, care: true,
     risk: NECK, out: OUTNECK, need: 'towels', without: 'lyingpike', am: '-', works: { round: 1, neck: 0.9 } },
 
-  // ── legs behind the head ───────────────────────────────────────────────────
+  // ── lizard: hip bent deep, knee out ────────────────────────────────────────
+  { id: 'lizard', name: 'Lizard', how: 'Low lunge, both hands inside your front foot', hold: 'Knee out, chest sinks', feel: 'Feel it deep in your front hip', sides: KNEEL,
+    first: SOFT, risk: PINCH, works: { hip: 1, add: 0.6, hipflex: 0.4 } },
+  { id: 'lizardlow', name: 'Lizard, forearms down', how: 'Forearms down inside your foot, chest low', hold: 'Knee out, chest sinks', feel: 'Feel it deep in your front hip', sides: KNEEL,
+    risk: PINCH, works: { hip: 1, add: 0.6, hipflex: 0.4 } },
+  { id: 'lizardunder', name: 'Lizard, shoulder under', how: 'Shoulder under your knee, hand behind your heel', hold: 'Shoulder under, hips sink', feel: 'Feel it deep in your front hip', sides: KNEEL,
+    risk: 'Knee twists or hip pinches? Turn your whole leg out, higher.', works: { hip: 1, add: 0.6, ham: 0.4 } },
+
+  // ── legs behind the head and the back ──────────────────────────────────────
+  // stands in when a knee hurts: nothing bends or twists it here
   { id: 'figure4', name: 'Figure four', how: 'Ankle on your knee, pull that knee across', hold: 'Knee to other shoulder', feel: 'Feel it at the side of your butt', sides: { say: ['Left ankle on top', 'Right ankle on top'] },
     press: ['Push your knee away', 'Let go, pull closer'], risk: KNEE, works: { hip: 1 } },
   { id: 'cradlelying', name: 'Rock the baby, lying', how: 'On your back, hug your whole shin', hold: 'Shin to other shoulder', feel: 'Feel it deep in your hip, not knee', sides: { say: ['Hug your left leg', 'Hug your right leg'] },
@@ -154,28 +163,31 @@ const list: Exercise[] = [
     risk: KNEE, am: 'cradle', works: { hip: 1, ham: 0.6 } },
   { id: 'legtoshoulder', name: 'Knee over shoulder', how: 'Push your shoulder under your knee', hold: 'Shoulder under, sit tall', feel: 'Feel it deep in your hip, not knee', sides: { say: ['Left leg up', 'Right leg up'] },
     risk: KNEE, am: 'cradle', works: { hip: 1, ham: 0.6 } },
+  { id: 'tortoisebent', name: 'Tortoise, knees bent', how: 'Arms under your knees, let your chest sink', hold: 'Knees wide, chest sinks', feel: 'Feel it deep in your hips',
+    risk: 'Low back aches or foot tingles? Come higher.', am: '-', works: { hip: 1, round: 0.7, add: 0.4, ham: 0.3 } },
   { id: 'tortoise', name: 'Tortoise', how: 'Arms under your knees, chest sinks', hold: 'Chest sinks, heels slide', feel: 'Feel it behind your thighs',
-    risk: FOLD, am: 'cradle', works: { hip: 0.7, ham: 1, round: 0.8 } },
+    risk: FOLD, am: '-', works: { hip: 0.8, ham: 1, round: 0.8, add: 0.4 } },
+  { id: 'tortoiseclasp', name: 'Tortoise, hands clasped', how: 'Turn your arms back, clasp behind your back', hold: 'Chest sinks, hands hold', feel: 'Feel it in your hips and shoulders',
+    risk: 'Hands don’t meet? Hold a T-shirt. Shoulder pinches? Arms forward again.', out: 'Free your hands first, then your arms.', am: '-', works: { hip: 0.9, ham: 0.7, round: 1, shoulder: 0.4 } },
   { id: 'lbhlying', name: 'Leg behind head', how: 'Shin on your shoulders, head pushes back', hold: 'Head back, breathe', still: true, care: true, sides: { say: ['Left leg behind', 'Right leg behind'] },
     risk: NERVE, out: OUTLEG, am: 'cradle', works: { hip: 1, ham: 0.7 } },
   { id: 'lbh', name: 'Leg behind head, sitting', how: 'Shin on your shoulders, sit tall, head back', hold: 'Sit tall, head back', still: true, care: true, sides: { say: ['Left leg behind', 'Right leg behind'] },
     risk: NERVE, out: OUTLEG, am: 'cradle', works: { hip: 1, ham: 0.7 } },
-  { id: 'lbh2', name: 'Both legs behind head', how: 'On your back, one leg, then the other', hold: 'Head back, breathe', still: true, care: true,
-    risk: NERVE, out: 'One leg at a time, slowly.', am: 'cradle', works: { hip: 1, ham: 0.7, round: 0.5 } },
-  { id: 'lbback', name: 'Leg behind your back', how: 'Shin past your neck, down your back', hold: 'Chest open, breathe', still: true, care: true, sides: { say: ['Left leg behind', 'Right leg behind'] },
-    risk: NERVE, out: OUTLEG, am: 'cradle', works: { hip: 1, ham: 0.7 } },
+  { id: 'lbh2', name: 'Both legs behind head', how: 'On your back, one leg, then the other', hold: 'Head back, breathe', mind: 'Other leg on top this time', still: true, care: true,
+    risk: NERVE, out: 'One leg at a time, slowly.', am: '-', works: { hip: 1, ham: 0.7, round: 0.5 } },
+  { id: 'lbback', name: 'Leg behind your back', how: 'Lean on your forearm, foot under that armpit', hold: 'Arm over shin, breathe', still: true, care: true, sides: { say: ['Left leg behind', 'Right leg behind'] },
+    risk: NERVE, out: 'Arm off first, then lift your leg off.', am: 'cradle', works: { hip: 1, ham: 0.7, round: 0.4 } },
+  // the DeMarlo knot: both shins cross on the upper back, each foot comes out in front under the other arm
+  { id: 'knottowel', name: 'Knot with a towel', how: 'One leg behind, towel pulls the second leg', hold: 'Lean on your forearms', mind: 'Other leg on top this time', still: true, care: true,
+    risk: 'First with somebody there. Arm, foot tingles or knee hurts? Come out.', out: OUTKNOT, need: 'towel', without: 'lbh2', am: '-', works: { hip: 1, ham: 0.5, round: 0.8 } },
+  { id: 'knot', name: 'Legs crossed behind back', how: 'On your back, one leg, then the other', hold: 'Lean on your forearms', mind: 'Other leg on top this time', still: true, care: true,
+    risk: 'Arm or foot tingles, knee or neck hurts? Come out slowly.', out: OUTKNOT, am: '-', works: { hip: 1, ham: 0.5, round: 0.8 } },
 
   // ── feet ───────────────────────────────────────────────────────────────────
   { id: 'heelsit', name: 'Toes pointed', how: 'Tops of feet down, heels together, sit back', hold: 'Heels together, sit back', feel: 'Feel it on top of your feet', risk: INSTEP, works: { instep: 1 } },
   { id: 'insteplift', name: 'Toes pointed, knees up', how: 'Hands behind you, lift your knees', hold: 'Heels together, knees up', deeper: 'Knees down, breathe, up again', feel: 'Feel it on top of your feet', risk: 'Ankle hurts? Lower your knees. Still pinches behind? Tap It hurts.', works: { instep: 1 } },
   { id: 'kneelpoint', name: 'Top of the foot', how: 'Knee up, top of your foot presses down', hold: 'Foot straight, press down', feel: 'Feel it on top of your foot', sides: { say: ['Left foot', 'Right foot'] },
     risk: 'Ankle hurts? Press less. Still pinches behind? Tap It hurts.', works: { instep: 1 } },
-  { id: 'toesit', name: 'Toes tucked', how: 'Tuck all your toes, sit back', hold: 'Toes tucked, sit back', feel: 'Feel it under your toes', risk: TOE, works: { toes: 1 } },
-  { id: 'toesitarms', name: 'Toes tucked, arms back', how: 'Clasp your hands behind you, lift them', hold: 'Sit tall, arms up', feel: 'Feel it in your chest and toes',
-    risk: 'Hands don’t meet? Palms on your low back. Toes hurt? Lean forward.', works: { toes: 1, shoulder: 0.5, chest: 0.8 } },
-  { id: 'toesittwist', name: 'Toes tucked, turn', how: 'Sit tall, turn, hand on your knee', hold: 'Sit tall, turn', feel: 'Feel it in your waist and toes', sides: { say: ['Turn left', 'Turn right'] },
-    risk: 'Toes hurt? Hands on the floor again.', works: { toes: 2, twist: 1, side: 0.4 } },
-
   // ── backbends ──────────────────────────────────────────────────────────────
   { id: 'chestpillow', name: 'Chest over a roll', how: 'Roll under your shoulder blades, arms overhead', hold: 'Lie back and breathe', feel: 'Feel it in your upper back', still: true,
     risk: 'Neck pinches? Hold your head with your hands.', out: OUTROLL, need: 'roll', without: 'puppy', works: { upback: 1, shoulder: 0.4, chest: 0.6, back: 0.2 } },
@@ -234,4 +246,4 @@ const list: Exercise[] = [
 
 export const EX: Record<string, Exercise> = Object.fromEntries(list.map((e) => [e.id, e]))
 export const ALL = list
-export const AREAS: Muscle[] = ['ham', 'hipflex', 'quad', 'add', 'hip', 'round', 'instep', 'toes', 'back', 'upback', 'shoulder', 'neck', 'side', 'twist', 'strong']
+export const AREAS: Muscle[] = ['ham', 'hipflex', 'quad', 'add', 'hip', 'round', 'instep', 'back', 'upback', 'shoulder', 'neck', 'side', 'strong']

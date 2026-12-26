@@ -11,6 +11,7 @@ const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '--
 
 // every place in the two sessions, in the order they are done, with sets and seconds in the four stages
 const dose = (slot, stage) => {
+  if (!slot.sets[stage]) return '–'
   const [first] = TRACKS[slot.track].levels
   const seconds = first.grow?.[0] ?? slot.seconds?.[stage] ?? 60
   return `${slot.sets[stage]} × ${seconds}`
@@ -21,7 +22,7 @@ const days = SESSIONS.map((s) => {
     const each = EX[track.levels[0].ex].sides ? ' each side' : ''
     return [`${name(track.levels[0].ex)}${each}${track.levels[0].needs ? ', joins later' : ''}`, track.goal, ...[0, 1, 2].map((k) => dose(x, k))]
   })
-  return `**${s.title} day**, sets × seconds\n\n${table(['In this order', 'For', 'Sessions 1 to 7', '8 to 14', 'From 15 on'], rows)}`
+  return `**${s.title} day**, sets × seconds\n\n${table(['In this order', 'For', 'Sessions 1 to 3', '4 to 10', 'From 11 on'], rows)}`
 }).join('\n\n')
 
 const mine = new Set(GOALS.flatMap((g) => [...g.way, ...g.help]))
@@ -40,6 +41,8 @@ const called = (e) => (step[e.id] && ALL.filter((x) => x.name === e.name).length
 const count = (by) => ALL.filter((e) => PROOF[e.id].by === by).length
 const proof = [
   `${ALL.length} exercises: ${count('trial')} were tested in a study of weeks, ${count('near')} in a study of almost the same exercise, for ${count('measured')} somebody measured how hard the position pulls, and ${count('coaches')} rest on at least two coaches who work independently of each other. A study does not make an exercise the fastest one: none of them went as far as a full split. The one exception is offered only to somebody who has it at home anyway: ${ALL.filter((e) => PROOF[e.id].by === 'own').map((e) => `${e.name.toLowerCase()}. ${PROOF[e.id].note}`).join(' ')}`,
+  '',
+  ALL.filter((e) => PROOF[e.id].note && PROOF[e.id].by !== 'own').map((e) => `**${e.name}.** ${PROOF[e.id].note}`).join(' '),
   '',
   table(['Exercise', 'What stands behind it', 'Who'], ALL.map((e) => { const p = PROOF[e.id]; return [called(e), says[p.by], p.from.map((id) => `[${SOURCES[id][0]}](${SOURCES[id][1]})`).join(', ')] })),
 ].join('\n')
