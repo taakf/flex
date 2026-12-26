@@ -100,7 +100,11 @@ export function pressLeft(r: Run): number | undefined {
 }
 
 /** Seconds left on the screen. */
-export const left = (r: Run) => Math.max(0, Math.ceil((r.phase === 'work' ? r.items[r.n].seconds : r.items[r.n].ready) - Math.max(r.t, 0) - 1e-6))
+export const left = (r: Run) => {
+  const rest = (r.phase === 'work' ? r.items[r.n].seconds : r.items[r.n].ready) - Math.max(r.t, 0)
+  // a last blink of it is still one second: nobody ever sees a nought
+  return rest > 0 ? Math.max(1, Math.ceil(rest - 1e-6)) : 0
+}
 
 /** Seconds everything from item n on takes, with the ways out in between. */
 export const secondsOf = (items: PlayItem[], n = 0) => items.slice(n).reduce((s, i, k) => s + i.ready + i.seconds + (k && comesOut(items, n + k) ? OUT : 0), 0)

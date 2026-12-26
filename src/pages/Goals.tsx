@@ -2,54 +2,49 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown } from 'lucide-react'
 import { EX } from '@/engine/exercises'
-import { daysTrained, exerciseOf, levelOf, nextRung, trains, wayOf } from '@/engine/plan'
+import { exerciseOf, levelOf, nextRung, trains, wayOf } from '@/engine/plan'
 import { GOALS, TRACKS } from '@/engine/program'
 import type { State } from '@/engine/types'
 import { stepName } from '@/engine/view'
 import { capital } from '@/app/words'
 import { Painted, Pic } from '@/ui/bits'
 import { SOFT } from '@/ui/ease'
+import { Tick } from '@/ui/icons'
 import { List } from '@/ui/List'
 import { Over } from '@/ui/Over'
 import { boxOf, drawn } from '@/ui/photos'
 import { ahead, openFrom, useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
-import { LINE, lowOf } from '@/ui/Tabs'
 import { cn } from 'cn'
 
 /* Where it all leads: seven goals, one large picture each, and how far one is. Behind each: where one stands, what comes next, what is done. */
 
 /** Of a goal the picture where it ends, or, while there is none of that, the last of its steps there is one of. */
 export const pictureFor = (g: (typeof GOALS)[number]) => [g.picture, ...g.way.flatMap((t) => TRACKS[t].levels.map((l) => l.ex)).reverse()].find(drawn)!
-/** How much of the photograph is seen: from a little above her head to a little below the floor. The feet are the goal of one of them. */
-const topOf = (goal: string, id: string) => (goal === 'feet' ? 0.4 : Math.max(boxOf(id)[1] - 0.05, 0.02)), LOW = 0.8
+/** How much of the photograph is seen: from a little above her head down to where the floor is empty and dark. There stands the title: nothing ever lies on her. */
+const topOf = (id: string) => Math.max(boxOf(id)[1] - 0.06, 0.02), LOW = 0.925
 
-const Steps = ({ step, all, className }: { step: number; all: number; className?: string }) => <span className={cn('tn font-light', className)}>{step}<span className="text-ink3">/{all}</span></span>
+const Steps = ({ step, all, className }: { step: number; all: number; className?: string }) => <span className={cn('tn font-light', className)}>{step >= all ? <span className="text-acc"><Tick /></span> : <>{step}<span className="text-ink3">/{all}</span></>}</span>
 
 export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) => void }) {
-  const s = useSize(), days = daysTrained(state), W = s.land ? (s.W - 4) / 3 : s.W
+  const s = useSize(), W = s.land ? (s.W - s.sl - s.sr - 24) / 3 : s.W
   return (
-    <List name="goals">
-      <div className={s.land ? 'grid grid-cols-3 gap-0.5' : ''} style={s.land ? { paddingTop: s.st + 52 } : undefined}>
+    <List name="goals" cover>
+      <h1 className="t34 px-6 pb-4" style={{ paddingTop: s.st + 4, ...(s.land ? { paddingLeft: s.sl + 4 } : {}) }}>Goals</h1>
+      <div className={s.land ? 'grid grid-cols-3 gap-3' : ''} style={s.land ? { paddingLeft: s.sl, paddingRight: s.sr } : undefined}>
         {GOALS.map((g, i) => {
-          const [reached, all] = wayOf(state, g.id), id = pictureFor(g), top = s.land ? LOW - 0.52 : topOf(g.id, id)
+          const [reached, all] = wayOf(state, g.id), id = pictureFor(g), top = s.land ? LOW - 0.62 : topOf(id)
           return (
-            <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, step ${Math.max(reached, 1)} of ${all}`} className={cn('relative block w-full text-left', i && !s.land && 'mt-0.5')} style={{ height: (LOW - top) * 1.5 * W }}
+            <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, step ${Math.max(reached, 1)} of ${all}`} className={cn('relative block w-full text-left', i && !s.land && 'mt-1')} style={{ height: (LOW - top) * 1.5 * W }}
               onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.tall'), id, true); onGoal(g.id) }}>
               <span className="tall absolute inset-0 overflow-hidden" data-top={top}><Painted id={id} rows={[top, LOW]} alt="" draggable={false} loading={i > 2 ? 'lazy' : undefined} decoding="async" className="absolute left-0 w-full" style={{ top: -top * 1.5 * W }} /></span>
-              {/* while the end of a picture lies under the three words, its title waits above them */}
-              <span className="absolute inset-0 flex flex-col justify-end overflow-clip" style={{ paddingTop: (LOW - top) * 1.5 * W * 0.36 }}>
-                <span className="sticky block" style={s.land ? undefined : { bottom: lowOf(s.sb) + LINE + 42 }}>
-                  <i className="absolute inset-x-0 -top-[100px] h-[400px]" style={{ background: 'linear-gradient(transparent, color-mix(in srgb, var(--bg) 85%, transparent) 150px)' }} />
-                  <span className={cn('relative flex items-end justify-between', s.land ? 'gap-2 px-4 pb-3' : 'gap-4 px-6 pb-4')}><span className={s.land ? 't22' : 't28'}>{g.title}</span><Steps step={Math.max(reached, 1)} all={all} className={s.land ? 'text-[22px] leading-7' : 'text-[28px] leading-[34px]'} /></span>
-                </span>
-              </span>
+              {/* out of the dark and into it again: no edges */}
+              <i className="absolute inset-x-0 top-0 h-[22%] bg-linear-to-b from-bg to-transparent" /><i className="absolute inset-x-0 bottom-0 h-[26%] bg-linear-to-t from-bg to-transparent" />
+              <span className={cn('absolute inset-x-0 bottom-0 flex items-end justify-between', s.land ? 'gap-2 px-4 pb-3' : 'gap-4 px-6 pb-4')}><span className={s.land ? 't22' : 't28'}>{g.title}</span><Steps step={Math.max(reached, 1)} all={all} className={s.land ? 'text-[22px] leading-7' : 'text-[28px] leading-[34px]'} /></span>
             </button>
           )
         })}
       </div>
-      <i className={cn('pointer-events-none absolute inset-x-0 top-0 bg-linear-to-b to-transparent', s.bar ? 'from-bg' : 'from-bg/75')} style={{ height: s.st + 110 }} />
-      <div className="absolute inset-x-6 flex items-baseline justify-between" style={{ top: s.st + 4, ...(s.land ? { left: s.sl + 4 } : {}) }}><h1 className="t34">Goals</h1>{days > 0 && <p className="text-ink2">{days} {days > 1 ? 'days' : 'day'}</p>}</div>
     </List>
   )
 }

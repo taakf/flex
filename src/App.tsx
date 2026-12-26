@@ -12,7 +12,7 @@ import { Stretch, Stretches } from '@/pages/Stretches'
 import { Today } from '@/pages/Today'
 import { page } from '@/ui/ease'
 import { Paint } from '@/ui/painted'
-import { closeInto, Layer, Room } from '@/ui/Room'
+import { below, closeInto, Layer, Room, under } from '@/ui/Room'
 import { colourOf } from '@/ui/rooms'
 import { useSize } from '@/ui/size'
 import { Tabs, type Tab } from '@/ui/Tabs'
@@ -59,6 +59,8 @@ export default function App() {
     else last.current = { t: e.timeStamp, x: e.clientX, y: e.clientY }
   }
 
+  const covered = open.length > 0
+  useLayoutEffect(() => { below(!covered) }, [covered])
   const push = (o: Open) => setOpen((x) => [...x, o])
   const back = () => { if (open.at(-1)?.grown) closeInto(); setOpen((x) => x.slice(0, -1)) }
   const stretch = (id: string, grown?: boolean) => push({ page: 'stretch', id, grown })
@@ -75,7 +77,7 @@ export default function App() {
     <MotionConfig reducedMotion="user"><Paint value={colour}>
       <main className="fixed inset-0 overflow-hidden bg-bg text-ink" onClickCapture={oneTap}>
         <AnimatePresence initial={false}>
-          {home && home !== 'today' && <motion.div key={home} className="absolute inset-0" inert={open.length > 0} {...page}>{home === 'goals' ? <Goals state={state} onGoal={(id) => push({ page: 'goal', id, grown: true })} /> : <Stretches onStretch={(id) => stretch(id, true)} />}</motion.div>}
+          {home && home !== 'today' && <motion.div key={home} className="absolute inset-0" inert={covered} {...page}><motion.div className="absolute inset-0" style={{ opacity: under }}>{home === 'goals' ? <Goals state={state} onGoal={(id) => push({ page: 'goal', id, grown: true })} /> : <Stretches onStretch={(id) => stretch(id, true)} />}</motion.div></motion.div>}
         </AnimatePresence>
         <Room size={size} dark={night} colour={colour} />
         {size.bar && <i aria-hidden className="bar-fade" data-off={(home && home !== 'today' && !open.length) || undefined} />}

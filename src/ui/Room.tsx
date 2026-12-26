@@ -1,6 +1,6 @@
 import { createContext, use, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { motion, useIsPresent } from 'motion/react'
-import { page } from './ease'
+import { animate, motion, motionValue, useIsPresent } from 'motion/react'
+import { page, SOFT } from './ease'
 import { drawn, large, tileOf } from './photos'
 import { light, type Colour } from './rooms'
 import { Studio, type Scene, type Tile } from '@/stage/studio'
@@ -33,21 +33,31 @@ export function Layer({ on = true, children }: { on?: boolean; children: ReactNo
 }
 
 export function useScene(scene: Scene | undefined) {
-  const key = useRef({}), here = useIsPresent(), top = use(Top), on = here && top && !!scene, { id, mirror, stay, shift, lit, run, flash, high } = scene ?? {}
+  const key = useRef({}), here = useIsPresent(), top = use(Top), on = here && top && !!scene, { id, mirror, stay, poster, size, lit, run, flash, high } = scene ?? {}
   useLayoutEffect(() => {
-    if (on) scenes.set(key.current, { id, mirror, stay, shift, lit, run, flash, high })
+    if (on) scenes.set(key.current, { id, mirror, stay, poster, size, lit, run, flash, high })
     else scenes.delete(key.current)
     show()
-  }, [on, id, mirror, stay, shift, lit, run, flash, high])
+  }, [on, id, mirror, stay, poster, size, lit, run, flash, high])
   useLayoutEffect(() => { const k = key.current; return () => { scenes.delete(k); show() } }, [])
 }
 
 /** Have these pictures ready before they are called. */
 export const ahead = (ids: string[]) => studio?.ahead(ids.filter(drawn))
+/** Is she there, or is there nothing to wait for? */
+export const there = (id: string) => !studio || studio.there(id)
 /** The words of the page come over her: the room goes down. */
 export const dim = (x: number, time?: number) => studio?.dim(x, time)
 
 // ── a picture of a list becomes the page, and goes back into the list ────────
+
+/** The list below the page that came out of it: dark while the page is there, so that its words never lie under the new ones. */
+export const under = motionValue(1)
+let fades: { stop: () => void } | undefined
+export function below(seen: boolean) {
+  fades?.stop()
+  if (under.get() !== (seen ? 1 : 0)) fades = animate(under, seen ? 1 : 0, seen ? { duration: 0.3, delay: 0.12, ease: SOFT } : { duration: 0.14, ease: 'easeOut' })
+}
 
 let from: { el: HTMLElement; id: string; whole?: boolean } | undefined
 /** the picture in the list comes back */
@@ -81,8 +91,8 @@ export function closeInto() {
   else { studio?.forget(); ending() }
 }
 /** The finger pulls the page away: 0 = there, 1 = gone; or lets go of it. */
-export const pull = (x: number) => studio?.pull(x)
-export const letGo = () => studio?.letGo()
+export const pull = (x: number) => { fades?.stop(); under.set(Math.min(x * 2.5, 1)); studio?.pull(x) }
+export const letGo = () => { below(false); studio?.letGo() }
 
 export function Room({ size, dark, colour }: { size: Size; /** in bed at night */ dark: boolean; colour: Colour }) {
   const canvas = useRef<HTMLCanvasElement>(null), painted = useRef(false), [plain, setPlain] = useState<Scene>()

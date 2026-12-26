@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { homeOf, mayDo, single } from '@/engine/single'
 import { EX } from '@/engine/exercises'
 import { levelOf, nextRung, question, rungOf, trains } from '@/engine/plan'
@@ -16,22 +16,41 @@ import { cn } from 'cn'
 
 /* Every stretch there is, under the goal it is for; and one of them, large, with how it is done. */
 
+const SECTIONS = GOALS.flatMap((g) => { const ids = CATALOGUE.find((c) => c.goal === g.id)!.ids.filter(drawn); return ids.length ? [{ ...g, ids }] : [] })
+
+/** The names of the parts in one line that stays: a tap goes there, and the light one is where one is. */
+function Parts({ at, onGo }: { at: string; onGo: (id: string) => void }) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => { const e = box.current, b = e?.querySelector<HTMLElement>(`[data-part='${at}']`); if (e && b) e.scrollTo({ left: b.offsetLeft - 24, behavior: 'smooth' }) }, [at])
+  return <div ref={box} className="flex overflow-x-auto px-[14px] [scrollbar-width:none]" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent)' }}>{SECTIONS.map((g) => <button key={g.id} type="button" data-part={g.id} aria-current={g.id === at || undefined} className={cn('press h-11 flex-none px-[10px] font-semibold whitespace-nowrap transition-colors duration-200', g.id === at ? 'text-ink' : 'text-ink3')} onClick={() => onGo(g.id)}>{g.title}</button>)}</div>
+}
+
 export function Stretches({ onStretch }: { onStretch: (id: string) => void }) {
-  const s = useSize()
+  const s = useSize(), [at, setAt] = useState(SECTIONS[0].id), box = useRef<HTMLDivElement>(null)
+  const head = s.st + 48, parts = () => [...box.current!.querySelectorAll<HTMLElement>('section')], page = () => box.current!.closest<HTMLElement>('.scroll')!
+  // the part whose title went past the line last
+  useEffect(() => {
+    const p = page(), look = () => setAt(p.scrollTop + p.clientHeight > p.scrollHeight - 4 ? SECTIONS.at(-1)!.id : parts().findLast((x) => x.getBoundingClientRect().top < head + 60)?.dataset.goal ?? SECTIONS[0].id)
+    look()
+    p.addEventListener('scroll', look, { passive: true })
+    return () => p.removeEventListener('scroll', look)
+  }, [head])
+  const go = (id: string) => { const x = parts().find((e) => e.dataset.goal === id)!; page().scrollTo({ top: page().scrollTop + x.getBoundingClientRect().top - head + 6, behavior: 'smooth' }) }
   return (
     <List name="stretches" cover>
-      <div className="px-6" style={{ paddingTop: s.st + 4, ...(s.land ? { paddingLeft: s.sl + 24, paddingRight: s.sr + 24 } : {}) }}>
-        <h1 className="t34">Stretches</h1>
-        {GOALS.map((g) => {
-          const ids = CATALOGUE.find((c) => c.goal === g.id)!.ids.filter(drawn)
-          return ids.length > 0 && (
-            <section key={g.id} data-goal={g.id} className="pt-6">
-              <h2 className="t22 sticky z-1 -mx-6 bg-linear-to-t from-transparent to-bg to-[14px] px-6 pt-[6px] pb-4" style={{ top: s.st - 1 }}>{g.title}</h2>
+      <h1 className="t34 px-6" style={{ paddingTop: s.st + 4, ...(s.land ? { paddingLeft: s.sl + 24 } : {}) }}>Stretches</h1>
+      <div className="sticky z-2 mt-1 bg-linear-to-t from-transparent to-bg to-[14px] pb-3" style={{ top: s.st - 1, ...(s.land ? { paddingLeft: s.sl } : {}) }}><Parts at={at} onGo={go} /></div>
+      <div ref={box} className="px-6" style={s.land ? { paddingLeft: s.sl + 24, paddingRight: s.sr + 24 } : undefined}>
+        {SECTIONS.map((g, n) => {
+          const { ids } = g
+          return (
+            <section key={g.id} data-goal={g.id} className={n ? 'pt-9' : 'pt-2'}>
+              <h2 className="t22 mb-4">{g.title}</h2>
               <div className={cn('grid items-start gap-x-3 gap-y-6', s.land ? 'grid-cols-4' : 'grid-cols-2')}>
                 {ids.map((id) => (
                   <button key={id} type="button" data-ex={id} className="press min-w-0 text-left" onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.pic'), id); onStretch(id) }}>
                     <Pic id={id} className="aspect-[4/3] h-auto w-full" />
-                    <b className="mt-[9px] block font-semibold text-balance">{EX[id].name}</b>{stepOf(id) && <span className="block text-ink2">{stepOf(id)}</span>}
+                    <b className="mt-[9px] block font-semibold text-balance">{stepOf(id) ?? EX[id].name}</b>
                   </button>
                 ))}
               </div>
@@ -43,9 +62,9 @@ export function Stretches({ onStretch }: { onStretch: (id: string) => void }) {
   )
 }
 
-/** Steps of a split have the same name: then the step is said, too. Nothing else is. */
+/** The steps of a split have the same name: then the step is the name. */
 const twice = (id: string) => CATALOGUE.some((c) => c.ids.some((x) => x !== id && drawn(x) && EX[x].name === EX[id].name))
-const stepOf = (id: string) => { const h = twice(id) ? homeOf(id) : undefined, s = h && stepName(h.track, EX[id]); return s !== EX[id].name ? s : undefined }
+const stepOf = (id: string) => { const h = twice(id) ? homeOf(id) : undefined, s = h && stepName(h.track, EX[id]); return s && s !== EX[id].name ? capital(s) : undefined }
 
 const end = (x: string) => (/[.?!]$/.test(x) ? x : `${x}.`)
 /** 1:30 a side */
@@ -63,8 +82,8 @@ export function Stretch({ id, state, grown, onBack, onDo, onLevel }: { id: strin
         <h1 className="t34">{ex.name}</h1>
         <p className="mt-1 text-ink2">{home ? whatFor(ex, home.track) : muscleOf(ex)}</p>
         <p className="t22 mt-6">{end(capital(ex.how))}</p>
+        {ex.risk && <p className="t22 mt-4 text-pretty" data-risk>{ex.risk}</p>}
         {more.map((t) => <p key={t} className="mt-3 text-pretty">{end(capital(t))}</p>)}
-        {ex.risk && <p className="mt-3 text-pretty text-ink2" data-risk>{ex.risk}</p>}
         {ex.need && <p className="mt-3 text-ink2">You need {NEEDS[ex.need]}.</p>}
         {!may && home?.lv !== undefined && levelOf(state, home.track) < home.lv && <p className="mt-3 text-ink2" data-later>Comes later. You are on step {Math.max(levelOf(state, home.track), 0) + 1} of {TRACKS[home.track].levels.length}.</p>}
         {home?.lv !== undefined && <Place state={state} track={home.track} lv={home.lv} onLevel={onLevel} />}

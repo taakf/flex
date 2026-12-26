@@ -7,7 +7,7 @@ python scripts/voice.py kokoro kokoro-v1.0.onnx voices-v1.0.bin af_heart     (fr
 1. asks the app for the list of its sentences (src/lib/clips.test.ts)
 2. speaks what is not there yet, cuts the silence off and brings everything to the same loudness
 3. writes public/voice/<sentence>.mp3 and src/lib/clips.json; recordings nobody needs any more are removed
-Needs ffmpeg and numpy (kokoro also: pip install kokoro-onnx). A sentence without a recording is said by the voice of the phone."""
+Needs ffmpeg and numpy (kokoro also: pip install kokoro-onnx). A sentence without a recording is only read."""
 import argparse, hashlib, json, os, re, shutil, subprocess, sys, time, urllib.error, urllib.request
 import numpy as np
 

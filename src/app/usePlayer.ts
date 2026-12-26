@@ -10,6 +10,8 @@ import { hush, news, say } from '@/lib/voice'
 import { keepAwake } from '@/lib/wake'
 import { momentOf } from '@/stage/moment'
 import type { Moment } from '@/stage/studio'
+import { pictureOf } from '@/ui/photos'
+import { there } from '@/ui/Room'
 
 /* The one clock of a session, with its sounds, its voice and the screen that stays on. */
 
@@ -66,6 +68,8 @@ interface Props {
 
 /** Only while developing: ?speed=20, and the tests can stop the clock. */
 const clock = { speed: import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('speed') ?? 1) : 1 }
+/** Seconds the clock waits at most for a picture that is still being loaded. */
+const LATE = 3
 /** Minutes the screen stays on while something waits for an answer. */
 const PATIENCE = 5
 
@@ -98,16 +102,18 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
     if (paused || asks) return
     let raf = 0
     let last = performance.now()
-    let kept = last
+    let kept = last, late = 0
     const tick = (now: number) => {
       // the time of the first picture can lie before the start of the clock
       const dt = Math.max(0, Math.min((now - last) / 1000, 1)) * clock.speed
       last = Math.max(now, last)
       const before = at.current.live.run
+      if (before.phase === 'ready' && before.t < 0.5 && late < LATE && !there(pictureOf(before.items[before.n].ex.id, bed))) { late += dt; raf = requestAnimationFrame(tick); return }
+      late = 0
       const { run: r, sound } = advance(before, dt)
       if (r !== before) {
         at.current = put(r)
-        if (sound) { play(sound); if (sound !== 'start' && sound !== 'deeper') setBeat((b) => b + 1) }
+        if (sound) { play(sound); if (sound !== 'deeper') setBeat((b) => b + 1) }
         say(news(before, r))
         if (r.over) { setShown(at.current); calls.current.onOver(at.current); return }
         if (r.n !== before.n || r.phase !== before.phase || left(r) !== left(before) || r.t < 0 !== before.t < 0 || Math.ceil(r.lead) !== Math.ceil(before.lead)) setShown(at.current)
@@ -117,7 +123,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [paused, asks, put])
+  }, [paused, asks, put, bed])
 
   /** Whoever is in pain may put the phone away right there: what was said is kept, even when nothing is left to do. */
   const store = useCallback(() => {

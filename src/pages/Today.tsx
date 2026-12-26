@@ -1,19 +1,19 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { ChevronDown } from 'lucide-react'
 import type { Flex } from '@/app/useFlex'
-import { alsoOf, coverOf, doseOf, needLine, QUIET, restOf, rowsOf, titleOf } from '@/app/words'
+import { alsoOf, coverOf, doseOf, leads, needLine, QUIET, restOf, rowsOf } from '@/app/words'
 import { askQuiet, exerciseOf, pains } from '@/engine/plan'
 import { toGo } from '@/engine/run'
 import { Main, Pic, Round } from '@/ui/bits'
 import { Go, Tune } from '@/ui/icons'
 import { pictureOf } from '@/ui/photos'
 import { ahead, dim, useScene } from '@/ui/Room'
-import { useSize } from '@/ui/size'
-import { LINE, lowOf } from '@/ui/Tabs'
+import { morph } from '@/ui/morph'
+import { lowOf, TABS, useSize } from '@/ui/size'
 import { Week } from '@/ui/Week'
-import { cn } from 'cn'
 
-/* The first page: what comes today, how long it takes, and one button. What it consists of lies below and is pulled up over her. */
+/* The first page is a poster: on the wall what comes today, on the floor she, and one button. What it consists of is pulled up over her:
+   then the title is small, and the room is dark. */
 
 interface Props {
   flex: Flex
@@ -26,38 +26,45 @@ interface Props {
 export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
   const s = useSize(), { live, done, state, today } = flex, box = useRef<HTMLDivElement>(null)
   const plan = live?.plan ?? (short && !done ? flex.short : flex.plan), { session } = plan, bed = plan.place === 'bed'
-  const ex = coverOf(session, plan.items) ?? exerciseOf(state, session.hero), rows = rowsOf(live ? live.run.items.slice(live.run.n) : plan.items)
-  useScene({ id: pictureOf(ex.id, bed), high: true })
+  const soft = plan.light || plan.sore, ex = (soft ? plan.items[0]?.ex : coverOf(session, plan.items)) ?? exerciseOf(state, session.hero), rows = rowsOf(live ? live.run.items.slice(live.run.n) : plan.items)
+  useScene({ id: pictureOf(ex.id, bed), high: true, poster: true })
+  // the first two are there before one starts
+  const first = plan.items.slice(0, 1).concat(plan.items.find((i) => i.ex.id !== plan.items[0]?.ex.id) ?? []).map((i) => pictureOf(i.ex.id, bed)).join(' ')
+  useEffect(() => { ahead(first.split(' ')) }, [first])
 
   const left = live ? Math.max(1, Math.round(toGo(live.run) / 60)) : plan.minutes, needs = live || done || short ? [] : flex.needs.filter((x) => !flex.missing.includes(x))
   const over = askQuiet(state, today), hurt = pains(state)[0]
   const [line, act] = live ? ['You stopped halfway.', undefined] as const : done ? [`Tomorrow: ${session.title.toLowerCase()}, ${plan.minutes} minutes`, undefined] as const
     : over ? [QUIET[over.spot], onHurts] as const : hurt ? [restOf(hurt, today), onHurts] as const
-      : needs.length ? [needLine(needs), onSheet] as const
-        : [plan.light ? 'One easy round of everything' : plan.sore ? 'Soft where you are sore' : plan.early ? 'Easy on your back this early' : alsoOf(session, plan.items), undefined] as const
+      : needs.length ? [`${soft ? 'Soft today. ' : ''}${needLine(needs)}`, onSheet] as const
+        : [plan.light ? 'One easy round of everything' : plan.sore ? 'Soft where you are sore' : plan.early ? 'Easy on your back this early' : leads(session, plan.items) ? 'Stretches for it, without the split' : alsoOf(session, plan.items), undefined] as const
 
-  const foot = lowOf(s.sb) + LINE + 8 + 60, title = done ? 'Done for today' : titleOf(session, plan.items)
+  const foot = lowOf(s.sb) + TABS + 8 + 60, title = done ? 'Done for today' : session.title
+  // pulled up, the list begins below the small title; before that it lies unseen a little lower
+  const head = s.st + 72, full = Math.min(300, s.H * 0.36), down = useRef(false), rest = useRef<ReturnType<typeof setTimeout>>(undefined), last = useRef(0)
+  const pullTo = (y: number) => box.current!.scrollTo({ top: y, behavior: 'smooth' })
+  /** either she or the list: nothing stays halfway */
+  const settle = () => { clearTimeout(rest.current); rest.current = setTimeout(() => { const y = box.current?.scrollTop ?? 0; if (!down.current && y > 1 && y < full - 1) pullTo(y > full * (last.current > 0 ? 0.2 : 0.8) ? full : 0) }, 90) }
+  const before = useRef(0)
   const scrolled = () => {
-    const e = box.current!, y = Math.max(e.scrollTop, 0)
-    e.parentElement!.style.setProperty('--o', `${Math.min(y / 70, 1)}`)
-    dim(s.land ? 0 : Math.min(y / 260, 1) * 0.86)
+    const e = box.current!, y = Math.max(e.scrollTop, 0), page = e.parentElement!
+    if (y !== before.current) last.current = y - before.current
+    before.current = y
+    page.style.setProperty('--o', `${Math.min(y / (full * 0.7), 1)}`)
+    page.toggleAttribute('data-up', y > full * 0.35)
+    dim(s.land ? 0 : Math.min(y / (full * 0.8), 1) * 0.9)
+    settle()
   }
+  useEffect(() => () => clearTimeout(rest.current), [])
   return (
-    <div className="absolute inset-0 [--o:0]" data-screen="today" data-session={session.id} data-ex={ex.id} data-where={flex.place} data-state={live ? 'left' : done ? 'done' : 'ready'}>
-      <div ref={box} className="scroll" onScroll={scrolled} style={{ left: s.bx, right: 'auto', width: s.bw }}>
-        <div className="flex flex-col justify-end px-6" style={{ minHeight: s.H - foot - 26, paddingTop: s.st + 8 }}>
-          <Week state={state} today={today} className="mb-[18px]" />
-          <h1 className={title.length > 13 ? 't44' : 't64'}>{title}</h1>
-          <button type="button" data-do="line" className="press mt-[10px] flex min-h-[22px] items-center gap-1 text-left text-ink2 before:absolute before:-inset-y-3 before:inset-x-0 before:content-[''] relative" onClick={act ?? (() => box.current!.scrollTo({ top: s.H * 0.5, behavior: 'smooth' }))}>
-            <span className="text-balance">{line}</span><span className={cn('grid size-5 place-items-center text-ink3', act && 'text-[15px]')}>{act ? <Go /> : <ChevronDown size={18} strokeWidth={2.2} />}</span>
-          </button>
-        </div>
+    <div className="group absolute inset-0 [--o:0]" data-screen="today" data-session={session.id} data-ex={ex.id} data-where={flex.place} data-state={live ? 'left' : done ? 'done' : 'ready'}>
+      <div ref={box} className="scroll" onScroll={scrolled} onTouchStart={() => { down.current = true }} onTouchEnd={() => { down.current = false; settle() }} onTouchCancel={() => { down.current = false; settle() }} style={{ left: s.bx, right: 'auto', width: s.bw }}>
         {/* it comes out of the dark when one pulls it up */}
-        <ul className="px-6 pt-9 opacity-(--o)" style={{ paddingBottom: foot + 40 }}>
+        <ul className="pointer-events-none px-6 opacity-(--o) group-data-up:pointer-events-auto" style={{ marginTop: head + full, minHeight: s.H - head, paddingBottom: foot + 40 }}>
           {rows.map((r) => (
             <li key={r.key}>
-              <button type="button" data-row={r.ex.id} className="press flex w-full items-center gap-4 py-[7px]" onPointerDown={() => ahead([pictureOf(r.ex.id, bed)])} onClick={() => onStretch(r.ex.id)}>
-                <Pic id={pictureOf(r.ex.id, bed)} className="h-[84px] w-28" /><span className="min-w-0 flex-1"><b className="block font-semibold text-balance">{r.ex.name}</b><span className="tn block pt-0.5 text-ink2">{doseOf(r)}</span></span>
+              <button type="button" data-row={r.ex.id} className="press flex w-full items-center gap-4 py-[6px]" onPointerDown={() => ahead([pictureOf(r.ex.id, bed)])} onClick={() => onStretch(r.ex.id)}>
+                <Pic id={pictureOf(r.ex.id, bed)} className="h-[72px] w-24" /><span className="min-w-0 flex-1"><b className="block font-semibold text-balance">{r.ex.name}</b><span className="tn block pt-0.5 text-ink2">{doseOf(r)}</span></span>
               </button>
             </li>
           ))}
@@ -65,9 +72,17 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
       </div>
       <i className="shade-top opacity-(--o)" style={s.land ? { width: s.bw + s.bx } : undefined} />
       <i className="shade-low opacity-(--o)" style={{ height: foot + 70, ...(s.land ? { width: s.bw + s.bx } : {}) }} />
+      <div className="pointer-events-none absolute" style={{ left: s.bx + 24, width: s.bw - 48, top: s.st + 14 }}>
+        <Week state={state} today={today} className="opacity-[calc(1-var(--o)*2)]" />
+        <h1 className="t64 mt-4 origin-top-left" style={{ transform: 'translateY(calc(var(--o) * -34px)) scale(calc(1 - var(--o) * 0.47))' }}>{title}</h1>
+        <button type="button" data-do="line" className="press pointer-events-auto relative mt-[10px] flex min-h-[22px] items-center gap-1 text-left text-ink opacity-[calc(1-var(--o)*2)] group-data-up:pointer-events-none before:absolute before:inset-x-0 before:-inset-y-3 before:content-['']" onClick={act ?? (() => pullTo(full))}>
+          <span className="text-balance">{line}</span><span className="grid size-5 flex-none place-items-center text-ink2">{act ? <span className="text-[15px]"><Go /></span> : <ChevronDown size={18} strokeWidth={2.2} />}</span>
+        </button>
+        <Round label="Back to the picture" data-do="down" className="pointer-events-none absolute -top-[11px] -right-1 opacity-(--o) group-data-up:pointer-events-auto" onClick={() => pullTo(0)}><ChevronDown size={22} strokeWidth={2.2} /></Round>
+      </div>
       <div className="absolute flex gap-3" style={{ left: s.bx + 24, width: s.bw - 48, bottom: foot - 60 }}>
-        <Main data-do={live ? 'goon' : 'start'} quiet={done} right={`${left} min`} onClick={() => (live ? flex.goOn() : flex.start(short && !done))}>{live ? 'Go on' : done ? 'Do it now' : 'Start'}</Main>
-        <Round label="Change today" data-do="sheet" className="size-[60px]! text-[22px]!" onClick={onSheet}><Tune /></Round>
+        <Main data-do={live ? 'goon' : 'start'} quiet={done} right={`${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(short && !done) }}>{live ? 'Go on' : done ? 'Do it now' : 'Start'}</Main>
+        <Round label="Change today" data-do="sheet" className="size-[60px]! bg-fill2 text-[22px]!" onClick={onSheet}><Tune /></Round>
       </div>
     </div>
   )

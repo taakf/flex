@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
-import { useSize } from './size'
-import { LINE, lowOf } from './Tabs'
+import { lowOf, TABS as LINE, useSize } from './size'
 
 /** Where one was in each list: it is there again when one comes back. */
 const places: Record<string, number> = {}

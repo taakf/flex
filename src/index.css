@@ -104,10 +104,10 @@
   .press { transition: scale 0.25s var(--soft), opacity 0.25s; }
   .press:active { scale: 0.97; opacity: 0.82; transition-duration: 0.06s; }
   .round { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--fill); font-size: 20px; }
-  .main { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; height: 60px; border-radius: 30px; padding: 0 28px; background: var(--main); color: var(--dark); font-size: 19px; font-weight: 700; white-space: nowrap; }
+  .main { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; height: 60px; border-radius: 30px; padding: 0 28px; background: var(--main); color: var(--dark); font-size: 19px; font-weight: 600; white-space: nowrap; }
   .main > .right { font-weight: 500; font-variant-numeric: tabular-nums; }
   .main.quiet { background: var(--fill2); color: var(--ink); }
-  .cap { flex: 1 1 0; min-width: 0; height: 60px; border-radius: 30px; padding: 0 12px; background: var(--fill2); text-align: center; font-weight: 600; white-space: nowrap; }
+  .cap { flex: 1 1 0; min-width: 0; height: 60px; border-radius: 30px; padding: 0 12px; background: var(--fill2); text-align: center; font-size: 19px; font-weight: 600; white-space: nowrap; transition: scale 0.25s var(--soft), opacity 0.25s, background-color 0.2s, color 0.2s; }
   .cap[data-on] { background: var(--main); color: var(--dark); }
   .word { height: 44px; font-weight: 600; white-space: nowrap; }
 
@@ -129,20 +129,25 @@
   .pic { display: block; flex: none; border-radius: 16px; object-fit: cover; background: var(--sheet); }
   .night .pic, .night .tall > img { filter: brightness(0.5); }
 
-  /* ── the session: everything has its place below her floor ── */
-  .low { position: absolute; left: var(--bx); width: var(--bw); top: var(--by); text-align: center; }
+  /* ── the session: everything stands below her floor, in the middle between it and the buttons ── */
+  .low { position: absolute; left: var(--bx); width: var(--bw); top: var(--by); text-align: center; --gap: calc(var(--u) * 18); }
   .low > * { position: absolute; left: 24px; right: 24px; }
+  .low .stack { top: calc(var(--u) * 40); bottom: calc(var(--u) * 78); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .low .stack[data-block='hold'] { bottom: 0; }
   .low .head { font-size: calc(var(--u) * 34); line-height: calc(var(--u) * 40); font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; }
-  .low .sub { font-size: max(15px, calc(var(--u) * 19)); line-height: calc(var(--u) * 24); color: var(--ink2); }
-  .low .sub[data-strong] { font-size: max(17px, calc(var(--u) * 22)); font-weight: 600; color: var(--ink); }
-  .low .num { font-size: calc(var(--u) * 128); line-height: 1; font-weight: 300; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  /* to the left of the number that counts to the start; the two stand in the middle together */
-  .low .starts { top: calc(var(--u) * 158); left: auto; right: calc(50% + var(--u) * 14); font-size: max(15px, calc(var(--u) * 19)); line-height: calc(var(--u) * 24); color: var(--ink2); white-space: nowrap; }
-  /* read from the floor, two metres away: what to do now is large, and what comes with it is never grey on black */
-  .low .say { font-size: max(18px, calc(var(--u) * 26)); line-height: 1.22; font-weight: 600; letter-spacing: -0.012em; text-wrap: balance; }
-  .low .say[data-large] { font-size: max(22px, calc(var(--u) * 34)); line-height: 1.16; letter-spacing: -0.022em; }
-  .low .note { margin-top: calc(var(--u) * 6); font-size: max(15px, calc(var(--u) * 19)); line-height: 1.27; font-weight: 400; color: color-mix(in srgb, var(--ink) 84%, transparent); text-wrap: balance; }
-  .low [data-long] .note { font-size: max(15px, calc(var(--u) * 17)); }
+  .low .sub { margin-top: calc(var(--u) * 6); font-size: max(15px, calc(var(--u) * 17)); line-height: 1.3; color: var(--ink2); }
+  .low .sub[data-strong] { font-size: max(20px, calc(var(--u) * 28)); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); }
+  .low .num { font-size: calc(var(--u) * 160); line-height: 0.98; font-weight: 300; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .low .count { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin-top: calc(var(--u) * 10); }
+  .low .count .word { height: auto; font-size: max(16px, calc(var(--u) * 22)); font-weight: 500; color: var(--ink2); }
+  .low .count .digits { display: inline-block; font-size: calc(var(--u) * 72); line-height: 1; font-weight: 300; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; text-align: left; white-space: nowrap; transition: width 0.3s var(--soft); }
+  /* read from the floor, two metres away: what to do now is large, and nothing that matters is grey */
+  .low .say { font-size: max(19px, calc(var(--u) * 28)); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
+  .low .say[data-large] { margin-top: calc(var(--u) * 6); font-size: max(22px, calc(var(--u) * 34)); line-height: 1.16; letter-spacing: -0.022em; }
+  .low .care { font-size: max(18px, calc(var(--u) * 24)); line-height: 1.24; font-weight: 600; letter-spacing: -0.012em; text-wrap: balance; }
+  .low .note { margin-top: calc(var(--u) * 6); font-size: max(16px, calc(var(--u) * 22)); line-height: 1.27; font-weight: 600; text-wrap: balance; }
+  .low .answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin-top: var(--gap); }
+  .low .answers .cap { height: max(46px, calc(var(--u) * 56)); padding: 0 6px; font-size: max(16px, calc(var(--u) * 18)); }
   .low .helper { display: flex; gap: 10px; }
   .low .helper .cap { height: max(48px, calc(var(--u) * 60)); }
   .keys { display: flex; justify-content: center; gap: calc(var(--u) * 24); }

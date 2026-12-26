@@ -10,7 +10,11 @@ precision highp int;
 // everything in points of the page; pictures as left, top, width, height
 uniform vec2 page;
 uniform float dpr, corner, flip;
+// a picture that has no edges in its list has none on its way out of it either
+uniform float edgeless;
 uniform vec4 film, clip, room;
+// where the wall meets the floor, as a share of the picture; is that where it is in her photograph, too; and does she need the room of her photograph (a wall beside her, a machine)
+uniform float line, same, whole, foot;
 // how much of her is there, how much of that is the film, how far she has breathed in, and how far that moves her
 uniform float her, moving, breathing, reach;
 // the share of a film picture that is the picture; below it lies her outline, a quarter of the size. 1: an older film without it
@@ -22,11 +26,11 @@ uniform vec3 tone;
 uniform float toned;
 // the light in the muscle: is it on, its two stages, and one flash at the end
 uniform float glow, early, late, flare;
-// the half circle: middle, floor, radius, how much of it is there; marks: how many gaps, how many are lit, every so many a long one, strength
+// the half circle: middle, floor, radius, how much of it is there; marks: how many seconds, how many are over, how thick, strength
 uniform vec4 arc, marks;
 uniform vec2 press[8];
 uniform vec3 lit, faint, ground;
-uniform sampler2D wall, photo, maps, reel;
+uniform sampler2D photo, maps, reel;
 out vec4 color;
 
 const float PI = 3.14159265;
@@ -34,6 +38,20 @@ float box(vec2 p, vec4 r, float c) { vec2 h = r.zw * .5, d = abs(p - r.xy - h) -
 vec3 dodge(vec3 b, vec3 s) { return min(vec3(1.), b / max(1. - s, 1e-3)); }
 vec3 screen(vec3 b, vec3 s) { return b + s - b * s; }
 vec3 painted(vec3 x) { return mix(x, dot(x, vec3(.3, .59, .11)) * tone, toned); }
+// the one room, as a formula: a wall with one lamp on it, and a dark floor that mirrors it a little. u: across, a: how high above the floor, d: how far in front of the wall
+// (studio/oneroom.py lays her photographs into exactly the same room)
+float hill(float u, float a, vec4 s) { vec2 x = (vec2(u, a) - s.xy) / s.zw; return exp(-dot(x, x)); }
+vec3 wallAt(float u, float a) {
+  return vec3(0.0788, 0.0664, 0.0581)
+    + vec3(0.2376, 0.1379, 0.0653) * hill(u, a, vec4(0.0466, 0.2812, 0.3391, 0.2488))
+    + vec3(0.1983, 0.1329, 0.1020) * hill(u, a, vec4(0.3895, 0.2594, 0.4441, 0.2943))
+    + vec3(0.1071, 0.0594, 0.0301) * hill(u, a, vec4(0.2709, 0.0223, 0.4498, 0.0437));
+}
+vec3 floorAt(float u, float d) {
+  float x = (u - 0.12) / 0.42;
+  return (0.0314 + 0.0451 * (1. - exp(-d / 0.22)) + 0.0157 * exp(-x * x)) * vec3(1.1300, 0.9700, 0.8000) + wallAt(u, d * 1.15) * 0.13 * exp(-d / 0.15);
+}
+vec3 empty(vec2 r) { float a = line - r.y; return mix(wallAt(r.x, max(a, 0.)), floorAt(r.x, max(-a, 0.)), smoothstep(-.0085, .0085, -a)); }
 // one grey picture holds five: her outline on the left, on the right the muscle, the light around it, and the two directions of her breath
 vec2 at(vec2 q, vec2 tile) { return vec2(.5, 0.) + (tile + clamp(q, .003, .997) * vec2(.25, .5)); }
 float outline(vec2 q, float blur) { return textureLod(maps, clamp(q, .002, .998) * vec2(.5, 1.), blur).r; }
@@ -48,32 +66,31 @@ float shade(vec2 q, vec2 k, float blur) {
   return mix(still, film * .25, moving);
 }
 
-// marks at p: x = how much of one is here, y = how much of it is lit
+// the seconds at p: x = how much of one is here, y = how much of it is lit. One piece for every second, so close that from the mat they are one band
 vec2 ticks(vec2 p, float soft) {
   vec2 d = vec2(p.x - arc.x, arc.y - p.y);
-  float r = length(d);
-  if (r > arc.z + 4. + soft || r < arc.z - 26. - soft) return vec2(0.);
-  float n = marks.x, u = (PI - atan(max(d.y, 0.), d.x)) / PI * n, i = clamp(floor(u + .5), 0., n), a = PI * (1. - i / n);
-  vec2 dir = vec2(cos(a), sin(a));
-  float len = marks.z > 0. && mod(i + .5, marks.z) < 1. ? 14. : 9.;
-  for (int k = 0; k < 8; k++) if (press[k].y > 0. && i >= press[k].x && i <= press[k].y) len = 20.;
-  float along = dot(d, dir), across = dot(d, vec2(-dir.y, dir.x)), q = clamp(along, arc.z - len, arc.z);
-  float here = clamp((.9 - length(vec2(along - q, across))) / soft + .5, 0., 1.) * clamp(arc.w * (n + 5.) - i, 0., 1.);
+  float r = length(d), n = marks.x, u = (PI - atan(max(d.y, 0.), d.x)) / PI * n, i = clamp(floor(u), 0., n - 1.), thick = marks.z;
+  if (r > arc.z + 2. + soft || r < arc.z - thick * 2.2 - soft || d.y < -soft) return vec2(0.);
+  // where something is pressed the band is twice as thick
+  for (int k = 0; k < 8; k++) if (press[k].y > 0. && i + .5 > press[k].x && i + .5 < press[k].y) thick = marks.z * 1.9;
+  vec2 h = vec2(max(PI * arc.z / n - 2.6, 1.6), thick) * .5, x = abs(vec2((u - i - .5) * PI * r / n, r - arc.z + h.y)) - h + min(2.4, h.x);
+  float here = clamp(.5 - (length(max(x, 0.)) + min(max(x.x, x.y), 0.) - min(2.4, h.x)) / soft, 0., 1.) * clamp(arc.w * (n + 6.) - i, 0., 1.);
   return vec2(here, clamp(marks.y - i, 0., 1.));
 }
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, page.y * dpr - gl_FragCoord.y) / dpr;
   float shape = clamp(.5 - box(p, clip, corner) * dpr, 0., 1.);
+  if (edgeless > 0.) shape *= mix(1., smoothstep(0., .22, (p.y - clip.y) / clip.w) * smoothstep(0., .26, 1. - (p.y - clip.y) / clip.w), edgeless);
   if (shape <= 0.) { color = vec4(0.); return; }
 
-  // the empty room is as wide as the page, she is as wide as her film; the floor of both is the same line
+  // the empty room goes on to all sides; she has her place in it. The floor of both is the same line
   vec2 r = (p - room.xy) / room.zw, q = (p - film.xy) / film.zw;
   if (flip > .5) { r.x = 1. - r.x; q.x = 1. - q.x; }
-  vec3 c = painted(texture(wall, clamp(r, .001, .999)).rgb), deep = painted(vec3(.0235, .0157, .0118));
+  vec3 c = painted(empty(r)), deep = painted(vec3(.0235, .0157, .0118));
   bool inside = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.;
-  // beside and above her picture its own wall and floor go on, softer the further away
-  if (!inside && her > 0.) {
+  // the wall she leans on goes on beside her picture, softer the further away
+  if (!inside && her > 0. && whole > .5) {
     vec2 e = clamp(q, vec2(.004), vec2(.996));
     c = mix(c, painted(textureLod(photo, e, clamp(length((q - e) * film.zw) / film.z * 45., 0., 5.5)).rgb), her);
   }
@@ -83,20 +100,21 @@ void main() {
     vec3 she = texture(photo, k).rgb;
     if (moving > 0.) she = mix(she, texture(reel, vec2(q.x, min(q.y, .999) * part)).rgb, moving);
     if (toned > 0.) she = mix(painted(she), she, smoothstep(.18, .78, shade(q, k, .4)));
-    c = mix(c, she, her);
+    // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
+    vec2 e = min(q, 1. - q);
+    c = mix(c, she, her * max(whole, max(same * smoothstep(0., .05, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)))));
     // the dark for a hold; the same line stands below for the wall beside her picture
     c = mix(c, deep, veil * mix(.55, .22, shade(q, k, 3.)));
 
     if (glow > 0.) {
-      // on skin a warm light from inside, under cloth only embers, and a rim that spills onto the skin beside the cloth
+      // a warm light from inside, on skin only: cloth and wool stay as they are
       float here = min(outline(k, .6), shade(q, k, .6)), lum = dot(textureLod(photo, k, 2.).rgb, vec3(.3, .59, .11)), skin = clamp((lum - .10) / .16, 0., 1.) * here;
       float m = texture(maps, at(k, vec2(0.))).r, w = texture(maps, at(k, vec2(.25, 0.))).r;
-      float wide = pow(max(m, .75 * w) * skin, 1.15), core = pow(max(m, .55 * w) * skin, 2.4), embers = pow(m * here * (1. - skin), 1.7);
+      float wide = pow(max(m, .8 * w) * skin, 1.1), core = pow(max(m, .55 * w) * skin, 2.2);
       float g = glow * her;
-      c = mix(c, dodge(c, vec3(.643, .361, .157)), clamp(max(core * early, wide * late) * g * (1. + flare * .5), 0., 1.));
-      c = screen(c, vec3(1., .478, .188) * clamp(wide * (.46 * late + .22 * flare) * g, 0., 1.));
-      c = screen(c, vec3(1., .698, .431) * clamp(core * (.20 * early + .42 * late + .35 * flare) * g, 0., 1.));
-      c = screen(c, vec3(.659, .173, .047) * clamp(embers * (.08 * early + .22 * late + .2 * flare) * g, 0., 1.));
+      c = mix(c, dodge(c, vec3(.40, .25, .11)), clamp(max(core * early, wide * late) * g * (1. + flare * .5), 0., 1.));
+      c = screen(c, vec3(1., .50, .21) * clamp(wide * (.20 * late + .20 * flare) * g, 0., 1.));
+      c = screen(c, vec3(1., .70, .44) * clamp(core * (.12 * early + .13 * late + .30 * flare) * g, 0., 1.));
     }
   }
   else c = mix(c, deep, veil * .55);
@@ -105,24 +123,23 @@ void main() {
   if (arc.w > 0.) {
     float free = 1. - smoothstep(.04, .42, inside ? shade(q, q, 1.2) * her : 0.);
     vec2 t = ticks(p, 1. / dpr);
-    c = mix(c, mix(faint, lit, t.y), t.x * marks.w * mix(.2, 1., t.y) * free);
+    c = mix(c, mix(faint, lit, t.y), t.x * marks.w * mix(.24, 1., t.y) * free);
     // a trace of it on the polished floor
     if (p.y > arc.y) {
       vec2 m = ticks(vec2(p.x, 2. * arc.y - p.y), 5.);
       c += lit * m.x * m.y * .10 * marks.w * exp(-(p.y - arc.y) / 34.) * free;
     }
     // and a breath of light around the lit ones
-    float d = length(vec2(p.x - arc.x, arc.y - p.y)) - arc.z + 5., u = (PI - atan(max(arc.y - p.y, 0.), p.x - arc.x)) / PI * marks.x;
-    if (p.y < arc.y + 6.) c += lit * exp(-d * d / 90.) * .045 * marks.w * smoothstep(0., 2., marks.y - u) * free;
+    float d = length(vec2(p.x - arc.x, arc.y - p.y)) - arc.z + marks.z * .5, u = (PI - atan(max(arc.y - p.y, 0.), p.x - arc.x)) / PI * marks.x;
+    if (p.y < arc.y + 6.) c += lit * exp(-d * d / 110.) * .05 * marks.w * smoothstep(0., 2., marks.y - u) * free;
   }
 
   // into the ground: below her, above for the clock of the phone, beside her when the phone lies on its side
-  float low = clamp((q.y - .56) / .41, 0., 1.);
+  float low = clamp((r.y - .70) / .30, 0., 1.) * foot;
   c = mix(c, ground, low);
   c = mix(c, ground, side * (1. - smoothstep(.36, .68, p.x / page.x)));
-  // the shade above is for the wall; she keeps her light, except behind the clock
-  float hers = inside && her > 0. ? shade(q, q, 1.) * her * smoothstep(top - 66., top - 40., p.y) : 0.;
-  c *= 1. - high * (1. - .7 * hers) * (.34 * clamp(1. - p.y / (top + 120.), 0., 1.) + .42 * (1. - smoothstep(top - 26., top + 46., p.y)));
+  // where the clock of the phone and the buttons are the light falls off, evenly
+  c *= 1. - high * .38 * pow(clamp(1. - p.y / (top + 190.), 0., 1.), 1.4);
   c = mix(c, ground, dim);
   // a little grain, always the same: without it the dark wall has steps
   c += (fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) - .5) * .014 * (1. - low * .8);

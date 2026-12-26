@@ -22,14 +22,11 @@ export function rowsOf(items: PlayItem[]): Row[] {
 }
 
 const time = (s: number) => (s >= 60 && s % 60 === 0 ? `${s / 60} min` : s > 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min` : `${s} s`)
-/** "2 × 1 min each side" */
-export function doseOf({ items, ex }: Row): string {
-  const sets = items.filter((i) => i.side !== 1).length
-  return `${sets > 1 ? `${sets} × ` : ''}${time(items.at(-1)!.seconds)}${ex.sides ? ' a side' : ''}`
-}
+/** "2 min a side": all of it together */
+export const doseOf = ({ items, ex }: Row): string => `${time(items.reduce((t, i) => (i.side === 1 ? t : t + i.seconds), 0))}${ex.sides ? ' a side' : ''}`
 
-/** What stands large on the first page. In bed, or when something hurts, the split itself may be missing: then the title does not promise it. */
-export const titleOf = (s: Session, items: PlayItem[]) => (items.some((i) => i.track === s.hero && !i.prep && !i.standIn) ? s.title : `For the ${small(s.title)}`)
+/** In bed, or when something hurts, the split itself may be missing: then the first page says so. */
+export const leads = (s: Session, items: PlayItem[]) => !items.some((i) => i.track === s.hero && !i.prep && !i.standIn)
 
 /** The picture of a day: the split itself, or what comes in its place. */
 export function coverOf(s: Session, items: PlayItem[]): Exercise | undefined {

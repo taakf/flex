@@ -1,5 +1,5 @@
 """Puts the photographs into the app:  python scripts/room.py BOXES.json PHOTODIR MAPDIR
-PHOTODIR/ID.png (1248 x 1872); MAPDIR/ID_maps.png and ID_maps.json: her outline, the muscle, how she breathes; without them the picture stands still
+PHOTODIR/ID.png (1248 x 1872) and ID.json from studio/oneroom.py: line, zoom, whole; MAPDIR/ID_maps.png and ID_maps.json: her outline, the muscle, how she breathes; without them the picture stands still
 public/room/ID.webp large, ID-t.webp a piece around her for the lists, ID-m.webp the maps; src/room/photos.json says where she is in each.
 BOXES.json: {id: [left, top, right, bottom]} as shares; spots.json beside it: places one can point at on the standing body."""
 import glob, hashlib, json, os, sys
@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = ROOT + '/public/room'
-W, H = 1248, 1872; TILE = (504, 378); KIND = b'7'
+W, H = 1248, 1872; TILE = (504, 378); KIND = b'8'
 
 def tile(im, box):
     """a piece around her, 4 : 3. One who stands is taller than such a piece is wide: then the wall goes on to both sides"""
@@ -37,14 +37,14 @@ def main(boxes, photos, maps):
     B = json.load(open(boxes)); spots = os.path.join(os.path.dirname(boxes), 'spots.json'); P = json.load(open(spots)) if os.path.exists(spots) else {}
     src = {os.path.basename(p)[:-4]: p for p in sorted(glob.glob(photos + '/*.png'))}; os.makedirs(OUT, exist_ok=True); os.makedirs(ROOT + '/src/room', exist_ok=True)
     def one(e):
-        p, b, m, j = src[e], B[e.removesuffix('_bed')], f'{maps}/{e}_maps.png', f'{maps}/{e}_maps.json'; has = os.path.exists(m) and os.path.exists(j)
-        v = hashlib.sha1(KIND + open(p, 'rb').read() + (open(m, 'rb').read() if has else b'') + json.dumps(b).encode()).hexdigest()[:8]; old = OLD.get(e, {}); mark = f'{OUT}/{e}.webp'
+        p, b, m, j = src[e], B[e.removesuffix('_bed')], f'{maps}/{e}_maps.png', f'{maps}/{e}_maps.json'; has = os.path.exists(m) and os.path.exists(j); r = json.load(open(p[:-4] + '.json'))
+        v = hashlib.sha1(KIND + open(p, 'rb').read() + (open(m, 'rb').read() if has else b'') + json.dumps([b, r]).encode()).hexdigest()[:8]; old = OLD.get(e, {}); mark = f'{OUT}/{e}.webp'
         if old.get('v') == v and all(os.path.exists(f'{OUT}/{e}{x}.webp') for x in ('', '-t', *(['-m'] if has else []))): return e, old, None
         im, dust = Image.open(p).convert('RGB').resize((W, H), Image.LANCZOS), 0
         if has: a = cv2.imread(m, 0); im, dust = clean(im, a[:, :624])
         im.save(mark, quality=95, method=6); t, rect = tile(im, b); t.save(f'{OUT}/{e}-t.webp', quality=82, method=6)
         if has: Image.fromarray(a).convert('RGB').save(f'{OUT}/{e}-m.webp', quality=78, method=6)
-        return e, dict(v=v, box=[round(x, 3) for x in b], tile=rect, **({'reach': json.load(open(j))['reach']} if has else {}), **({'spots': P[e]} if e in P else {})), dust
+        return e, dict(v=v, box=[round(x, 3) for x in b], tile=rect, **r, **({'reach': json.load(open(j))['reach']} if has else {}), **({'spots': P[e]} if e in P else {})), dust
     ids = [e for e in src if e.removesuffix('_bed') in B]
     with ThreadPoolExecutor(6) as pool: done = list(pool.map(one, ids))
     all_ = {e: d for e, d, _ in done}

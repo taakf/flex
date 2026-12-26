@@ -1,6 +1,5 @@
-import { drawn, large, mapsOf, reachOf } from '@/ui/photos'
+import { drawn, large, lineOf, mapsOf, reachOf, wholeOf, zoomOf } from '@/ui/photos'
 import type { Size } from '@/ui/size'
-import empty from '@/room/empty.webp'
 import { filmOf, loadTape } from './film'
 import { FRAG, VERT } from './light'
 import { breath } from './move'
@@ -39,8 +38,10 @@ export interface Scene {
   mirror?: boolean
   /** whoever is there stays */
   stay?: boolean
-  /** she stands this much further to the right than in the middle */
-  shift?: number
+  /** the page is a poster: her floor lies lower, and there is wall for words above her */
+  poster?: boolean
+  /** she is drawn this large instead of 1: the camera goes closer, and the room with it */
+  size?: number
   /** the light in the muscle without a clock, 0 to 1 */
   lit?: number
   /** the clock of a session: asked for every picture */
@@ -59,7 +60,7 @@ export interface Tile { film: Rect; clip: Rect; corner: number }
 type Ease = (x: number) => number
 const soft: Ease = (x) => 1 - (1 - x) ** 3.4, both: Ease = (x) => x * x * (3 - 2 * x), late: Ease = (x) => x * x, even: Ease = (x) => x
 interface Value { v: number; from: number; to: number; t: number; time: number; ease: Ease }
-const NAMES = ['her', 'moving', 'alive', 'bright', 'veil', 'glow', 'press', 'arc', 'marks', 'flare', 'grow', 'dim', 'high', 'low', 'paint'] as const
+const NAMES = ['her', 'moving', 'alive', 'bright', 'veil', 'glow', 'press', 'arc', 'marks', 'flare', 'grow', 'dim', 'high', 'low', 'paint', 'line', 'stand', 'near'] as const
 type Name = (typeof NAMES)[number]
 
 interface Picture { photo?: WebGLTexture; maps?: WebGLTexture; state: 'comes' | 'there' | 'none' }
@@ -88,7 +89,6 @@ export class Studio {
   private readonly canvas: HTMLCanvasElement
   private gl!: WebGL2RenderingContext
   private at: Record<string, WebGLUniformLocation | null> = {}
-  private wall?: WebGLTexture
   private strip?: WebGLTexture
   /** the share of a film picture that is the picture: below it lies her outline */
   private part = 1
@@ -98,7 +98,7 @@ export class Studio {
   private dpr = 1
   private scene?: Scene
   /** who is on the screen: also while somebody else is wanted already */
-  private on?: { id?: string; mirror: boolean; pose: number; shift: number }
+  private on?: { id?: string; mirror: boolean; pose: number; size: number }
   private waits = 0
   private reel?: Reel
   private reelId?: string
@@ -106,7 +106,7 @@ export class Studio {
   private late = false
   private tile?: Tile
   /** a picture of a list that is about to grow: first the large one has to be there */
-  private opening?: { tile: Tile; id: string; begin: () => void; waits: number }
+  private opening?: { tile: Tile; id: string; begin: () => void; waits: number; /** it lies over the one in the list for a moment before it grows: the words on that go softly */ lies?: number }
   private closing?: () => void
   private values = Object.fromEntries(NAMES.map((n) => [n, { v: 0, from: 0, to: 0, t: 1, time: 1, ease: even }])) as Record<Name, Value>
   private sighs = 0
@@ -119,12 +119,15 @@ export class Studio {
   private last = 0
   private drawn = 0
   private lost = false
+  /** back in the list: the last picture stays until the words of the list have come through it */
+  private rests = false
   /** for the tests: everything stands still at this breath */
   still?: number
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas
-    for (const n of ['bright', 'grow'] as const) Object.assign(this.values[n], { v: 1, from: 1, to: 1 })
+    for (const n of ['bright', 'grow', 'near'] as const) this.set(n, 1)
+    this.set('line', 0.58)
     this.begin()
     canvas.addEventListener('webglcontextlost', this.gone)
     canvas.addEventListener('webglcontextrestored', this.back)
@@ -151,10 +154,8 @@ export class Studio {
     gl.useProgram(program)
     gl.bindVertexArray(gl.createVertexArray())
     for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(program, i)!; this.at[name.replace('[0]', '')] = gl.getUniformLocation(program, name) }
-    ;['wall', 'photo', 'maps', 'reel'].forEach((name, i) => gl.uniform1i(this.at[name], i))
+    ;['photo', 'maps', 'reel'].forEach((name, i) => gl.uniform1i(this.at[name], i))
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
-    this.wall = this.texture()
-    void decode(empty).then((b) => { this.fill(this.wall!, b, true); this.wake() }).catch(() => {})
   }
 
   private texture() {
@@ -176,6 +177,9 @@ export class Studio {
 
   /** Have it ready before it is called. */
   ahead(ids: string[]) { ids.forEach((id) => this.picture(id)); this.tidy() }
+
+  /** it is loaded, or it never will be */
+  there(id: string) { return this.picture(id).state !== 'comes' }
 
   private picture(id: string): Picture {
     const old = this.pictures.get(id)
@@ -221,19 +225,23 @@ export class Studio {
   show(scene: Scene | undefined) {
     const was = this.scene
     this.scene = scene
+    if (scene) this.rests = false
     if (scene && !was && !this.closing && !this.tile && !this.opening) { this.on = undefined; this.set('her', 0); this.set('dim', 0) }
     if (scene?.flash && !was?.flash) { this.set('flare', 1); this.to('flare', 0, 1.2, both) }
+    // from page to page the camera glides up or down
+    if (scene) { if (was) this.to('stand', scene.poster ? 1 : 0, 0.6, soft); else this.set('stand', scene.poster ? 1 : 0) }
     if (scene?.id) { this.picture(scene.id); this.tidy() }
-    if (!this.opening) this.seen(!!scene || !!this.closing, was || !scene ? 0.12 : 0.28)
+    if (!this.opening) this.seen(!!scene || !!this.closing, was || !scene ? 0.12 : 0.28, scene && !was ? 0.12 : 0)
     this.wake()
   }
 
-  private seen(yes: boolean, time = 0) { Object.assign(this.canvas.style, { transition: time ? `opacity ${time}s` : 'none', opacity: yes ? '1' : '0' }) }
+  private seen(yes: boolean, time = 0, later = 0) { Object.assign(this.canvas.style, { transition: time ? `opacity ${time}s ${later}s` : 'none', opacity: yes ? '1' : '0' }) }
 
   /** A picture of a list grows to the whole page: she stands exactly where she stood in it. `begin`: now it lies over the one in the list. */
   open(tile: Tile, id: string, begin: () => void) {
     if (calm) return
     this.opening = { tile, id, begin, waits: 0 }
+    this.rests = false
     this.picture(id)
     this.wake()
   }
@@ -241,16 +249,25 @@ export class Studio {
   private grows(dt: number): boolean {
     const o = this.opening!
     o.waits += dt
+    if (o.lies !== undefined) {
+      if ((o.lies += dt) < 0.09) return true
+      this.opening = undefined
+      this.to('grow', 1, 0.5, soft)
+      o.begin()
+      return true
+    }
     if (this.picture(o.id).state === 'comes' && o.waits < 0.4) return true
-    this.opening = this.closing = undefined
+    this.closing = undefined
     this.tile = o.tile
-    this.on = { id: o.id, mirror: false, pose: 1, shift: 0 }
+    this.on = { id: o.id, mirror: false, pose: 1, size: zoomOf(o.id) }
+    this.set('stand', 0)
+    this.set('near', 1)
+    this.set('line', lineOf(o.id))
     this.set('grow', 0); this.set('her', this.picture(o.id).state === 'there' ? 1 : 0); this.set('dim', 0); this.set('moving', 0); this.set('alive', 1)
     this.sighs = 0
-    this.to('grow', 1, 0.56, soft)
     this.draw()
-    this.seen(true)
-    o.begin()
+    this.seen(true, 0.09)
+    o.lies = 0
     return true
   }
 
@@ -268,7 +285,7 @@ export class Studio {
   pull(x: number) { if (this.tile) { this.set('grow', 1 - x * 0.8); this.wake() } }
   letGo() { this.to('grow', 1, 0.36, soft); this.wake() }
   /** The list it came from is gone: the page simply stays as large as it is. */
-  forget() { this.tile = this.opening = this.closing = undefined; this.set('grow', 1); this.seen(!!this.scene); this.wake() }
+  forget() { this.tile = this.opening = this.closing = undefined; this.set('grow', 1); this.rests = !this.scene; this.seen(!this.rests, this.rests ? 0.24 : 0); this.wake() }
 
   /** Another colour for the room. It changes the way light does; `now`: it has been this one all along. */
   colour(tone: number[] | undefined, ground: number[], now?: boolean) {
@@ -310,7 +327,7 @@ export class Studio {
     if (this.lost) return
     const fast = this.step(dt)
     // she only breathes: half of the pictures are enough for the eye, and for the battery
-    if (fast || now - this.drawn > 30) { this.draw(); this.drawn = now }
+    if (!this.rests && (fast || now - this.drawn > 30)) { this.draw(); this.drawn = now }
     if (fast || ((this.scene || this.closing) && !calm && document.visibilityState === 'visible') || this.scene?.run) this.raf = requestAnimationFrame(this.frame)
   }
 
@@ -346,7 +363,7 @@ export class Studio {
 
   /** Who is wanted, who is there, and how one becomes the other. */
   private follow(m: Moment | undefined, dt: number): boolean {
-    const stay = this.scene?.stay ? this.on : undefined, id = m ? m.id : stay ? stay.id : this.scene?.id, mirror = !!(m ? m.mirror : stay ? stay.mirror : this.scene?.mirror), shift = this.scene?.shift ?? 0, { her, bright } = this.values, day = this.scene?.night ? 0.5 : 1
+    const stay = this.scene?.stay ? this.on : undefined, id = m ? m.id : stay ? stay.id : this.scene?.id, mirror = !!(m ? m.mirror : stay ? stay.mirror : this.scene?.mirror), size = stay?.size ?? this.scene?.size ?? (id ? zoomOf(id) : 1), { her, bright } = this.values, day = this.scene?.night ? 0.5 : 1
     const f = id ? filmOf(id) : undefined, wants = f && m?.film !== undefined ? m.film : undefined
     const reel = this.on?.id === id || !this.on?.id || her.v === 0 ? this.filmFor(m ? id : undefined) : undefined
     let film = reel && wants !== undefined ? wants : undefined
@@ -360,11 +377,11 @@ export class Studio {
     if (!this.scene && !this.closing) return false
     if (this.closing) return true
 
-    if (on && on.id === id && on.mirror === mirror && on.shift === shift && Math.abs(on.pose - pose) < 0.14) {
+    if (on && on.id === id && on.mirror === mirror && on.size === size && Math.abs(on.pose - pose) < 0.14) {
       on.pose = pose
       this.waits = 0
       if (id && this.picture(id).state === 'there') this.to('her', 1, 0.42, soft)
-      if (bright.t >= 1 || bright.to === 0.2) this.to('bright', day, 0.5)
+      if (bright.t >= 1 || bright.to === 0.04 * day) this.to('bright', day, 0.42, soft)
       if (film !== undefined) {
         const frame = reel!.want(film)
         if (frame) this.strike(frame)
@@ -379,11 +396,11 @@ export class Studio {
     }
 
     // somebody else, or she herself somewhere else: first she goes
-    const turns = !!on?.id && !!id && on.mirror !== mirror, other = !turns || on.id !== id || on.shift !== shift || Math.abs(on.pose - pose) >= 0.14
+    const turns = !!on?.id && !!id && on.mirror !== mirror, other = !turns || on.id !== id || on.size !== size || Math.abs(on.pose - pose) >= 0.14
     if (on?.id && her.v > 0) {
-      if (turns) this.to('bright', 0.2 * day, 0.2, late)
-      if (other) this.to('her', 0, 0.16, late)
-      if (turns ? bright.v > 0.2 * day + 0.004 || (other && her.v > 0.004) : her.v > 0.004) return true
+      if (turns) this.to('bright', 0.04 * day, 0.2, late)
+      if (other) this.to('her', 0, 0.14, soft)
+      if (turns ? bright.v > 0.04 * day + 0.004 || (other && her.v > 0.004) : her.v > 0.004) return true
     }
     // then she is looked for; the room waits, but not for a film that does not come
     const p = id ? this.picture(id) : undefined
@@ -393,21 +410,26 @@ export class Studio {
     this.waits = 0
     this.late = film !== undefined && reel!.shown < 0
     const plays = film !== undefined && !this.late
-    this.on = { id, mirror, pose: this.late ? 1 : pose, shift }
+    // the room is empty: now the camera goes where she is seen from next
+    const first = this.on === undefined
+    this.on = { id, mirror, pose: this.late ? 1 : pose, size }
+    if (id) { const near = size / zoomOf(id); if (first) { this.set('line', lineOf(id)); this.set('near', near) } else { this.to('line', lineOf(id), 0.42, soft); this.to('near', near, 0.42, soft) } }
     this.set('moving', plays ? 1 : 0)
     this.set('alive', plays ? 0 : 1)
     this.sighs = 0
     if (p?.state === 'there') { if (other || !on?.id) this.set('her', 0); this.to('her', 1, 0.42, soft) } else this.set('her', 0)
-    this.to('bright', day, 0.5)
+    this.to('bright', day, 0.42, soft)
     return true
   }
 
   private lights(h: Hold | undefined, hint?: boolean) {
     const lit = this.scene?.lit
     if (h) {
-      if (!this.hold) this.set('arc', 0)
+      // after a pause the seconds that are over are there at once
+      if (!this.hold) this.set('arc', h.t > 1.5 ? 1 : 0)
+      if (h.all - h.t < 0.8) this.to('flare', 1, 0.8, both)
       this.hold = h
-      this.share = h.t / h.all
+      this.share = 0.3 + 0.7 * h.t / h.all
       this.to('veil', 1, 1.8)
       this.to('glow', 1, 1.8)
       this.to('arc', 1, 0.9, even)
@@ -421,7 +443,8 @@ export class Studio {
       const end = this.scene?.flash
       this.to('veil', lit === undefined ? 0 : 0.55, end ? 1.2 : 0.5)
       this.to('glow', lit !== undefined ? 1 : hint ? 0.85 : 0, end ? 1.2 : lit === undefined && !hint ? 0.5 : 1.2)
-      this.to('marks', 0, end ? 0.8 : 0.35)
+      this.to('marks', 0, end ? 0.8 : 0.14)
+      this.to('flare', 0, 0.16)
       this.to('press', 0, 0.3)
     }
     this.to('high', this.scene?.high ? 1 : 0, 0.3)
@@ -447,24 +470,27 @@ export class Studio {
   draw() {
     const { gl, size: s, at, values: v } = this
     if (!s || this.lost) return
-    const g = v.grow.v, home: Rect = [s.fx + (this.on?.shift ?? 0), s.fy, s.fw, s.fw * 1.5], wide: Rect = [0, s.fy, s.W, s.fw * 1.5]
-    const mix = (a: Rect, b: Rect) => a.map((x, i) => x + (b[i] - x) * g) as Rect
-    const t = this.tile, film = t ? mix(t.film, home) : home, clip = t ? mix(t.clip, [0, 0, s.W, s.H]) : ([0, 0, s.W, s.H] as Rect), room = t ? mix(t.film, wide) : wide
-    const night = this.scene?.night, paint = blend(...this.paints, v.paint.v), h = this.hold ?? this.lastHold, floor = film[1] + 0.735 * film[3]
+    const g = v.grow.v, z = this.on?.id ? zoomOf(this.on.id) : 1
+    // the picture as large as the room, and as large as she is in it: both have the same place on the floor
+    const small = ([x, y, w, h]: Rect, k: number): Rect => [x + w * (1 - k) / 2, y + h * 0.735 * (1 - k), w * k, h * k]
+    const home: Rect = [s.fx, s.fy + (s.low - s.floor) * v.stand.v, s.fw, s.fw * 1.5], mix = (a: Rect, b: Rect) => a.map((x, i) => x + (b[i] - x) * g) as Rect
+    const t = this.tile, whole = small(home, v.near.v), room = t ? mix(small(t.film, 1 / z), whole) : whole, film = small(room, z), clip = t ? mix(t.clip, [0, 0, s.W, s.H]) : ([0, 0, s.W, s.H] as Rect)
+    const night = this.scene?.night, paint = blend(...this.paints, v.paint.v), h = this.hold ?? this.lastHold, floor = room[1] + 0.735 * room[3]
     const press = v.press.v, x = Math.max(this.seenShare, press) * (1 - press) + press, k1 = 0.15 + 0.85 * Math.min(x / 0.45, 1), k2 = Math.min(Math.max((x - 0.15) / 0.85, 0), 1)
-    const b = breath(this.still ?? this.sighs), glows = calm ? 1 : press > 0.02 ? 1 - press * 0.12 + press * 0.24 * Math.sin(this.sighs * 5.2) ** 2 : 0.95 + 0.1 * b
-    const step = h && h.all > 100 ? 2 : 1, n = h ? Math.max(Math.round(h.all / step), 1) : 1
+    const b = breath(this.still ?? this.sighs), glows = calm ? 1 : press > 0.02 ? 1 - press * 0.12 + press * 0.24 * Math.cos((h?.t ?? 0) * Math.PI) ** 2 : 0.95 + 0.1 * b
+    const step = h ? Math.ceil(h.all / 60) : 1, n = h ? Math.max(Math.round(h.all / step), 1) : 1
     const p = this.on?.id ? this.pictures.get(this.on.id) : undefined
     gl.viewport(0, 0, this.canvas.width, this.canvas.height)
-    ;[this.wall, p?.photo, p?.maps, this.strip].forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex ?? this.wall ?? null) })
+    ;[p?.photo, p?.maps, this.strip].forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex ?? null) })
     const one = (name: string, x: number) => gl.uniform1f(at[name], x), four = (name: string, x: Rect) => gl.uniform4f(at[name], ...x), three = (name: string, x: number[]) => gl.uniform3f(at[name], x[0], x[1], x[2])
     gl.uniform2f(at.page, s.W, s.H)
-    one('dpr', this.dpr); one('corner', t ? t.corner * (1 - g) : 0); one('flip', this.on?.mirror ? 1 : 0);
+    one('dpr', this.dpr); one('corner', t ? t.corner * (1 - g) : 0); one('edgeless', t && !t.corner ? 1 - g : 0); one('flip', this.on?.mirror ? 1 : 0);
     four('film', film); four('clip', clip); four('room', room)
+    one('line', v.line.v); one('same', this.on?.id ? 1 - Math.min(Math.abs(v.line.v - lineOf(this.on.id)) / 0.006, 1) : 0); one('whole', this.on?.id ? wholeOf(this.on.id) : 0)
     one('her', p?.photo ? v.her.v : 0); one('moving', this.strip ? v.moving.v : 0); one('part', this.part); one('breathing', calm ? 0 : b * v.alive.v); one('reach', this.on?.id ? reachOf(this.on.id) : 0)
-    one('bright', v.bright.v * (this.scene?.night && this.on === undefined ? 0.5 : 1)); one('veil', v.veil.v); one('high', v.high.v * g); one('top', s.st + 45); one('side', s.land ? 0.86 * g : 0); one('dim', v.dim.v)
+    one('bright', v.bright.v * (this.scene?.night && this.on === undefined ? 0.5 : 1)); one('veil', v.veil.v); one('high', v.high.v * g); one('foot', g); one('top', s.st + 45); one('side', s.land ? 0.86 * g : 0); one('dim', v.dim.v)
     one('glow', v.glow.v * glows * (v.alive.v + (1 - v.alive.v) * (this.on?.pose ?? 1) ** 3)); one('early', k1); one('late', k2); one('flare', v.flare.v)
-    four('arc', [s.fx + s.fw / 2, floor, 0.464 * s.fw, v.arc.v]); four('marks', [n, h ? h.t / step + (h.t > 0 ? 1 : 0) : 0, 10 / step, v.marks.v])
+    four('arc', [s.fx + s.fw / 2, floor, 0.464 * s.fw, v.arc.v]); four('marks', [n, h ? h.t / step : 0, 8 * s.k, v.marks.v])
     const parts = new Float32Array(16)
     h?.parts.slice(0, 8).forEach(([a, z], i) => { parts[i * 2] = a / step; parts[i * 2 + 1] = z / step })
     gl.uniform2fv(at.press, parts)

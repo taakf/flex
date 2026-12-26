@@ -1,10 +1,9 @@
 import { Ellipsis, Share, SquarePlus } from 'lucide-react'
 import { Main, Round, Word } from '@/ui/bits'
 import { Back } from '@/ui/icons'
-import { Low } from '@/ui/Question'
+import { Low, Top } from '@/ui/Question'
 import { useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
-import { cn } from 'cn'
 
 /* The two pages that are seen only once: put it on the home screen, and before the very first session. */
 
@@ -33,15 +32,16 @@ export function Install({ onHere }: { onHere: () => void }) {
 /** Before the very first session: what the light means, when to stop, and whether the phone should speak. The answer starts it. */
 export function Intro({ onStart, onBack }: { onStart: (speak: boolean) => void; onBack: () => void }) {
   const s = useSize()
-  useScene({ id: 'lungereach', lit: 1, high: true })
+  useScene({ id: 'lungereach', lit: 1, high: true, poster: true })
   return (
     <div className="absolute inset-0" data-screen="intro">
       <Round label="Back" data-do="close" className="absolute" style={{ left: Math.max(s.sl, 20), top: s.st + 1 }} onClick={onBack}><Back /></Round>
-      <Low>
+      <Top bar>
         <h1 className={s.land ? 't28' : 't34'}>The light shows where it should pull</h1>
-        <p className={cn('text-ink2', s.land ? 'mt-2' : 'mt-3')}>Medium strong is enough.</p>
-        <p className={cn('t22', s.land ? 'mt-3' : 'mt-5')}>Pinching or tingling: stop.</p>
-        <Main data-do="speak" className={s.land ? 'mt-5' : 'mt-7'} onClick={() => onStart(true)}>Start with voice</Main>
+        <p className="t22 mt-2">Medium strong is enough. Pinching or tingling: stop.</p>
+      </Top>
+      <Low>
+        <Main data-do="speak" onClick={() => onStart(true)}>Start with voice</Main>
         <Main quiet data-do="silent" className="mt-[10px]" onClick={() => onStart(false)}>Start silent</Main>
       </Low>
     </div>

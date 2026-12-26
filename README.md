@@ -46,7 +46,7 @@ Every push to `main` is tested and published by GitHub Actions.
 | `src/pages` | the pages: today, a session, its end, the goals, the stretches, "It hurts", the sheet with the settings |
 | `src/ui` | what they are made of: buttons, lists, the week, how a page opens and closes |
 | `src/stage` | the one room behind everything, drawn by the graphics chip: her, her breath, the light in the muscle, the half circle of seconds. The clock of the session decides which picture of a film is seen |
-| `src/lib/clips.ts`, `src/lib/voice.ts` | the voice: one recording per sentence; without one the voice of the phone says it |
+| `src/lib/clips.ts`, `src/lib/voice.ts` | the voice: one recording per sentence; without one it is only read |
 | `src/sw.ts` | keeps the app, its pictures and the voice on the phone |
 | `public/room` | per exercise three files: the photograph, a small one for the lists, and one grey picture that says where she is, which muscle is stretched and how she moves when she breathes. `src/room/photos.json` says the rest |
 | `public/film` | how she gets into a position and out of it, where there is a film of it. Below every picture lies her outline |
