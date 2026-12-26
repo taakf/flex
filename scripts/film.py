@@ -15,6 +15,8 @@ What comes out:
   src/stage/films.json     how long the parts are, where the picture lies in the square, and which picture of the way out looks like which of the way in
 """
 import argparse, glob, hashlib, json, os, subprocess
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEY = 16            # one full picture every half second: from there the app can begin anywhere
@@ -78,7 +80,7 @@ def even(L, mat, hole):
     return fit * (1 + (q - 1) * ok)
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument('id'); a.add_argument('--fps', type=int, default=32); a.add_argument('--box', default='0,0.13,1,0.71875'); a.add_argument('--crf', default='22'); a.add_argument('--film'); a.add_argument('--parts'); a.add_argument('--masks'); a.add_argument('--heats'); a.add_argument('--places')
+    a = argparse.ArgumentParser(); a.add_argument('id'); a.add_argument('--fps', type=int, default=32); a.add_argument('--box', default='0,0.13,1,0.71875'); a.add_argument('--crf', default='22'); a.add_argument('--film'); a.add_argument('--parts'); a.add_argument('--masks'); a.add_argument('--heats'); a.add_argument('--places'); a.add_argument('--jobs', type=int, default=8)
     for p in ('in', 'hold', 'out'): a.add_argument('--' + p, dest='p_' + p); a.add_argument('--mask-' + p, dest='m_' + p); a.add_argument('--heat-' + p, dest='h_' + p)
     o = a.parse_args(); names = ('in', 'hold', 'out')
     if o.film: F, A, parts = read(o.film), read(o.masks), [int(x) for x in o.parts.split(',')]; H = read(o.heats) if o.heats else None
@@ -91,15 +93,23 @@ def main():
     sw, sh = w // 4, h // 4; strip = (sh + 15) // 16 * 16; W, HH = w, 2 * h + strip; tmp = os.path.join(ROOT, 'public', 'film'); os.makedirs(tmp, exist_ok=True); mp4 = f'{tmp}/{o.id}.mp4'
     keys = sorted({0, parts[0], parts[0] + parts[1]}); enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{HH}', '-r', str(o.fps), '-i', '-', '-an', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-crf', o.crf, '-profile:v', 'high', '-bf', '0', '-g', str(KEY), '-keyint_min', '1', '-sc_threshold', '0', '-force_key_frames', ','.join('%.5f' % (max(k - .4, 0) / o.fps) for k in keys), '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', mp4], stdin=subprocess.PIPE)
     small, still = [], None
-    for i, (f, m) in enumerate(zip(F, A)):
-        f = f.astype(np.float32); m = m.astype(np.float32) / 255; far = (cv2.dilate(m, np.ones((5, 5))) < .03).astype(np.float32); r = lum(f) / LP
+    def one(i):
+        f, m = F[i], A[i]; f = f.astype(np.float32); m = m.astype(np.float32) / 255; far = (cv2.dilate(m, np.ones((5, 5))) < .03).astype(np.float32); r = lum(f) / LP
         ref = (far > 0) & (mat > .98); r /= max(np.percentile(r[ref], 70), .2) if ref.sum() > 500 else 1.          # the light of a whole film may drift: beside her shadow the mat is always the same
         r = spread(np.clip(r, 0, 1.25)[..., None], far, (1.5, 4, 10, 25, 60))[..., 0]; r = blur(r, 1.5); r = 1 + (r - 1) * near; back = P * (r * PL / np.maximum(blur(lum(P), 2), 2))[..., None]
         core = np.clip((m - .55) / .35, 0, 1); own = (f - (1 - m[..., None]) * back) / np.maximum(m[..., None], .4); own = np.clip(np.where(m[..., None] > .97, f, own), 0, 255); she = spread(own, core); she = np.where(m[..., None] > .9, own, own * core[..., None] + she * (1 - core[..., None]))
         page = np.zeros((HH, W, 3), np.float32); page[:h] = she; page[h:2 * h] = m[..., None] * 255; page[2 * h:2 * h + sh, :sw] = cv2.resize(r, (sw, sh), interpolation=cv2.INTER_AREA)[..., None] * LIGHT * 255
         if H is not None: page[2 * h:2 * h + sh, sw:2 * sw] = cv2.resize(lum(H[i]), (sw, sh), interpolation=cv2.INTER_AREA)[..., None]
-        enc.stdin.write(np.clip(page + .5, 0, 255).astype(np.uint8).tobytes()); small.append(np.concatenate([cv2.resize(m, (48, 48 * h // w)).ravel(), cv2.resize(she * m[..., None], (24, 24 * h // w)).ravel() / 255 * .5]))
-        if i == parts[0]: still = (she.copy(), m.copy(), r.copy(), None if H is None else cv2.resize(lum(H[i]), (w, h)) / 255)
+        return np.clip(page + .5, 0, 255).astype(np.uint8).tobytes(), np.concatenate([cv2.resize(m, (48, 48 * h // w)).ravel(), cv2.resize(she * m[..., None], (24, 24 * h // w)).ravel() / 255 * .5]), (she.copy(), m.copy(), r.copy(), None if H is None else cv2.resize(lum(H[i]), (w, h)) / 255) if i == parts[0] else None
+    # several at once, but never more in the memory than are being worked on
+    cv2.setNumThreads(1)
+    with ThreadPoolExecutor(o.jobs) as pool:
+        line_ = deque()
+        for i in range(len(F) + o.jobs):
+            if i < len(F): line_.append(pool.submit(one, i))
+            if len(line_) > o.jobs or (i >= len(F) and line_):
+                page, few, end = line_.popleft().result(); enc.stdin.write(page); small.append(few); still = end or still
+        while line_: page, few, end = line_.popleft().result(); enc.stdin.write(page); small.append(few); still = end or still
     enc.stdin.close(); assert enc.wait() == 0
     # ── the mat, grey and as light as it is there ──
     g = np.where(mat > .02, clean, np.median(clean[mat > .98])); g = np.clip(g / np.percentile(g[mat > .98], 60) * .82, 0, 1) * 255; cv2.imwrite(f'{tmp}/{o.id}-mat.webp', np.dstack([g, g, g, mat * 255]).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 86])
