@@ -5,6 +5,7 @@ on:
     inputs:
       part: { description: 'Only this part, for example testB_homeScreen', default: '' }
       before: { description: 'The version that is on the phone when the new one comes', default: '441d50e' }
+      address: { description: 'The page that goes to the home screen; empty: the version of this branch', default: '' }
       mac: { description: 'Which Mac, when none of the usual ones is free (macos-26, macos-15-intel)', default: 'macos-15' }
 jobs:
   iphone:
@@ -43,6 +44,7 @@ jobs:
           nohup node test/iphone/serve.mjs dist ../before/dist > serve.log 2>&1 &
           sleep 2; curl -sI http://localhost:4173/flex/ | head -1; curl -sI http://localhost:4174/flex/ | head -1
       - name: Run
+        env: { TEST_RUNNER_ADDRESS: "${{ inputs.address }}" }
         # up to three tries, each on an empty phone with a fresh server: the simulated phone itself sometimes ignores a tap
         run: |
           brew install xcodegen > /dev/null

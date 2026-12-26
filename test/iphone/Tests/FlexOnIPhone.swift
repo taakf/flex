@@ -8,6 +8,8 @@ final class FlexOnIPhone: XCTestCase {
   let web = XCUIApplication(bundleIdentifier: "com.apple.webapp")
   var n = 0
   var part = "a"
+  /** the version of this branch; on the day a version is published the real address */
+  let address: String = { let a = ProcessInfo.processInfo.environment["ADDRESS"] ?? ""; return a.isEmpty ? "http://localhost:4173/flex/" : a }()
 
   func shot(_ name: String) {
     n += 1
@@ -156,7 +158,7 @@ final class FlexOnIPhone: XCTestCase {
     XCTAssert(tap([begins(safari, "Front split")], "a goal", wait: 12), "a goal opens"); sleep(2); shot("goal")
     XCTAssert(tap([page.buttons.matching(identifier: "Back").firstMatch], "back", wait: 12), "and closes"); sleep(2)
     XCTAssert(tap([page.buttons["Stretches"]], "stretches", wait: 12), "Stretches opens"); sleep(2); shot("stretches"); tree(safari, "stretches")
-    XCTAssert(tap([begins(safari, "Frog")], "a stretch", wait: 12), "a stretch opens"); usleep(250_000); shot("stretch-grows"); sleep(2); shot("stretch"); tree(safari, "stretch")
+    XCTAssert(tap([begins(safari, "Front split Chest rising")], "a stretch", wait: 12), "a stretch opens"); usleep(250_000); shot("stretch-grows"); sleep(2); shot("stretch"); tree(safari, "stretch")
     // back the way the phone does it: from the left edge
     safari.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.4)).press(forDuration: 0.05, thenDragTo: safari.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.4))); sleep(2); shot("swiped-back")
     if page.buttons.matching(identifier: "Back").firstMatch.exists { tap([page.buttons.matching(identifier: "Back").firstMatch], "back", wait: 5); sleep(2) }
@@ -169,7 +171,7 @@ final class FlexOnIPhone: XCTestCase {
   /** The way the user gets it: from the address to the icon on the home screen, then a session from there. */
   func testB_homeScreen() throws {
     part = "b"; continueAfterFailure = true
-    open("https://taakf.github.io/flex/"); sleep(8); shot("safari")
+    open(address); sleep(8); shot("safari")
     addToHomeScreen()
     XCTAssert(openIcon("first start"), "the icon opens the app")
     XCTAssert(begins(web, "Start").waitForExistence(timeout: 40), "Start is there"); shot("today"); tree(web, "today")

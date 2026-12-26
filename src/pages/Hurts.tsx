@@ -8,6 +8,7 @@ import { Cap, Round, Word } from '@/ui/bits'
 import { fresh, SOFT } from '@/ui/ease'
 import { Back } from '@/ui/icons'
 import { drawn, spotsOf } from '@/ui/photos'
+import { useEdge } from '@/ui/edge'
 import { Low } from '@/ui/Question'
 import { useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
@@ -58,11 +59,14 @@ export function Hurts({ onBack, onPick, hurt: all = [], sore, soreAt = [], onSor
   const pick = (id: Spot) => { if (all.some((x) => x.spot === id) && !spot) { setAt(id); setAsks(false) } else setSpot(id) }
   const settle = (sudden: boolean) => { onPick(spot!, sudden); setAt(spot); setSpot(undefined); setAsks(false) }
   const back = () => { if (spot) setSpot(undefined); else if (asks) setAsks(false); else onBack() }
+  const { style, edge } = useEdge(back, { stays: !!spot || asks })
   const other = tight && <Word data-do="other" className="mt-1 text-ink2" onClick={() => setAsks(true)}>Something else hurts</Word>
   const place = (id: Spot) => <button key={id} type="button" role="radio" aria-checked={lit(id)} data-spot={id} className={cn('press block w-full text-left leading-5', lit(id) ? 'font-semibold text-acc' : quiet ? 'text-ink2' : '')} style={tight ? undefined : { height: row }} onClick={() => pick(id)}>{name(id)}</button>
   return (
     <div className="absolute inset-0" data-screen="hurts" data-chosen={spot ?? known?.spot}>
       <Round label="Back" data-do="back" className="absolute z-10" style={{ left: Math.max(s.sl, 20), top: s.st + 1 }} onClick={back}><Back /></Round>
+      {edge}
+      <motion.div className="absolute inset-0" style={style}>
       <svg aria-hidden data-do="body" className="absolute inset-0" width={s.W} height={s.H} fill="none" onClick={touched}>
         {ORDER.map((id) => { const p = on(id), e = ends[id], now = lit(id); return p && (s.land || e) && <motion.g key={id} initial={{ opacity: 0 }} animate={{ opacity: now ? 1 : quiet ? 0.35 : 0.85 }} transition={{ duration: 0.3, delay: now ? 0 : 0.2 }}>{now && !s.land && <motion.path d={`M${p[0]} ${p[1]}L${e[0] - 22} ${e[1]}H${e[0] - 10}`} stroke="var(--acc)" strokeWidth={1.6} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.35, ease: SOFT }} />}<circle cx={p[0]} cy={p[1]} r={now ? 5 : 3.5} fill={now ? 'var(--acc)' : 'var(--ink)'} /></motion.g> })}
       </svg>
@@ -94,6 +98,7 @@ export function Hurts({ onBack, onPick, hurt: all = [], sore, soreAt = [], onSor
           </Low></motion.div>
         ) : <motion.div key="what" {...fresh()}><Low><p className="text-balance text-ink2">Tap the place. What pulls there stays out until it is OK again.</p></Low></motion.div>}
       </AnimatePresence>
+      </motion.div>
     </div>
   )
 }
