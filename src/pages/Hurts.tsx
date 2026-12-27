@@ -67,7 +67,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
     for (let i = y.length - 1; i >= 0; i--) y[i] = Math.min(y[i], (y[i + 1] ?? s.low + 6 + EACH) - EACH)
     // the line to her wrist runs below her hand, not through it; what comes after makes room
     const w = ids.indexOf('wrist'), hand = on('wrist')
-    const next = Math.min(EACH, 43)
+    const next = Math.min(EACH, 44)
     if (w >= 0 && hand) for (let i = w, v = Math.min(hand[1] + 17, s.low + 30 - (y.length - 1 - w) * next); i < y.length; i++, v += next) y[i] = i > w ? v : Math.max(y[i], v)
     // and none of them stands in the words above her: from there down each one makes room for the next
     let least = top + 4
