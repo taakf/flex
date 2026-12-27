@@ -27,6 +27,7 @@
   "puppychin": {"v": "c5557b8c", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.518},
   "split": {"v": "b41defa6", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.397},
   "splitfloor": {"v": "f8ed26e1", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.386},
+  "splithalf": {"v": "6ed2511d", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.397},
   "splitmid": {"v": "aef25010", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.393},
   "straddle": {"v": "acc8840b", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.32},
   "tortoise": {"v": "8bd62174", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.434},
