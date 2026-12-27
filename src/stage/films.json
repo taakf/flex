@@ -23,5 +23,6 @@
   "splitmid": {"v": "a719919d", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.393},
   "straddle": {"v": "d6284622", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.32},
   "tortoisebent": {"v": "a07ac660", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.349},
-  "widestand": {"v": "4c750235", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.114}
+  "widestand": {"v": "4c750235", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.114},
+  "wrists": {"v": "747ada74", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.456}
 }
