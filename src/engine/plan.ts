@@ -85,17 +85,29 @@ export function exerciseOf(s: State, track: string): Exercise {
   return higher && more ? { ...EX[ex], how: higher.how.replace('#', String(cmOf(more))) } : EX[ex]
 }
 
-/** The next session is the next one in the row. Days missed change nothing, and one that was left early comes again. */
-export function nextSession(s: State): Session {
-  const last = s.log.findLast((e) => !e.part)
-  return SESSIONS[last ? (SESSIONS.findIndex((x) => x.id === last.s) + 1) % SESSIONS.length : 0]
+/** Was everything there that this day is for? The short version has only the split, the bed no split, and right after waking up the legs behind head and back stay out. */
+const LEGS = 'B'
+const whole = (e: State['log'][number]) => !e.part && !e.short && !e.bed && !(e.am && e.s === LEGS)
+
+/** The next session is the next one in the row. Days missed change nothing, and one that was left early comes again.
+    One that was not whole does not use up its turn: on the next day that can be whole it comes again, once, if it has waited longer than the other one.
+    Otherwise whoever has little time every second day would never train half of the goals. */
+export function nextSession(s: State, can = true): Session {
+  const log = s.log.filter((e) => !e.part), last = log.at(-1)
+  if (!last) return SESSIONS[0]
+  const next = SESSIONS[(SESSIONS.findIndex((x) => x.id === last.s) + 1) % SESSIONS.length]
+  const was = (id: string) => log.findLastIndex((e) => e.s === id && whole(e))
+  if (!can || whole(last) || log.at(-2)?.s === last.s || was(last.s) >= was(next.id)) return next
+  return SESSIONS.find((x) => x.id === last.s) ?? next
 }
+/** Can today be whole? Not in bed, and not right after waking up. */
+const wholeToday = (s: State, now: Date) => placeOf(s, dayKey(now)) !== 'bed' && !justUp(s, now)
 
 /** A session shorter than this is hardly one. */
 const LITTLE = 6 * 60
 /** The session of the day: the next one in the row. When so much hurts that next to nothing is left of it, the other one, where that one has more. */
 export function sessionNow(s: State, now: Date): Session {
-  const due = nextSession(s)
+  const due = nextSession(s, wholeToday(s, now))
   if (!pains(s).length) return due
   const long = (x: Session) => secondsOf(plan(s, now, false, 0, x).items), mine = long(due)
   return mine >= LITTLE ? due : SESSIONS.find((x) => x.id !== due.id && long(x) > mine) ?? due
@@ -103,6 +115,9 @@ export function sessionNow(s: State, now: Date): Session {
 
 /** "In bed" holds for the day it was chosen. */
 export const placeOf = (s: State, today: string): Place => (s.bed === today ? 'bed' : s.place)
+
+/** Just up, as far as the clock and what was said about it tell. */
+const justUp = (s: State, now: Date) => isMorning(now) && s.up !== dayKey(now) && s.up !== 'always'
 
 const full = (s: State, session: Session) => s.log.filter((e) => e.s === session.id && !e.short && !e.part)
 const stageOf = (done: number) => BORDERS.filter((x) => done >= x).length as Stage
@@ -176,6 +191,8 @@ interface Context {
   /** sessions of this kind so far, and of both; short ones do not count */
   done: number
   all: number
+  /** of this kind those on which the deep positions could come: they take turns, and a day that is short, soft or in bed does not use one up */
+  turn: number
   stage: Stage
   place: Place
   short: boolean
@@ -276,9 +293,9 @@ function presses(ex: Exercise, seconds: number): Beat[] {
 const NECK = ['knot', 'hips', 'lying']
 function deepToday(id: string, c: Context): boolean {
   const mine = NECK.filter((k) => joins(c.s, k) && c.session.slots.some((x) => x.track === k && setsOf(x, c)) && TRACKS[k].levels[levelOf(c.s, k)].rest)
-  if (mine.length < 2 || !mine.includes(id)) return (c.done + (TRACKS[id].shift ?? 0)) % 2 === 0
+  if (mine.length < 2 || !mine.includes(id)) return (c.turn + (TRACKS[id].shift ?? 0)) % 2 === 0
   const turns = mine.length > 2 ? ['knot', 'hips', 'knot', 'lying'] : mine
-  return turns[c.done % turns.length] === id
+  return turns[c.turn % turns.length] === id
 }
 
 /** Is there something better on this turn than what is reached already? Both legs behind the head only right after each leg alone behind the back. */
@@ -388,12 +405,14 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
     side(level.first, usual)
     if (!(level.grow && level.sets)) sets--
   }
+  // what stands in for the exercise was just there for longer, to get ready for it: that was it already
+  if (!own && items.some((i) => i.prep && i.ex.id === ex.id && i.seconds > seconds)) return items
   for (let k = 0; k < sets; k++) add(ex, seconds, { standIn: !own })
   return items
 }
 
 /** Does the split come with a raised leg today? */
-const raised = (s: State, c: Context) => !!TRACKS[c.session.hero].levels[levelOf(s, c.session.hero)].grow && c.done % 2 === 0
+const raised = (s: State, c: Context) => !!TRACKS[c.session.hero].levels[levelOf(s, c.session.hero)].grow && c.turn % 2 === 0
 
 /** What a stalled split gets, for four weeks. Not on days with a raised leg: they are long enough. */
 const extra = (s: State, c: Context) =>
@@ -435,7 +454,7 @@ function contextOf(state: State, now: Date, short: boolean, only?: Session): Con
   const done = full(s, session).length
   // after four weeks away the dose climbs once more, only faster
   const n = since(s, today, (e) => e.s === session.id && !e.short && !e.part)
-  return { s, session, now, today, done, all: s.log.filter((e) => !e.short && !e.part).length, stage: stageOf(n === undefined ? done : Math.min(done, BORDERS[1] - BACK + n)), place: placeOf(s, today), short, light: !!last && missed(last.d, today) >= BREAK, sore: s.sore === today, hurt: pains(s).map((x) => x.spot), pains: pains(s), plain: 0, early: isMorning(now) && s.up !== today && s.up !== 'always', swapped: false }
+  return { s, session, now, today, done, turn: full(s, session).filter((e) => whole(e) && !e.light && !e.sore && !e.hurt).length, all: s.log.filter((e) => !e.short && !e.part).length, stage: stageOf(n === undefined ? done : Math.min(done, BORDERS[1] - BACK + n)), place: placeOf(s, today), short, light: !!last && missed(last.d, today) >= BREAK, sore: s.sore === today, hurt: pains(s).map((x) => x.spot), pains: pains(s), plain: 0, early: justUp(s, now), swapped: false }
 }
 
 /** Has a place left the session? In the short version what opens the split stays. */

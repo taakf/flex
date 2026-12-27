@@ -327,6 +327,14 @@ describe('small questions on the first screen', () => {
     expect(onceLine(beds)?.id).toBe('bedline')
     expect(onceLine(tell(beds, 'bedline'))).toBeUndefined()
     expect(onceLine({ ...beds, log: beds.log.map((e, i) => (i === 1 ? { ...e, bed: undefined } : e)) })).toBeUndefined()
+    const four = { ...called, log: trained.state.log.slice(0, 4) } as State, shorts = { ...four, log: four.log.map((e) => ({ ...e, short: true })) } as State
+    expect(onceLine(four)).toBeUndefined()
+    expect(onceLine(shorts)?.id).toBe('shortline')
+    expect(onceLine(tell(shorts, 'shortline'))).toBeUndefined()
+    // said yes to "Do you train right after waking up?"
+    const early = { ...tell(four, 'up'), log: four.log.map((e) => ({ ...e, am: true })) } as State
+    expect(onceLine(early)?.id).toBe('upline')
+    expect(onceLine({ ...early, up: 'always' })).toBeUndefined()
   })
 })
 

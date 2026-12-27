@@ -14,7 +14,9 @@ import type { BedSlot, Grow, Quiet, Session, Stages, Track } from './types'
 const LOWFRONT: Quiet = { ex: 'oversplitback', first: 'split', sets: 3, grow: [30, 30, 30] }
 /** Both legs behind the head go on while the knot is learned: right after each leg alone behind the back, never with the plough. */
 const BOTHBEHIND: Quiet = { ex: 'lbh2', prep: 'headpress', sets: 2, grow: [30, 30, 30] }
-const LOWMIDDLE: Quiet = { ex: 'middleoverhalf', first: 'middle', sets: 2, grow: [30, 30, 30] }
+const LOWMIDDLE: Quiet = { ex: 'middleoverhalf', first: 'middle', sets: 3, grow: [30, 30, 30] }
+/** The chest stand itself stays when the last two pictures come: they are on the forearms, and it is the goal. */
+const CHESTSTAND: Quiet = { ex: 'cheststandfloor', prep: 'chinlift', sets: 3, grow: [10, 10, 10] }
 
 const tracks: Track[] = [
   // ── front split day ────────────────────────────────────────────────────────
@@ -29,10 +31,11 @@ const tracks: Track[] = [
   { id: 'hipflex', title: 'Front of the hips', goal: 'the front split', cold: 0, shift: 1, levels: [
     // one day of the plain lunge, then the long muscle down the thigh joins: it goes over the knee, so only a bent knee reaches it
     { ex: 'lungereach', ask: 1, ready: 'Can you lean over without a pinch in your low back?' },
-    // the plain lunge stays as the first set: in the split the back knee is straight
+    // the plain lunge stays as the first set: in the split the back knee is straight, and leaning over is all the side of the body gets
     { ex: 'heelpull', first: 'lungereach', ready: 'Can you kneel tall with your heel at your butt?' },
     { ex: 'reachback', first: 'heelpull', rest: 'heelpull', late: true, ready: 'Do your fingers reach your foot?', needs: [['back', 2]] },
-    { ex: 'lungehead', first: 'heelpull', rest: 'heelpull', late: true, grow: [20, 30, 45], ready: '', needs: [['front', 4]] },
+    // a deep backbend with one leg back: the split alone does not get anybody ready for it
+    { ex: 'lungehead', first: 'heelpull', rest: 'heelpull', late: true, grow: [20, 30, 45], ready: '', needs: [['front', 4], ['back', 5]] },
   ] },
   // the split itself from the first day on: hands on the floor, and lower step by step
   { id: 'front', title: 'Front split', goal: 'the front split', cold: 4, levels: [
@@ -75,13 +78,16 @@ const tracks: Track[] = [
     { ex: 'standscorpion', prep: 'wrists', first: 'bridgeclose', sets: 1, grow: [60, 60, 60], rest: 'scorpion', ask: 6, ready: 'Can you hold your foot steadily?', needs: [['hipflex', 3]] },
     { ex: 'needle', prep: 'wrists', first: 'bridgeclose', sets: 1, grow: [60, 60, 60], rest: 'scorpion', ready: '' },
   ] },
-  // joins after the bridge, once chest and chin lie on the floor. A few weeks of forearm stand first: the legs are up, but nothing is on the neck yet
+  // joins with the closed bridge, once chest and chin lie on the floor. A few weeks right there first, at the end of the session, with the neck getting ready:
+  // it is the lower half of a chest stand, and the feet only leave the floor after a yes
   { id: 'stand', title: 'Chest stand', goal: 'the chest stand', levels: [
-    { ex: 'forearmstand', grow: [15, 20, 30], ask: 8, again: 4, ready: 'Can you stay up calmly, with a quiet neck?', needs: [['back', 3], ['shoulders', 2]] },
+    { ex: 'puppychin', prep: 'chinlift', ask: 8, again: 4, ready: 'Do chin and chest stay down easily, with a quiet neck?', needs: [['back', 5], ['shoulders', 2]] },
     { ex: 'cheststandwall', after: 120, prep: 'chinlift', grow: [15, 20, 30], ask: 8, again: 4, ready: 'Can your feet leave the wall for a breath?' },
     { ex: 'cheststand', after: 180, prep: 'chinlift', grow: [10, 10, 15], ask: 14, again: 4, ready: 'Have you had four calm weeks up there, without neck pain?' },
     { ex: 'cheststandfloor', after: 240, prep: 'chinlift', sets: 3, grow: [10, 10, 10], rest: 'cheststandwall', ask: 6, ready: 'Do your feet rest on the floor, without neck pain?' },
-    { ex: 'forearmscorpion', grow: [10, 10, 15], ready: '' },
+    // balance on the forearms is only needed for the last picture, so it comes right before that one
+    { ex: 'forearmstand', grow: [15, 20, 30], rest: 'cheststandwall', quiet: CHESTSTAND, ask: 8, again: 4, ready: 'Can you stay up calmly, with your head off the floor?' },
+    { ex: 'forearmscorpion', grow: [10, 10, 15], rest: 'cheststandwall', quiet: CHESTSTAND, ready: '' },
   ] },
 
   // ── middle split day ───────────────────────────────────────────────────────
@@ -96,8 +102,8 @@ const tracks: Track[] = [
     { ex: 'middlelow', step: 'A fist off the floor', ask: 3, again: 2, twice: true, ready: 'Does only a flat hand fit under your hips?' },
     // the legs have to be named: whoever sits upright has the hips on the floor at any width
     { ex: 'middle', step: 'Full split', ask: 3, again: 2, twice: true, ready: 'Are your legs in one line, hips two fingers off the floor?' },
-    { ex: 'middleoverhalf', first: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, without a pinch in your groin?' },
-    { ex: 'middleover1', step: 'One leg up', first: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', quiet: LOWMIDDLE, ask: 6, ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
+    { ex: 'middleoverhalf', first: 'middle', sets: 3, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, without a pinch in your groin?' },
+    { ex: 'middleover1', step: 'One leg up', first: 'middle', sets: 3, grow: [20, 25, 30], rest: 'middle', quiet: LOWMIDDLE, ask: 6, ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
     { ex: 'middleover', step: 'Both legs up', first: 'middle', sets: 3, grow: [20, 25, 30], rest: 'middle', quiet: LOWMIDDLE, ask: 6, ready: 'Do your hips touch the floor again, without a groin pinch?',
       higher: { ask: 'A little higher', how: '# cm under each leg, sink slowly' } },
   ] },

@@ -54,15 +54,45 @@ By a rough calculation all of this together brings one or two points in a hundre
 
 Not taken, though one reader wanted it: a longer session (30 minutes would bring 1 to 3 points in a hundred), three different days instead of two, pushing the head back with the hands, a floor twist, and the forward fold right before the front split. Nothing shows that they do better.
 
+- **27 December, real life.** Until then only people who train whole sessions in the evening had been simulated. Now 17 kinds of days were played for two years each: short every second day, in bed, early, days off, sore, everything by chance. Four of them were broken.
+
+| Found | Now |
+|---|---|
+| With every second session short, the short one always fell on the same day: no leg behind the head and no knot in two years | A session that was short, in bed or too early for the round stretches does not use up its turn. On the next day that can be whole it comes again, once, if it has waited longer than the other one |
+| With every second session in bed the middle split stayed on its first step for good | The same |
+| Whether a deep position comes was counted over all sessions, so with a regular week it could come always or never | Counted only over the days on which it can come |
+| Only short sessions, or only ever right after waking up, leave goals out for good, and nothing said so | The app says it once |
+| With a sore knee the edge of the bed came four times in a row | Once is enough |
+
+Now nobody who trains one whole session here and there waits longer than a few of them for any goal.
+
+- **27 December, one more reader who knew nothing.** It got the four years as they are played, the ladders, the goals, and none of the reasons. It would let a healthy beginner follow the program, and called the first year close to what a good coach would give. It found the weak spots after that.
+
+| Found | Now |
+|---|---|
+| The way to the chest stand began with a balance skill that no source for the chest stand asks for | It begins on the floor, chin and chest down, with the neck getting ready. The forearm stand comes only right before the forearm scorpion, which needs it |
+| Once the forearm scorpion was there, the chest stand itself never came again | They take turns |
+| Foot to head only waited for the split, though it bends the back as far as a bridge | It also waits for the closed bridge |
+| The raised middle split had two rounds where the front split has three, just when the inner thighs get less from the flat one | Three rounds |
+
+Not taken:
+
+- **Raised holds of 45 to 60 seconds.** A physiotherapist for dancers advises against more than 30, and our coaches give 10 to 30. What grows is the height.
+- **More for the front of the thigh, less for the back of it.** Tried and taken back: the time would have come from the lunge with the reach, the only stretch for the sides of the body.
+- **A second bridge in the first year.** Backbends are the last goal, and those days are full.
+- **A leg behind the head on every middle split day.** The plough loads the neck too, and the two take turns.
+- **Shorter scorpions.** They were never long: four times six seconds inside one minute.
+- **A twist, and curling up at the end.** No goal needs them, and nothing shows that they add range.
+
 Nobody has compared this version with the others again, and AI readers can share the same blind spots. So it is the best-reasoned version found, not a proven best one.
 
 ## The program in short
 
 | | |
 |---|---|
-| How often | One session a day, never two. Two sessions take turns. |
+| How often | One session a day, never two. Two sessions take turns. One that was not whole (short, in bed, right after waking up) comes again before the other. |
 | How long | 16 to 19 minutes in the first six days, 21 to 26 in the next three weeks, then 22 to 26. The short version takes 4 to 5. |
-| The splits | Three goes until you are flat. Front split: 45 seconds each in the first three sessions of its kind, then 60, from the 11th on 90. Middle split: 60, 75, 90. The 90 only come when the last four sessions were free of "Sore", "It hurts" and "Easier". Past flat: one long flat hold, then the raised one, three times 15 to 30 seconds, twice where only one leg is up in the middle split. |
+| The splits | Three goes until you are flat. Front split: 45 seconds each in the first three sessions of its kind, then 60, from the 11th on 90. Middle split: 60, 75, 90. The 90 only come when the last four sessions were free of "Sore", "It hurts" and "Easier". Past flat: one long flat hold, then the raised one, three times 15 to 30 seconds. |
 | Everything else | 1 or 2 × 60 seconds. The deepest positions are short, mostly 10 to 30 seconds. |
 | How hard | 5 out of 10 in the first six sessions, then 6 to 7: strong, but you could smile. Feet, neck and back stay at 4 to 5. |
 | Inside a long hold | Every first set: at 30 and 60 seconds come up a little, breathe, sink deeper. The wide sit begins with half a minute of slow point and flex. From the 4th session of each kind on the later sets have presses: push against the stretch at half strength for 10 seconds, let go, sink. |
@@ -86,7 +116,7 @@ Nobody has compared this version with the others again, and AI readers can share
 | Puppy | backbends | 1 × 60 | 1 × 60 | 2 × 60 |
 | Reach back or foot to head each side, joins later | the front split | 1 × 60 | 1 × 60 | 1 × 60 |
 | Back over the edge | backbends | – | 1 × 60 | 1 × 60 |
-| Forearm stand, joins later | the chest stand | 1 × 15 | 1 × 20 | 1 × 30 |
+| Chest to floor, joins later | the chest stand | 1 × 60 | 1 × 60 | 1 × 60 |
 
 **Middle split day**, sets × seconds
 
@@ -102,11 +132,11 @@ Nobody has compared this version with the others again, and AI readers can share
 | Toes pointed | pointed feet | 2 × 60 | 2 × 60 | 2 × 60 |
 <!-- /days -->
 
-**Joins later:** the hang over the edge in the fourth front split session, the lying folds together with the flat fold but not before the 11th middle split session, the wrists before the first push-up, the forearm stand once the long bridge is there and chest and chin lie on the floor easily, and the chest stand after that.
+**Joins later:** the hang over the edge in the fourth front split session, the lying folds together with the flat fold but not before the 11th middle split session, the wrists before the first push-up, and the way to the chest stand once the closed bridge is there and chest and chin lie on the floor easily.
 
 **When it gets too long:** no session is longer than 26 minutes. One set after the other gives way: on front split days the shoulders, the edge of the bed, the feet, the front of the hips, the fold; on middle split days the frog, a tortoise, the feet, the lying fold. The legs behind head and back keep theirs the longest, the split keeps its three goes.
 
-**Leaves again:** the lizard, once a leg goes behind the head, and the forearm stand, once the chest stand is there.
+**Leaves again:** the lizard, once a leg goes behind the head.
 
 Three ladders end with weight on the neck: one leg behind, both legs behind, and the plough. They take turns, never two of them in one session. Only right before both legs each one comes alone, lying, for 15 to 20 seconds. And once each leg alone lies behind the back, where the neck is free, both legs behind the head follow on the same day.
 
@@ -145,7 +175,7 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 | Deep front fold: forward fold | Jackknife → Flat fold → Head through legs |
 | Deep front fold: lying fold | Legs over → Hips over head → Plough → Knees to ears → Deep front fold |
 | Backbends: backbend | Back over the edge → Bridge from the bed → Bridge → Long bridge → Elbow bridge → Closed bridge → Feet to head → Wall walk → Drop back to bed → Drop back, stand up → Scorpion → Needle |
-| Backbends: chest stand | Forearm stand → Chest stand, wall → Chest stand → Chest stand, folded → Forearm scorpion |
+| Backbends: chest stand | Chest to floor → Chest stand, wall → Chest stand → Chest stand, folded → Forearm stand → Forearm scorpion |
 
 | Helps with | Pictures |
 |---|---|
@@ -158,7 +188,7 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 
 **In bed** there is a list of its own, only lying and sitting.
 
-**Before ten in the morning** nothing rounds the low back deeply. The tortoises stay out, and a leg behind the head becomes Rock the baby. So whoever only ever trains before ten does not get further on the way behind the back.
+**Before ten in the morning** nothing rounds the low back deeply. The tortoises stay out, and a leg behind the head becomes Rock the baby. So whoever only ever trains right after waking up does not get further on the way behind the back: the app asks after six such mornings, and then asks for one evening a week.
 
 ## What is not in it, and why
 
@@ -169,7 +199,7 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 | Figure four | It pulls the knee across the body, and both leg goals open it outward. It only stands in when a knee hurts. |
 | Butterfly fold | Six teachers use it on the way behind the head. The tortoise with bent knees is the same shape with the arms already where they have to go. |
 | Chest over a rolled towel | Only in the bed list. Over the edge of a bed the same stretch has weight on it. |
-| Strength moves | Lifting can add range too, about as much as stretching. But only 4 of 55 studies tested one on top of the other, and it added nothing [6]. The exceptions have a job: 30 seconds for the neck or the wrists right before they carry weight, the push-up into the bridge, a few weeks of forearm stand before the chest stand. Dropping back from standing is mostly strength: the app asks before it adds it, and it asks before the leg behind the head while sitting, too. |
+| Strength moves | Lifting can add range too, about as much as stretching. But only 4 of 55 studies tested one on top of the other, and it added nothing [6]. The exceptions have a job: 30 seconds for the neck or the wrists right before they carry weight, the push-up into the bridge, a few weeks of forearm stand before the forearm scorpion. Dropping back from standing is mostly strength: the app asks before it adds it, and it asks before the leg behind the head while sitting, too. |
 | A separate warm-up | No clear gain in range from one, neither a day later [7] nor after six weeks [8]. The first hold of each exercise starts with 10 to 20 seconds of slow in-and-out instead. |
 | An easy week | No test of it for stretching was found. 24 weeks of daily stretching without one worked [9]. "Sore" makes a light day whenever one is needed. |
 | Half frog | One leg at a time, so it takes twice the time of the wide fold for the same muscle. It comes for four weeks when the middle split stands still and you say it is the inner thighs. |

@@ -128,10 +128,12 @@ export interface Ended {
   hero?: string
   /** the questions of today that have no answer yet */
   asks: Question[]
+  /** the hour it began at */
+  hour: number
 }
 
-/** What comes the day after. */
-const tomorrow = (s: State, day: string) => sessionNow(s, new Date(`${addDays(day, 1)}T19:00`))
+/** What comes the day after, at the same hour: in the morning another one may be due than in the evening. */
+export const tomorrow = (s: State, day: string, hour: number) => sessionNow(s, new Date(`${addDays(day, 1)}T${String(hour).padStart(2, '0')}:00`))
 
 /** Over, or left early. One finished exercise is enough for the day to count. */
 export function end({ state, live }: Now): Ended {
@@ -144,7 +146,7 @@ export function end({ state, live }: Now): Ended {
   const before = saved ? finish(state, planOf(live), did, new Date(live.start), o) : state
   const { hero } = live.plan.session, last = before.log.at(-1)
   const real = saved && did.has(hero) && !!last && !last.short && !last.light && !last.bed && !last.sore && !last.hurt && !last.part && !live.eased?.includes(hero) && run.items.some((i) => i.track === hero && !i.standIn && !i.prep)
-  const next = tomorrow(before, today(live)), e: Ended = { saved, state: before, next, picture: exerciseOf(before, next.hero), answers: [], before, minutes, asks, ...(saved && part ? { share: share(run) } : {}) }
+  const hour = new Date(live.start).getHours(), next = tomorrow(before, today(live), hour), e: Ended = { hour, saved, state: before, next, picture: exerciseOf(before, next.hero), answers: [], before, minutes, asks, ...(saved && part ? { share: share(run) } : {}) }
   return real && !asks.length ? { ...e, hero } : e
 }
 
@@ -159,7 +161,7 @@ export const isDone = (s: State, day: string) => s.log.some((e) => e.d === day &
 
 /** What the answers change comes after everything that was done. */
 function after(e: Ended, before: State, answers: Answer[], day: string): Ended {
-  const state = answers.reduce((s, a) => reply(s, a.q, a.yes, day, a.sure), before), next = tomorrow(state, day)
+  const state = answers.reduce((s, a) => reply(s, a.q, a.yes, day, a.sure), before), next = tomorrow(state, day, e.hour)
   return { ...e, state, next, picture: exerciseOf(state, next.hero), answers, before, asks: e.asks.filter((q) => !answers.some((a) => a.q.track === q.track)) }
 }
 
@@ -234,6 +236,10 @@ export function onceLine(s: State, now = new Date()): { id: string; say: string 
   const h = new Date(+now - 20 * 60_000 + 30 * 60_000).getHours()
   if (!s.told.includes('call')) return { id: 'call', say: `Want a reminder? Tell Siri: “Set an alarm every day at ${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}.”` }
   if (!s.told.includes('bedline') && s.log.length >= 3 && s.log.slice(-3).every((e) => e.bed)) return { id: 'bedline', say: 'The floor builds the split, the bed keeps it.' }
+  // four short ones in a row: that is fine for a week, and one should know what it does
+  if (!s.told.includes('shortline') && s.log.length >= 4 && s.log.slice(-4).every((e) => e.short)) return { id: 'shortline', say: 'Short sessions keep it. Long ones build it.' }
+  // always right after waking up: the round stretches would stay out for good
+  if (s.told.includes('up') && !s.up && !s.told.includes('upline') && s.log.at(-1)?.am) return { id: 'upline', say: 'Legs behind the back need a later hour. Train in the evening once a week.' }
 }
 
 /** Something that is said only once was said. */

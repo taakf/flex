@@ -6,6 +6,7 @@ import { WITH } from '@/app/things'
 import { askQuiet, exerciseOf, pains } from '@/engine/plan'
 import { SESSIONS } from '@/engine/program'
 import { toGo } from '@/engine/run'
+import { tomorrow } from '@/engine/session'
 import { Cap, Main, Pic, Round } from '@/ui/bits'
 import { Go, Tune } from '@/ui/icons'
 import { LIGHT, pictureOf } from '@/ui/photos'
@@ -50,7 +51,7 @@ export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
   const needs = live || done ? [] : flex.needs.filter((x) => !flex.missing.includes(x))
   const over = askQuiet(state, today), hurt = pains(state)[0]
   /** always what the list is, and the way to it */
-  const line = none ? 'Too much hurts to stretch today.' : live ? `${Math.max(plan.minutes - left, 0)} of ${plan.minutes} min done` : done ? `Tomorrow: ${session.title.toLowerCase()}` : countOf(rows, needs, bed)
+  const line = none ? 'Too much hurts to stretch today.' : live ? `${Math.max(plan.minutes - left, 0)} of ${plan.minutes} min done` : done ? `Tomorrow: ${tomorrow(state, today, flex.now.getHours()).title.toLowerCase()}` : countOf(rows, needs, bed)
   /** and only when something is different today */
   const [note, act] = !plainly ? [] : over ? [QUIET[over.spot], onHurts] as const : hurt ? [restOf(hurt, today), onHurts] as const
     : plan.light ? ['One easy round of everything'] as const : plan.sore ? ['Soft where you are sore', onHurts] as const : plan.early ? ['Easy on your back this early', onSheet] as const : []

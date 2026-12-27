@@ -230,7 +230,7 @@ const list: Exercise[] = [
 
   // ── chest stand ────────────────────────────────────────────────────────────
   { id: 'forearmstand', name: 'Forearm stand', how: 'Heels on the wall, head off the floor', ease: 'One foot down, push the floor away', hold: 'Push the floor away', still: true,
-    risk: 'Arms shake? Bring one foot down first.', why: 'for the chest stand', need: 'wall', without: '-', works: { strong: 1, shoulder: 0.6 } },
+    risk: 'Arms shake? Bring one foot down first.', why: 'for full-body contortion', need: 'wall', without: '-', works: { strong: 1, shoulder: 0.6 } },
   { id: 'cheststandwall', name: 'Chest stand, wall', how: 'Weight on your shoulders, feet on the wall', hold: 'Weight on your shoulders', still: true, care: true, helper: true,
     risk: HELPER, need: 'wall', without: '-', works: { upback: 1, back: 1, neck: 0.4 } },
   { id: 'cheststand', name: 'Chest stand', how: 'Weight on your shoulders, not your neck', hold: 'Weight on your shoulders', still: true, care: true, helper: true,

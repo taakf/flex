@@ -14,8 +14,10 @@ export function simulate(o: {
   /** ladders made easier that day */
   eased?: (i: number) => string[]
   sore?: (i: number) => boolean
-  hour?: number
+  hour?: number | ((i: number) => number)
   place?: 'home' | 'bed'
+  /** evenings in bed, some of them */
+  bed?: (i: number) => boolean
   start?: State
 }) {
   let s = o.start ?? fresh()
@@ -23,8 +25,8 @@ export function simulate(o: {
   for (let i = 0; i < o.count; i++) {
     if (o.days && !o.days(i)) continue
     const [y, m, d] = addDays('2027-01-04', i).split('-').map(Number)
-    const now = new Date(y, m - 1, d, o.hour ?? 20)
-    if (o.place === 'bed') s = { ...s, bed: dayKey(now) }
+    const now = new Date(y, m - 1, d, (typeof o.hour === 'function' ? o.hour(i) : o.hour) ?? 20)
+    if (o.place === 'bed' || o.bed?.(i)) s = { ...s, bed: dayKey(now) }
     if (o.place === 'home') s = { ...s, place: 'home' }
     if (o.sore?.(i)) s = { ...s, sore: dayKey(now) }
     const p = plan(s, now, o.short?.(i) ?? false)

@@ -87,7 +87,7 @@ export function Done({ flex, onClose }: { flex: Flex; onClose: (read?: string) =
                     if (q) more({ kind: 'ask', q, sure: true })
                     next(q ? 0.7 : 1.8)
                   }} /> : <>
-                    {hint && <p className="mb-5 text-pretty text-ink2">{hint.say}</p>}
+                    {hint && <p className="mb-5 text-balance text-ink2">{hint.say}</p>}
                     <Main data-do={cards.length > 1 ? 'questions' : 'close'} onClick={() => (cards.length > 1 ? setAt(1) : onClose(hint?.id))}>{cards.length > 1 ? 'Continue' : 'Close'}</Main>
                   </>}
                 </Late>
