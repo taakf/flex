@@ -75,7 +75,7 @@ const tracks: Track[] = [
   ] },
   // lying. The weight of the legs does it, and the towels keep it off the neck
   { id: 'lying', title: 'Round back, lying', goal: 'a rounder back', levels: [
-    { ex: 'lyingcurl', ready: 'Can you roll up onto your shoulders, with a relaxed neck?' },
+    { ex: 'lyingcurl', ready: 'Can you roll slowly onto your shoulders, with a relaxed neck?' },
     { ex: 'ploughbed', grow: [30, 60, 90], rest: 'lyingcurl', ready: 'Does it feel light, without any neck pain?' },
     { ex: 'kneesears', grow: [30, 60, 90], rest: 'lyingcurl', ready: '' },
   ] },
