@@ -976,10 +976,11 @@ describe('places', () => {
     B.forEach((p, k) => {
       const x = of(p.plan, 'middle'), lv = k ? rungOf(B[k - 1].state, 'middle') : 0, machine = x.filter((i) => i.ex.id === 'machine')
       // past the first height the raised holds need the time: two flat ones are down to one, and that is the one on the machine
-      expect(machine.map((i) => i.seconds), `day ${p.day}`).toEqual(k < 10 ? [120] : [120, 120])
+      expect(machine.map((i) => i.seconds), `day ${p.day}`).toEqual(k < 14 ? [120] : [120, 120])
       // one hold to sink, one with presses, but not on the first day of a new picture
       expect(presses(machine[0]).length, `day ${p.day}`).toBe(0)
-      if (k > 12 && lv > 2 && lv === rungOf(B[k - 2].state, 'middle')) expect(presses(machine[1]).length, `day ${p.day}`).toBeGreaterThan(0)
+      if (k >= 14 && k < 18) expect(presses(machine[1]).length, `day ${p.day}`).toBe(0)
+      if (k >= 18 && lv > 2 && lv === rungOf(B[k - 2].state, 'middle')) expect(presses(machine[1]).length, `day ${p.day}`).toBeGreaterThan(0)
       expect(x.filter((i) => ['middlefloor', 'middlemid', 'middlehalf', 'middlelow', 'middle'].includes(i.ex.id)).length, `day ${p.day}`).toBe(lv < 5 ? 2 : lv === 5 ? 1 : 0)
       expect(of(p.plan, 'frog').length).toBeLessThanOrEqual(1)
       expect(p.plan.minutes).toBeLessThanOrEqual(MOST)

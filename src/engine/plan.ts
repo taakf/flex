@@ -59,9 +59,9 @@ const MANY = 2
 const FEET = { seconds: 32, slow: { tempo: 8, stay: 3 }, quick: { tempo: 4, stay: 0 }, after: 60 }
 /** The arch of a foot that stands on the floor anyway: up for ten seconds, twice, in the first set, once it was said how strong it should pull. It takes no time of its own. */
 const ARCH = [27, 42]
-/** Seconds of a hold on the split machine. It takes the place of the last one on the floor, and of the second frog; once the holds have their full length there are two, and the second one has the presses. */
+/** Seconds of a hold on the split machine. It takes the place of the last one on the floor, and of the second frog. One step after the floor holds have their full length there are two, and one step later the second one has the presses. */
 const WHEEL = 120
-const wheelsOf = (c: Context) => (c.stage === 2 ? 2 : 1)
+const wheelsOf = (c: Context) => (c.stage === 2 && steps(c.s, c.session, late(c, c.session.hero)) >= 2 ? 2 : 1)
 /** The step of the front split that lies flat. */
 const FLAT = TRACKS.front.levels.findIndex((l) => l.ex === 'split')
 /** Longer without training: a light day. Longer still: every ladder starts lower. */
@@ -129,19 +129,21 @@ const full = (s: State, session: Session) => s.log.filter((e) => e.s === session
 const stageOf = (done: number) => BORDERS.filter((x) => done >= x).length as Stage
 
 /** From the eleventh session of a kind on the split stays longer whenever the four sessions before went well; otherwise the same question comes four later.
-    How many of these steps are done? What is there stays. */
-function steps(s: State, session: Session): number {
-  const mine = full(s, session)
+    How many of these steps are done? What is there stays. `less`: as it was so many sessions ago. */
+function steps(s: State, session: Session, less = 0): number {
+  const all = full(s, session), mine = less ? all.slice(0, -less) : all
   let n = 0
   for (let k = BORDERS[1]; k <= mine.length; k += 4) if (mine.slice(k - 4, k).every((e) => !e.sore && !e.hurt && !e.eased?.length)) n++
   return n
 }
+/** The first day of a new position gets the time and the number of goes of the session before: never something new and more of it at once. */
+const late = (c: Context, track: string): 0 | 1 => { const t = at(c.s, track); return t.n === 0 && t.lv > 0 && c.used > 0 ? 1 : 0 }
 /** The time of the split of the day. */
 function heroHold(c: Context): number {
-  const slot = c.session.slots.find((x) => x.track === c.session.hero)!, [first, second, third] = slot.seconds!
-  if (c.stage < 2) return c.stage ? second : first
+  const slot = c.session.slots.find((x) => x.track === c.session.hero)!, [first, second, third] = slot.seconds!, less = late(c, slot.track), stage = stageOf(c.used - less)
+  if (stage < 2) return stage ? second : first
   const way = slot.step ? [second, slot.step, third] : [second, third]
-  return way[Math.min(steps(c.s, c.session), way.length - 1)]
+  return way[Math.min(steps(c.s, c.session, less), way.length - 1)]
 }
 
 // ── after a break ────────────────────────────────────────────────────────────
@@ -325,13 +327,13 @@ const resting = (id: string, level: Level, c: Context) => others(id, c) || (!!le
 const wheelOf = (id: string, c: Context) => c.place === 'home' && !c.short && !c.light && wheels(c.s, id) && !softer(EX[id], c) && !restsFor(c.pains, 'machine') && !restsFor(c.pains, id)
 
 /** Sets of a place today. */
-const setsOf = (slot: Slot, c: Context) =>
-  slot.track === 'frog' && wheelOf(TRACKS.middle.levels[levelOf(c.s, 'middle')].ex, c) ? 1 : slot.less && levelOf(c.s, slot.less[0]) >= slot.less[1] ? 1 : slot.sets[slot.keep && c.stage === 2 && steps(c.s, c.session) < 2 ? 1 : c.stage]
+const setsOf = (slot: Slot, c: Context, stage: Stage) =>
+  slot.track === 'frog' && wheelOf(TRACKS.middle.levels[levelOf(c.s, 'middle')].ex, c) ? 1 : slot.less && levelOf(c.s, slot.less[0]) >= slot.less[1] ? 1 : slot.sets[slot.keep && stage === 2 && steps(c.s, c.session) < 2 ? 1 : stage]
 
 /** Everything one place in the session asks for. */
 function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
-  const { s, stage } = c
-  const track = TRACKS[slot.track]
+  const { s } = c
+  const track = TRACKS[slot.track], stage = stageOf(c.used - late(c, track.id))
   const t = at(s, track.id)
   let lv = Math.min(levelOf(s, track.id), slot.most ?? end(track.id))
   const sore = softer(EX[track.levels[lv].ex], c), gentle = c.light || sore
@@ -352,7 +354,7 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   const id = level.ex, hero = track.id === c.session.hero
   const base = hero ? heroHold(c) : slot.seconds?.[stage] ?? 60
   let seconds = level.grow ? growth(level.grow, own ? t.n : 9) : base
-  let sets = level.sets ?? setsOf(slot, c)
+  let sets = level.sets ?? setsOf(slot, c, stage)
   // the first height is hardly higher than the floor: the flat holds stay as they were, and two raised ones join
   const near = !!level.firsts && rungOf(s, track.id) === lv
   if (near) sets = Math.min(sets, 2)
@@ -403,7 +405,7 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
       const same = items.at(-1)?.ex.id === e.id
       // every exercise starts with slow in-and-out, so the first hold is never cold; what comes cold gets more of it
       const nth = items.filter((i) => i.ex.id === e.id && i.side === side).length, feet = feetFor(e, time, nth, c), arch = nth ? [] : archFor(e, time, c)
-      const pushes = push && !!e.press && !e.tempo && time >= 60 && (e.kit === 'machine' ? nth > 0 : set > 0 || lone)
+      const pushes = push && !!e.press && !e.tempo && time >= 60 && (e.kit === 'machine' ? nth > 0 && steps(s, c.session) >= 3 : set > 0 || lone)
       const move = e.tempo ? time : feet ? FEET.seconds : set > 0 || e.still ? 0 : c.short ? 20 : time >= 60 ? 15 : 10
       items.push({
         ex: e, track: track.id, slot: index, side, set, seconds: time, move,

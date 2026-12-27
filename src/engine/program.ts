@@ -12,7 +12,8 @@ import type { BedSlot, Grow, Quiet, Session, Stages, Track } from './types'
 
 /** The chest stand itself stays when the last two pictures come: they are on the forearms, and it is the goal. */
 const CHESTSTAND: Quiet = { ex: 'cheststandfloor', prep: 'chinlift', sets: 3, grow: [10, 10, 10] }
-const RAISED: Grow = [20, 30, 45]
+/** Both legs up. Every new height is only a towel more, so it starts at thirty seconds and not at twenty: the time low down is what counts. */
+const RAISED: Grow = [30, 45, 45]
 
 const tracks: Track[] = [
   // ── front split day ────────────────────────────────────────────────────────
@@ -74,7 +75,7 @@ const tracks: Track[] = [
   ] },
   // lying. The weight of the legs does it, and the towels keep it off the neck
   { id: 'lying', title: 'Round back, lying', goal: 'a rounder back', levels: [
-    { ex: 'lyingcurl', ready: 'Do your knees reach your shoulders, with a relaxed neck?' },
+    { ex: 'lyingcurl', ready: 'Can you roll up onto your shoulders, with a relaxed neck?' },
     { ex: 'ploughbed', grow: [30, 60, 90], rest: 'lyingcurl', ready: 'Does it feel light, without any neck pain?' },
     { ex: 'kneesears', grow: [30, 60, 90], rest: 'lyingcurl', ready: '' },
   ] },
@@ -159,8 +160,9 @@ const line = (track: string, ex: string | undefined, sets: Stages, seconds: BedS
 
 export const SESSIONS: Session[] = [
   { id: 'A', title: 'Front split', hero: 'front', slots: [
-    // the backs of the legs: one minute is enough once the split has its long holds
-    { track: 'fold', sets: [2, 2, 1], keep: true, until: ['front', 7], press: true },
+    // the backs of the legs: one minute is enough once the split has its long holds. It stays past flat, too: the front leg should not go
+    // up cold, and the same muscles hold back the mouth on its way to the pelvis
+    { track: 'fold', sets: [2, 2, 1], keep: true, press: true },
     // the front of the hip is what somebody who sits a lot has least of: a third set until the split has its long holds.
     // Past flat it is this side that stops, so two stay for good
     { track: 'hipflex', sets: [2, 3, 2], keep: true, press: true, short: { seconds: 30, sets: 1 } },
