@@ -231,9 +231,10 @@ void main() {
       she = mix(she, mix(she, she * (.55 + .6 * cool), .72), toned * hers);
       she = screen(she, cool * (.030 + .26 * smoothstep(.05, .75, edge)) * toned * hers * smoothstep(.08, .30, dot(she, vec3(.3, .59, .11))));
     }
+    // a bed that runs out of her picture ends softly there, not with a cut
     // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
     vec2 e = min(q, 1. - q);
-    c = mix(c, she, her * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)))));
+    c = mix(c, she, her * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)) * smoothstep(0., .035, e.x))));
     c *= 1. + pool * (1. - smoothstep(.34, .70, shade(q, k, .4)));
     // the dark for a hold; the same line stands below for the wall beside her picture
     c = mix(c, deep, veil * mix(.55 - .12 * pool, .04, smoothstep(.42, .92, shade(q, k, .8))));

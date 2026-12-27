@@ -29,6 +29,8 @@ async function paint(id: string, tone: number[], rows?: [number, number]): Promi
   const pen = sheet(), mask = sheet()
   pen.drawImage(photo, 0, 0)
   if (outline) mask.drawImage(outline, 0, 0, outline.width / 2, outline.height, (-l / tw) * w, (-t / th) * h, w / tw, h / th)
+  // a bed goes on beyond the edge of the photograph: her outline there, too
+  if (outline && l < 0) mask.drawImage(outline, 1, 0, 1, outline.height, 0, (-t / th) * h, Math.ceil((-l / tw) * w) + 1, h / th)
   const her = mask.getImageData(0, from, w, high).data, all = pen.getImageData(0, from, w, high), p = all.data
   for (let i = 0; i < p.length; i += 4) {
     const k = ROOM[her[i]]

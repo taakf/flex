@@ -1,5 +1,7 @@
 {
   "bridge": {"v": "73f3b937", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.294},
+  "bridgelong": {"v": "8390c34d", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.287},
+  "bridgeup": {"v": "765daa8d", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.199},
   "chestedge": {"v": "f7cbc14f", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.309},
   "cradlelying": {"v": "bd8fe5ae", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.279},
   "foldthrough": {"v": "99e30cfb", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.121},
@@ -30,6 +32,7 @@
   "split": {"v": "b41defa6", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.397},
   "splitfloor": {"v": "f8ed26e1", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.386},
   "splithalf": {"v": "6ed2511d", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.397},
+  "splitlow": {"v": "8d79a603", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.39},
   "splitmid": {"v": "aef25010", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.393},
   "straddle": {"v": "acc8840b", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.32},
   "tortoise": {"v": "8bd62174", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.434},
