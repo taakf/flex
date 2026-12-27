@@ -9,7 +9,7 @@ import {
 import { GOALS, SESSIONS, TRACKS } from './program'
 import { simulate, weekly, type Did } from './simulate'
 import { fresh, parse } from './store'
-import type { Kit, Need, PlayItem, State } from './types'
+import type { Kit, Muscle, Need, PlayItem, State } from './types'
 
 const at = (key: string, hour = 20) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, hour) }
 const START = '2027-01-04'
@@ -209,25 +209,42 @@ describe('the length', () => {
     // who adds backbends pays for them: they come on top, and what helps gives way first
     expect(Math.max(...bender.plans.map((p) => p.plan.minutes))).toBeLessThanOrEqual(37)
   })
-  it('the short version takes about 5 minutes on every step, needs nothing, and is never deeper than the floor', () => {
+  it('the short version takes 4 to 7 minutes on every step, needs nothing, warms up first, and is never deeper than the floor', () => {
     for (const { state, day: d } of climber.plans.filter((_, i) => i % 3 === 0)) {
       const p = plan(state, at(day(d + 1)), true)
       const s = p.items.reduce((t, i) => t + i.ready + i.seconds, 0)
-      expect(s, `${p.session.id} ${ids(p)}`).toBeLessThanOrEqual(6 * 60)
+      expect(s, `${p.session.id} ${ids(p)}`).toBeLessThanOrEqual((p.session.id === 'A' ? 7 : 6) * 60)
+      // both the back of the leg and the front of the hip before a front split, the inner thighs before a middle split
+      expect(ids(p).slice(0, ids(p).findIndex((x) => /^(split|middle)/.test(x)))).toEqual(p.session.id === 'A' ? ['jackknife', 'lungereach'] : ['frog'])
       expect(s).toBeGreaterThanOrEqual(3.5 * 60)
       expect(p.needs).toEqual([])
       for (const i of p.items) {
-        expect(['lungereach', 'splitfloor', 'splitmid', 'splithalf', 'splitlow', 'split', 'frog', 'middlefloor', 'middlemid', 'middlehalf', 'middlelow', 'middle', 'roundsit', 'tortoisebent']).toContain(i.ex.id)
+        expect(['jackknife', 'lungereach', 'splitfloor', 'splitmid', 'splithalf', 'splitlow', 'split', 'frog', 'middlefloor', 'middlemid', 'middlehalf', 'middlelow', 'middle', 'roundsit', 'tortoisebent']).toContain(i.ex.id)
         expect(presses(i)).toEqual([])
-        if (i.set === 0) expect(i.move).toBe(20)
+        if (i.set === 0 && !i.ex.tempo) expect(i.move).toBe(20)
       }
+    }
+  })
+  it('no split comes first, on no day: what it pulls at had at least 45 seconds before, a leg behind the back at least 30', () => {
+    const warm = (p: Plan, track: string, m: Muscle) => { const n = p.items.findIndex((i) => i.track === track); return n < 0 ? 99 : p.items.slice(0, n).filter((i) => i.side !== 1).reduce((s, i) => s + (i.ex.works[m] ?? 0) * i.seconds, 0) }
+    for (const { state, day: d } of [...beginner.plans, ...climber.plans].filter((_, i) => i % 4 === 0)) for (const add of [1, 2]) for (const s of [state, { ...state, sore: day(d + add) }, ...SPOTS.map((x) => hurts(state, x.id, day(d + add)))]) {
+      const p = plan(add === 1 ? s : { ...s, log: s.log.slice(0, -1) }, at(day(d + add))), say = `${p.session.id} day ${d} ${s.hurt?.spot ?? 'fine'}: ${ids(p)}`
+      if (!s.hurt) { expect(warm(p, 'front', 'ham'), say).toBeGreaterThanOrEqual(45); expect(warm(p, 'front', 'hipflex'), say).toBeGreaterThanOrEqual(45); expect(warm(p, 'middle', 'add'), say).toBeGreaterThanOrEqual(45); expect(warm(p, 'knot', 'hip'), say).toBeGreaterThanOrEqual(30) }
+      // something hurts: an easy stretch may stand in for the split, a split itself still never comes first
+      else expect(p.items[0]?.ex.id ?? '', say).not.toMatch(/^(split|middle|machine|over)/)
+    }
+  })
+  it('right after getting up, too: 45 seconds a leg before the front split', () => {
+    for (const { plan: p } of simulate({ count: 500, hour: 7, yes: (_, i) => i % 3 === 2 }).plans) {
+      const n = p.items.findIndex((i) => i.track === p.session.hero), m = p.session.id === 'A' ? 'ham' : 'add'
+      expect(p.items.slice(0, n).filter((i) => i.side !== 1).reduce((s, i) => s + (i.ex.works[m] ?? 0) * i.seconds, 0), `${p.session.id}: ${ids(p)}`).toBeGreaterThanOrEqual(45)
     }
   })
   it('the short version shows the step before the current one, and has the round back in it', () => {
     const s = setLevel(beginner.plans[40].state, 'front', 2)
     const p = plan({ ...s, log: s.log.slice(0, -1) }, at(day(41)), true)
     expect(p.session.id).toBe('A')
-    expect(ids(p)).toEqual(['lungereach', 'splitmid', 'roundsit'])
+    expect(ids(p)).toEqual(['jackknife', 'lungereach', 'splitmid', 'roundsit'])
     expect(sets(p, 'front')).toEqual([60])
     // the full session holds it for 45 in the first days
     expect(sets(plan(beginner.plans[1].state, at(day(2)), true), 'front')).toEqual([45])
@@ -613,7 +630,8 @@ describe('the deep end', () => {
       expect(sets(p, 'knot').length, ids(p).join(' ')).toBeGreaterThanOrEqual(3)
       const n = p.items.findIndex((i) => i.track === 'knot')
       expect(p.items[n - 1].track).toBe('lying')
-      expect(ids(p)).toContain(p.session.id === 'A' ? 'roundsit' : 'tortoiseclasp')
+      // the arms under the knees open the hips, too: no leg goes behind cold
+      expect(ids(p)).toContain(p.session.id === 'A' ? 'tortoisebent' : 'tortoiseclasp')
     }
   })
   it('the legs go up before the split is quite flat, and from then on every time: first on top of two long flat holds, then in their place', () => {

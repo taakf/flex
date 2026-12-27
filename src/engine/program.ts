@@ -162,14 +162,17 @@ export const SESSIONS: Session[] = [
   { id: 'A', title: 'Front split', hero: 'front', slots: [
     // the backs of the legs: one minute is enough once the split has its long holds. It stays past flat, too: the front leg should not go
     // up cold, and the same muscles hold back the mouth on its way to the pelvis
-    { track: 'fold', sets: [2, 2, 1], keep: true, press: true },
+    // In the short version, too: nobody slides into a front split with cold hamstrings
+    { track: 'fold', sets: [2, 2, 1], keep: true, press: true, short: { seconds: 30, sets: 1 } },
     // the front of the hip is what somebody who sits a lot has least of: a third set until the split has its long holds.
     // Past flat it is this side that stops, so two stay for good
     { track: 'hipflex', sets: [2, 3, 2], keep: true, press: true, short: { seconds: 30, sets: 1 } },
     // 75 in between: in a hold of 90 there is a second press, and time and presses should not both jump on the same day
     { track: 'front', sets: three, seconds: [45, 60, 90], step: 75, press: true, short: { seconds: 'hold', sets: 1 } },
     // then the back rounds, sitting first, and lying down for the rest. Always with the soles together: the backs of the legs are slack, and it is one of the places to arrive at
-    { track: 'round', sets: once, most: 0, seconds: slow, short: { seconds: 60, sets: 1 } },
+    { track: 'round', sets: once, most: 0, seconds: slow, until: ['knot', 2], short: { seconds: 60, sets: 1 } },
+    // once the knot comes on this day, the arms go under the knees: the same round back, and the hips are open before a leg goes behind
+    { track: 'round', sets: once, most: 1, seconds: slow, from: ['knot', 2] },
     { track: 'lying', sets: later },
     // the easy day of one leg: never behind the neck. Once the knot closes, the knot itself on this day, too
     { track: 'hips', sets: once, most: 2, until: ['knot', 2], press: true },

@@ -383,7 +383,8 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
     // one side at a time where the exercise it stands in for works both: they share the time
     const total = sets * seconds
     sets = Math.max(1, Math.floor((sets * 2) / 3))
-    seconds = Math.max(20, total / (2 * sets))
+    // right after getting up this is all the back of the front leg gets before the split: not less than 45
+    seconds = Math.max(c.early ? 45 : 20, total / (2 * sets))
   }
   seconds = round(seconds, ex)
 
@@ -497,13 +498,26 @@ function contextOf(state: State, now: Date, short: boolean, only?: Session): Con
 /** Has a place left the session? In the short version what opens the split stays. */
 const gone = (s: State, slot: Slot) => (!!slot.until && levelOf(s, slot.until[0]) >= slot.until[1]) || (!!slot.from && levelOf(s, slot.from[0]) < slot.from[1])
 
+/** What opens a day whose own first stretches all rest: the first one that hurts nothing. */
+const WARM: Record<string, string[]> = { front: ['lungereach', 'halfsplit'], middle: ['frog', 'widestand', 'straddle'] }
+
+/** Never a split first. On most days the places before it see to that; where something hurts and all of them rest, one minute of something easier comes before it. */
+function warmed(items: PlayItem[], c: Context): PlayItem[] {
+  const hero = c.session.hero, first = items[0]
+  if (first?.track !== hero || (first.ex.id !== 'machine' && !TRACKS[hero].levels.some((x) => x.ex === first.ex.id))) return items
+  const ex = WARM[hero]?.map((id) => ({ id, x: pick(id, c)?.ex })).find(({ id, x }) => x?.id === id)?.x
+  if (!ex) return items
+  const seconds = round(ex.sides ? 45 : 60, ex)
+  return [...(ex.sides ? ([0, 1] as const) : [undefined]).map((side): PlayItem => ({ ex, track: hero, slot: first.slot, side, set: 0, seconds, move: side ? 0 : 15, ready: side ? READY.same : readyFor(ex, false), beats: deeper(ex, seconds), prep: true })), ...items]
+}
+
 /** `from`: the places before that one are over already, and do not count when the same exercise would come twice. `only`: this session, whichever is next. */
 export function plan(state: State, now = new Date(), short = false, from = 0, only?: Session): Plan {
   const c = contextOf(state, now, short, only)
   const { s, session } = c
   const raw = () => {
     if (c.place === 'bed') return bedItems(c)
-    return session.slots.flatMap((slot, index) => {
+    return warmed(session.slots.flatMap((slot, index) => {
       if (!joins(s, slot.track) || (short ? !slot.short : gone(s, slot))) return []
       const items = itemsFor(slot, index, c)
       // the back of the front leg is what stops the split: one more set for it, right before the hips
@@ -514,7 +528,7 @@ export function plan(state: State, now = new Date(), short = false, from = 0, on
         if (it) items.push(...([0, 1] as const).map((side): PlayItem => ({ ex: it.ex, track: slot.track, slot: index, side, set: 9, seconds: 60, move: side ? 0 : 15, ready: side ? READY.same : READY.next, beats: deeper(it.ex, 60), prep: true })))
       }
       return items
-    })
+    }), c)
   }
   const build = () => {
     // one preparation is enough for two exercises that need the same one

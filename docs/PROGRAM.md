@@ -13,7 +13,8 @@ One rule decides what is in it: **the most range toward these four for the time.
 | | |
 |---|---|
 | How often | One session a day, never two. Two sessions take turns. One that was not whole (short, in bed, right after waking up) comes again before the other. |
-| How long | 18 to 25 minutes in the first six days, then 23 to 30, never more than 30. The short version takes 4 to 6. |
+| How long | 18 to 25 minutes in the first six days, then 23 to 30, never more than 30. The short version takes 4 to 7. |
+| The order | A split never comes first. On a full day everything it pulls at has had at least 45 seconds before, and the first go is one of three; in the short version 30 seconds each for the back of the leg and the front of the hip, and the split is one step easier. If something hurts and all the stretches before the split rest, one minute of an easier one takes their place. |
 | The splits | Front split: three goes, 45 seconds each in the first three sessions of its kind, then 60, from the 11th on 75, from the 15th on 90. Middle split: 60, 75, from the 11th on 90, two on the floor and one of 120 on the machine, or three on the floor. The machine gets its second hold from the 15th on and its presses from the 19th. From the 11th on every step only comes when the last four sessions were free of "Sore", "It hurts" and "Easier". Past flat: flat first, then raised, four times 30 to 45 seconds with both legs up, 20 to 30 with one. |
 | Everything else | 1 to 3 × 60 seconds, the round back up to 90. One leg or both behind the head: 15 to 30 seconds. |
 | How hard | 5 out of 10 in the first ten sessions, then 6 to 7: strong, but you could smile. Feet, neck and back stay at 4 to 5. |
@@ -35,6 +36,7 @@ One rule decides what is in it: **the most range toward these four for the time.
 | Lunge and reach each side | the front split | 2 × 60 | 3 × 60 | 3 × 60 | 2 × 60 |
 | Front split each side | the front split | 3 × 45 | 3 × 60 | 3 × 75 | 3 × 90 |
 | Round fold, soles together | a rounder back | 1 × 60 | 1 × 60 | 1 × 90 | 1 × 90 |
+| Tortoise, knees bent, joins later | a rounder back | 1 × 60 | 1 × 60 | 1 × 90 | 1 × 90 |
 | Lying curl | a rounder back | 1 × 60 | 2 × 60 | 2 × 60 | 2 × 60 |
 | Rock the baby, lying each side | the knot | 1 × 60 | 1 × 60 | 1 × 60 | 1 × 60 |
 | Legs crossed behind back, joins later | the knot | 4 × 15 | 4 × 30 | 4 × 45 | 4 × 45 |
@@ -57,6 +59,8 @@ One rule decides what is in it: **the most range toward these four for the time.
 **Joins later:** both legs behind, once each leg alone lies behind the back. On front split days the knot comes when it closes.
 
 **When it gets too long:** no session is longer than 30 minutes. One set after the other gives way: on front split days the fold, the lying fold, one round of the knot, the single leg, the lunges; on middle split days the frog, a round fold, the single leg, one round of the knot. The splits keep their goes, the feet their two minutes.
+
+**What grows.** Two things, one after the other, as with repetitions and weight in lifting. First the seconds: every hold that counts starts short and gets longer. Then the depth: when the sign is there the next picture comes, and past flat two to three centimetres more under the feet, up to fifteen times. Only one of the two grows on one day. The seconds stop at 90 on purpose, two minutes on the machine; the depth goes on.
 
 **Leaves again:** the frog, once the legs go up in the middle split. The single leg, once both go behind.
 
@@ -147,6 +151,7 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 |---|---|---|
 | About 13 minutes a week in each split, about 20 in the middle split with the machine | The largest review of doses, 189 studies, sees no clear gain above about 10 minutes a week per muscle [14]. Another, 41 studies, found more range with more time per session and in total; the minutes per week made no clear difference [15]. An hour a day for six weeks gained 10.9 degrees at the back of the thigh against 5.6 with 9 minutes a week, but 17 men per group are too few to be sure [16]. Twenty researchers who agreed on a recommendation say 2 to 3 sets of 30 to 120 seconds, daily [17]. Everything above the ten minutes is there because the result matters more here than the time. The third go is the one that brings least. | A bet |
 | Three goes from the first day, 45 to 90 seconds | Most front split coaches give three or more. For the same total time, holds of 10 to 45 seconds gained the same in two trials [18]. Three of 30 seconds did better than one of 90 in 57 girl gymnasts and the same in 19 others [19]. No study we found says that a beginner has to start with fewer. | Fair |
+| First more seconds, then more depth, like more repetitions and then more weight | As a way to plan it the comparison with lifting is a good one, but no study we found has tested it by that name. Seconds alone run out: above about 10 minutes a week the range hardly grew faster [14], while at least 5 minutes a week on 5 days were linked to clear gains in 23 studies [64]. That the muscle itself grows longer is true only in small print: in 19 studies its fibres got a trifle longer, and only with a lot of strong stretching [65]. In the first two months most of the gain is that the same pull feels easier [66]. | Plan reasoned, the rest fair |
 | The time grows in small steps, 45, 60, 75, 90 seconds | It protects the tendon at the sit bone. One of three students at a ballet school had hurt the back of the thigh, nearly always close to the sit bone, and mostly in slow stretching such as splits [20]. | Reasoned |
 | Each area hard every other day | Three days a week did better than one, and five no better than three, 31 people [21]. In 77 studies the number of days did not matter [22]. Several split coaches want a rest day in between. | Fair |
 | 6 to 7 out of 10, after ten sessions at 5 | In one trial 6 to 7 out of 10 gained more than twice as much as a stretch that is barely felt [23], in another a clear pull beat a comfortable one [24]. In 77 studies together there was no difference [22], and going into pain gave nothing clear on top [25]. Ten gentle sessions at the start are our own choice. | Fair, small trials |
@@ -359,3 +364,6 @@ If you say yes every time, the app could take you through the steps much faster 
 61. Askling 2007. https://pubmed.ncbi.nlm.nih.gov/17567821/
 62. Charbonnier 2011. https://pubmed.ncbi.nlm.nih.gov/21160017/
 63. Duthon 2013. https://pubmed.ncbi.nlm.nih.gov/23332372/
+64. Thomas 2018. https://pubmed.ncbi.nlm.nih.gov/29506306/
+65. Panidi 2023. https://pmc.ncbi.nlm.nih.gov/articles/PMC10271914/
+66. Weppler and Magnusson 2010. https://pubmed.ncbi.nlm.nih.gov/20075147/

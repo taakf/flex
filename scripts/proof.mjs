@@ -11,7 +11,7 @@ const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '--
 
 // every place in the two sessions, in the order they are done, with sets and seconds in the four stages
 // a place that only comes later begins with the step it waits for
-const firstOf = (slot) => TRACKS[slot.track].levels[slot.from?.[0] === slot.track ? slot.from[1] : 0]
+const firstOf = (slot) => TRACKS[slot.track].levels[slot.from?.[0] === slot.track ? slot.from[1] : slot.from ? (slot.most ?? 0) : 0]
 const dose = (slot, stage, between) => {
   if (!slot.sets[stage]) return '–'
   const first = firstOf(slot)
