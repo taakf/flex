@@ -5,6 +5,16 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 const dist = process.argv[2] ?? 'dist', before = process.argv[3]
+// what the page does and when, for the first seconds of a visit: every fetch, every picture taken apart, every long pause of the page
+const t0 = Date.now(), at = () => ((Date.now() - t0) / 1000).toFixed(2).padStart(7)
+const LISTEN = `<script>(() => {
+  const say = (x) => { try { navigator.sendBeacon('/__log', performance.now().toFixed(0) + ' ' + x) } catch {} }
+  say('page ' + (navigator.serviceWorker?.controller ? 'with' : 'without') + ' worker')
+  const f = window.fetch; window.fetch = async (...a) => { const u = String(a[0]?.url ?? a[0]).split('/').slice(-2).join('/'), t = performance.now(); if (/film|voice/.test(u)) return f(...a); say('fetch ' + u); try { const r = await f(...a); say('got   ' + u + ' ' + (performance.now() - t).toFixed(0) + ' ms'); return r } catch (e) { say('FAIL  ' + u + ' ' + e); throw e } }
+  const c = window.createImageBitmap; if (c) window.createImageBitmap = async (...a) => { const t = performance.now(), n = a[0]?.size; try { const r = await c(...a); say('taken apart ' + n + ' bytes in ' + (performance.now() - t).toFixed(0) + ' ms'); return r } catch (e) { say('NOT taken apart ' + n + ' ' + e); throw e } }
+  let last = performance.now(), n = 0, sum = 0; const tick = () => { const t = performance.now(); n++; sum += t - last; if (t - last > 700) say('nothing moved for ' + (t - last).toFixed(0) + ' ms'); if (n % 120 === 0) { say('120 pictures in ' + sum.toFixed(0) + ' ms'); sum = 0 } last = t; if (t < 180000) requestAnimationFrame(tick) }; requestAnimationFrame(tick)
+  navigator.serviceWorker?.addEventListener('controllerchange', () => say('worker takes over'))
+})()</script>`
 const kinds = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
 function serve(port, first) {
   let asked = 0, root = first
@@ -12,10 +22,12 @@ function serve(port, first) {
     const path = decodeURIComponent(new URL(q.url, 'http://x').pathname)
     if (path === '/__stop') { a.end('stopped'); console.log(port, 'stopped after', asked, 'files'); server.closeAllConnections?.(); server.close(); return }
     if (path === '/__next') { root = dist; a.end('the new version is there'); console.log(port, 'new version after', asked, 'files'); return }
-    asked++
+    if (path === '/__log') { let b = ''; q.on('data', (d) => { b += d }); q.on('end', () => { a.writeHead(204); a.end(); console.log(at(), port, b) }); return }
+    asked++; if (asked < 400) { console.log(at(), port, 'asked for', path); a.on('close', () => console.log(at(), port, 'sent', path)) }
     try {
       const f = path.replace(/^\/flex\/?/, '') || 'index.html'
-      const data = await readFile(join(root, normalize(f)))
+      let data = await readFile(join(root, normalize(f)))
+      if (f === 'index.html' && port === 4173) data = data.toString().replace('<head>', '<head>' + LISTEN)
       a.writeHead(200, { 'content-type': kinds[extname(f)] ?? 'application/octet-stream', 'cache-control': port === 4173 ? 'no-cache' : 'max-age=600' }); a.end(data)
     } catch { a.writeHead(404); a.end() }
   })

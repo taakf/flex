@@ -143,7 +143,7 @@ final class FlexOnIPhone: XCTestCase {
     tap([begins(safari, "Go on")], "go on", wait: 8); sleep(70); shot("after-the-first")
     // a look at the next exercises: does every picture appear, and does she move?
     var seen = 0
-    let over = safari.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Tomorrow'")).firstMatch
+    let over = safari.staticTexts.matching(NSPredicate(format: "label == 'Done'")).firstMatch
     for i in 1...14 {
       if over.exists { break }
       shot("next-\(i)"); usleep(1_300_000); shot("next-\(i)-later")
@@ -153,7 +153,7 @@ final class FlexOnIPhone: XCTestCase {
       if begins(safari, "Go on").exists { tap([begins(safari, "Go on")], "go on \(i)", wait: 3); sleep(1) }
     }
     sleep(3); shot("done"); tree(safari, "done"); XCTAssert(seen >= 4, "the other exercises came, \(seen) of them")
-    XCTAssert(over.exists, "the session ends with what comes tomorrow")
+    XCTAssert(over.exists, "the session ends")
     if tap([page.buttons["Just right"]], "how was it", wait: 6) { sleep(3); shot("done-said") }
     for i in 1...3 where page.buttons["Not yet"].exists || page.buttons["No"].exists { tap([page.buttons["Not yet"], page.buttons["No"]], "a question", wait: 3); sleep(3); shot("done-question-\(i)") }
     // the page's own buttons: Safari has some with the same names
