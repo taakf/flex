@@ -51,8 +51,14 @@ def main(boxes, photos, maps):
     for f in glob.glob(OUT + '/*.webp'):
         e, _, part = os.path.basename(f)[:-5].partition('-')
         if e not in all_ or part not in ('', 't', 'm'): os.remove(f)
+    for e, d in all_.items(): d['warm'] = warm(src[e])
     json.dump(all_, open(ROOT + '/src/room/photos.json', 'w', newline='\n'), separators=(',', ':')); sizes = {x: sum(os.path.getsize(f) for f in glob.glob(f'{OUT}/*{x}.webp')) / 1e6 for x in ('', '-t', '-m')}
     print(len(all_), 'photographs,', sum('reach' in x for x in all_.values()), 'with maps |', sum(d is not None for *_, d in done), 'new |', round(sizes[''], 1), 'MB in all, tiles', round(sizes['-t'], 1), 'maps', round(sizes['-m'], 1), '|', sum(d or 0 for *_, d in done), 'specks out', '| without a box: ' + ' '.join(e for e in src if e not in ids) if len(ids) < len(src) else '')
+
+def warm(p):
+    """how warm the lamp of the photograph is on pale things (leg warmers, towels), at its left and at its right: red over blue. In a room of another colour the app takes off what is more than cream"""
+    a = cv2.resize(cv2.imread(p), (416, 624), interpolation=cv2.INTER_AREA).astype(np.float32); hi, lo = a.max(2), a.min(2); pale = (hi > 90) & (lo / (hi + 1) > .62); x = np.mgrid[0:624, 0:416][1] / 416
+    r = [float(a[m][:, 2].mean() / a[m][:, 0].mean()) if m.sum() > 150 else None for m in (pale & (x < .42), pale & (x > .58))]; one = r[0] or r[1] or 1.35; return [round(x or one, 2) for x in r]
 
 if __name__ == '__main__':
     j = ROOT + '/src/room/photos.json'; OLD = json.load(open(j)) if os.path.exists(j) else {}

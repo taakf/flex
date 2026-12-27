@@ -19,6 +19,8 @@ uniform float line, same, whole, foot;
 uniform float lamp;
 // how much of her is there, how much of that is the film, how far she has breathed in, and how far that moves her
 uniform float her, moving, breathing, reach;
+// how warm the lamp of the photograph is at its left and at its right
+uniform float warmLeft, warmRight;
 // the share of a film picture that is the picture; below it lies her outline, a quarter of the size. 1: an older film without it
 uniform float part;
 // that film also knows where the muscle is while she moves: then the light goes along with her
@@ -209,7 +211,7 @@ void main() {
       if (glow > 0.) for (int i = 0; i < 9; i++) { float a = float(i) * 2.39996, o = .016 * sqrt((float(i) + .5) / 9.); shot += dot(texture(reel, vec2(clamp(q.x + cos(a) * o, 0., 1.), clamp(q.y + sin(a) * o * .67, 0., .999) * part)).rgb, vec3(.3, .59, .11)) / 9.; }
     }
     float hers = smoothstep(mix(.18, .40, toned), mix(.78, .93, toned), shade(q, k, .4));
-    if (toned > 0. && whole < .5) she *= mix(vec3(1.), vec3(.86, .99, 1.24), toned * hers * (1. - smoothstep(.10, .60, q.x)));
+    if (toned > 0. && whole < .5) { float w = max(mix(warmLeft, warmRight, smoothstep(.25, .75, q.x)) / 1.27, 1.); she *= mix(vec3(1.), vec3(pow(w, -.45), 1., pow(w, .55)), toned * hers); }
     // her shadow is drawn, on linen and on the floor: that of the photograph is so faint that only torn pieces of it are left
     if (whole < .5 && hers < .99 && r.y > line - .01) bare *= soft > 0. ? mix(1., under(q, k), max(soft, .62 * smoothstep(-.01, .03, r.y - line))) : mix(1., below(q, k), smoothstep(-.01, .03, r.y - line));
     if ((flip > .5 || lamp > 0. || bed > 0.) && whole < .5) she = max(she + (bare - empty(f)) * (1. - hers), 0.);
@@ -248,9 +250,9 @@ void main() {
       float g = glow * her * (1. + .5 * dusk) * (1. + .45 * veil);
       // everything else on her steps back a little
       c *= 1. - .16 * glow * her * here * (1. - clamp(wide * 1.6, 0., 1.));
-      c *= 1. + vec3(2.0, 1.35, .75) * pow(max(m, .8 * w), 1.1) * here * (1. - smoothstep(.07, .20, lum)) * g * max(early * .8, late);
+      c *= 1. + vec3(.95, .58, .28) * pow(max(m, .8 * w), 1.1) * here * (1. - smoothstep(.07, .20, lum)) * g * max(early * .8, late);
       // and right over the muscle the cloth itself glows a little, with its folds: so the light is one, and does not break off at her shorts
-      c = screen(c, vec3(.40, .185, .068) * pow(max(m, .85 * w), 1.25) * here * (1. - smoothstep(.07, .20, lum)) * (.55 + 7. * min(lum, .10)) * clamp(g, 0., 1.3) * max(early * .8, late));
+      c = screen(c, vec3(.21, .088, .030) * smoothstep(.40, 1., max(m, .8 * w)) * max(m, .8 * w) * here * (1. - smoothstep(.07, .20, lum)) * (.55 + 7. * min(lum, .10)) * clamp(g, 0., 1.3) * max(early * .8, late));
       c = mix(c, dodge(c, vec3(.46, .29, .12)), clamp(max(core * early, wide * late) * g * (1. + flare * .5), 0., 1.));
       c = screen(c, vec3(1., .50, .21) * clamp(wide * (.09 * early + .27 * late + .20 * flare) * g, 0., 1.));
       c = screen(c, vec3(1., .70, .44) * clamp(core * (.30 * early + .21 * late + .30 * flare) * g, 0., 1.));
