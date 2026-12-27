@@ -77,7 +77,7 @@ Now nobody who trains one whole session here and there waits longer than a few o
 
 Not taken:
 
-- **Raised holds of 45 to 60 seconds.** A physiotherapist for dancers advises against more than 30, and our coaches give 10 to 30. What grows is the height.
+- **Raised holds of 45 to 60 seconds.** A physiotherapist for dancers [advises against more than 30](https://pointemagazine.com/is-overstretching-bad/), and our coaches give 10 to 30. What grows is the height.
 - **More for the front of the thigh, less for the back of it.** Tried and taken back: the time would have come from the lunge with the reach, the only stretch for the sides of the body.
 - **A second bridge in the first year.** Backbends are the last goal, and those days are full.
 - **A leg behind the head on every middle split day.** The plough loads the neck too, and the two take turns.

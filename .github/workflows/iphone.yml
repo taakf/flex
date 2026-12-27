@@ -66,7 +66,8 @@ jobs:
         if: always()
         run: |
           cd test/iphone && mkdir -p shots && cp ../../phone.txt ../../serve*.log shots/ || true
-          for r in try-*.xcresult; do xcrun xcresulttool export attachments --path "$r" --output-path "shots/${r%.xcresult}"; done
+          # a try that hung leaves a broken bundle: the others still have their pictures
+          for r in try-*.xcresult; do xcrun xcresulttool export attachments --path "$r" --output-path "shots/${r%.xcresult}" || echo "no pictures from $r"; done
           ls shots shots/* | head -60
       - name: Did anything crash
         if: always()
