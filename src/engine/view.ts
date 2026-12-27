@@ -99,7 +99,7 @@ export function viewOf(r: Run, sessions = 99): View {
   if (beat && ex.back) { const more = item.beats.filter((b) => b.sound === 'press' && b.at > r.t).length; if (more || r.lead) return { ...base, ...count, line: beat.text, ...(more ? { more } : {}), doing: 'reps' } }
   if (!r.lead && left(r) <= Math.min(SOON, item.seconds / 3)) return { ...base, line: then(item, r.items[r.n + 1]), doing }
   if (doing === 'reps') return { ...base, ...count, line: usual, doing }
-  if (doing !== 'hold') return { ...base, ...count, line: item.feet ? pointing(item.feet) : ROCK, doing }
+  if (doing !== 'hold') return { ...base, ...count, line: item.feet ? pointing(item.feet) : ex.rock ?? ROCK, doing }
   if (beat && r.t < beat.at + SAID) return { ...base, ...count, line: beat.text, doing }
   if (item.move && r.t < item.move + 4) return { ...base, ...count, line: item.feet ? `${STILL}, toes long` : STILL, doing }
   // early in the first hold: how strong it should pull, and from the second exercise on where
@@ -115,7 +115,7 @@ export function viewOf(r: Run, sessions = 99): View {
 export interface Asking {
   /** the picture it is about: what one does today, for a layer or a choice the new one */
   ex: Exercise
-  /** what the question is for, small above it */
+  /** what the question is for, small above it, where it is not said in the question itself */
   head: string
   /** the question itself */
   text: string
@@ -129,7 +129,7 @@ export function asking(s: State, q: Question): Asking {
   const yes = now.sides ? 'Yes, both sides' : 'Yes'
   switch (q.kind) {
     // about the picture that is there: what comes after it is said when it has come
-    case 'next': return { ex: now, head: capital(stepName(q.track, now)), text: q.ready, yes, no: 'Not yet' }
+    case 'next': return { ex: now, head: '', text: `${capital(stepName(q.track, now))}: ${small(q.ready)}`, yes, no: 'Not yet' }
     case 'higher': return { ex: now, head: levels.at(-1)!.higher!.ask, text: q.ready, yes, no: 'Not yet' }
     case 'choice': return { ex: EX[q.next!], head: levels.find((l) => l.ex === q.next)!.choice!, text: `Add ${name}?`, yes: 'Yes', no: 'No' }
     case 'back': return { ex: EX[q.next!], head: q.ready, text: `Back to ${name}?`, yes: 'Yes', no: 'No, stay' }

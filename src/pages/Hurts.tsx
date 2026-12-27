@@ -13,6 +13,7 @@ import { useEdge } from '@/ui/edge'
 import { Low, Top } from '@/ui/Question'
 import { useScene, useSeen } from '@/ui/Room'
 import { useSize } from '@/ui/size'
+import { wide } from '@/ui/wide'
 import { cn } from 'cn'
 
 /* Where does it hurt? She walks through the middle, seen from the side: so everything is there to point at, what lies in front on the left, what lies
@@ -65,6 +66,10 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
     const y = runs.flatMap((r) => r.map(() => mean(r))).map((v, i) => v + i * EACH)
     const over = Math.max(y.at(-1)! - (s.low + 6), 0)
     for (let i = y.length - 1; i >= 0; i--) y[i] = Math.min(y[i], (y[i + 1] ?? s.low + 6 + EACH) - EACH)
+    // the line to her wrist runs below her hand, not through it; what comes after makes room
+    const w = ids.indexOf('wrist'), hand = on('wrist')
+    const next = Math.min(EACH, 43)
+    if (w >= 0 && hand) for (let i = w, v = Math.min(hand[1] + 17, s.low + 30 - (y.length - 1 - w) * next); i < y.length; i++, v += next) y[i] = i > w ? v : Math.max(y[i], v)
     return over ? y.map((v) => Math.max(v, top)) : y
   }
 
@@ -113,8 +118,8 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
             {/* the lines wait until she stands still, or they would point beside her */}
             <svg aria-hidden data-do="body" className="absolute inset-0 transition-opacity duration-300" style={{ opacity: seen ? 1 : 0, transitionDelay: seen ? '.2s' : '0s' }} width={s.W} height={s.H} fill="none" onClick={touched}>
               {columns.flatMap(([ids, left, ys]) => ids.map((id, i) => {
-                const p = on(id), now = lit(id), w = wide(name(id)) * (type / 17), x = left ? 24 + w : s.W - 24 - w
-                return p && <g key={id} className="transition-opacity duration-200" style={{ opacity: now ? 1 : open ? 0.5 : 0 }}><path d={`M${p[0]} ${p[1]}L${left ? Math.min(x + GAP + 16, p[0] - 4) : Math.max(x - GAP - 16, p[0] + 4)} ${ys[i]}H${left ? x + GAP : x - GAP}`} stroke={now ? 'var(--pain)' : 'var(--ink)'} strokeWidth={now ? 1.6 : 1} /><circle cx={p[0]} cy={p[1]} r={now ? 5.5 : 3.5} fill={now ? 'var(--pain)' : 'var(--ink)'} /></g>
+                const p = on(id), now = lit(id), w = wide(name(id)) * type, x = left ? 24 + w : s.W - 24 - w
+                return p && <g key={id} className="transition-opacity duration-200" style={{ opacity: now ? 1 : open ? 0.5 : 0 }}><path d={`M${p[0]} ${p[1]}L${left ? Math.min(x + GAP + 7, p[0] - 4) : Math.max(x - GAP - 7, p[0] + 4)} ${ys[i]}H${left ? x + GAP : x - GAP}`} stroke={now ? 'var(--pain)' : 'var(--ink)'} strokeWidth={now ? 1.6 : 1} /><circle cx={p[0]} cy={p[1]} r={now ? 5.5 : 3.5} fill={now ? 'var(--pain)' : 'var(--ink)'} /></g>
               }))}
             </svg>
             <div role="radiogroup" aria-label="Where does it hurt?">{columns.flatMap(([ids, left, ys]) => ids.map((id, i) => label(id, left, ys[i], each(ids))))}</div>
@@ -126,7 +131,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
               rest.next ? two(<Cap data-do="rest-on" onClick={() => onRested!('on')}>Go on</Cap>, <Cap data-do="rest-stop" onClick={() => onRested!('stop')}>Stop here</Cap>) : <Main data-do="rest-stop" onClick={() => onRested!('stop')}>Stop here</Main>)
               : kneel === 'ask' ? page('Only when you kneel on it?', undefined, two(<Cap data-do="floor-yes" onClick={() => setFloor('yes')}>Yes</Cap>, <Cap data-do="floor-no" onClick={() => setFloor('no')}>No</Cap>), name('knee'))
                 : kneel === 'yes' ? page('Put something soft under it', 'A folded towel or T-shirt. Still hurts then? Tap “It hurts” again.', <Main data-do="floor-on" onClick={onKneel}>Go on</Main>)
-                  : spot ? page('What kind of pain?', undefined, <div className="flex gap-2 [&>*]:px-0 [&>*]:text-[17px]"><Cap data-do="slow" onClick={() => settle(false)}>Slow ache</Cap><Cap data-do="sudden" onClick={() => settle(true)}>Sharp</Cap><Cap data-do="tingles" onClick={() => settle(false, true)}>Tingling</Cap></div>, name(spot))
+                  : spot ? page('What kind of pain?', undefined, <div className="flex gap-2 [&>*]:px-0 [&>*]:text-[17px]"><Cap data-do="slow" onClick={() => settle(false)}>Dull ache</Cap><Cap data-do="sudden" onClick={() => settle(true)}>Sharp</Cap><Cap data-do="tingles" onClick={() => settle(false, true)}>Tingling</Cap></div>, name(spot))
                     : says.startsWith('quiet') && known ? page(QUIET[known.spot], undefined, <>{two(<Cap data-do="gone" onClick={() => { onGone!(known.spot, true); setAt(undefined) }}>Yes</Cap>, <Cap data-do="stays" onClick={() => { onGone!(known.spot, false); setAt(undefined) }}>Not yet</Cap>)}{s.land && <div className="text-center">{other}</div>}</>)
                     : says.startsWith('rests') && known ? page(restOf(known, dayKey()), undefined, <><div className="flex"><Cap data-do="gone" onClick={() => { onGone!(known.spot, true); setAt(undefined) }}>It’s OK again</Cap></div>{s.land && <div className="text-center">{other}</div>}</>)
                       : says === 'sore' ? page('Sore where?', 'It gets softer there today.', <><div className="grid grid-cols-2 gap-2">{PARTS.map((p) => <Cap key={p.id} on={soreAt.includes(p.id)} aria-pressed={soreAt.includes(p.id)} data-do={`sore-${p.id}`} className={`${s.H < 350 ? 'h-[40px]!' : 'h-[52px]!'} px-0! text-[17px]!`} onClick={() => onSore!(true, soreAt.includes(p.id) ? soreAt.filter((x) => x !== p.id) : [...soreAt, p.id])}>{p.name}</Cap>)}</div><div className="mt-1 flex justify-around"><Word data-do="unsore" className="text-ink2" onClick={() => onSore!(false)}>Not sore</Word><Word data-do="other" className="text-ink2" onClick={() => setAsks(true)}>Something hurts</Word></div></>)
@@ -137,17 +142,4 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
       </motion.div>
     </div>
   )
-}
-
-/** How wide a label is: the lines to her begin right beside it. */
-let pen: CanvasRenderingContext2D | null | undefined
-const widths = new Map<string, number>()
-function wide(x: string) {
-  const known = widths.get(x)
-  if (known) return known
-  pen ??= document.createElement('canvas').getContext('2d')
-  if (pen) pen.font = `500 17px ${getComputedStyle(document.body).fontFamily}`
-  const w = pen?.measureText(x).width ?? x.length * 8.6
-  widths.set(x, w)
-  return w
 }

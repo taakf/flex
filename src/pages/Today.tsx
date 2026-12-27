@@ -89,7 +89,7 @@ export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
       </div>
       <i className="shade-top opacity-(--o)" style={s.land ? { width: s.bw + s.bx } : undefined} />
       <i className="shade-low opacity-(--o)" style={{ height: foot + 70, ...(s.land ? { width: s.bw + s.bx } : {}) }} />
-      <div className="pointer-events-none absolute" style={{ left: s.bx + 24, width: s.bw - 48, top: s.st - 2 }}>
+      <div className="behind pointer-events-none absolute" style={{ left: s.bx + 24, width: s.bw - 48, top: s.st - 2 }}>
         <h1 className="t64 ml-0! origin-top-left" style={{ transform: 'translate(calc(-0.055em * (1 - var(--o) * 0.47)), calc(var(--o) * 8.5px)) scale(calc(1 - var(--o) * 0.47))' }}>{title}</h1>
         <div className="mt-3 opacity-[calc(1-var(--o)*2)] group-data-up:pointer-events-none *:pointer-events-auto group-data-up:*:pointer-events-none">
           {none ? <p>{line}</p> : <button type="button" data-do="line" className={LINE} onClick={() => pullTo(full)}><Tail text={line}><ChevronDown size={18} strokeWidth={2.2} /></Tail></button>}

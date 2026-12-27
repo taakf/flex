@@ -36,7 +36,7 @@ uniform float glow, early, late, flare;
 uniform vec4 arc, marks;
 uniform vec2 press[8];
 uniform vec3 lit, faint, ground;
-// she is in bed: how much of the floor is a bed, and its linen (upper half its flat top, lower half the front that hangs down)
+// she is in bed: how much of the floor is a bed, and its linen (first third its flat top, second third the front that hangs down, last third its pillow and the outline of that)
 uniform float bed;
 uniform sampler2D photo, maps, reel, linen;
 out vec4 color;
@@ -66,12 +66,31 @@ vec3 empty(vec2 r) { float a = line - r.y; return mix(wallAt(r.x, max(a, 0.)), f
 const float EDGE = .795;
 vec3 bedAt(vec2 r) {
   float d = r.y - line, v = r.y < EDGE ? .5 * d / (EDGE - line) : .5 + .5 * (r.y - EDGE) / .16, x = (r.x - .40) / .50;
-  vec3 cloth = textureGrad(linen, vec2(r.x, clamp(v, .004, .996)), vec2(1. / (room.z * dpr), 0.), vec2(0., (r.y < EDGE ? .5 / (EDGE - line) : 3.1) / (room.w * dpr))).rgb;
+  vec3 cloth = textureGrad(linen, vec2(r.x, clamp(v, .004, .992) * .6667), vec2(1. / (room.z * dpr), 0.), vec2(0., (r.y < EDGE ? .5 / (EDGE - line) : 3.1) * .6667 / (room.w * dpr))).rgb;
   // the lamp stands at the front left; towards the wall and over the near edge its light falls off
   float light = (.40 + .60 * exp(-x * x)) * (.42 + .58 * smoothstep(-.01, .13, d)) * mix(1., .16, smoothstep(EDGE - .03, EDGE + .055, r.y));
   // sand coloured, not brown; its folds a little deeper than the photograph has them
   float l = dot(cloth, vec3(.3, .59, .11));
   return mix(l * vec3(1.19, 1., .81), cloth, .30) * pow(l / .46, .9) * .80 * light + vec3(.012, .009, .007);
+}
+// its one pillow leans on the wall, far behind her, and never where she lies. a: how much of it is here, and in front of that how dark it makes what lies behind it
+vec4 pillowAt(vec2 r, float turned, out float dark) {
+  const float WIDE = .34;
+  float high = WIDE / 1.59 * room.z / room.w;
+  vec2 t = vec2((r.x - .655) / WIDE, 1. - (line + .017 - r.y) / high);
+  dark = 0.;
+  if (t.x < -.2 || t.x > 1.2 || t.y < -.2 || t.y > 1.25) return vec4(0.);
+  vec2 u = vec2(turned > .5 ? 1. - t.x : t.x, t.y), a = vec2(.5, .6667), one = vec2(.5, .3333);
+  bool in_ = t.x > .0 && t.x < 1. && t.y > .0 && t.y < 1.;
+  // the shade it throws: on the linen below it, and softly on the wall away from the lamp
+  for (int i = 0; i < 8; i++) { float w = float(i) * .7854; vec2 s = u + vec2(turned > .5 ? .035 : -.035, -.05) + vec2(cos(w), sin(w)) * vec2(.05, .08); if (s.x > .0 && s.x < 1. && s.y > .0 && s.y < 1.) dark += textureLod(linen, a + clamp(s, .01, .99) * one, 3.).r / 8.; }
+  if (!in_) return vec4(0.);
+  vec2 dx = vec2(.5 / (WIDE * room.z * dpr), 0.), dy = vec2(0., .3333 / (high * room.w * dpr));
+  vec3 cloth = textureGrad(linen, vec2(0., .6667) + clamp(u, .006, .994) * one, dx, dy).rgb;
+  float x = ((turned > .5 ? 1. - r.x : r.x) - .40) / .50, l = dot(cloth, vec3(.3, .59, .11));
+  // it stands upright: brighter at the top than where it sinks into the bed
+  float light = (.40 + .60 * exp(-x * x)) * mix(.62, .34, smoothstep(.35, 1., t.y));
+  return vec4(mix(l * vec3(1.26, 1., .74), cloth, .12) * pow(l / .46, 1.15) * .80 * light + vec3(.012, .009, .007), textureGrad(linen, a + clamp(u, .006, .994) * one, dx, dy).r);
 }
 // one grey picture holds five: her outline on the left, on the right the muscle, the light around it, and the two directions of her breath
 vec2 at(vec2 q, vec2 tile) { return vec2(.5, 0.) + (tile + clamp(q, .003, .997) * vec2(.25, .5)); }
@@ -152,6 +171,11 @@ void main() {
   // nobody lies on a bed in front of a wall she leans on
   float soft = whole > .5 ? 0. : bed * smoothstep(-.0028, .0028, r.y - line);
   if (soft > 0.) { bare = mix(bare, mix(bedAt(r), bedAt(over), lamp), soft); own = .3 * soft; }
+  if (bed > 0. && whole < .5) {
+    float a = 0., b = 0.; vec4 k = pillowAt(r, 0., a);
+    if (lamp > 0.) { vec4 o = pillowAt(r, 1., b); k = mix(k, o, lamp); a = mix(a, b, lamp); }
+    bare = mix(bare * (1. - .42 * a * bed), k.rgb, k.a * bed); own = max(own, .3 * k.a * bed);
+  }
   vec3 c = painted(bare), deep = painted(vec3(.0235, .0157, .0118));
   bool inside = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.;
   // the lamp lies on the floor around her, too: so black cloth stands out against it, and one sees where her hips are

@@ -48,7 +48,7 @@ describe('what the screen says', () => {
       for (const [k, s] of Object.entries(time)) {
         const [n, ...rest] = k.split(' '), line = rest.join(' '), item = seen.find((x) => x.r.n === +n)!.r.items[+n]
         if (line === item.ex.hold || line === item.ex.mind) continue
-        if (line === ROCK) { expect(s, item.ex.id).toBeLessThanOrEqual(item.move + 0.5); continue }
+        if (line === ROCK || line === item.ex.rock) { expect(s, item.ex.id).toBeLessThanOrEqual(item.move + 0.5); continue }
         if (line.startsWith(STILL)) { expect(s, item.ex.id).toBeLessThanOrEqual(4.5); continue }
         if (line === item.ex.feel) { expect(item.move, item.ex.id).toBeGreaterThan(0); expect(s).toBeLessThanOrEqual(8.5); continue }
         // the feet move for half a minute, and the words stay as long as they do
@@ -169,6 +169,7 @@ describe('what is said out loud', () => {
     expect(said).not.toContain('Switch sides. Left foot in front.')
     expect(said).toContain('Round 2.')
     expect(said).toContain('Rock slowly in and out.')
+    expect(said).toContain('Straighten, then bend.')
     expect(said).toContain('Now hold still.')
     expect(said.at(-1)).toBe('Done.')
     expect(moments(begin(all[3].items)).said.filter((x) => /^Relax, /.test(x)).length).toBeGreaterThan(0)
@@ -186,14 +187,14 @@ describe('the question', () => {
   it('every kind has a picture, says what it is for, asks one thing and has two answers', () => {
     const met = new Set<string>()
     let s = fresh()
-    for (const p of [...trained.plans, ...long.plans]) for (const { q } of p.answers) { s = p.state; met.add(q.kind); const a = asking(s, q); expect(a.ex.name).toBeTruthy(); expect(words(a.head), a.head).toBeLessThanOrEqual(9); expect(words(a.text), a.text).toBeLessThanOrEqual(12); expect(a.text).toMatch(/[?]$/); expect(a.yes).not.toBe(a.no) }
+    for (const p of [...trained.plans, ...long.plans]) for (const { q } of p.answers) { s = p.state; met.add(q.kind); const a = asking(s, q); expect(a.ex.name).toBeTruthy(); expect(words(a.head), a.head).toBeLessThanOrEqual(9); expect(words(a.head) + words(a.text), a.text).toBeLessThanOrEqual(18); expect(a.text).toMatch(/[?]$/); expect(a.yes).not.toBe(a.no) }
     for (const k of ['next', 'choice', 'higher']) expect(met, k).toContain(k)
     expect(asking(s, { kind: 'back', track: 'front', now: 'splitmid', next: 'splitfloor', ready: 'You made it easier three times in a row.' })).toMatchObject({ head: 'You made it easier three times in a row.', text: 'Back to hands on the floor?' })
     // one leg after the other: the button names both, so that the stiffer one decides
     const sides = asking(fresh(), question(setLevel(fresh(), 'front', 0), 'front')!), both = asking(fresh(), question(setLevel(fresh(), 'middle', 0), 'middle')!)
     expect([sides.yes, both.yes, sides.no]).toEqual(['Yes, both sides', 'Yes', 'Not yet'])
     // it is about the picture that is there, and a step of the split is called by its own words
-    expect(asking(fresh(), question(setLevel(fresh(), 'front', 0), 'front')!).head).toBe('Hands on the floor')
+    expect(asking(fresh(), question(setLevel(fresh(), 'front', 0), 'front')!).text).toMatch(/^Hands on the floor: [a-z]/)
   })
   it('says what the answer changed', () => {
     const s = { ...fresh(), tracks: { front: { lv: 0, n: 3 }, hipflex: { lv: 0, n: 4 } } }

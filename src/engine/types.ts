@@ -20,6 +20,8 @@ export interface Exercise {
   ease?: string
   /** during the hold: at most 4 everyday words */
   hold: string
+  /** the first seconds of a hold, where it is more than "Rock slowly in and out" */
+  rock?: string
   /** where it should pull, at most 8 words: early in the first hold of the day */
   feel?: string
   /** one side, then the other: what is said for each, first one first. `flip`: the first one is the mirrored picture */

@@ -46,7 +46,7 @@ function look(x: Now, sessions: number) {
     const q = asked(x.live)
     if (!q) throw new Error('a question without a question')
     const a = asking(x.state, q)
-    if (!a.head || !a.text || !a.yes || !a.no || words(a.text) > 12) throw new Error(`question: ${JSON.stringify(a)}`)
+    if (!a.text || !a.yes || !a.no || words(a.head) + words(a.text) > 18) throw new Error(`question: ${JSON.stringify(a)}`)
     return
   }
   const v = viewOf(run, sessions)

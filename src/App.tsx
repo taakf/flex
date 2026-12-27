@@ -77,7 +77,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user"><Paint value={colour}>
-      <main className="fixed inset-0 overflow-hidden bg-bg text-ink" onClickCapture={oneTap}>
+      <main data-sheet={(sheet && !!home) || undefined} className="fixed inset-0 overflow-hidden bg-bg text-ink" onClickCapture={oneTap}>
         <AnimatePresence initial={false}>
           {home && home !== 'today' && <motion.div key={home} className="absolute inset-0" inert={covered} {...page}><motion.div className="absolute inset-0" style={{ opacity: under }}>{home === 'goals' ? <Goals state={state} onGoal={(id) => push({ page: 'goal', id, grown: true })} /> : <Stretches onStretch={(id) => stretch(id, true)} onSteps={(id) => push({ page: 'goal', id, grown: true })} />}</motion.div></motion.div>}
         </AnimatePresence>

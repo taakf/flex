@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type RefObject } from 'react'
 import { cn } from 'cn'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Now } from '@/engine/session'
@@ -18,6 +18,7 @@ import { Question } from '@/ui/Question'
 import { ahead, Layer, useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
 import { touch } from '@/ui/touch'
+import { wide } from '@/ui/wide'
 import { Hurts } from './Hurts'
 
 /* The session. While she gets ready one sees what comes and what to do; how long until it begins stands on the button. When the hold begins the lamp
@@ -94,7 +95,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
               {waits && !paused ? <><h2 className="head">{view.head}</h2><p className="say">{view.line}</p>{view.note && <p className="say" data-len={view.note.length > 45 ? 'd' : 'c'} data-care>{view.note}</p>}</>
                 : paused ? <Stopped pl={pl} solo={solo} lacks={lacks} few={few} onHurts={() => setHurting(true)} />
                   : out ? <><h2 className="head">{view.head}</h2><Say text={view.line} /></>
-                    : view.lead !== undefined ? <><h2 className="name">{view.name}</h2>{view.side && <p className="head">{view.side}</p>}<Say text={ex.how} below={!!view.side} /></>
+                    : view.lead !== undefined ? <Ready view={{ ...view, line: ex.how, note: undefined, again: undefined, turns: false }} all={1} turning={false} />
                         : get ? <Ready view={view} all={item.ready} turning={turning} />
                           : <Hold view={view} />}
             </motion.div>
@@ -102,8 +103,8 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
         </AnimatePresence>
         <motion.div className="keys pointer-events-auto" inert={(holds && !quick) || (waits && !paused) || asks} style={{ top: u(326), pointerEvents: (holds && !quick) || (waits && !paused) || asks ? 'none' : undefined }} initial={false} animate={holds || (waits && !paused) || asks ? off(0.12) : on}>
           <Round label="Back" data-do="back" onClick={pl.back}><Prev /></Round>
-          {/* the same button as on the first page: what it does on the left, the seconds on the right */}
-          <Main data-do="main" className="go" right={paused && !get ? clock(view.seconds) : out ? undefined : view.lead ?? (get ? view.seconds : ' ')} onClick={() => { touch(); if (paused) pl.goOn(); else if (out) pl.next(); else if (!holds) pl.now() }}>{paused ? 'Go on' : out ? 'Next' : 'Start now'}</Main>
+          {/* the same button as on the first page: what it does on the left, the seconds on the right. A number in it always means: it goes on by itself */}
+          <Main data-do="main" className="go" right={paused || out ? undefined : view.lead ?? (get ? view.seconds : ' ')} onClick={() => { touch(); if (paused) pl.goOn(); else if (out) pl.next(); else if (!holds) pl.now() }}>{paused ? 'Go on' : out ? 'Next' : 'Start now'}</Main>
           <Round label="Next" data-do="skip" onClick={pl.next}><Next /></Round>
         </motion.div>
         {/* the neck and the spine: nothing begins before somebody is there */}
@@ -131,32 +132,41 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
   )
 }
 
-const small = (x: string) => x[0].toLowerCase() + x.slice(1)
-/** The one thing to do now: it is read from the mat, two metres away. A line ends where one would breathe: at a comma or a colon. Short ones are the largest; a long one, or one with a side above it, is a little smaller, and a warning of two sentences once more. */
-const Say = ({ text, below, ...p }: { text: string; below?: boolean } & HTMLAttributes<HTMLParagraphElement>) => <p aria-live="polite" className="say" data-len={text.length > 45 ? 'd' : text.length <= 40 && !below ? undefined : 'c'} {...p}>{text.split(/(?<=[,:]) /).map((x, i) => <Fragment key={i}>{i > 0 && ' '}<span>{x}</span></Fragment>)}</p>
+/** The one thing to do now: it is read from the mat, two metres away. A line ends where one would breathe: at a comma or a colon, but no word stands alone on the last one. */
+const Say = ({ text, ...p }: { text: string } & HTMLAttributes<HTMLParagraphElement>) => <p aria-live="polite" className="say" data-len={text.length > 45 ? 'd' : text.length <= 40 ? undefined : 'c'} {...p}>{text.split(/(?<=[,:]) (?=\S+ )/).map((x, i) => <Fragment key={i}>{i > 0 && ' '}<span>{x}</span></Fragment>)}</p>
 
-/** Into the position: what comes, on which side, and what to do. That stays. What to watch out for comes a little later below it, and stays, too. */
-function Ready({ view, all, turning }: { view: View; all: number; turning: boolean }) {
-  // as large as it fits, on three lines at most, with the warning that comes later already counted
-  const box = useRef<HTMLDivElement>(null), s = useSize(), [size, setSize] = useState({ s, n: 0 }), n = size.s === s ? size.n : 0
+/** the sizes of what is read from the mat, from the largest down */
+const LENS = ['a', 'b', 'c', 'd']
+/** As large as it fits: on three lines at most, and with everything that belongs to it still in its place. */
+function useFit(box: RefObject<HTMLElement | null>, key: string, over = 0) {
+  const s = useSize(), [size, setSize] = useState({ s, key, n: 0 }), n = size.s === s && size.key === key ? size.n : 0
   useLayoutEffect(() => {
-    const e = box.current!, say = e.querySelector('.say')!, lines = say.getBoundingClientRect().height / parseFloat(getComputedStyle(say).lineHeight)
-    if (n < LENS.length - 1 && (e.offsetHeight > e.parentElement!.clientHeight || lines > 3.4)) setSize({ s, n: n + 1 })
-  }, [n, s, view.line])
-  const warns = !!view.note && all - view.seconds >= Math.min(SAYS, all * 0.4)
+    const e = box.current!, say = e.querySelector('.say')!, all = e.closest('.stack')!, lines = say.getBoundingClientRect().height / parseFloat(getComputedStyle(say).lineHeight)
+    if (n < LENS.length - 1 && (e.getBoundingClientRect().bottom - all.getBoundingClientRect().top > all.clientHeight + over || lines > 3.4)) setSize({ s, key, n: n + 1 })
+  }, [box, n, s, key, over])
+  return LENS[n]
+}
+
+/** Into the position: on which side, and what to do; that stays. What it is called one hears, and reads in the pause. What to watch out for comes a little later below it, and stays, too. */
+function Ready({ view, all, turning }: { view: View; all: number; turning: boolean }) {
+  const box = useRef<HTMLDivElement>(null), s = useSize(), size = useFit(box, `${view.line}${view.note}`)
+  // on one line, as large as it goes; left and right in the same size: the longer one decides
+  const width = view.side ? Math.max(...(view.ex.sides?.say ?? [view.side]).map((x) => wide(x, 700, -0.025))) : 1
+  const warns = !!view.note && all - view.seconds >= Math.min(SAYS, all * 0.4), round = view.again?.startsWith('Round') ? view.again : undefined
   return (
     <div ref={box} className="flex w-full flex-none flex-col items-center">
-      {/* quietly what comes, then which side, then what to do */}
-      <h2 className="name"><motion.span key={`${turning}`} {...(view.turns ? soon : {})}>{turning ? 'Switch sides' : view.turns ? view.name : view.again ? `${view.head}, ${small(view.again)}` : view.head}</motion.span></h2>
-      {view.side && <p className="head" data-long={view.side.length > 19 || undefined}>{view.side}</p>}
-      <motion.div aria-hidden={turning} initial={false} animate={{ opacity: turning ? 0 : 1 }} transition={{ duration: 0.4, ease: SOFT }}><Say text={view.line} data-len={LENS[n]} /></motion.div>
+      <h2 className="sr-only">{view.name}</h2>
+      {view.side && <p className="head" style={{ fontSize: `min(${u(s.land ? 46 : 50)}, ${((s.bw - 48) / width).toFixed(1)}px)` }}>{view.side}</p>}
+      {/* she comes out of the old side first: until then only that */}
+      <div className="grid w-full justify-items-center *:col-start-1 *:row-start-1">
+        <AnimatePresence initial={false}>{turning && <motion.p key="turn" className="say text-ink2" data-len="b" {...fresh(0, 0.3)}>Switch sides</motion.p>}</AnimatePresence>
+        <motion.div aria-hidden={turning} initial={false} animate={{ opacity: turning ? 0 : 1 }} transition={{ duration: 0.4, delay: turning ? 0 : 0.15, ease: SOFT }}><Say text={view.line} data-len={size} /></motion.div>
+      </div>
+      {round && !view.note && <p className="note">{round}</p>}
       {view.note && <motion.p className="mind" data-care={view.care || undefined} data-soon={!warns || undefined} aria-hidden={!warns} initial={{ opacity: 0 }} animate={{ opacity: warns ? 1 : 0 }} transition={{ duration: 0.4, ease: SOFT }}>{view.note}</motion.p>}
     </div>
   )
 }
-const soon = { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.4, ease: SOFT } }
-/** the sizes of what to do, from the largest down */
-const LENS = ['a', 'b', 'c', 'd']
 /** seconds until the warning comes */
 const SAYS = 5
 /** seconds "Switch sides" stands alone where there is no film of it */
@@ -173,10 +183,16 @@ function Hold({ view }: { view: View }) {
         </AnimatePresence>
       </div>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={view.line} {...fresh(0.05)}><Say text={view.line} data-len={view.line.length > 45 ? 'd' : view.line.length > 40 ? 'c' : view.line.length > 26 ? 'b' : undefined} style={hot} />{view.more !== undefined && <p className="note tn">{view.more} more</p>}</motion.div>
+        <motion.div key={view.line} {...fresh(0.05)}><Cue text={view.line} hot={press} more={view.more} /></motion.div>
       </AnimatePresence>
     </>
   )
+}
+
+/** The one thing to think of in a hold. */
+function Cue({ text, hot, more }: { text: string; hot: boolean; more?: number }) {
+  const box = useRef<HTMLDivElement>(null), size = useFit(box, text, 10)
+  return <div ref={box}><Say text={text} data-len={size} style={hot ? { color: 'var(--acc)' } : undefined} />{more !== undefined && <p className="note tn">{more} more</p>}</div>
 }
 
 /** The clock stands: what to do, to read it in peace, and what one can say about this one. */

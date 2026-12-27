@@ -72,9 +72,9 @@ function Settings({ flex }: { flex: Flex }) {
     <>
       <div className="set">
         <div role="radiogroup" aria-label="Room"><span>Room</span><span className="-mr-2 flex">{COLOURS.map((c) => <button key={c.id} type="button" role="radio" aria-checked={c === colourOf(state.room)} aria-label={c.name} data-room={c.id} className="press grid size-11 place-items-center" onClick={() => flex.setRoom(c.id)}><i className="paint" style={{ background: c.dot }} /></button>)}</span></div>
-        <Row name="Always show a bed" note="Only the picture changes"><Switch size="ios" checked={!!state.linen} data-switch="linen" aria-label="Always show a bed" onCheckedChange={flex.setLinen} /></Row>
+        <Row name="Show her on a bed"><Switch size="ios" checked={!!state.linen} data-switch="linen" aria-label="Show her on a bed" onCheckedChange={flex.setLinen} /></Row>
         <Row name="Voice"><Switch size="ios" checked={!!state.voice} data-switch="voice" aria-label="Voice" onCheckedChange={(on: boolean) => { flex.setVoice(on); if (on) say('Switch sides') }} /></Row>
-        <Row name="Sounds" note={!sounds || state.sound === 'music' ? undefined : 'Heard in silent mode, too, except in bed'}><Switch size="ios" checked={sounds} data-switch="sounds" aria-label="Sounds" onCheckedChange={(on: boolean) => { flex.setSound(on ? 'on' : 'off'); if (on) play('start') }} /></Row>
+        <Row name="Sounds" note={!sounds || state.sound === 'music' ? undefined : 'Plays on silent too, except in bed'}><Switch size="ios" checked={sounds} data-switch="sounds" aria-label="Sounds" onCheckedChange={(on: boolean) => { flex.setSound(on ? 'on' : 'off'); if (on) play('start') }} /></Row>
         {sounds && <Row name="Keep my music playing" note={state.sound === 'music' ? 'In silent mode you hear nothing then' : undefined}><Switch size="ios" checked={state.sound === 'music'} data-switch="music" aria-label="Keep my music playing" onCheckedChange={(on: boolean) => { flex.setSound(on ? 'music' : 'on'); play('start') }} /></Row>}
       </div>
       <h3 className="t22 mt-7">My gear</h3>

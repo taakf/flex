@@ -15,7 +15,7 @@ const SAYS: Record<string, string> = {
   'is-somebody-there-to-help-you-q': '',
   ...Object.fromEntries([2, 3, 4, 5, 6].map((n) => [`round-${n}`, 'once-more'])),
   ...Object.fromEntries(Array.from({ length: HIGHEST }, (_, i) => [`${cmOf(i + 1)}-cm-under-each-leg-sink-slowly`, ''])),
-  'come-up-a-little-breathe-sink-deeper': 'up-a-little-breathe-sink-deeper',
+  'come-up-a-little-breathe-sink-deeper': 'up-a-little-breathe-sink-deeper', 'straighten-then-bend': 'slowly-in-and-out',
   'hold-your-ankles-chest-on-thighs-butt-up': 'hold-your-ankles-chest-on-thighs-hips-up',
   'back-kneecap-down-sink': 'dont-twist-sink',
   'hurts-under-your-butt-or-foot-tingles-q': 'hurts-high-up-under-your-butt-q',
@@ -117,7 +117,7 @@ export const wordsOf = (e: Exercise) =>
 
 /** What is said in every session, whatever is in it. */
 export const COMMON = [
-  'Switch sides', 'Round 2', 'Round 3', 'Round 4', 'Round 5', 'Round 6', 'Rock slowly in and out', 'Now hold still', 'Now hold still, toes long', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
+  'Switch sides', 'Round 2', 'Round 3', 'Round 4', 'Round 5', 'Round 6', 'Rock slowly in and out', 'Straighten, then bend', 'Now hold still', 'Now hold still, toes long', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
   'Come up a little, breathe, sink deeper', 'Come higher, softer', 'Is somebody there to help you?', 'One question', 'Done',
 ]
 

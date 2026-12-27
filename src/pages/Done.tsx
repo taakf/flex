@@ -131,7 +131,7 @@ function Step({ flex, before, q, moved, then, onNext, onSay, onUndo }: { flex: F
       <Word data-do="takeback" className="mt-1 min-w-12 text-left text-ink2" onClick={() => { setSaid(false); onUndo() }}>Undo</Word>
     </Top>
     <Awake time={0.9}><Low><Main data-do="next" onClick={onNext}>{then}</Main></Low></Awake>
-  </> : <Question bar {...a} head={said === undefined ? a.head : answerText(before, flex.state, q, said)} said={said} onAnswer={(yes) => { setSaid(yes); onSay(yes) }} />}</motion.div></AnimatePresence>
+  </> : <Question bar {...a} reply={said === undefined ? undefined : answerText(before, flex.state, q, said)} said={said} onAnswer={(yes) => { setSaid(yes); onSay(yes) }} />}</motion.div></AnimatePresence>
 }
 
 /** Something small, once a day at most. */
