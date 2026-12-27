@@ -2,10 +2,11 @@ import { addDays, dayKey, daysBetween } from '@/lib/day'
 import { restsFor } from './hurt'
 import { AWAY, counts, KEEP, leftover, readLive, saveLive, warmed, type Live } from './live'
 import { askQuiet, easier, exerciseOf, finish, fitted, higher, homeKey, hurts, longest, missingOf, pains, plan, rated, rebuilt, reply, sessionNow, settle, sooner, stalls, tooEasy, without, type Answer, type Plan, type Question } from './plan'
+import { photoDue } from './photo'
 import { TRACKS } from './program'
 import { again as once, back, begin, didOf, FAR, LEAD, share, waiting, withItems, type Run } from './run'
 import { getState, update } from './store'
-import type { Exercise, Felt, Kit, Need, PlayItem, Session, Spot, State } from './types'
+import type { Exercise, Felt, Goal, Kit, Need, PlayItem, Session, Spot, State } from './types'
 
 /* Everything that can happen to a session from the first tap to the last, without any screen:
    what is known goes in, what is known afterwards comes out. */
@@ -197,8 +198,8 @@ export function rescue() {
 // ── small questions after a session, one on a day ────────────────────────────
 
 /** quiet: does it still hurt there? sit: the one injury that can cost a year begins with pain while sitting. stall: what stops the split? copy: keep a copy of the progress, once a month.
-    blocks: hands higher up in the first steps of the front split. up: somebody who always trains right after getting up would never get to the deep ones */
-export type Small = { kind: 'quiet'; spot: Spot } | { kind: 'sit' } | { kind: 'stall'; track: string } | { kind: 'copy' } | { kind: 'up' } | { kind: 'blocks' }
+    photo: feet and round back have no hold they could be photographed in. blocks: hands higher up in the first steps of the front split. up: somebody who always trains right after getting up would never get to the deep ones */
+export type Small = { kind: 'quiet'; spot: Spot } | { kind: 'sit' } | { kind: 'stall'; track: string } | { kind: 'copy' } | { kind: 'up' } | { kind: 'blocks' } | { kind: 'photo'; goal: Goal }
 
 const COPY = 30
 /** So many mornings in a row. */
@@ -220,6 +221,8 @@ export function smallQuestion(s: State, day: string): Small | undefined {
   if (!s.up && !s.told.includes('up') && whole.length >= MORNINGS && whole.slice(-MORNINGS).every((e) => e.am)) return { kind: 'up' }
   const track = stalls(s, day)
   if (track) return { kind: 'stall', track }
+  const seen = !last?.bed && !last?.short && (['feet', 'knot'] as const).find((g) => photoDue(s, g, day))
+  if (seen) return { kind: 'photo', goal: seen }
   const first = s.log[0]?.d
   const copy = s.told.findLast((x) => x.startsWith('copy:'))?.slice(5) ?? first
   if (copy && daysBetween(copy, day) >= COPY && s.log.length >= 10) return { kind: 'copy' }

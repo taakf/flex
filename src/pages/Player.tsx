@@ -10,12 +10,17 @@ import type { View } from '@/engine/view'
 import type { Exercise, Kit, Need, Place, Spot, State } from '@/engine/types'
 import { usePlayer, type Player as Clock } from '@/app/usePlayer'
 import { NONE_WORDS } from '@/app/things'
+import { photoDone, photoDue, photoHold, photoLater, POSES, photoSoon, type Pose } from '@/engine/photo'
+import { keepPhoto, lastOf, readAlbum } from '@/lib/album'
+import { packed, sharpest, type Facing, type Trouble } from '@/lib/camera'
+import { dayKey } from '@/lib/day'
 import { filmOf, loadTape } from '@/stage/film'
 import { flips } from '@/stage/score'
 import { Cap, Main, Round, Seg } from '@/ui/bits'
 import { fresh, SOFT } from '@/ui/ease'
+import { Frame, SetUp, type Eye } from '@/ui/Frame'
 import { How } from '@/ui/How'
-import { Ask, Close, Flexed, Loud, Mute, Next, Pointed, Prev } from '@/ui/icons'
+import { Ask, Camera, Close, Flexed, Loud, Mute, Next, Pointed, Prev, Turn } from '@/ui/icons'
 import { feetOf, pictureOf } from '@/ui/photos'
 import { Question } from '@/ui/Question'
 import { ahead, Layer, useScene } from '@/ui/Room'
@@ -51,7 +56,9 @@ const u = (n: number) => `calc(var(--u) * ${n})`
 const clock = (left: number) => (left >= 60 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : `${left}`)
 
 export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver, onLeave, onHurts }: Props) {
-  const s = useSize(), bed = place === 'bed', pl = usePlayer({ start, bed, keep: solo ? nothing : keep, onOver, onLeave })
+  /** a photo in the last hold of the split. set: the phone is being put up, and the clock stands. on: it runs, and the photo takes itself */
+  const [cam, setCam] = useState<'off' | 'set' | 'on'>('off')
+  const s = useSize(), bed = place === 'bed', pl = usePlayer({ start, bed, keep: solo ? nothing : keep, onOver, onLeave, awake: cam === 'set' })
   const { run, item, view, paused } = pl, { ex } = view, [hurting, setHurting] = useState(false)
   /** how it is done, read in peace: the clock stands as long, and goes on by itself if it ran before */
   const [reads, setReads] = useState<'no' | 'ran' | 'stood'>('no')
@@ -62,9 +69,10 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
   const out = view.doing === 'out', get = view.doing === 'get' || out, asks = !!pl.ask, waits = !!view.waits
   /** she holds: nothing but her, the seconds and one sentence */
   const holds = !get && !paused && !asks && view.lead === undefined
+  const shot = useShots(pl, cam, setCam, { solo: solo || bed || start.live.plan.short, get, holds, free: !paused && !asks && !waits && !out }), sets = cam === 'set', aside = hurting || sets
   /** it began with a tap on "next" just now: a second one there still means "next" */
   const quick = holds && !!run.hand && run.t < 1.2
-  useScene(pl.ask ? { id: pictureOf(pl.ask.ex.id, bed), high: true, poster: true, bed } : { run: pl.moment, high: !holds, bed })
+  useScene(shot.pose && cam !== 'off' ? { high: !holds } : pl.ask ? { id: pictureOf(pl.ask.ex.id, bed), high: true, poster: true, bed } : { run: pl.moment, high: !holds, bed })
 
   // the next ones are there before they are called
   const next = run.items[run.n + 1], near = [item.ex, next?.ex, ...pl.later.slice(0, 2).map((id) => ({ id }))].flatMap((e) => (e ? [pictureOf(e.id, bed)] : []))
@@ -79,7 +87,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
 
   // on the smallest pages there is room for one row: without the thing it needs, too easy or too hard means nothing
   const lacks = !solo && ex.need ? ex.need : undefined, few = !!lacks && s.k < 0.78
-  const ways = !solo && place === 'home' && view.doing === 'get' && !view.again ? waysOf(start.state, exerciseOf(start.state, item.track), item.ex.id) : undefined
+  const ways = !solo && cam === 'off' && place === 'home' && view.doing === 'get' && !view.again ? waysOf(start.state, exerciseOf(start.state, item.track), item.ex.id) : undefined
   const told = !first || !holds || run.t >= 8 ? undefined : run.n === 0 ? 'Tap anywhere to pause' : run.n === 1 ? 'Swipe up: how to do it' : undefined
   // the other side: first only that and which one, while she comes out of the old one; then she lies the other way round, and with her comes what to do
   const turns = get && !!view.turns, turning = turns && !paused && !run.clear && run.t < Math.max(flips(filmOf(pictureOf(ex.id, bed)), item.ready), TURN)
@@ -89,15 +97,18 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
   return (
     <div className="absolute inset-0" data-screen="play" data-ex={ex.id} data-phase={paused ? 'paused' : asks ? 'ask' : waits ? 'wait' : view.lead ? 'lead' : view.press ? 'press' : get ? 'ready' : 'work'} data-doing={view.doing} data-side={item.side} data-left={view.seconds} data-n={run.n}>
       {/* where it hurts is a page of its own: the words of the session make room for it */}
-      <motion.div className="absolute inset-0" inert={hurting} initial={false} animate={{ opacity: hurting ? 0 : 1 }} transition={{ duration: hurting ? 0.12 : 0.28, delay: hurting ? 0 : 0.12, ease: SOFT }}>
+      {shot.frame && <Frame {...shot.frame} hidden={hurting || asks} size={s} />}
+      <motion.div className="absolute inset-0" inert={aside} initial={false} animate={{ opacity: aside ? 0 : 1 }} transition={{ duration: aside ? 0.12 : 0.28, delay: aside ? 0 : 0.12, ease: SOFT }}>
       {/* the whole page is the largest button */}
       <button type="button" data-do="her" aria-label={paused ? 'Go on, large' : 'Pause'} className="absolute inset-0" inert={asks || (waits && !paused)} style={{ touchAction: 'pan-x pinch-zoom' }}
         onPointerDown={(e) => { from.current = { x: e.clientX, y: e.clientY }; went.current = false }} onPointerUp={(e) => { const f = from.current; from.current = undefined; if (f && f.y - e.clientY > 60 && Math.abs(e.clientX - f.x) < 70) { went.current = true; read() } }} onPointerCancel={() => { from.current = undefined }}
         onClick={() => { if (went.current) { went.current = false; return } if (paused) pl.goOn(); else pl.pause() }} />
 
-      <AnimatePresence initial={false}>
-        {ways && !paused && <motion.div key="ways" className="absolute flex justify-center" style={{ left: s.land ? s.fx : 0, right: 0, top: s.st + (s.land ? 6 : 58) }} {...fresh(0.2)}><Seg name="With" className="bg-fill2" all={ways.all.map((w): [Kit | 'none', string] => [w, KITS[w]])} on={ways.now} onPick={(w) => w !== ways.now && pl.way(ways.id, w)} /></motion.div>}
-      </AnimatePresence>
+      <div className="pointer-events-none absolute z-1 flex flex-col items-center gap-3 *:pointer-events-auto" style={{ left: s.land ? s.fx : 0, right: 0, top: s.st + (s.land ? 6 : 58) }}><AnimatePresence initial={false}>
+        {ways && !paused && <motion.div key="ways" {...fresh(0.2)}><Seg name="With" className="bg-fill2" all={ways.all.map((w): [Kit | 'none', string] => [w, KITS[w]])} on={ways.now} onPick={(w) => w !== ways.now && pl.way(ways.id, w)} /></motion.div>}
+        {shot.offer && <motion.button key="photo" type="button" data-do="photo" className="press chip" onClick={shot.begin} {...fresh(0.3)}><Camera />Take a photo</motion.button>}
+        {shot.said && <motion.p key="said" role="status" className="chip" {...fresh(0.1)}>{shot.said}</motion.p>}
+      </AnimatePresence></div>
 
       <div className="low pointer-events-none" style={{ height: u(390) }}>
         <AnimatePresence initial={false}>
@@ -136,6 +147,11 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
         <Round label="Leave" data-do="end" onClick={pl.leave}><Close /></Round>
       </motion.div>
       </motion.div>
+      <AnimatePresence>{sets && <motion.div key="set" className="absolute inset-0" data-photo={shot.trouble ? 'trouble' : 'set'} {...fresh(0.12)}>
+        <SetUp pose={shot.pose!} trouble={shot.trouble} first={!shot.ghost}>{!shot.trouble && 'The photo takes itself in the last seconds of this hold.'}</SetUp>
+        <div className="absolute" style={{ left: s.bx + 24, width: s.bw - 48, bottom: Math.max(s.sb, 20) }}>{shot.trouble ? <Main data-do="without" onClick={shot.without}>Go on without</Main> : <Main data-do="shoot" disabled={!shot.ready} right={PUT} onClick={shot.go}>Hold begins in</Main>}</div>
+        <div className="absolute flex items-center justify-between" style={{ left: s.bx + 24, right: s.W - s.bx - s.bw + 24, top: s.st + 1 }}><Round label="No photo" data-do="photo-shut" onClick={shot.without}><Close /></Round>{!shot.trouble && <Round label="Other camera" data-do="turn" onClick={shot.turn}><Turn /></Round>}</div>
+      </motion.div>}</AnimatePresence>
       <How ex={item.ex} side={item.side === 1 ? 'right' : 'left'} open={reads !== 'no'} onOpen={(yes) => { if (!yes) shut() }} />
       <AnimatePresence>
         {hurting && <Layer key="hurts"><Hurts onBack={() => setHurting(false)} onKneel={kneels(ex.id) ? () => { setHurting(false); pl.goOn(true) } : undefined}
@@ -143,6 +159,50 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
       </AnimatePresence>
     </div>
   )
+}
+
+/** Seconds from the phone back into the split. */
+const PUT = 30
+/** Seconds before the end of a hold in which the pictures are taken: then one is as low as it goes, and still in it. */
+const FROM = 6, TO = 2
+
+/** The photo of a split: offered on the way into its last hold, taken near the end of it. It costs no second of the session. */
+function useShots(pl: Clock, cam: 'off' | 'set' | 'on', setCam: (x: 'off' | 'set' | 'on') => void, { solo, get, holds, free }: { solo: boolean; get: boolean; holds: boolean; free: boolean }) {
+  const { run, view } = pl, [day] = useState(() => dayKey()), pose = solo ? undefined : photoHold(run.items, run.n), goal = pose && (POSES[pose].goal as 'front' | 'middle')
+  const [facing, setFacing] = useState<Facing>('user'), [ready, setReady] = useState(false), [trouble, setTrouble] = useState<Trouble>(), [said, setSaid] = useState<string>()
+  const eye = useRef<Eye>(null), best = useRef<{ n: number; pose: Pose; c: HTMLCanvasElement } | undefined>(undefined)
+  const due = !!goal && cam === 'off' && photoDue(pl.state, goal, day), offer = due && get && free
+  useEffect(() => { if (due) void readAlbum() }, [due])
+  // nobody tapped on it, and this was the last one: next week again
+  const missed = due && holds && !photoLater(run.items, run.n) ? goal : undefined, { note } = pl, notes = useRef(note)
+  useEffect(() => { notes.current = note })
+  useEffect(() => { if (missed) notes.current((x) => (x.photo?.[missed] === 'now' ? x : photoSoon(x, missed, day))) }, [missed, day])
+  // the phone was put away: the camera is off, and is not switched on again by itself
+  useEffect(() => { if (cam === 'off') return; const hide = () => { if (document.visibilityState === 'hidden') setCam('off') }; document.addEventListener('visibilitychange', hide); return () => document.removeEventListener('visibilitychange', hide) }, [cam, setCam])
+
+  const n = run.n, sees = cam === 'on' && holds && view.seconds <= FROM && view.seconds >= TO ? view.seconds : 0
+  useEffect(() => {
+    const c = sees && pose ? eye.current?.shot() : undefined
+    // of a few pictures the one that is not blurred; the later one when they are alike
+    if (c && pose) best.current = { n, pose, c: best.current?.n === n ? sharpest([c, best.current.c]) : c }
+  }, [sees, pose, n])
+  useEffect(() => {
+    const b = best.current
+    if (!b || (b.n === n && !get)) return
+    best.current = undefined
+    const tell = (x: string) => { setSaid(x); setTimeout(() => setSaid(undefined), 3500) }
+    void packed(b.c).then(({ data, thumb }) => keepPhoto({ pose: b.pose, d: day, t: Date.now(), thumb }, data)).then(() => { notes.current((x) => photoDone(x, POSES[b.pose].goal, day)); tell('Photo saved') }, () => tell('Photo not saved. Storage full?'))
+  }, [n, get, day])
+
+  const ghost = pose && cam !== 'off' ? lastOf(pose) : undefined
+  return {
+    pose, offer, said, trouble, ready, ghost,
+    frame: pose && cam !== 'off' && !trouble ? { facing, eye, ghost: cam === 'set' ? ghost : undefined, onReady: () => setReady(true), onTrouble: (t: Trouble) => { if (cam === 'set') setTrouble(t); else setCam('off') } } : undefined,
+    begin: () => { touch(); pl.pause(); setTrouble(undefined); setReady(false); setCam('set') },
+    turn: () => { setReady(false); setFacing(facing === 'user' ? 'environment' : 'user') },
+    go: () => { touch(); setCam('on'); pl.shoot(PUT) },
+    without: () => { if (trouble && goal) note((x) => photoSoon(x, goal, day)); setCam('off'); setTrouble(undefined); pl.goOn(true) },
+  }
 }
 
 /** The one thing to do now: it is read from the mat, two metres away. A line ends where one would breathe: at a comma or a colon, but no word stands alone on the last one. */

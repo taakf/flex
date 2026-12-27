@@ -28,6 +28,10 @@ export const Ask = () => <Line w={2.1}><path d="M8.700 9.200a3.300 3.300 0 1 1 5
 /** A foot from the side: made long, and pulled up. */
 export const Pointed = () => <Line w={3.600}><path d="M3 9.500h8.500c4.200 0 7.300 1.900 9.500 6" /></Line>
 export const Flexed = () => <Line w={3.600}><path d="M3 17.500h13a3 3 0 0 0 3-3V6" /></Line>
+export const Camera = () => <Line><path d="M4 9.300c0-1 .8-1.800 1.800-1.800h1.900l1.200-1.900c.3-.4.700-.6 1.200-.6h3.800c.5 0 .9.200 1.200.600l1.200 1.900h1.900c1 0 1.800.800 1.800 1.800v7.200c0 1-.8 1.800-1.800 1.800H5.800c-1 0-1.800-.8-1.800-1.800Z" /><circle cx="12" cy="12.700" r="3.200" /></Line>
+/** The other camera of the phone. */
+export const Turn = () => <Line><path d="M5 10.500a7.300 7.300 0 0 1 13-2.300M19 13.500a7.300 7.300 0 0 1-13 2.300" /><path d="M18.300 4.500v4h-4M5.700 19.500v-4h4" /></Line>
+export const Send = () => <Line><path d="M12 14.500V4.500M8.300 7.800 12 4.300l3.700 3.500M7.500 11H6.300c-.9 0-1.500.600-1.500 1.500v5.500c0 .9.600 1.500 1.500 1.500h11.400c.9 0 1.500-.6 1.500-1.500v-5.500c0-.9-.6-1.500-1.500-1.500h-1.200" /></Line>
 export const Tick = () => <Line w={2.5}><path d="m5 12.700 4.600 4.600L19.300 7.400" /></Line>
 /** The sun coming up. */
 export const Dawn = () => <Line><path d="M3.500 18.500h17M7 15a5 5 0 0 1 10 0M12 5.500v1.800M5.200 8.700l1.300 1.300M18.800 8.700l-1.300 1.300" /></Line>

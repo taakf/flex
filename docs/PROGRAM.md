@@ -13,9 +13,9 @@ One rule decides what is in it: **the most range toward these four for the time.
 | | |
 |---|---|
 | How often | One session a day, never two. Two sessions take turns. One that was not whole (short, in bed, right after waking up) comes again before the other, once or twice. |
-| How long | 18 to 25 minutes in the first six days, then 23 to 30, never more than 30. The short version takes 4 to 7. |
+| How long | 18 to 25 minutes in the first six days, then 21 to 32, never planned longer than 32. The short version takes 4 to 7. |
 | The order | A split never comes first. On a full day everything it pulls at has had at least 45 seconds before, and the first go is one of three; in the short version 30 seconds each for the back of the leg and the front of the hip, and the split is one step easier. If something hurts and all the stretches before the split rest, one minute of an easier one takes their place. |
-| The splits | Front split: three goes, 45 seconds each in the first three sessions of its kind, then 60, from the 11th on 75, from the 15th on 90. Middle split: 60, 75, from the 11th on 90, two on the floor and one of 120 on the machine, or three on the floor. The machine gets its second hold from the 15th on and its presses from the 19th. From the 11th on every step only comes when the last four sessions were free of "Sore", "It hurts" and "Easier". Past flat: flat first, then raised, four times 30 to 45 seconds with both legs up, 20 to 30 with one. |
+| The splits | Front split: three goes, 45 seconds each in the first three sessions of its kind, then 60, from the 11th on 75, from the 15th on 90. Middle split: 60, 75, from the 11th on 90, two on the floor and one of 120 on the machine, or three on the floor. The machine gets its second hold from the 15th on, and its presses from the 19th, but not before the hips are a fist from the floor. From the 11th on every step only comes when the last four sessions were free of "Sore", "It hurts" and "Easier". Past flat: flat first, then raised, four times 30 to 45 seconds with both legs up, 20 to 30 with one. |
 | Everything else | 1 to 3 × 60 seconds, the round back up to 90. One leg or both behind the head: 15 to 30 seconds. |
 | How hard | 5 out of 10 in the first ten sessions, then 6 to 7: strong, but you could smile. Feet, neck and back stay at 4 to 5. |
 | Inside a long hold | Every first set: at 30 and 60 seconds come up a little, breathe, sink deeper. The wide sit begins with half a minute of slow point and flex. From the 8th session of each kind on the later sets, or the only one, have presses: push against the stretch at half strength for 10 seconds, let go, sink. Once in a hold of 60 or 75 seconds, twice in one of 90. Where they start in the middle split, only once for four sessions. |
@@ -27,6 +27,7 @@ One rule decides what is in it: **the most range toward these four for the time.
 | One leg after the other | The question names both sides: the stiffer one decides. |
 | Getting into position | Every hold has its own time before its clock starts, and none of it counts as stretching: 15 to 30 seconds to change sides or go once more, 20 to 30 for the next stretch, 30 for a new one, 45 where something has to be fetched. A tap on the button starts sooner, a tap on the picture stops the clock. In Settings it can be shorter or longer. |
 | After missed days | Up to 6: nothing changes. 7 to 13: the first day is a light one. From 14: one step easier. From 28: two, and the holds grow once more. |
+| Photos | Offered every four weeks and never needed: a split in the last seconds of its last hold, so it costs no training time; feet (point, flex, standing) and the round back on their own after a session. They stay on the phone and decide nothing about the next step. |
 
 <!-- days -->
 **Front split day**, sets × seconds

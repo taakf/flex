@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { EX } from './exercises'
 import { OUT, PARTS } from './hurt'
 import { TRACKS } from './program'
-import type { Kit, Part, Room, State, TrackState } from './types'
+import type { Goal, Kit, Part, Room, State, TrackState } from './types'
 
 const KEY = 'flex.v1'
 /** A new number starts every ladder at its first picture again. The days trained always stay. */
@@ -14,6 +14,7 @@ export const fresh = (): State => ({ v: 1, program: PROGRAM, log: [], tracks: {}
 const DAY = /^\d{4}-\d\d-\d\d$/
 export const ROOMS: Room[] = ['blue', 'brown', 'burgundy', 'grey']
 const KITS: Kit[] = ['blocks', 'machine']
+const GOALS = new Set<Goal>(['front', 'middle', 'knot', 'feet'])
 
 /** The name of a rung; past the last picture with the number of layers more. */
 const nameOf = (track: string, lv: number) => { const { levels } = TRACKS[track], last = levels.length - 1; return lv > last ? `${levels[last].ex}+${lv - last}` : levels[lv].ex }
@@ -54,6 +55,8 @@ export function parse(text: string | null): State | null {
     if (s.room && !ROOMS.includes(s.room)) delete s.room
     if (s.linen !== true) delete s.linen
     if (s.pace !== 'short' && s.pace !== 'long') delete s.pace
+    if (s.photo) s.photo = typeof s.photo === 'object' ? Object.fromEntries(Object.entries(s.photo).filter(([k, d]) => GOALS.has(k as Goal) && (d === 'now' || DAY.test(d)))) : undefined
+    if (!s.photo) delete s.photo
     if (s.was && (typeof s.was !== 'object' || !['on', 'off', 'music'].includes(s.was.sound))) delete s.was
     if (s.others) s.others = Array.isArray(s.others) && s.hurt ? s.others.filter((x) => x && OUT[x.spot] && DAY.test(x.until)) : []
     if (!s.others?.length) delete s.others

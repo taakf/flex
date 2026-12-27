@@ -302,7 +302,7 @@ describe('changes on the way', () => {
 describe('small questions on the first screen', () => {
   const today = addDays(START, 60)
   it('one at a time: what hurts comes first', () => {
-    const s = tell(sits(trained.state), 'blocks')
+    const s: State = { ...tell(sits(trained.state), 'blocks'), photo: { feet: today, knot: today } }
     expect(smallQuestion(trained.state, today)).toEqual({ kind: 'sit' })
     expect(smallQuestion(fresh(), START)).toBeUndefined()
     const sore: State = { ...s, hurt: { spot: 'knee', from: addDays(START, 50), until: addDays(START, 57) } }
@@ -329,7 +329,7 @@ describe('small questions on the first screen', () => {
     expect(hasBlocks({ ...one, place: 'home', kit: ['machine'] }, true).kit).toEqual(['blocks', 'machine'])
   })
   it('a copy of the progress once a month, not before', () => {
-    const s = setLevel(setLevel(sits(trained.state), 'front', 1, addDays(START, 59)), 'middle', 1, addDays(START, 59))
+    const s: State = { ...setLevel(setLevel(sits(trained.state), 'front', 1, addDays(START, 59)), 'middle', 1, addDays(START, 59)), photo: { feet: addDays(today, 10), knot: addDays(today, 10) } }
     expect(smallQuestion({ ...s, log: s.log.slice(0, 14) }, addDays(START, 29))).toBeUndefined()
     expect(smallQuestion(s, today)).toEqual({ kind: 'copy' })
     const c = copied(s, today)

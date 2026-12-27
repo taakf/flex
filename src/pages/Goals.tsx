@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react'
 import { EX } from '@/engine/exercises'
 import { cmOf, exerciseOf, levelOf, nextRung, rungOf, trains, wayOf } from '@/engine/plan'
 import { GOALS, TRACKS } from '@/engine/program'
-import type { State } from '@/engine/types'
+import type { Goal as Aim, State } from '@/engine/types'
 import { stepName } from '@/engine/view'
 import { capital } from '@/app/words'
 import { Painted, Pic } from '@/ui/bits'
@@ -14,6 +14,7 @@ import { Over } from '@/ui/Over'
 import { boxOf, drawn, liftOf } from '@/ui/photos'
 import { ahead, openFrom, useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
+import { Album } from './Photos'
 import { cn } from 'cn'
 
 /* Where it all leads: four goals, one large picture each, and how far one is. Behind each: where one stands, what comes next, what is done. */
@@ -62,7 +63,8 @@ export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) =>
   )
 }
 
-export function Goal({ state, goal, grown, onBack, onStretch }: { state: State; goal: string; grown?: boolean; onBack: () => void; onStretch: (id: string) => void }) {
+export function Goal({ state, goal, today, grown, onBack, onStretch, onLook, onPhoto }: { state: State; goal: string; today: string; grown?: boolean; onBack: () => void; onStretch: (id: string) => void; /** the photos of one position */ onLook: (of: string) => void; onPhoto: (goal: Aim) => void }) {
+  const album = (at: 'top' | 'end') => <Album at={at} goal={goal} today={today} asked={state.photo?.[goal as Aim] === 'now'} onLook={onLook} onPhoto={onPhoto} />
   const g = GOALS.find((x) => x.id === goal)!, [reached, all] = wayOf(state, goal)
   const id = pictureFor(g), lift = liftOf(id, useSize())
   useScene({ id, high: true, lift })
@@ -71,9 +73,11 @@ export function Goal({ state, goal, grown, onBack, onStretch }: { state: State; 
       <div data-goal={goal}>
         <h1 className="t34">{g.title}</h1>
         <p className="tn mt-1 text-ink2">You are on step {Math.max(reached, 1)} of {all}</p>
+        {album('top')}
         {g.way.map((t) => <Ladder key={t} state={state} track={t} title={g.way.length > 1 ? TRACKS[t].title : undefined} onStretch={onStretch} />)}
         {g.help.length > 0 && <h2 className="t22 mt-10 mb-2">Also helps</h2>}
         {g.help.map((t) => { const ex = exerciseOf(state, t); return <Row key={t} id={ex.id} name={capital(stepName(t, ex))} sub={TRACKS[t].levels.length > 1 ? `Step ${levelOf(state, t) + 1} of ${TRACKS[t].levels.length}` : undefined} onClick={() => onStretch(ex.id)} /> })}
+        {album('end')}
       </div>
     </Over>
   )

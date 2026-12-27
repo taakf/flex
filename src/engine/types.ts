@@ -277,6 +277,8 @@ export type Part = 'behind' | 'inner' | 'front' | 'upper'
 export interface Hurt { spot: Spot; from: string; until: string; /** it hurt there not long ago already */ again?: true; /** quiet once already: a sit bone needs two */ yes?: number; /** the exercises it hurt in: they rest too, whatever they pull at */ not?: string[] }
 
 export type Pace = 'short' | 'long'
+/** The four goals. */
+export type Goal = 'front' | 'middle' | 'knot' | 'feet'
 
 export interface State {
   v: 1
@@ -322,4 +324,6 @@ export interface State {
   linen?: boolean
   /** time to get into position; left out: the usual one */
   pace?: Pace
+  /** the day of the last photos for a goal, or on which they were not wanted; now: the next hold that fits */
+  photo?: Partial<Record<Goal, string>>
 }

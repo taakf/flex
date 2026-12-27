@@ -4,8 +4,9 @@ import { begin as clockOf } from '@/engine/run'
 import { single } from '@/engine/single'
 import { type Live, readLive, saveLive } from '@/engine/live'
 import { copied, countLeft, end, hasBlocks, isDone, rate, resume, say, sits, smallQuestion, start, stop, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
+import { photoDone, photoNow } from '@/engine/photo'
 import { exportText, keepData, parse, update, useStore } from '@/engine/store'
-import type { Felt, Kit, Need, Pace, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
+import type { Felt, Goal, Kit, Need, Pace, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
 import { dayKey } from '@/lib/day'
 import { setSound, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, setVoice, wakeVoice } from '@/lib/voice'
@@ -62,6 +63,8 @@ export interface Flex {
   stalled: (what: NonNullable<State['stall']>['what']) => void
   copied: () => void
   hasBlocks: (yes: boolean) => void
+  /** a photo for this goal: in the next hold that fits, or not in the next weeks */
+  photo: (g: Goal, when: 'now' | 'later') => void
   /** in the player: keep where we are */
   keep: (n: Now) => void
   /** in the player: over, or left with the cross */
@@ -220,6 +223,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     stalled: (what) => { if (small?.kind === 'stall') update((s) => stalled(s, small.track, what, today)) },
     copied: () => update((s) => copied(s, today)),
     hasBlocks: (yes) => update((s) => hasBlocks(s, yes)),
+    photo: (g, when) => update((s) => (when === 'now' ? photoNow(s, g) : photoDone(s, g, today))),
     keep: (n) => {
       if (!readLive()) return // already counted: the player that fades out must not write it back
       if (n.state !== latest.current) { latest.current = n.state; heardNow(n.state) }

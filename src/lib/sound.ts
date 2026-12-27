@@ -100,7 +100,7 @@ function tone(freq: number, at: number, length: number, level: number) {
 
 /** start: hold it now. still: enough of in and out. side: other side, or once more. change: look, a new exercise.
     press, release, deeper: inside a hold. done: finished. */
-export function play(cue: Sound) {
+export function play(cue: Sound | 'tick' | 'shot') {
   if (mode === 'off' || !ctx) return
   if (ctx.state !== 'running') void ctx.resume().catch(() => {})
   toned = ctx.currentTime
@@ -113,6 +113,9 @@ export function play(cue: Sound) {
     case 'press': tone(329.63, 0, 0.9, 0.34); tone(493.88, 0.2, 1.3, 0.36); break
     case 'release': tone(493.88, 0, 0.9, 0.3); tone(246.94, 0.2, 2.2, 0.4); break
     case 'deeper': tone(293.66, 0, 1.8, 0.24); break
+    // before a photo is taken: three soft knocks, and then the picture
+    case 'tick': tone(783.99, 0, 0.35, 0.26); break
+    case 'shot': tone(1046.5, 0, 0.5, 0.24); tone(1567.98, 0.07, 0.9, 0.2); break
     case 'done': tone(261.63, 0, 4.4, 0.42); tone(392, 0.24, 4.2, 0.34); tone(523.25, 0.5, 4.4, 0.3); break
   }
 }

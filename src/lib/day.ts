@@ -23,6 +23,9 @@ export function dayName(key: string, from: string): string {
   return Math.abs(daysBetween(from, key)) <= 7 ? DAYS[d.getDay()] : `${d.getDate()} ${MONTHS[d.getMonth()]}`
 }
 
+/** A date to compare with others: 19 January, and the year when it is not this one. */
+export const dateName = (key: string, from: string) => { const [y, m, d] = key.split('-').map(Number); return `${d} ${MONTHS[m - 1]}${key.slice(0, 4) === from.slice(0, 4) ? '' : ` ${y}`}` }
+
 /** Monday to Sunday of the week this day is in. */
 export function week(key: string): string[] {
   const back = (noon(key).getDay() + 6) % 7

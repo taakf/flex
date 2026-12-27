@@ -264,6 +264,35 @@ final class FlexOnIPhone: XCTestCase {
     watch(web, "Wide sit", "home-widesit")
   }
 
+  /** Photos of oneself: the feet, one after the other, kept on the phone, compared, measured, and still there afterwards. The camera is a drawn picture (camera.mjs). */
+  func testG_photos() throws {
+    part = "g"; continueAfterFailure = true
+    let page = safari.webViews
+    func feet() {
+      open("http://localhost:4173/flex/"); sleep(5); closeTip(wait: 3)
+      for _ in 0..<4 where !begins(safari, "Start").exists { tap([safari.buttons["Use it here instead"]], "use it here", wait: 15); sleep(3); closeTip(wait: 1) }
+      XCTAssert(tap([page.buttons["Goals"]], "goals", wait: 12), "Goals opens"); sleep(2)
+      let goal = begins(safari, "Point and arch")
+      for _ in 0..<8 where !(goal.exists && goal.isHittable) { safari.swipeUp(); sleep(1) }
+      XCTAssert(tap([goal], "the feet", wait: 12), "the page of the feet opens"); sleep(3)
+    }
+    func reach(_ e: XCUIElement) { for _ in 0..<6 where !(e.exists && e.isHittable) { safari.swipeUp(); sleep(1) } }
+    func take(_ what: String) {
+      XCTAssert(tap([begins(safari, "Start")], "start", wait: 20), "\(what): it can begin"); sleep(4); shot("\(what)-count")
+      XCTAssert(page.buttons["Keep"].waitForExistence(timeout: 70), "\(what): it is taken"); sleep(1); shot("\(what)-look"); tree(safari, "\(what)-look")
+      XCTAssert(tap([page.buttons["Keep"]], "keep", wait: 12), "\(what): and kept"); sleep(4)
+    }
+    feet(); shot("none"); let first = page.buttons["Take the first ones"]; reach(first)
+    XCTAssert(tap([first], "take the first ones", wait: 12), "the camera page opens"); sleep(5); shot("set"); tree(safari, "set")
+    take("point"); shot("standing"); take("standing")
+    let pair = begins(safari, "Right foot"); XCTAssert(pair.waitForExistence(timeout: 20), "they are on the page"); shot("album"); tree(safari, "album"); reach(pair)
+    XCTAssert(tap([pair], "the pair", wait: 12), "large"); sleep(3); shot("large"); tree(safari, "large")
+    let measure = page.buttons["Measure"]; reach(measure); XCTAssert(tap([measure], "measure", wait: 12), "it can be measured"); sleep(3); shot("dots")
+    safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).press(forDuration: 0.3, thenDragTo: safari.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.37))); sleep(1); shot("dots-moved"); tree(safari, "dots")
+    XCTAssert(tap([page.buttons["Done"]], "done", wait: 12), "done"); sleep(3); shot("measured")
+    feet(); XCTAssert(begins(safari, "Right foot").waitForExistence(timeout: 20), "and they are still there"); shot("still-there")
+  }
+
   /** What the phone says about its own size: from the home screen, opened again, back from the background, and turned. */
   func testF_size() throws {
     part = "f"; continueAfterFailure = true

@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionGlobalConfig } from 'motion/react'
 import { answer, asked, canHarder, chooseWay, goBack, harder, itHurts, makeEasier, notHere, resume, type Now } from '@/engine/session'
 import { AWAY } from '@/engine/live'
-import { advance, FAR, go, helped, LEAD, left, roomy, skip, toGo, waiting, type Run } from '@/engine/run'
+import { advance, FAR, go, helped, LEAD, left, room, roomy, skip, toGo, waiting, type Run } from '@/engine/run'
 import { pains, practice } from '@/engine/plan'
 import { asking, viewOf, type Asking, type View } from '@/engine/view'
 import { rowsOf } from './words'
-import type { Exercise, Hurt, Kit, Need, PlayItem, Spot } from '@/engine/types'
+import type { Exercise, Hurt, Kit, Need, PlayItem, Spot, State } from '@/engine/types'
 import { play, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, news, returns, say } from '@/lib/voice'
 import { keepAwake } from '@/lib/wake'
@@ -63,6 +63,12 @@ export interface Player {
   hurts: (spot: Spot, sudden: boolean) => Rested
   rested: (then: 'on' | 'stop' | 'undo') => void
   leave: () => void
+  /** the progress as this session knows it */
+  state: State
+  /** the phone was put up for a photo: this hold begins in so many seconds */
+  shoot: (seconds: number) => void
+  /** only something about the photos changes */
+  note: (f: (s: State) => State) => void
 }
 
 interface Props {
@@ -71,6 +77,8 @@ interface Props {
   keep: (n: Now) => void
   onOver: (n: Now) => void
   onLeave: (n: Now) => void
+  /** something is read or put up while the clock stands: the screen stays on */
+  awake?: boolean
 }
 
 /** Only while developing: ?speed=20, and the tests can stop the clock. */
@@ -80,7 +88,7 @@ const LATE = 3
 /** Minutes the screen stays on while something waits for an answer. */
 const PATIENCE = 5
 
-export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player {
+export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): Player {
   const at = useRef<Now>(start)
   const [shown, setShown] = useState<Now>(start)
   const [paused, setPaused] = useState(false)
@@ -160,10 +168,10 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
 
   const waits = waiting(shown.live.run)
   useEffect(() => {
-    keepAwake(!paused)
-    const later = asks || waits ? setTimeout(() => keepAwake(false), PATIENCE * 60_000) : undefined
+    keepAwake(!paused || !!awake)
+    const later = asks || waits || awake ? setTimeout(() => keepAwake(false), PATIENCE * 60_000) : undefined
     return () => { clearTimeout(later); keepAwake(false) }
-  }, [paused, asks, waits])
+  }, [paused, asks, waits, awake])
   useEffect(() => { const r = at.current.live.run; if (r.phase === 'ready') say(news(null, r)); else if (r.lead > 0) say(returns(r)) }, [])
   useEffect(() => {
     // leaving or locking the phone pauses. The sound is let go: iPhones can leave an interrupted one silent for good; going on starts a new one.
@@ -221,5 +229,8 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
       else { hush(); calls.current.onOver(n) }
     },
     leave: () => { hush(); onLeave(at.current) },
+    state: shown.state,
+    shoot: (seconds) => on(put(room(at.current.live.run, seconds))),
+    note: (f) => set({ ...at.current, state: f(at.current.state) }),
   }
 }

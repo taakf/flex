@@ -1,10 +1,13 @@
 import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { useFlex } from '@/app/useFlex'
+import type { Goal as Aim } from '@/engine/types'
 import { daysTrained, pains } from '@/engine/plan'
+import { Camera } from '@/pages/Camera'
 import { Done, Just } from '@/pages/Done'
 import { Goal, Goals } from '@/pages/Goals'
 import { Hurts } from '@/pages/Hurts'
+import { Look } from '@/pages/Photos'
 import { Player } from '@/pages/Player'
 import { Install, Intro } from '@/pages/Rare'
 import { Sheet } from '@/pages/Sheet'
@@ -25,7 +28,7 @@ type Nav = Navigator & { standalone?: boolean }
 const inTab = (navigator as Nav).standalone === false && /iPhone|iPod/.test(navigator.userAgent)
 
 /** Pages that were opened from others; the last one is seen. `grown`: it came out of a picture in a list. */
-interface Open { page: 'goal' | 'stretch' | 'hurts'; id: string; grown?: boolean }
+interface Open { page: 'goal' | 'stretch' | 'hurts' | 'camera' | 'look'; id: string; grown?: boolean }
 
 /** One stretch on its own is not kept: a session that was left in the middle still waits there. */
 const nothing = () => {}
@@ -72,7 +75,7 @@ export default function App() {
     : solo ? <Player key={`solo${solo.start}`} start={{ state, live: solo }} place="anywhere" solo quiet={quiet} onQuiet={flex.mute} keep={nothing} onOver={(x) => { setJust(true); flex.leaveAlone(x) }} onLeave={flex.leaveAlone} onHurts={(spot, sudden) => { flex.hurts(spot, sudden); flex.leaveAlone({ state, live: solo }); setTab('today'); setOpen([{ page: 'hurts', id: '' }]) }} />
       : just ? <Just key="just" onClose={() => setJust(false)} />
       : screen === 'play' && live ? <Player key={`play${live.start}`} start={{ state, live }} place={live.plan.place} first={!daysTrained(state)} quiet={quiet} onQuiet={flex.mute} keep={flex.keep} onOver={flex.finish} onLeave={flex.leave} />
-        : screen === 'done' && flex.ended ? <Done key="done" flex={flex} onClose={(read) => { setTab('today'); setOpen([]); flex.close(read) }} />
+        : screen === 'done' && flex.ended ? <Done key="done" flex={flex} onPhoto={(id) => { flex.close(); setTab('goals'); setOpen([{ page: 'goal', id }, { page: 'camera', id }]) }} onClose={(read) => { setTab('today'); setOpen([]); flex.close(read) }} />
           : flex.intro ? <Intro key="intro" onStart={flex.introduced} onBack={flex.leaveIntro} /> : undefined
 
   return (
@@ -87,7 +90,9 @@ export default function App() {
           {home === 'today' && <Layer key="today" on={!open.length}><Today flex={flex} onStretch={stretch} onSheet={() => setSheet(true)} onHurts={() => push({ page: 'hurts', id: '' })} /></Layer>}
           {home && open.map((o, i) => (
             <Layer key={`${i}${o.page}${o.id}`} on={i === open.length - 1}>
-              {o.page === 'goal' ? <Goal state={state} goal={o.id} grown={o.grown} onBack={back} onStretch={stretch} />
+              {o.page === 'goal' ? <Goal state={state} goal={o.id} today={today} grown={o.grown} onBack={back} onStretch={stretch} onLook={(id) => push({ page: 'look', id })} onPhoto={(id) => (id === 'front' || id === 'middle' ? flex.photo(id, 'now') : push({ page: 'camera', id }))} />
+                : o.page === 'camera' ? <Camera goal={o.id as Aim} onClose={back} />
+                : o.page === 'look' ? <Look of={o.id} today={today} onBack={back} />
                 : o.page === 'stretch' ? <Stretch id={o.id} state={state} grown={o.grown} onBack={back} onDo={() => flex.alone(o.id)} onLevel={flex.choose} onOut={flex.takeOut} />
                   : <Hurts hurt={pains(state)} sore={state.sore === today} soreAt={state.soreAt} onBack={back} onPick={flex.hurts} onSore={flex.sore} onGone={(spot, yes) => flex.quiet(yes, spot)} />}
             </Layer>

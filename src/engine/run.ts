@@ -125,6 +125,9 @@ export const roomy = (r: Run, far?: boolean): Run => {
   return r.phase === 'ready' && ready - r.t < more ? { ...r, t: ready - more } : r
 }
 
+/** The way to the phone and back: so many seconds until this hold begins, whatever is gone of them. */
+export const room = (r: Run, seconds: number): Run => ({ ...again(r), items: r.items.map((i, k) => (k === r.n ? { ...i, ready: Math.max(i.ready, seconds) } : i)) })
+
 /** This hold once more. */
 export const again = (r: Run): Run => ({ ...r, phase: 'ready', t: 0, lead: 0, clear: true, hand: true, left: undefined })
 
