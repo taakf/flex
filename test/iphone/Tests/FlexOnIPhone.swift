@@ -143,7 +143,7 @@ final class FlexOnIPhone: XCTestCase {
     tap([begins(safari, "Go on")], "go on", wait: 8); sleep(70); shot("after-the-first")
     // a look at the next exercises: does every picture appear, and does she move?
     var seen = 0
-    let over = safari.staticTexts.matching(NSPredicate(format: "label == 'Done'")).firstMatch
+    let over = safari.staticTexts.matching(NSPredicate(format: "label == 'Done' OR label CONTAINS 'still open'")).firstMatch   // most of it is skipped here, and the page says so
     for i in 1...14 {
       if over.exists { break }
       shot("next-\(i)"); usleep(1_300_000); shot("next-\(i)-later")
