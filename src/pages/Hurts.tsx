@@ -51,7 +51,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
   const name = (id: Spot) => SPOTS.find((x) => x.id === id)!.name
 
   // as large as there is room between the question, that can have two lines, and her floor
-  const top = s.st + 58 + (s.H < 600 ? 46 : 68) + 14, size = s.land ? undefined : Math.min((s.low - top) / ((FLOOR - HEAD) * 1.5 * s.fw), 1.24), k = (size ?? 1) * s.fw
+  const top = s.st + 58 + (s.H < 600 ? 52 : 80) + 14, size = s.land ? undefined : Math.min((s.low - top) / ((FLOOR - HEAD) * 1.5 * s.fw), 1.24), k = (size ?? 1) * s.fw
   const on = (id: Spot): [number, number] | undefined => places && [s.fx + s.fw / 2 + (places[id][0] - 0.5) * k, s.low + (places[id][1] - FLOOR) * 1.5 * k]
   useScene({ id: places ? 'body' : undefined, size, high: true, poster: true })
   const seen = useSeen('body')
@@ -64,13 +64,14 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
     const runs: number[][] = [], mean = (x: number[]) => x.reduce((a, b) => a + b, 0) / x.length
     ids.forEach((id, i) => { runs.push([(on(id)?.[1] ?? top + i * EACH) - i * EACH]); while (runs.length > 1 && mean(runs.at(-2)!) > mean(runs.at(-1)!)) runs.push([...runs.splice(-2).flat()]) })
     const y = runs.flatMap((r) => r.map(() => mean(r))).map((v, i) => v + i * EACH)
-    const over = Math.max(y.at(-1)! - (s.low + 6), 0)
     for (let i = y.length - 1; i >= 0; i--) y[i] = Math.min(y[i], (y[i + 1] ?? s.low + 6 + EACH) - EACH)
     // the line to her wrist runs below her hand, not through it; what comes after makes room
     const w = ids.indexOf('wrist'), hand = on('wrist')
     const next = Math.min(EACH, 43)
     if (w >= 0 && hand) for (let i = w, v = Math.min(hand[1] + 17, s.low + 30 - (y.length - 1 - w) * next); i < y.length; i++, v += next) y[i] = i > w ? v : Math.max(y[i], v)
-    return over ? y.map((v) => Math.max(v, top)) : y
+    // and none of them stands in the words above her: from there down each one makes room for the next
+    let least = top + 4
+    return y.map((v) => { const h = Math.max(v, least); least = h + next; return h })
   }
 
   const lit = (id: Spot) => (spot ? id === spot : all.some((x) => x.spot === id))
