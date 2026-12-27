@@ -51,12 +51,12 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
   const name = (id: Spot) => SPOTS.find((x) => x.id === id)!.name
 
   // as large as there is room between the question, that can have two lines, and her floor
-  const top = s.st + 58 + (s.H < 600 ? 52 : 80) + 14, size = s.land ? undefined : Math.min((s.low - top) / ((FLOOR - HEAD) * 1.5 * s.fw), 1.24), k = (size ?? 1) * s.fw
+  const tiny = !s.land && (s.H < 600 || s.W < 350), top = s.st + 58 + (s.H < 600 ? 52 : tiny ? 62 : 80) + 14, size = s.land ? undefined : Math.min((s.low - top) / ((FLOOR - HEAD) * 1.5 * s.fw), 1.24), k = (size ?? 1) * s.fw
   const on = (id: Spot): [number, number] | undefined => places && [s.fx + s.fw / 2 + (places[id][0] - 0.5) * k, s.low + (places[id][1] - FLOOR) * 1.5 * k]
   useScene({ id: places ? 'body' : undefined, size, high: true, poster: true })
   const seen = useSeen('body')
   /** on the smallest phone the labels are a little smaller, too */
-  const type = s.H < 600 ? 15 : 17
+  const type = tiny || s.H < 600 ? 15 : 17
   /** each label as close to the height of its place as the others allow: where they would touch they share the way evenly, so that no line crosses another */
   const each = (ids: Spot[]) => Math.min(ROW, (s.low + 6 - top) / (ids.length - 1))
   const heights = (ids: Spot[]) => {
@@ -107,7 +107,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
     )
   }
   const columns: [Spot[], boolean, number[]][] = [[LEFT, true, heights(LEFT)], [RIGHT, false, heights(RIGHT)]]
-  const page = (head: ReactNode, text?: ReactNode, below?: ReactNode, about?: ReactNode) => <><Top bar>{about && s.land && <p className="mb-1 text-ink2">{about}</p>}<h1 className={s.land || s.H < 600 ? 't28' : 't34'} style={s.H < 600 && !s.land ? { fontSize: 22, lineHeight: '26px' } : undefined}>{head}</h1></Top>{below && <Low>{text && <p className="mb-4 text-balance text-ink2">{text}</p>}{below}</Low>}</>
+  const page = (head: ReactNode, text?: ReactNode, below?: ReactNode, about?: ReactNode) => <><Top bar>{about && s.land && <p className="mb-1 text-ink2">{about}</p>}<h1 className={s.land || tiny ? 't28' : 't34'} style={tiny ? { fontSize: 22, lineHeight: '26px' } : undefined}>{head}</h1></Top>{below && <Low>{text && <p className="mb-4 text-balance text-ink2">{text}</p>}{below}</Low>}</>
   const two = (a: ReactNode, b: ReactNode) => <div className="flex gap-2">{a}{b}</div>
   return (
     <div className="absolute inset-0" data-screen="hurts" data-chosen={spot ?? known?.spot}>
