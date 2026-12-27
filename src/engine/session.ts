@@ -122,6 +122,8 @@ export interface Ended {
   answers: Answer[]
   before: State
   minutes: number
+  /** too little for the day to count: how much of it was done */
+  share?: number
   /** the split that was trained today as it is on its ladder: how did it feel? Only where nothing else is asked */
   hero?: string
   /** the questions of today that have no answer yet */
@@ -142,7 +144,7 @@ export function end({ state, live }: Now): Ended {
   const before = saved ? finish(state, planOf(live), did, new Date(live.start), o) : state
   const { hero } = live.plan.session, last = before.log.at(-1)
   const real = saved && did.has(hero) && !!last && !last.short && !last.light && !last.bed && !last.sore && !last.hurt && !last.part && !live.eased?.includes(hero) && run.items.some((i) => i.track === hero && !i.standIn && !i.prep)
-  const next = tomorrow(before, today(live)), e: Ended = { saved, state: before, next, picture: exerciseOf(before, next.hero), answers: [], before, minutes, asks }
+  const next = tomorrow(before, today(live)), e: Ended = { saved, state: before, next, picture: exerciseOf(before, next.hero), answers: [], before, minutes, asks, ...(saved && part ? { share: share(run) } : {}) }
   return real && !asks.length ? { ...e, hero } : e
 }
 

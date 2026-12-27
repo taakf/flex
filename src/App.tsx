@@ -79,7 +79,7 @@ export default function App() {
     <MotionConfig reducedMotion="user"><Paint value={colour}>
       <main data-sheet={(sheet && !!home) || undefined} className="fixed inset-0 overflow-hidden bg-bg text-ink" onClickCapture={oneTap}>
         <AnimatePresence initial={false}>
-          {home && home !== 'today' && <motion.div key={home} className="absolute inset-0" inert={covered} {...page}><motion.div className="absolute inset-0" style={{ opacity: under }}>{home === 'goals' ? <Goals state={state} onGoal={(id) => push({ page: 'goal', id, grown: true })} /> : <Stretches onStretch={(id) => stretch(id, true)} onSteps={(id) => push({ page: 'goal', id, grown: true })} />}</motion.div></motion.div>}
+          {home && home !== 'today' && <motion.div key={home} className="absolute inset-0" inert={covered} {...page}><motion.div className="absolute inset-0" style={{ opacity: under }}>{home === 'goals' ? <Goals state={state} onGoal={(id) => push({ page: 'goal', id, grown: true })} /> : <Stretches state={state} onStretch={(id) => stretch(id, true)} onSteps={(id) => push({ page: 'goal', id, grown: true })} />}</motion.div></motion.div>}
         </AnimatePresence>
         <Room size={size} dark={night} bed={!!state.linen} colour={colour} />
         {size.bar && <i aria-hidden className="bar-fade" data-off={(home && home !== 'today' && !open.length) || undefined} />}

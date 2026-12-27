@@ -61,7 +61,9 @@ export function Done({ flex, onClose }: { flex: Flex; onClose: (read?: string) =
   const about = c.kind === 'ask' ? c.q.track : c.kind === 'stops' ? c.track : c.kind === 'small' && c.small.kind === 'stall' ? c.small.track : undefined
   const moved = !!about && c.kind === 'ask' && rungOf(state, about) > rungOf(ended.before, about)
   const her = c.kind === 'ask' && !moved ? asking(ended.before, c.q).ex : about ? exerciseOf(state, about) : was
-  useScene(flare ? { stay: true, flash: true, high: true, poster: true, ring: 1, sun: 1, bed } : { id: pictureOf(her.id, bed), high: true, poster: true, ring: 1, sun: 1, bed })
+  // most of it was left out: the half circle is lit as far as it went, and the page does not say that it is done
+  const lit = ended.share ?? 1, part = ended.share !== undefined
+  useScene(flare ? { stay: true, flash: true, high: true, poster: true, ring: lit, sun: lit, bed } : { id: pictureOf(her.id, bed), high: true, poster: true, ring: lit, sun: lit, bed })
   // a new step stays until one has seen it
   useEffect(() => { if (moved) clearTimeout(timer.current) }, [moved])
   const last1 = n === cards.length - 1
@@ -74,8 +76,8 @@ export function Done({ flex, onClose }: { flex: Flex; onClose: (read?: string) =
           {c.kind === 'done' ? (
             <>
               <Top>
-                <h1 className="t64">Done</h1>
-                {unsaved() ? <p className="t22 mt-3">Not saved. Is the storage of your phone full?</p> : <><p className="t22 mt-3">{all} {all > 1 ? 'minutes' : 'minute'}</p><p className="t22 text-ink2">{trains(ended.before, main) ? `${capital(SPLIT[main])}, step ${Math.max(step, 1)} of ${steps}` : `Tomorrow: ${ended.next.title.toLowerCase()}`}</p></>}
+                <h1 className="t64">{part ? `${all} min` : 'Done'}</h1>
+                {unsaved() ? <p className="t22 mt-3">Not saved. Is the storage of your phone full?</p> : part ? <p className="t22 mt-3">Today’s session is still open.</p> : <><p className="t22 mt-3">{all} {all > 1 ? 'minutes' : 'minute'}</p><p className="t22 text-ink2">{trains(ended.before, main) ? `${capital(SPLIT[main])}, step ${Math.max(step, 1)} of ${steps}` : `Tomorrow: ${ended.next.title.toLowerCase()}`}</p></>}
               </Top>
               <Low>
                 <Late>

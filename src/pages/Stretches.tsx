@@ -32,7 +32,7 @@ function Parts({ at, onGo }: { at: string; onGo: (id: string) => void }) {
   return <div ref={box} className="flex overflow-x-auto px-[22px] [scrollbar-width:none]" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 24px), transparent)' }}>{SECTIONS.map((g) => <button key={g.id} type="button" data-part={g.id} aria-current={g.id === at || undefined} className="press grid h-11 flex-none place-items-center px-[2px] whitespace-nowrap" onClick={() => onGo(g.id)}><span className={cn('grid h-9 place-items-center rounded-full px-[14px] font-semibold transition-colors duration-200', g.id === at ? 'bg-fill2 text-ink' : 'text-ink2')}>{g.title}</span></button>)}</div>
 }
 
-export function Stretches({ onStretch, onSteps }: { onStretch: (id: string) => void; onSteps: (goal: string) => void }) {
+export function Stretches({ state, onStretch, onSteps }: { state: State; onStretch: (id: string) => void; onSteps: (goal: string) => void }) {
   const s = useSize(), [at, setAt] = useState(SECTIONS[0].id), box = useRef<HTMLDivElement>(null)
   const head = s.st + 48, parts = () => [...box.current!.querySelectorAll<HTMLElement>('section')], page = () => box.current!.closest<HTMLElement>('.scroll')!
   // the part whose title went past the line last
@@ -64,7 +64,7 @@ export function Stretches({ onStretch, onSteps }: { onStretch: (id: string) => v
                 {ids.map((id) => (
                   <button key={id} type="button" data-ex={id} className="press min-w-0 text-left" onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.pic'), id); onStretch(id) }}>
                     <Pic id={id} className="aspect-[4/3] h-auto w-full" />
-                    <b className="mt-[9px] block font-semibold text-balance">{nameOf(id)}</b>
+                    <b className="mt-[9px] block font-semibold text-balance">{nameOf(id)}</b>{!mayDo(state, id) && <span className="block text-ink2" data-locked>Later</span>}
                   </button>
                 ))}
               </div>

@@ -161,8 +161,9 @@ describe('what the screen says', () => {
 describe('what is said out loud', () => {
   it('a few short sentences: what comes, which side, rock, hold still, press, stop, done', () => {
     const { said } = moments(begin(all[0].items))
-    expect(said[0]).toBe('Jackknife. Squat, hold your ankles, chest on thighs.')
-    expect(said).toContain('Lunge and reach. Left foot in front. Hips forward, reach up, lean over.')
+    // the warning comes with the first time of a stretch, after what to do: nobody can read it from the mat
+    expect(said[0]).toBe('Jackknife. Squat, hold your ankles, chest on thighs. Hurts under your butt, or foot tingles? Bend your knees.')
+    expect(said.some((x) => x.startsWith('Lunge and reach. Left foot in front. Hips forward, reach up, lean over. Low back pinches'))).toBe(true)
     expect(said).toContain('Switch sides. Right foot in front.')
     // out of the jackknife first, then what comes next
     expect(said).toContain('Hands on your thighs, come up slowly.')
@@ -176,7 +177,7 @@ describe('what is said out loud', () => {
     expect(said).toContain('Now hold still.')
     expect(said.at(-1)).toBe('Done.')
     expect(moments(begin(all[3].items)).said.filter((x) => /^Relax, /.test(x)).length).toBeGreaterThan(0)
-    for (const x of said) expect(words(x), x).toBeLessThanOrEqual(24)
+    for (const x of said) expect(words(x), x).toBeLessThanOrEqual(x.includes('?') ? 34 : 24)
   })
   it('the warning of a risky one is said every time', () => {
     for (const p of all) {

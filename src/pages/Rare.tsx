@@ -32,15 +32,15 @@ export function Install({ onHere }: { onHere: () => void }) {
 
 /** Before the very first session: what the light means, when to stop, and whether the phone should speak. The answer starts it. */
 export function Intro({ onStart, onBack }: { onStart: (speak: boolean) => void; onBack: () => void }) {
-  const s = useSize()
+  const s = useSize(), tiny = !s.land && (s.W < 350 || s.H < 600), small = tiny || (s.land ? s.W < 700 : s.H < 700)
   // the first stretch there is: nothing lies in front of the light, and with it the session begins
   useScene({ id: 'jackknife', lit: 1, high: true, poster: true, ring: 0 })
   return (
     <div className="absolute inset-0" data-screen="intro">
       <Round label="Back" data-do="close" className="absolute" style={{ left: s.bx + 24, top: s.st + 1 }} onClick={onBack}><Back /></Round>
       <Top bar>
-        <h1 className={s.land ? 't28' : 't34'}>The light shows where to feel it</h1>
-        <p className="t22 mt-2">A medium pull is enough.<br />Sharp pain or tingling? Stop.</p>
+        <h1 className={s.land || tiny ? 't28' : 't34'} style={tiny ? { fontSize: 24, lineHeight: '28px' } : undefined}>The light shows where to feel it</h1>
+        <p className={cn(small ? 'mt-1 font-medium' : 't22 mt-2')}>A medium pull is enough.<br />Sharp pain or tingling? Stop.{(s.land || s.H >= 600) && <><br /><span className="text-ink2">Tap anywhere to pause.</span></>}</p>
       </Top>
       <Awake time={0.9}><Low>
         <Main data-do="speak" onClick={() => onStart(true)}>Start with voice</Main>

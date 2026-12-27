@@ -54,14 +54,15 @@ function Now({ flex, onHurts, onSettings, onEnd }: { flex: Flex; onHurts: () => 
   return (
     <>
       {free && !!flex.plan.items.length && <Seg name="Where" all={places} on={place === 'bed' ? 'bed' : 'floor'} onPick={(x) => flex.setPlace(x === 'bed' ? 'bed' : state.place ?? 'anywhere')} />}
-      {here && <div className="mt-5" data-needs><p className="text-ink2">What do you have?</p><div className="set">{flex.needs.map((n) => <Row key={n} name={THING[n]}><Switch size="ios" checked={!flex.missing.includes(n)} data-need={n} aria-label={THING[n]} onCheckedChange={(on: boolean) => flex.notHere(n, !on)} /></Row>)}{KITS.map(([k, t]) => <Row key={k} name={t}><Switch size="ios" checked={place === 'home' && state.kit.includes(k)} data-switch={k} aria-label={t} onCheckedChange={(on: boolean) => flex.setKit(k, on)} /></Row>)}</div></div>}
       <div className={free ? 'set mt-3' : 'set'}>
         {/* the back is stiff and full of water in the first hour: what bends it far waits until then */}
         {free && morning && <Row name="Just got up"><Switch size="ios" checked={early} data-do="early" aria-label="Just got up" onCheckedChange={(on: boolean) => flex.early(on)} /></Row>}
         {live && <Link name={sure ? 'Tap again to end it' : 'End today’s session here'} data-do={sure ? 'drop-sure' : 'drop'} onClick={() => { if (sure) { flex.drop(); onEnd() } else setSure(true) }} />}
         <Link name="Something hurts or is sore" go data-do="hurts" onClick={onHurts}>{pains(state).length ? 'Resting' : state.sore === today ? 'Soft today' : ''}</Link>
-        <Link name="Settings" go data-do="settings" onClick={onSettings} />
       </div>
+      {/* what changes from day to day stands first; what one has at home is said once */}
+      {here && <div className="mt-6" data-needs><p className="text-ink2">What do you have?</p><div className="set">{flex.needs.map((n) => <Row key={n} name={THING[n]}><Switch size="ios" checked={!flex.missing.includes(n)} data-need={n} aria-label={THING[n]} onCheckedChange={(on: boolean) => flex.notHere(n, !on)} /></Row>)}{KITS.map(([k, t]) => <Row key={k} name={t}><Switch size="ios" checked={place === 'home' && state.kit.includes(k)} data-switch={k} aria-label={t} onCheckedChange={(on: boolean) => flex.setKit(k, on)} /></Row>)}</div></div>}
+      <div className="set mt-3"><Link name="Settings" go data-do="settings" onClick={onSettings} /></div>
     </>
   )
 }
