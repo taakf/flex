@@ -5,7 +5,7 @@ import { single } from '@/engine/single'
 import { type Live, readLive, saveLive } from '@/engine/live'
 import { copied, countLeft, end, hasBlocks, isDone, rate, resume, say, sits, smallQuestion, start, stop, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
 import { exportText, keepData, parse, update, useStore } from '@/engine/store'
-import type { Felt, Kit, Need, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
+import type { Felt, Kit, Need, Pace, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
 import { dayKey } from '@/lib/day'
 import { setSound, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, setVoice, wakeVoice } from '@/lib/voice'
@@ -83,6 +83,7 @@ export interface Flex {
   mute: (yes: boolean) => void
   setRoom: (r: Room) => void
   setLinen: (yes: boolean) => void
+  setPace: (p: Pace | undefined) => void
   setKit: (k: Kit, on: boolean) => void
   load: (text: string) => boolean
 }
@@ -175,7 +176,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     alone: (id) => {
       wakeSound()
       wakeVoice()
-      const items = single(id), t = Date.now()
+      const items = single(id, state.pace), t = Date.now()
       setSolo({ plan: { ...full, items, asks: [], minutes: minutesOf(items) }, run: clockOf(items), start: t, at: t, alone: true })
     },
     leaveAlone: (n) => {
@@ -269,6 +270,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     },
     setRoom: (room) => update((s) => ({ ...s, room })),
     setLinen: (linen) => update((s) => ({ ...s, linen })),
+    setPace: (pace) => update((s) => ({ ...s, pace })),
     // what is here, today and until one says otherwise
     setKit: (k, on) => update((s) => { const had = s.place === 'home' ? s.kit.filter((x) => x !== k) : [], kit = on ? [...had, k] : had; return { ...s, kit, way: on ? {} : s.way, place: kit.length ? 'home' : 'anywhere' } }),
     load: (text) => { const s = parse(text); if (s) update(() => s); return !!s },

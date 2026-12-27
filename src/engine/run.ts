@@ -119,6 +119,12 @@ export const toGo = (r: Run) => (r.over ? 0 : secondsOf(r.items, r.n) - (r.phase
 /** "Start now": into the hold, or on with it without the count-in. */
 export const go = (r: Run): Run => (r.lead > 0 ? { ...r, lead: 0 } : r.phase === 'ready' ? { ...r, phase: 'work', t: 0, lead: 0, hand: true, left: undefined, waits: undefined } : r)
 
+/** After a stop on the way into position there is always enough time left to get there. */
+export const roomy = (r: Run, far?: boolean): Run => {
+  const ready = r.items[r.n].ready, more = Math.min(far ? FAR : LEAD, ready)
+  return r.phase === 'ready' && ready - r.t < more ? { ...r, t: ready - more } : r
+}
+
 /** This hold once more. */
 export const again = (r: Run): Run => ({ ...r, phase: 'ready', t: 0, lead: 0, clear: true, hand: true, left: undefined })
 

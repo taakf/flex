@@ -8,7 +8,6 @@
   "frog": {"v": "c0830622", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.401},
   "halffrog": {"v": "7cfdab82", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.419},
   "halfsplit": {"v": "1ef4a754", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.14},
-  "heelpull": {"v": "6e7a6cdf", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.118},
   "heelsit": {"v": "c12e6105", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.379},
   "insteplift": {"v": "c6e35f8e", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.191},
   "jackknife": {"v": "bcd6f3ed", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.129},

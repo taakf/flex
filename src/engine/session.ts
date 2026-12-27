@@ -1,7 +1,7 @@
 import { addDays, dayKey, daysBetween } from '@/lib/day'
 import { restsFor } from './hurt'
 import { AWAY, counts, KEEP, leftover, readLive, saveLive, warmed, type Live } from './live'
-import { askQuiet, easier, exerciseOf, finish, fitted, higher, homeKey, hurts, missingOf, pains, plan, rated, rebuilt, reply, sessionNow, settle, sooner, stalls, tooEasy, without, type Answer, type Plan, type Question } from './plan'
+import { askQuiet, easier, exerciseOf, finish, fitted, higher, homeKey, hurts, longest, missingOf, pains, plan, rated, rebuilt, reply, sessionNow, settle, sooner, stalls, tooEasy, without, type Answer, type Plan, type Question } from './plan'
 import { TRACKS } from './program'
 import { again as once, back, begin, didOf, FAR, LEAD, share, waiting, withItems, type Run } from './run'
 import { getState, update } from './store'
@@ -25,8 +25,8 @@ export function start(state: State, now: Date, short: boolean): Now {
 }
 
 /** Other items from here on, without the question about this ladder. */
-const others = (live: Live, run: Run, items: PlayItem[], track: string): Live => {
-  const l = with_(live, withItems(run, fitted(items, run.n, live.plan.session.hero)))
+const others = (state: State, live: Live, run: Run, items: PlayItem[], track: string): Live => {
+  const l = with_(live, withItems(run, fitted(items, run.n, live.plan.session.hero, longest(state))))
   return { ...l, plan: { ...l.plan, asks: l.plan.asks.filter((q) => q.track !== track) } }
 }
 
@@ -35,7 +35,7 @@ const others = (live: Live, run: Run, items: PlayItem[], track: string): Live =>
 export function makeEasier({ state, live }: Now): Now {
   const track = live.run.items[live.run.n].track
   const items = easier(state, planOf(live), live.run.n, new Date(live.start), waiting(live.run))
-  return { state, live: { ...others(live, live.run, items, track), eased: [...new Set([...(live.eased ?? []), track])] } }
+  return { state, live: { ...others(state, live, live.run, items, track), eased: [...new Set([...(live.eased ?? []), track])] } }
 }
 
 /** Is there a next picture that may come at once, when somebody says "Too easy"? */
@@ -48,7 +48,7 @@ export function harder(now: Now): Now {
   return q ? { ...now, live: { ...now.live, early: { q, run }, run: { ...run, phase: 'ask', lead: 0 } } } : now
 }
 
-const again = (state: State, live: Live): Live => with_(live, withItems(live.run, fitted(rebuilt(state, planOf(live), live.run.n, new Date(live.start)), live.run.n, live.plan.session.hero)))
+const again = (state: State, live: Live): Live => with_(live, withItems(live.run, fitted(rebuilt(state, planOf(live), live.run.n, new Date(live.start)), live.run.n, live.plan.session.hero, longest(state))))
 
 /** What this exercise needs is not here: something else comes, only today. */
 export function notHere({ state, live }: Now, need: Need): Now {
@@ -108,7 +108,7 @@ export function answer({ state, live }: Now, yes: boolean): Now {
   // not yet: this exercise goes on where it was. Yes: the next picture at once, and it stays
   if (!yes) return { state, live: { ...l, run: { ...early.run, lead: early.run.phase === 'work' ? LEAD : 0 } } }
   const { state: s, items } = higher(state, planOf(l), l.run.n, new Date(l.start))
-  return { state: s, live: others(l, early.run, items, early.q.track) }
+  return { state: s, live: others(s, l, early.run, items, early.q.track) }
 }
 
 export interface Ended {

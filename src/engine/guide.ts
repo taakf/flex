@@ -42,12 +42,8 @@ const wide = (steps: string[], wrong = 'It pulls on the inner side of your knees
 
 export const GUIDE: Record<string, Guide> = {
   // ── front of the hips ──
-  heelpull: {
-    steps: ['Kneel on one knee, the other foot in front.', 'One hand on your front knee, so you do not fall.', 'Squeeze your butt and move your hips a little forward.', 'Reach back and hold the foot behind you.', 'Pull that heel slowly toward your butt.'],
-    toes: 'The foot in your hand stays loose.', feel: 'Down the front of the thigh you kneel on.', wrong: 'Your low back bends instead.', fix: 'Squeeze your butt again and pull less.', square: true,
-  },
   lungelong: {
-    steps: ['Kneel on one knee, the other foot in front.', 'Hands on the floor. Move your back knee far back.', 'Squeeze your butt, then let your hips sink forward.', 'Chest up, one hand on your front knee.', 'Reach up with the arm on your kneeling side.'],
+    steps: ['Kneel on one knee, the other foot in front.', 'Hands on the floor. Move your back knee far back.', 'Squeeze your butt, then let your hips sink forward.', 'Chest up, both hands on your front knee. Push only lightly.', 'The arm up in the picture is extra, not a must.'],
     toes: 'The back foot lies long, its top on the floor.', feel: 'At the front of your hip, on the side you kneel on.', wrong: 'Your low back bends instead of your hip.', fix: 'Squeeze your butt and come up a little.', square: true,
   },
   sidequad: {
@@ -146,7 +142,7 @@ export const GUIDE: Record<string, Guide> = {
     toes: HANDS, feel: 'Your whole back gets long, and your tailbone is off the floor.', wrong: 'You roll far back onto your neck.', fix: 'Come down, until your shoulder blades carry you.',
   },
   ploughbed: {
-    steps: ['Folded towels on the floor, an arm’s length from the bed.', 'Lie down, shoulders on them, head on the floor toward the bed.', 'Press your arms down. Lift your legs slowly over your head.', 'Hands on your back, hips above your shoulders.', 'Put your feet on the bed.'],
+    steps: ['Folded towels on the floor, an arm’s length from the bed.', 'Lie down, shoulders on them, head on the floor toward the bed.', 'Press your arms down. Lift your legs slowly over your head.', 'Hands on your back, hips above your shoulders.', 'Feet on the bed. Bend your knees: your back rounds more.'],
     toes: 'Loose. They rest on the bed.', feel: 'The weight is on your shoulders, and you breathe calmly.', wrong: 'The weight is on your neck.', fix: 'Come down slowly and use thicker towels.',
   },
   kneesears: {

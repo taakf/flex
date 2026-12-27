@@ -1,7 +1,8 @@
 import { EX } from './exercises'
 import { levelOf, reps, trains } from './plan'
 import { SESSIONS, TRACKS } from './program'
-import type { PlayItem, State } from './types'
+import { firstReady, readyFor } from './ready'
+import type { Pace, PlayItem, State } from './types'
 
 /* One exercise on its own, without the program: from the page of a stretch. It is not written down and moves no ladder. */
 
@@ -30,9 +31,9 @@ export function mayDo(s: State, id: string): boolean {
 }
 
 /** Both sides, two rounds; what is hard on the neck only one, and short. The first round begins with slow in and out. */
-export function single(id: string): PlayItem[] {
+export function single(id: string, pace?: Pace): PlayItem[] {
   const ex = EX[id], track = homeOf(id)?.track ?? 'front', seconds = ex.tempo ? Math.round(60 / ex.tempo) * ex.tempo : ex.care ? 20 : 60
   return Array.from({ length: ex.care || ex.tempo ? 1 : 2 }, (_, set) => (ex.sides ? ([0, 1] as const) : [undefined]).map((side, i): PlayItem => ({
-    ex, track, slot: 0, side, set, seconds, move: ex.tempo ? seconds : set || ex.still || ex.care ? 0 : 15, ready: set || i ? 15 : ex.care ? 45 : 25, beats: ex.back ? reps(ex, seconds) : [], ...(ex.helper && !set && !i ? { helper: true } : {}),
+    ex, track, slot: 0, side, set, seconds, move: ex.tempo ? seconds : set || ex.still || ex.care ? 0 : 15, ready: set || i ? readyFor(ex, 'same', pace) : firstReady(readyFor(ex, ex.care ? 'fresh' : 'next', pace), pace), beats: ex.back ? reps(ex, seconds) : [], ...(ex.helper && !set && !i ? { helper: true } : {}),
   }))).flat()
 }

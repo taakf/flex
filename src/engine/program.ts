@@ -22,23 +22,24 @@ const tracks: Track[] = [
     { ex: 'pikefold', ready: '' },
   ] },
   { id: 'hipflex', title: 'Front of the hips', goal: 'the front split', cold: 0, levels: [
-    // the long muscle down the thigh first: it goes over the knee, so only a bent knee reaches it.
-    // Then the hip itself, far back and with a long leg, as the split needs it: that is the last thing before the split
-    { ex: 'lungelong', first: 'heelpull', ready: '' },
+    // the hip itself, far back and with a long leg, as the split needs it, every set of it: that is the last thing before the split.
+    // With the foot in the hand the hip goes back about nine degrees less, and in the split the back knee is straight anyway
+    { ex: 'lungelong', ready: '' },
   ] },
   // the split itself from the first day on: hands on the floor, and lower step by step
   { id: 'front', title: 'Front split', goal: 'the front split', cold: 4, levels: [
-    { ex: 'splitfloor', step: 'Hands on the floor', ready: 'Can you lift your chest and put little weight on your hands?' },
-    { ex: 'splitmid', step: 'Chest rising', ready: 'Is your chest up, with only your fingertips on the floor?' },
-    { ex: 'splithalf', step: 'Half way down', ready: 'Does only a fist fit under your front thigh?' },
-    { ex: 'splitlow', step: 'A fist off the floor', ready: 'Does only a flat hand fit under your front thigh?' },
+    // a step counts only with square hips: turned out one gets lower without a hip that opens
+    { ex: 'splitfloor', step: 'Hands on the floor', ready: 'Hips square, chest up, little weight on your hands?' },
+    { ex: 'splitmid', step: 'Chest rising', ready: 'Hips square, chest up, only your fingertips on the floor?' },
+    { ex: 'splithalf', step: 'Half way down', ready: 'Hips square, and only a fist fits under your front thigh?' },
+    { ex: 'splitlow', step: 'A fist off the floor', ready: 'Hips square, and only a flat hand fits under your thigh?' },
     // not only when it is flat: a raised leg is what closes the last gap
-    { ex: 'split', step: 'Full split', ready: 'Are you two fingers from the floor, without groin or butt pain?' },
+    { ex: 'split', step: 'Full split', ready: 'Hips square, two fingers from the floor, no groin or butt pain?' },
     // the back foot first: it opens the back hip, and that is what is missing. Nothing flat is taken away for it yet
-    { ex: 'oversplitback', step: 'Back foot up', first: 'split', firsts: 2, sets: 2, grow: [20, 30, 30], rest: 'split', ready: 'Do your hips touch the floor, without groin or butt pain?' },
-    { ex: 'oversplit', step: 'Front foot up', first: 'split', also: { ex: 'oversplitback', sets: 2 }, sets: 2, grow: [20, 30, 30], rest: 'split', ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
+    { ex: 'oversplitback', step: 'Back foot up', first: 'split', firsts: 2, sets: 2, grow: [20, 30, 30], rest: 'split', ready: 'Hips square and on the floor, no groin or butt pain?' },
+    { ex: 'oversplit', step: 'Front foot up', first: 'split', also: { ex: 'oversplitback', sets: 2 }, sets: 2, grow: [20, 30, 30], rest: 'split', ready: 'Hips square and on the floor, knee and groin fine?' },
     // from here on the sets make the minutes and the height makes the depth; the back foot alone keeps the hips square
-    { ex: 'oversplitboth', step: 'Both feet up', first: 'split', also: { ex: 'oversplitback', sets: 1 }, sets: 4, grow: RAISED, rest: 'split', ready: 'Are your hips on the floor again, without groin or butt pain?',
+    { ex: 'oversplitboth', step: 'Both feet up', first: 'split', also: { ex: 'oversplitback', sets: 1 }, sets: 4, grow: RAISED, rest: 'split', ready: 'Hips square and on the floor again, no groin or butt pain?',
       higher: { ask: 'A little higher', how: '# cm under each leg, sink slowly' } },
   ] },
 

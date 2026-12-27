@@ -52,10 +52,8 @@ const SPLIT = { say: FOOT }
    two drop-backs come only for those who say yes to them. All of them belong to the backbends, which are not in the sessions unless somebody adds them. */
 const list: Exercise[] = [
   // ── front of the hips ──────────────────────────────────────────────────────
-  { id: 'heelpull', name: 'Lunge, foot in hand', how: 'Butt tight first, then pull your heel in', hold: 'Butt tight, hips forward', feel: 'Feel it at the front of your hip', sides: KNEEL,
-    press: ['Push foot into your hand', 'Relax, hips forward'], first: SOFT, risk: 'Foot too far? Do it standing. Knee hurts, thigh tingles? Pull less.', works: { quad: 1, hipflex: 0.9 } },
   { id: 'lungelong', name: 'Long lunge', how: 'Back knee far behind, hips sink forward', ease: 'Come higher, both hands on your knee', hold: 'Butt tight, chest up', feel: 'Feel it at the front of your hip', sides: KNEEL, arch: ARCH,
-    press: ['Pull your back knee forward', 'Relax, hips forward'], risk: 'Low back pinches, thigh tingles? Come higher. Knee hurts? Pad it.', works: { hipflex: 1, quad: 0.6 } },
+    press: ['Pull your back knee forward', 'Relax, hips forward'], first: SOFT, risk: 'Low back pinches, thigh tingles? Come higher. Knee hurts? Pad it.', works: { hipflex: 1, quad: 0.6 } },
   { id: 'sidequad', name: 'Lying thigh stretch', how: 'On your side, pull your heel in', hold: 'Heel in, knee back', feel: 'Feel it along your front thigh', sides: { say: ['Lie on your right side', 'Lie on your left side'] },
     risk: 'Knee hurts? Pull less.', works: { quad: 1, hipflex: 0.7 } },
 
@@ -112,7 +110,7 @@ const list: Exercise[] = [
   { id: 'straddleblocks', name: 'Wide sit, on blocks', how: 'Sit on both blocks, belly forward', hold: 'Kneecaps up, belly forward', kit: 'blocks', feet: 'straddleblocksfeet', feel: 'Feel it in your inner thighs',
     risk: FOLD, works: { add: 0.9, ham: 0.7 } },
   { id: 'machine', name: 'Split machine', how: 'Sit tall, turn the wheel until it pulls', hold: 'Sit tall, kneecaps up', still: true, kit: 'machine', feet: 'machinefeet',
-    deeper: 'Breathe out, turn the wheel a little', press: ['Press your legs inward', 'Relax, turn it a little'],
+    deeper: 'Pull got weaker? Turn the wheel a little', press: ['Press your legs inward', 'Relax, turn it a little'],
     risk: 'Numb, tingling, knee pulls or hip pinches? Turn it back now.', out: 'Wheel back first, then lift your legs.', works: { add: 1 } },
   { id: 'pancake', name: 'Wide fold', how: 'Belly goes first, elbows follow', hold: 'Belly first, elbows down', feel: 'Feel it in your inner thighs',
     press: ['Press your heels down', 'Relax, belly forward'], risk: FOLD, works: { add: 1, ham: 0.8 } },

@@ -1,7 +1,8 @@
 import { addDays, dayKey, daysBetween, isMorning } from '@/lib/day'
 import { EX } from './exercises'
-import { HIGHER, INSTEAD, LONGREST, NOPUSH, PARTS, REST, restsFor, SAY, TWICE } from './hurt'
+import { HIGHER, INSTEAD, LONGREST, PARTS, REST, restsFor, SAY, TWICE } from './hurt'
 import { GIVES, GOALS, SESSIONS, TRACKS, growth } from './program'
+import { firstReady, readyFor, roomFor } from './ready'
 import { secondsOf } from './run'
 import type { Felt, Beat, Exercise, Hurt, Kit, Level, Need, Part, Place, PlayItem, Session, Slot, Spot, State, TrackState } from './types'
 
@@ -42,13 +43,10 @@ type Stage = 0 | 1 | 2
 
 /** Sessions of one kind until the next stage of the dose: the first week, then longer splits, a second set of what helps and presses, then the full time. */
 const BORDERS = [3, 10]
-/** Seconds to get into position: after the tap on Start, before something else, before what needs care or something that has to be fetched, and before
-    the other side or once more. They never shrink: getting there takes as long on every day, and whoever is faster taps "next". */
-const READY = { first: 30, fresh: 30, fetch: 45, care: 30, next: 20, same: 15 }
-const readyFor = (e: Exercise, fresh: boolean) =>
-  fresh ? (e.care || e.kit || (e.need && e.need !== 'wall') ? READY.fetch : READY.fresh) : e.care || e.kit === 'machine' ? READY.care : READY.next
 /** Minutes. No session gets longer. What gives way, one after the other, stands in GIVES; the third set of the split goes last of all. */
-export const MOST = 30
+export const MOST = 32
+/** Whoever takes more time to get into position gets it on top. */
+export const longest = (s: State) => MOST + roomFor(s.pace)
 /** Without its own number a picture is asked about from the third time on, and again after two more. */
 const ASK = 3
 const AGAIN = 2
@@ -96,14 +94,15 @@ const LEGS = 'B'
 const whole = (e: State['log'][number]) => !e.part && !e.short && !e.bed && !(e.am && e.s === LEGS)
 
 /** The next session is the next one in the row. Days missed change nothing, and one that was left early comes again.
-    One that was not whole does not use up its turn: on the next day that can be whole it comes again, once, if it has waited longer than the other one.
-    Otherwise whoever has little time every second day would never train half of the goals. */
+    One that was not whole does not use up its turn: on the next day that can be whole it comes again if it has waited longer than the other one, once or twice, in turns.
+    Otherwise whoever has time only every second or every third day would never train half of the goals. */
 export function nextSession(s: State, can = true): Session {
   const log = s.log.filter((e) => !e.part), last = log.at(-1)
   if (!last) return SESSIONS[0]
   const next = SESSIONS[(SESSIONS.findIndex((x) => x.id === last.s) + 1) % SESSIONS.length]
   const was = (id: string) => log.findLastIndex((e) => e.s === id && whole(e))
-  if (!can || whole(last) || log.at(-2)?.s === last.s || was(last.s) >= was(next.id)) return next
+  const row = log.length - 1 - log.findLastIndex((e) => e.s !== last.s), wait = log.filter(whole).length % 2 ? 2 : 1
+  if (!can || whole(last) || row > wait || was(last.s) >= was(next.id)) return next
   return SESSIONS.find((x) => x.id === last.s) ?? next
 }
 /** Can today be whole? Not in bed, and not right after waking up. */
@@ -310,10 +309,13 @@ export function reps(ex: Exercise, seconds: number): Beat[] {
 
 /** Twenty seconds to settle, ten to press at half strength, then let go and sink; in a long hold a second time.
     `once`: where the presses only start low down, a long hold has one in the first four sessions with them, not four a day at once. */
-function presses(ex: Exercise, seconds: number, once = false): Beat[] {
+function presses(ex: Exercise, seconds: number, once = false, arch = false): Beat[] {
   if (!ex.press || ex.tempo || seconds < 60) return deeper(ex, seconds)
   const [press, release] = ex.press
-  return (seconds >= 90 && !once ? [20, 50] : [20]).flatMap((t): Beat[] => [{ at: t, text: press, sound: 'press' }, { at: t + 10, text: release, sound: 'release' }])
+  const at = seconds >= 90 && !once ? [20, 50] : [20], beats = at.flatMap((t): Beat[] => [{ at: t, text: press, sound: 'press' }, { at: t + 10, text: release, sound: 'release' }])
+  // and once more a little deeper after the last one, where the hold is long enough: the pull fades when nothing moves
+  if (!arch && (!ex.still || ex.deeper)) for (let t = at.at(-1)! + 35; t <= seconds - 20; t += 30) beats.push({ at: t, text: ex.deeper ?? DEEPER, sound: 'deeper' })
+  return beats
 }
 
 /** The chest stand and the lying fold both rest on the neck. Whoever added the one has them in turns, never both on one day. */
@@ -390,7 +392,7 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
 
   // presses: never in the first set, never on the first day of a new picture
   const from = typeof slot.press === 'number' ? slot.press : slot.press ? 0 : 99
-  const push = c.used >= PRESS && lv >= from && !c.short && !gentle && !calmed(s, track.id, c.today) && (t.n > 0 || t.lv === 0) && !c.hurt.some((x) => NOPUSH[x]?.includes(ex.id))
+  const push = c.used >= PRESS && lv >= from && !c.short && !gentle && !calmed(s, track.id, c.today) && (t.n > 0 || t.lv === 0)
 
   const once = typeof slot.press === 'number' && lv === from && t.n < 5
 
@@ -410,9 +412,9 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
       const move = e.tempo ? time : feet ? FEET.seconds : set > 0 || e.still ? 0 : c.short ? 20 : time >= 60 ? 15 : 10
       items.push({
         ex: e, track: track.id, slot: index, side, set, seconds: time, move,
-        ready: same ? READY.same : readyFor(e, fresh),
+        ready: readyFor(e, same ? 'same' : fresh ? 'fresh' : 'next', s.pace),
         // where both would come into one hold the press goes first, and the arch once after it
-        beats: e.back ? reps(e, time) : pushes ? [...presses(e, time, once || !!arch.length), ...arch.slice(2)] : arch.length ? [...arch, ...deeper(e, time, true)] : deeper(e, time, !!feet),
+        beats: e.back ? reps(e, time) : pushes ? [...presses(e, time, once || !!arch.length, !!arch.length), ...arch.slice(2)] : arch.length ? [...arch, ...deeper(e, time, true)] : deeper(e, time, !!feet),
         ...(feet ? { feet } : {}),
         ...(fresh ? { fresh } : {}),
         ...(o.prep ? { prep: true } : {}),
@@ -471,7 +473,7 @@ function bedItems(c: Context): PlayItem[] {
       return {
         ex, track: b.track, slot: index, side, set, seconds, standIn: true,
         move: ex.tempo ? seconds : feet ? FEET.seconds : set > 0 || ex.still ? 0 : 15,
-        ready: set > 0 || side ? READY.same : readyFor(ex, fresh),
+        ready: readyFor(ex, set > 0 || side ? 'same' : fresh ? 'fresh' : 'next', c.s.pace),
         beats: ex.back ? reps(ex, seconds) : deeper(ex, seconds, !!feet),
         ...(feet ? { feet } : {}),
         ...(fresh && !set && !side ? { fresh } : {}),
@@ -508,7 +510,7 @@ function warmed(items: PlayItem[], c: Context): PlayItem[] {
   const ex = WARM[hero]?.map((id) => ({ id, x: pick(id, c)?.ex })).find(({ id, x }) => x?.id === id)?.x
   if (!ex) return items
   const seconds = round(ex.sides ? 45 : 60, ex)
-  return [...(ex.sides ? ([0, 1] as const) : [undefined]).map((side): PlayItem => ({ ex, track: hero, slot: first.slot, side, set: 0, seconds, move: side ? 0 : 15, ready: side ? READY.same : readyFor(ex, false), beats: deeper(ex, seconds), prep: true })), ...items]
+  return [...(ex.sides ? ([0, 1] as const) : [undefined]).map((side): PlayItem => ({ ex, track: hero, slot: first.slot, side, set: 0, seconds, move: side ? 0 : 15, ready: readyFor(ex, side ? 'same' : 'next', c.s.pace), beats: deeper(ex, seconds), prep: true })), ...items]
 }
 
 /** `from`: the places before that one are over already, and do not count when the same exercise would come twice. `only`: this session, whichever is next. */
@@ -525,7 +527,7 @@ export function plan(state: State, now = new Date(), short = false, from = 0, on
       const what = extra(s, c), more = (slot.track === 'fold' && what === 'back') || (slot.track === 'frog' && what === 'inner') ? TRACKS[slot.track].more : undefined
       if (more) {
         const it = pick(more, c)
-        if (it) items.push(...([0, 1] as const).map((side): PlayItem => ({ ex: it.ex, track: slot.track, slot: index, side, set: 9, seconds: 60, move: side ? 0 : 15, ready: side ? READY.same : READY.next, beats: deeper(it.ex, 60), prep: true })))
+        if (it) items.push(...([0, 1] as const).map((side): PlayItem => ({ ex: it.ex, track: slot.track, slot: index, side, set: 9, seconds: 60, move: side ? 0 : 15, ready: readyFor(it.ex, side ? 'same' : 'next', s.pace), beats: deeper(it.ex, 60), prep: true })))
       }
       return items
     }), c)
@@ -540,10 +542,10 @@ export function plan(state: State, now = new Date(), short = false, from = 0, on
     const most = (x: PlayItem) => one.every((y) => y.ex.id !== x.ex.id || y.slot === x.slot || y.slot < from || time.get(key(y))! < time.get(key(x))! || (time.get(key(y)) === time.get(key(x)) && y.slot > x.slot))
     const all = c.hurt.length ? one.filter(most) : one
     // after the tap on Start the phone has to be put down first
-    return all.map((x, n) => (n ? x : { ...x, ready: Math.max(x.ready, READY.first) }))
+    return all.map((x, n) => (n ? x : { ...x, ready: firstReady(x.ready, s.pace) }))
   }
   let items = build()
-  while (minutesOf(items) > MOST && c.plain < GIVES[session.id].length + 2) { c.plain++; items = build() }
+  while (minutesOf(items) > longest(s) && c.plain < GIVES[session.id].length + 2) { c.plain++; items = build() }
   const needs = [...new Set(items.map((i) => i.ex.need).filter((x): x is Need => !!x && x !== 'wall'))]
   return { session, items, minutes: minutesOf(items), place: c.place, short, needs, asks: asksOf(items, c), ...(c.light ? { light: true } : {}), ...(c.sore ? { sore: true, ...(s.soreAt?.length ? { soreAt: s.soreAt } : {}) } : {}), ...(c.hurt.length ? { hurt: c.hurt[0] } : {}), ...(c.swapped ? { early: true } : {}) }
 }
@@ -663,9 +665,9 @@ export function takeOut(s: State, track: string): State {
 const running = (p: Plan) => SESSIONS.find((x) => x.id === p.session.id)
 
 /** A change on the way makes no session longer than any may be: the last extra round of what matters least goes, the one of the split comes last. */
-export function fitted(items: PlayItem[], n: number, hero: string): PlayItem[] {
+export function fitted(items: PlayItem[], n: number, hero: string, most = MOST): PlayItem[] {
   let all = items
-  while (minutesOf(all) > MOST) {
+  while (minutesOf(all) > most) {
     const here = all[n], can = all.filter((x, k) => k > n && !(x.slot === here.slot && x.set === here.set) && all.some((y) => y.slot === x.slot && y.ex.id === x.ex.id && y.set < x.set))
     const out = can.findLast((x) => x.track !== hero) ?? can.at(-1)
     if (!out) break
@@ -711,7 +713,7 @@ export function easier(state: State, p: Plan, n: number, now: Date, alone = fals
     else if (!ex.sides) { if (!changed.some((x) => x.ex.id === ex.id && x.set === i.set)) changed.push(calm({ ...base, side: undefined, seconds: time(Math.max(45, i.seconds * 2)) })) }
     else for (const side of [0, 1] as const) changed.push(calm({ ...base, side, seconds: time(Math.max(20, i.seconds / 2)) }))
   }
-  if (changed[0]) changed[0] = { ...changed[0], ready: READY.next }
+  if (changed[0]) changed[0] = { ...changed[0], ready: readyFor(changed[0].ex, 'next', state.pace) }
   return [...p.items.slice(0, n), ...changed, ...p.items.slice(n).filter((i) => i.slot !== here.slot)]
 }
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { addDays } from '@/lib/day'
 import { easier, finish, hurts, plan, rebuilt, setLevel, without } from './plan'
 import { EX } from './exercises'
-import { advance, again, back, begin, beatNow, comesOut, didOf, go, helped, LEAD, leaving, left, OUT, pressLeft, secondsOf, share, skip, toGo, waiting, withItems, type Run, type Sound } from './run'
+import { advance, again, back, begin, beatNow, comesOut, didOf, FAR, go, helped, LEAD, leaving, left, OUT, pressLeft, roomy, secondsOf, share, skip, toGo, waiting, withItems, type Run, type Sound } from './run'
 import { simulate } from './simulate'
 import { fresh } from './store'
 import type { PlayItem } from './types'
@@ -151,6 +151,14 @@ describe('next and back', () => {
   it('"start now" begins the hold at once, and goes on without the count-in', () => {
     expect(go(begin(items))).toMatchObject({ phase: 'work', t: 0 })
     expect(go({ ...begin(items), phase: 'work', t: 9, lead: 3 })).toMatchObject({ phase: 'work', t: 9, lead: 0 })
+  })
+  it('a stop on the way into position: afterwards there is always enough time left to get there', () => {
+    const r = begin(items), { ready } = r.items[0]
+    expect(left(roomy({ ...r, t: ready - 2 }))).toBe(LEAD)
+    expect(left(roomy({ ...r, t: ready - 2 }, true))).toBe(FAR)
+    expect(roomy({ ...r, t: 3 }).t).toBe(3)
+    const w: Run = { ...r, phase: 'work', t: 5 }
+    expect(roomy(w)).toBe(w)
   })
   it('"next" while getting ready leaves the exercise out, too, and "back" brings it back', () => {
     const r = pass(begin(items), 3), x = skip(r)

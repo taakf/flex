@@ -2,7 +2,7 @@
    `npm run proof` writes the table of docs/PROGRAM.md from it. An exercise without a study or two coaches who
    work independently of each other fails the tests. */
 
-/** trial: this very exercise in a study of weeks. near: almost the same one. measured: how hard it pulls. coaches: at least two.
+/** trial: this very exercise in a study of weeks. near: almost the same one. measured: what the position does to the body, in one sitting. coaches: at least two.
  *  own: nothing speaks for it; it is only offered to somebody who has it at home anyway, and `note` says so.
  *  `note` also stands where people show that it can be done and nobody has written down how it is learned. */
 export type By = 'trial' | 'near' | 'measured' | 'coaches' | 'own'
@@ -13,6 +13,7 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   // ── front split ──
   ehresman: ['Ehresman 2025', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12129636/', true],
   gonzalez: ['González-de-la-Flor 2024', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11515218/', true],
+  vandillen: ['Van Dillen 2000', 'https://pubmed.ncbi.nlm.nih.gov/10871142/', true],
   ebihara: ['Ebihara 2024', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11608070/', true],
   donti: ['Donti 2021', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8670820/', true],
   sullivan: ['Sullivan 1992', 'https://pubmed.ncbi.nlm.nih.gov/1470022/', true],
@@ -146,9 +147,7 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   spacedemarlo: ['Contortion Space', 'https://www.contortion.space/contortion-poses/human-knot-with-ankles-under-opposite-arms'],
   hyper: ['Hyper149', 'https://www.youtube.com/watch?v=0IrrwHS3zzg'],
   chistyakova: ['Natalia Chistyakova', 'https://www.youtube.com/watch?v=qmevQ5nl-ec'],
-  // ── what needs nothing: foot in the hand, knee over the toes, the lying cradle, the standing wide fold ──
-  gmbsplits: ['GMB', 'https://gmb.io/splits/'],
-  winksquad: ['Dani Winks', 'https://www.daniwinksflexibility.com/bendy-blog/5-beginner-friendly-quad-stretches'],
+  // ── what needs nothing: knee over the toes, the lying cradle, the standing wide fold ──
   hatepigeon: ['Yoga International', 'https://yogainternational.com/article/view/a-hip-sequence-for-people-who-hate-pigeon-pose/'],
   lattice: ['Lattice Training', 'https://latticetraining.com/blog/flexibility-for-climbers-improve-your-pancake'],
   hendersonpancake: ['Jamie Henderson', 'https://www.jamiehendersonyoga.com/writings/how-to-pancake'],
@@ -167,8 +166,7 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
 }
 
 export const PROOF: Record<string, Proof> = {
-  lungelong: { by: 'near', from: ['ehresman', 'gonzalez', 'latticefront'] },
-  heelpull: { by: 'near', from: ['ebihara', 'donti', 'gmbsplits', 'winksquad'] },
+  lungelong: { by: 'near', from: ['ehresman', 'gonzalez', 'vandillen', 'latticefront'] },
   sidequad: { by: 'near', from: ['ebihara', 'donti'] },
   halfsplit: { by: 'near', from: ['decoster', 'sullivan', 'winksfront', 'kassandra'] },
   splitlow: { by: 'coaches', from: ['winksfront', 'kassandra', 'jeraci'] },
@@ -200,8 +198,8 @@ export const PROOF: Record<string, Proof> = {
   lbhlying: { by: 'coaches', from: ['schumacher', 'maehleneck', 'keleherlbh'] },
   lbh2: { by: 'coaches', from: ['iyengarnidra', 'robson', 'spaceknot', 'slater2', 'maehle'] },
   // toward both legs behind the back: the round back first
-  roundsit: { by: 'measured', from: ['sandoval', 'clarkbutterfly'] },
-  lyingcurl: { by: 'measured', from: ['sandoval', 'clarkbaby'], note: 'Measured curled up on the side, not in this very one on the back.' },
+  roundsit: { by: 'measured', from: ['sandoval', 'clarkbutterfly'], note: 'Measured was how far the bones of the low back come apart when sitting curled up, in 16 people; not how hard it pulls, and not what weeks of it bring.' },
+  lyingcurl: { by: 'measured', from: ['sandoval', 'clarkbaby'], note: 'The same measurement, only curled up on the side and not on the back; sitting opened the low back more.' },
   tortoisebent: { by: 'coaches', from: ['keil', 'dano', 'brightyoga', 'sell'] },
   tortoiseclasp: { by: 'coaches', from: ['iyengartortoise', 'griffinsupta', 'brightyoga'] },
   knot: { by: 'coaches', from: ['spacedemarlo', 'hyper', 'chistyakova', 'christine', 'wikiknot'], note: 'Both legs behind the back: nobody has written down how it is learned, and no stiff adult is documented who got there.' },

@@ -53,6 +53,7 @@ export function parse(text: string | null): State | null {
     if (s.hurt && (!OUT[s.hurt.spot] || !DAY.test(s.hurt.until))) delete s.hurt
     if (s.room && !ROOMS.includes(s.room)) delete s.room
     if (s.linen !== true) delete s.linen
+    if (s.pace !== 'short' && s.pace !== 'long') delete s.pace
     if (s.was && (typeof s.was !== 'object' || !['on', 'off', 'music'].includes(s.was.sound))) delete s.was
     if (s.others) s.others = Array.isArray(s.others) && s.hurt ? s.others.filter((x) => x && OUT[x.spot] && DAY.test(x.until)) : []
     if (!s.others?.length) delete s.others

@@ -160,10 +160,10 @@ final class FlexOnIPhone: XCTestCase {
     if !page.buttons["Goals"].exists { XCTAssert(tap([page.buttons.matching(identifier: "Close").firstMatch], "close", wait: 12), "back to the first page"); sleep(2) }
     shot("first-page")
     XCTAssert(tap([page.buttons["Goals"]], "goals", wait: 12), "Goals opens"); sleep(2); shot("goals"); tree(safari, "goals")
-    XCTAssert(tap([begins(safari, "Front split")], "a goal", wait: 12), "a goal opens"); sleep(2); shot("goal")
+    XCTAssert(tap([begins(safari, "Front oversplit")], "a goal", wait: 12), "a goal opens"); sleep(2); shot("goal")
     XCTAssert(tap([page.buttons.matching(identifier: "Back").firstMatch], "back", wait: 12), "and closes"); sleep(2)
     XCTAssert(tap([page.buttons["Stretches"]], "stretches", wait: 12), "Stretches opens"); sleep(2); shot("stretches"); tree(safari, "stretches")
-    XCTAssert(tap([begins(safari, "Lunge and reach")], "a stretch", wait: 12), "a stretch opens"); usleep(250_000); shot("stretch-grows"); sleep(2); shot("stretch"); tree(safari, "stretch")
+    XCTAssert(tap([begins(safari, "Long lunge")], "a stretch", wait: 12), "a stretch opens"); usleep(250_000); shot("stretch-grows"); sleep(2); shot("stretch"); tree(safari, "stretch")
     // back the way the phone does it: from the left edge
     safari.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.4)).press(forDuration: 0.05, thenDragTo: safari.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.4))); sleep(2); shot("swiped-back")
     if page.buttons.matching(identifier: "Back").firstMatch.exists { tap([page.buttons.matching(identifier: "Back").firstMatch], "back", wait: 5); sleep(2) }
@@ -256,10 +256,10 @@ final class FlexOnIPhone: XCTestCase {
     }
     open("http://localhost:4173/flex/"); sleep(5); closeTip()
     for _ in 0..<4 where !begins(safari, "Start").exists { tap([safari.buttons["Use it here instead"]], "use it here", wait: 15); sleep(3); closeTip(wait: 1) }
-    watch(safari, "Lunge and reach", "lunge"); watch(safari, "Jackknife", "jackknife")
+    watch(safari, "Long lunge", "lunge"); watch(safari, "Jackknife", "jackknife")
     open("http://localhost:4173/flex/"); sleep(3); addToHomeScreen()
     XCTAssert(openIcon("the icon"), "the icon opens it"); XCTAssert(begins(web, "Start").waitForExistence(timeout: 40), "Start is there")
-    watch(web, "Lunge and reach", "home-lunge")
+    watch(web, "Long lunge", "home-lunge")
     XCUIDevice.shared.press(.home); sleep(6); _ = openIcon("back again"); sleep(3); shot("home-back")
     watch(web, "Wide sit", "home-widesit")
   }

@@ -99,7 +99,7 @@ export function Stretch({ id, state, grown, onBack, onDo, onLevel, onOut }: { id
   // eight steps share the name of a split: there the step says which one it is. Whatever has a name of its own says what it is for
   const step = home?.lv !== undefined && Object.values(EX).some((e) => e.id !== id && e.name === ex.name) ? stepName(home.track, ex) : undefined
   return (
-    <Over name={ex.name} place={`stretch ${id}`} grown={grown} lift={lift} onBack={onBack} foot={may ? <Main data-do="alone" right={doseOf({ items: single(id), ex })} onClick={onDo}>Start</Main> : undefined}>
+    <Over name={ex.name} place={`stretch ${id}`} grown={grown} lift={lift} onBack={onBack} foot={may ? <Main data-do="alone" right={doseOf({ items: single(id, state.pace), ex })} onClick={onDo}>Start</Main> : undefined}>
       <div data-ex={id}>
         <h1 className="t34">{ex.name}</h1>
         <p className="mt-1 text-ink2">{step && step !== ex.name ? capital(step) : home?.lv !== undefined && !ex.why && ex.name.toLowerCase().includes(TRACKS[home.track].goal.replace(/^(the|a) /, '')) ? `Step ${home.lv + 1} of ${TRACKS[home.track].levels.length}` : home ? whatFor(ex, home.track) : muscleOf(ex)}</p>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionGlobalConfig } from 'motion/react'
 import { answer, asked, canHarder, chooseWay, goBack, harder, itHurts, makeEasier, notHere, resume, type Now } from '@/engine/session'
 import { AWAY } from '@/engine/live'
-import { advance, FAR, go, helped, LEAD, left, skip, toGo, waiting, type Run } from '@/engine/run'
+import { advance, FAR, go, helped, LEAD, left, roomy, skip, toGo, waiting, type Run } from '@/engine/run'
 import { pains, practice } from '@/engine/plan'
 import { asking, viewOf, type Asking, type View } from '@/engine/view'
 import { rowsOf } from './words'
@@ -154,7 +154,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
     if (!r.over && r !== was) say(news(r.n === was.n && r.phase === 'work' && was.phase === 'ready' ? was : null, r))
     else if (!r.over && r.phase === 'ready') say(news(null, r))
     else if (!r.over && r.phase === 'work' && paused) say(returns(r))
-    set(r.phase === 'work' && !r.over && paused ? { ...n, live: { ...n.live, run: { ...r, lead: far ? FAR : LEAD } } } : n)
+    set(r.phase === 'work' && !r.over && paused ? { ...n, live: { ...n.live, run: { ...r, lead: far ? FAR : LEAD } } } : r.phase === 'ready' && !r.over && paused ? { ...n, live: { ...n.live, run: roomy(r, far) } } : n)
     setPaused(false)
   }
 

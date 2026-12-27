@@ -36,13 +36,13 @@ const ladders = [
 
 const without = ALL.filter((e) => !PROOF[e.id]).map((e) => e.id)
 if (without.length) throw new Error(`nothing stands behind: ${without.join(', ')}`)
-const says = { trial: 'Study of this exercise', near: 'Study of almost the same exercise', measured: 'Pull measured', coaches: 'Coaches', own: 'Not proven' }
+const says = { trial: 'Study of this exercise', near: 'Study of almost the same exercise', measured: 'Position measured', coaches: 'Coaches', own: 'Not proven' }
 // the steps of a split share one name: say which one it is
 const step = Object.fromEntries(Object.values(TRACKS).flatMap((t) => t.levels.filter((l) => l.step).map((l) => [l.ex, l.step])))
 const called = (e) => (step[e.id] && ALL.filter((x) => x.name === e.name).length > 1 ? `${e.name}: ${step[e.id][0].toLowerCase()}${step[e.id].slice(1)}` : e.id.endsWith('blocks') && !e.name.includes('blocks') ? `${e.name}, on blocks` : e.name)
 const count = (by) => ALL.filter((e) => PROOF[e.id].by === by).length
 const proof = [
-  `${ALL.length} exercises: ${count('trial')} were tested in a study of weeks, ${count('near')} in a study of almost the same exercise, for ${count('measured')} somebody measured how hard the position pulls, and ${count('coaches')} rest on at least two coaches who work independently of each other. A study does not make an exercise the fastest one: none of them went as far as a full split. The one exception is offered only to somebody who has it at home anyway: ${ALL.filter((e) => PROOF[e.id].by === 'own').map((e) => `${e.name.toLowerCase()}. ${PROOF[e.id].note}`).join(' ')}`,
+  `${ALL.length} exercises: ${count('trial')} were tested in a study of weeks, ${count('near')} in a study of almost the same exercise, for ${count('measured')} somebody measured what the position does to the body, and ${count('coaches')} rest on at least two coaches who work independently of each other. A study does not make an exercise the fastest one: none of them went as far as a full split. The one exception is offered only to somebody who has it at home anyway: ${ALL.filter((e) => PROOF[e.id].by === 'own').map((e) => `${e.name.toLowerCase()}. ${PROOF[e.id].note}`).join(' ')}`,
   '',
   ALL.filter((e) => PROOF[e.id].note && PROOF[e.id].by !== 'own').map((e) => `**${e.name}.** ${PROOF[e.id].note}`).join(' '),
   '',

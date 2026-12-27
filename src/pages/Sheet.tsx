@@ -4,7 +4,7 @@ import { Download, Upload } from 'lucide-react'
 import { shareCopy, type Flex } from '@/app/useFlex'
 import { THING } from '@/app/things'
 import { pains } from '@/engine/plan'
-import type { Kit } from '@/engine/types'
+import type { Kit, Pace } from '@/engine/types'
 import { isMorning } from '@/lib/day'
 import { play } from '@/lib/sound'
 import { say } from '@/lib/voice'
@@ -19,6 +19,7 @@ import { useSize } from '@/ui/size'
 
 /* The one sheet of the app: first what is different today, and behind it the settings. Down with a finger, and it is gone. */
 
+const PACES: [Pace | 'usual', string][] = [['short', 'Short'], ['usual', 'Normal'], ['long', 'Long']]
 const KITS: [Kit, string][] = [['blocks', 'Yoga blocks or thick books'], ['machine', 'Split machine']]
 
 interface Props { flex: Flex; open: boolean; onOpen: (yes: boolean) => void; onHurts: () => void }
@@ -78,6 +79,7 @@ function Settings({ flex }: { flex: Flex }) {
         <Row name="Sounds" note={!sounds || state.sound === 'music' ? undefined : 'Also when your iPhone is silent'}><Switch size="ios" checked={sounds} data-switch="sounds" aria-label="Sounds" onCheckedChange={(on: boolean) => { flex.setSound(on ? 'on' : 'off'); if (on) play('start') }} /></Row>
         {sounds && <Row name="Keep my music playing" note={state.sound === 'music' ? 'In silent mode you hear nothing then' : undefined}><Switch size="ios" checked={state.sound === 'music'} data-switch="music" aria-label="Keep my music playing" onCheckedChange={(on: boolean) => { flex.setSound(on ? 'music' : 'on'); play('start') }} /></Row>}
       </div>
+      <div className="mt-5" data-pace={state.pace ?? 'usual'}><p className="mb-2 text-ink2">Time to get into position</p><Seg name="Time to get into position" all={PACES} on={state.pace ?? 'usual'} onPick={(x) => flex.setPace(x === 'usual' ? undefined : x)} /></div>
       <h3 className="t22 mt-7">My progress</h3>
       <div className="set mt-1">
         <Link name="Save a copy" data-do="save" onClick={() => void shareCopy().then((ok) => { if (ok) { flex.copied(); setSaid('Saved.') } })}><Upload size={20} strokeWidth={1.9} /></Link>

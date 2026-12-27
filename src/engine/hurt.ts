@@ -29,7 +29,6 @@ const TORTOISES = ['tortoisebent', 'tortoiseclasp']
 const BRIDGES = ['bridgeup', 'bridge', 'bridgelong', 'bridgeclose', 'wallwalk', 'dropback', 'standup']
 const DEEPBACK = ['scorpion', 'standscorpion', 'needle', 'forearmscorpion']
 const STANDS = ['cheststandwall', 'cheststand', 'cheststandfloor']
-const FOOTHELD = ['heelpull']
 /** The weight is on a knee, or the knee is bent all the way under it. */
 const KNEELING = ['lungelong', 'puppy', 'puppychin', 'chesthang', 'frog', 'halffrog', 'heelsit', 'insteplift', 'instephigh']
 const PASTFLAT = ['splitlow', 'split', 'oversplitback', 'oversplit', 'oversplitboth']
@@ -38,11 +37,11 @@ const PASTFLAT = ['splitlow', 'split', 'oversplitback', 'oversplit', 'oversplitb
 export const OUT: Record<Spot, string[]> = {
   sitbone: [...FOLDS, ...SPLITS, ...WIDE, ...BEHIND, ...TORTOISES, 'foottoface', 'legtoshoulder', 'needle'],
   // a pinch there comes from bending the hip deeply, a pull from stretching it: both kinds rest
-  hip: ['lungelong', 'sidequad', ...FOOTHELD, ...SPLITS.slice(1), ...MIDDLES, 'machine', 'widestand', 'pancake', 'pancakeflat', ...FOLDS, 'lyingcurl', ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND, 'standscorpion', 'needle', 'frog', 'halffrog'],
+  hip: ['lungelong', 'sidequad', ...SPLITS.slice(1), ...MIDDLES, 'machine', 'widestand', 'pancake', 'pancakeflat', ...FOLDS, 'lyingcurl', ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND, 'standscorpion', 'needle', 'frog', 'halffrog'],
   // a leg behind the head opens the hip as far as it goes, too
   groin: ['frog', 'halffrog', ...MIDDLES, ...WIDE, 'roundsit', ...TORTOISES, 'cradlelying', 'foottoface', 'legtoshoulder', ...BEHIND, ...PASTFLAT],
   // nothing that kneels on it, bends it all the way, twists it or pushes it inwards. In a front split the back knee lies on the floor under her weight
-  knee: [...KNEELING, ...FOOTHELD, 'sidequad', 'jackknife', ...SPLITS, ...MIDDLES, 'machine', 'roundsit', 'cradlelying', 'foottoface', 'legtoshoulder', 'tortoiseclasp', ...BEHIND, ...BRIDGES, 'scorpion', 'standscorpion'],
+  knee: [...KNEELING, 'sidequad', 'jackknife', ...SPLITS, ...MIDDLES, 'machine', 'roundsit', 'cradlelying', 'foottoface', 'legtoshoulder', 'tortoiseclasp', ...BEHIND, ...BRIDGES, 'scorpion', 'standscorpion'],
   back: [...FOLDS, ...ROUND, 'widestand', 'lungelong', ...SPLITS.slice(1), ...BRIDGES, ...DEEPBACK, ...STANDS, 'chestpillow', 'chestedge', ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND],
   neck: [...BRIDGES, ...DEEPBACK, ...STANDS, ...BEHIND, 'lyingpike', 'ploughbed', 'kneesears', 'roundsit', 'chinlift', 'chestpillow', 'chestedge', 'puppychin', 'forearmstand'],
   shoulder: [...BRIDGES, ...DEEPBACK, ...STANDS, 'puppy', 'puppychin', 'chesthang', 'chestedge', 'forearmstand', 'wrists', 'chestpillow', 'legtoshoulder', ...TORTOISES, ...BEHIND],
@@ -51,7 +50,7 @@ export const OUT: Record<Spot, string[]> = {
   // whatever makes the back of a straight leg longer; with bent knees the hips go on
   thigh: [...FOLDS, ...SPLITS, ...WIDE, ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND, 'needle'],
   // the hip opened to the front, the knee bent all the way, or both: that muscle crosses both joints
-  quad: ['lungelong', 'sidequad', ...FOOTHELD, ...SPLITS.slice(1), ...BRIDGES, ...DEEPBACK, 'cheststandfloor', 'heelsit', 'insteplift', 'instephigh'],
+  quad: ['lungelong', 'sidequad', ...SPLITS.slice(1), ...BRIDGES, ...DEEPBACK, 'cheststandfloor', 'heelsit', 'insteplift', 'instephigh'],
   // it crosses the knee: a straight leg with the foot pulled up or flat on the floor makes it long. Sitting on the heels presses it, pointing hard tenses it
   calf: ['halfsplit', 'widestand', 'pikefold', 'lyingpike', 'ploughbed', 'standsplit', 'heelsit', 'insteplift', 'instephigh'],
 }
@@ -80,9 +79,6 @@ export const INSTEAD: Partial<Record<Spot, Record<string, string>>> = {
 /** Goes on one picture higher while it hurts there. */
 export const HIGHER: Partial<Record<Spot, string[]>> = { sitbone: ['middle'], thigh: ['middle'] }
 
-/** Stays, but without the press: that one pushes with what hurts. */
-export const NOPUSH: Partial<Record<Spot, string[]>> = { foot: ['heelpull'] }
-
 /** Other words while it hurts there: "butt back" pulls at the sit bone. */
 export const SAY: Partial<Record<Spot, Record<string, { how: string; hold: string }>>> = {
   sitbone: {
@@ -94,7 +90,7 @@ export const SAY: Partial<Record<Spot, Record<string, { how: string; hold: strin
 }
 
 /** A knee lies on the floor in these: what hurts there is often only the hard floor. */
-export const kneels = (id: string) => KNEELING.includes(id) || FOOTHELD.includes(id) || ['halfsplit', 'splitfloor', 'splitblocks', 'splitmid', 'splithalf'].includes(id)
+export const kneels = (id: string) => KNEELING.includes(id) || ['halfsplit', 'splitfloor', 'splitblocks', 'splitmid', 'splithalf'].includes(id)
 
 /** Sore, and where: only what pulls there at least half of its time is made softer. */
 export const PARTS: { id: Part; name: string; pulls: Muscle[] }[] = [

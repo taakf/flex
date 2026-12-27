@@ -19,8 +19,6 @@ const SAYS: Record<string, string> = {
   'squat-hold-your-ankles-chest-on-thighs': 'hold-your-ankles-chest-on-thighs-hips-up',
   'hurts-under-your-butt-or-foot-tingles-q': 'hurts-high-up-under-your-butt-q',
   'low-back-pinches-thigh-tingles-q': 'low-back-pinches-q',
-  'do-it-standing': 'stand-and-pull-your-heel',
-  'knee-hurts-thigh-tingles-q': 'knee-hurts-q',
   'knee-hurts-or-groin-pinches-q': 'knee-hurts-q',
   'toes-up-go-less-deep': 'pull-your-toes-up-go-less-deep',
   'knee-or-groin-hurts-q': 'knee-hurts-q',
@@ -52,7 +50,7 @@ const SAYS: Record<string, string> = {
   'tip-your-hips-belly-on-thighs-then-chest': 'belly-on-your-thighs-then-chest',
   'numb-tingling-knee-pulls-or-hip-pinches-q': 'knee-pulls-inside-or-hip-pinches-q',
   'turn-it-back-now': 'turn-it-back',
-  'breathe-out-turn-the-wheel-a-little': '',
+  'pull-got-weaker-q': '', 'turn-the-wheel-a-little': '',
   // the new exercises and words of the tenth version
   'long-lunge': '', 'back-knee-far-behind-hips-sink-forward': 'butt-tight-hips-forward', 'butt-tight-chest-up': 'chest-up-sink',
   'back-shin-on-folded-towels-hips-face-forward': 'back-shin-on-something-low-hips-sink', 'front-calf-on-folded-towels-hips-face-forward': 'front-calf-on-something-low-hips-sink',

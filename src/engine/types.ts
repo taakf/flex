@@ -276,6 +276,8 @@ export type Part = 'behind' | 'inner' | 'front' | 'upper'
 /** Something hurts: what pulls there stays out until `until`, then the question whether it is quiet. */
 export interface Hurt { spot: Spot; from: string; until: string; /** it hurt there not long ago already */ again?: true; /** quiet once already: a sit bone needs two */ yes?: number; /** the exercises it hurt in: they rest too, whatever they pull at */ not?: string[] }
 
+export type Pace = 'short' | 'long'
+
 export interface State {
   v: 1
   /** version of the program the ladders belong to */
@@ -318,4 +320,6 @@ export interface State {
   room?: Room
   /** she is shown on a bed instead of the floor */
   linen?: boolean
+  /** time to get into position; left out: the usual one */
+  pace?: Pace
 }
