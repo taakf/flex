@@ -281,6 +281,9 @@ function deepToday(id: string, c: Context): boolean {
   return turns[c.done % turns.length] === id
 }
 
+/** Is there something better on this turn than what is reached already? Both legs behind the head only right after each leg alone behind the back. */
+const quietToday = (id: string, c: Context) => id !== 'knot' || (deepToday('hips', c) && TRACKS.hips.levels[levelOf(c.s, 'hips')].ex === 'lbback')
+
 /** Sets of a place today. What comes later comes at once for somebody who chose it by hand. */
 const setsOf = (slot: Slot, c: Context) => slot.sets[c.stage] || (c.s.tracks[slot.track] ? 1 : 0)
 
@@ -298,9 +301,11 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   let level: Level = track.levels[lv]
   let own = lv === levelOf(s, track.id)
   // the deepest positions come only every second time, and neither on a gentle day nor where the morning swaps them anyway
-  if (level.rest && (gentle || c.hurt.length || !deepToday(track.id, c) || (c.early && EX[level.ex].am))) {
+  const calm = gentle || !!c.hurt.length || (c.early && !!EX[level.ex].am)
+  if (level.rest && (calm || !deepToday(track.id, c))) {
     if (c.early && EX[level.ex].am) c.swapped = true
-    level = track.levels.find((x) => x.ex === level.rest) ?? { ex: level.rest, ready: '' }
+    const between = !calm && level.quiet && quietToday(track.id, c) ? level.quiet : undefined
+    level = between ? { ...between, ready: '' } : track.levels.find((x) => x.ex === level.rest) ?? { ex: level.rest, ready: '' }
     own = false
   }
 
@@ -314,15 +319,13 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   let seconds = level.grow ? growth(level.grow, own ? t.n : 9) : base
   let sets = level.sets ?? setsOf(slot, c)
   const gives = GIVES[c.session.id], over = c.plain - gives.length
-  // the frog opens the split: it keeps both sets until that one is flat, and when the inner thighs are what stops it
-  const keeps = track.id === 'frog' ? levelOf(s, 'middle') < 4 || extra(s, c) === 'inner' : !!level.sets && track.id !== 'fold'
-  if (!keeps && gives.slice(0, c.plain).includes(track.id)) sets = 1
+  // sets of its own a rung keeps; the folds do not
+  if (!level.sets || track.id === 'fold') sets = Math.max(1, sets - gives.slice(0, c.plain).filter((x) => x === track.id).length)
   if (over > 0 && !hero) sets = Math.min(sets, 2)
   if (over > 1 && hero && !level.grow) sets = Math.min(sets, 2)
-  // a raised split that has grown long comes twice instead of three times
-  if (hero && level.grow && seconds >= 45) sets = 2
+  // past flat, on a day when no leg goes up: the floor ends the stretch, two are plenty
+  if (hero && !level.grow && track.levels[lv].quiet) sets = Math.min(sets, 2)
   if (track.id === 'hipflex' && !slot.late && extra(s, c) === 'front') sets++
-  if (track.id === 'frog' && extra(s, c) === 'inner') sets++
   if (c.short) { sets = slot.short!.sets; if (slot.short!.seconds !== 'hold') seconds = slot.short!.seconds }
   else if (c.light) sets = 1
   else if (sore) sets = Math.max(1, Math.floor(sets / 2))
@@ -378,6 +381,7 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   const extras = !c.short && ex.id !== 'machine'
   // neck and wrists get ready right before they carry something
   if (extras && level.prep && ex.id === level.ex) { side(level.prep, 30); set = 0 }
+  if (extras && level.open && !c.light && !gives.slice(0, c.plain).includes('open')) { side(level.open, 60); set = 0 }
   // what opens the exercise: one set more where a rung has its own number of sets, otherwise the first of them
   if (extras && level.first && (level.grow && level.sets ? true : sets > 1)) {
     const usual = level.firstFor ?? (level.grow && level.sets ? base : 60)
@@ -385,7 +389,6 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
     if (!(level.grow && level.sets)) sets--
   }
   for (let k = 0; k < sets; k++) add(ex, seconds, { standIn: !own })
-  if (extras && level.last) side(level.last, 30)
   return items
 }
 
@@ -445,14 +448,14 @@ export function plan(state: State, now = new Date(), short = false, from = 0, on
   const raw = () => {
     if (c.place === 'bed') return bedItems(c)
     return session.slots.flatMap((slot, index) => {
-      // the frog comes back for somebody who says the inner thighs stop the split
-      const back = slot.track === 'frog' && extra(s, c) === 'inner'
-      if (!joins(s, slot.track) || (short ? !slot.short : gone(s, slot) && !back)) return []
+      if (!joins(s, slot.track) || (short ? !slot.short : gone(s, slot))) return []
       const items = itemsFor(slot, index, c)
       // the back of the front leg is what stops the split: one more set for it, right before the hips
-      if (slot.track === 'fold' && extra(s, c) === 'back') {
-        const it = pick('halfsplit', c)
-        if (it) items.push(...([0, 1] as const).map((side): PlayItem => ({ ex: it.ex, track: 'fold', slot: index, side, set: 9, seconds: 60, move: side ? 0 : 15, ready: side ? READY.same : READY.next, beats: deeper(it.ex, 60), prep: true })))
+      // and when the inner thighs are what stops the other one, the half frog right after the frog
+      const what = extra(s, c), more = (slot.track === 'fold' && what === 'back') || (slot.track === 'frog' && what === 'inner') ? TRACKS[slot.track].more : undefined
+      if (more) {
+        const it = pick(more, c)
+        if (it) items.push(...([0, 1] as const).map((side): PlayItem => ({ ex: it.ex, track: slot.track, slot: index, side, set: 9, seconds: 60, move: side ? 0 : 15, ready: side ? READY.same : READY.next, beats: deeper(it.ex, 60), prep: true })))
       }
       return items
     })
@@ -626,9 +629,11 @@ export function easier(state: State, p: Plan, n: number, now: Date, alone = fals
   const lv = levelOf(c.s, here.track)
   const level = track.levels[lv]
   const mine = here.ex.id === level.ex || Object.values(EX[level.ex].home ?? {}).includes(here.ex.id)
+  // the low one of the days between goes down to the flat one, like the high one itself
+  const between = !!here.standIn && here.ex.id === level.quiet?.ex
   // down the ladder: not to one that is as deep itself, and to one with a helper only from another one
   const under = [level.rest, ...track.levels.slice(0, lv).map((x) => x.ex).reverse()].filter((x) => x !== undefined), rung = (x: string) => track.levels.find((l) => l.ex === x)
-  const id = alone ? under.find((x) => { const q = pick(x, c); return q && !q.ex.helper }) : p.place === 'bed' || here.prep || here.standIn || !mine ? undefined : under.find((x) => !rung(x)?.rest && (here.ex.helper || !EX[x].helper))
+  const id = alone ? under.find((x) => { const q = pick(x, c); return q && !q.ex.helper }) : p.place === 'bed' || here.prep || (!between && (here.standIn || !mine)) ? undefined : under.find((x) => !rung(x)?.rest && (here.ex.helper || !EX[x].helper))
   const it = id ? pick(id, c) : null
   // a hold with a time of its own keeps it
   const own = id ? rung(id)?.grow : undefined

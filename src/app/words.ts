@@ -63,7 +63,7 @@ export const trackOf = (s: State, goal: string) => { const { way } = GOALS.find(
 export const CATALOGUE: { goal: string; ids: string[] }[] = (() => {
   const had = new Set<string>()
   return GOALS.map((g) => {
-    const ids = [...g.way, ...g.help].flatMap((t) => TRACKS[t].levels.flatMap((l) => [l.ex, l.first, l.rest, l.last, l.prep])).filter((x): x is string => !!x && !!EX[x])
+    const ids = [...g.way, ...g.help].flatMap((t) => [...TRACKS[t].levels.flatMap((l) => [l.ex, l.first, l.rest, l.open, l.quiet?.ex, l.prep]), TRACKS[t].more]).filter((x): x is string => !!x && !!EX[x])
     return { goal: g.id, ids: ids.filter((x) => { if (had.has(x)) return false; had.add(x); return true }) }
   }).map((c, _, all) => {
     // and what only stands in for one of them: on the blocks, on the machine, without the wall

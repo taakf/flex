@@ -11,7 +11,7 @@ export function homeOf(id: string): { track: string; lv?: number } | undefined {
     const lv = t.levels.findIndex((l) => l.ex === id)
     if (lv >= 0) return { track: t.id, lv }
   }
-  for (const t of Object.values(TRACKS)) if (t.levels.some((l) => [l.first, l.last, l.prep, l.rest].includes(id))) return { track: t.id }
+  for (const t of Object.values(TRACKS)) if (t.more === id || t.levels.some((l) => [l.first, l.open, l.prep, l.rest].includes(id))) return { track: t.id }
   for (const x of SESSIONS) for (const b of x.bed) if (b.ex === id) return { track: b.track }
   const from = Object.values(EX).find((e) => [e.without, e.am, ...Object.values(e.home ?? {})].includes(id))
   return from && from.id !== id ? homeOf(from.id) : undefined

@@ -30,7 +30,7 @@ const DEEPBACK = ['scorpion', 'standscorpion', 'needle', 'forearmscorpion']
 const STANDS = ['cheststandwall', 'cheststand', 'cheststandfloor']
 const FOOTHELD = ['heelpull', 'reachback', 'lungehead']
 /** The weight is on a knee, or the knee is bent all the way under it. */
-const KNEELING = ['lungereach', 'puppy', 'puppychin', 'frog', 'halffrog', 'heelsit', 'insteplift', 'kneelpoint']
+const KNEELING = ['lungereach', 'puppy', 'puppychin', 'chesthang', 'frog', 'halffrog', 'heelsit', 'insteplift', 'kneelpoint']
 const PASTFLAT = ['splitlow', 'split', 'oversplitback', 'oversplit', 'oversplitboth']
 
 /** What stays out. */
@@ -44,7 +44,7 @@ export const OUT: Record<Spot, string[]> = {
   knee: [...KNEELING, ...FOOTHELD, 'sidequad', 'jackknife', ...SPLITS, ...MIDDLES, 'machine', ...LIZARDS, 'cradlelying', 'cradle', 'foottoface', 'legtoshoulder', 'tortoise', 'tortoiseclasp', ...BEHIND, ...BRIDGES, 'scorpion', 'standscorpion'],
   back: [...FOLDS, 'widestand', 'lungereach', ...SPLITS.slice(1), ...BRIDGES, ...DEEPBACK, ...STANDS, 'chestpillow', 'chestedge', 'reachback', 'lungehead', ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND],
   neck: [...BRIDGES, ...DEEPBACK, ...STANDS, ...BEHIND, 'lyingpike', 'ploughbed', 'plough', 'kneesears', 'frontbend', 'headpress', 'chinlift', 'chestpillow', 'chestedge', 'puppychin', 'forearmstand'],
-  shoulder: [...BRIDGES, ...DEEPBACK, ...STANDS, 'puppy', 'puppychin', 'chestedge', 'reachback', 'lungehead', 'forearmstand', 'wrists', 'chestpillow', 'legtoshoulder', 'lizardunder', ...TORTOISES, ...BEHIND],
+  shoulder: [...BRIDGES, ...DEEPBACK, ...STANDS, 'puppy', 'puppychin', 'chesthang', 'chestedge', 'reachback', 'lungehead', 'forearmstand', 'wrists', 'chestpillow', 'legtoshoulder', 'lizardunder', ...TORTOISES, ...BEHIND],
   wrist: [...BRIDGES, 'wrists', 'insteplift'],
   foot: ['heelsit', 'insteplift', 'kneelpoint'],
   // whatever makes the back of a straight leg longer; with bent knees the hips go on
@@ -62,7 +62,7 @@ export const INSTEAD: Partial<Record<Spot, Record<string, string>>> = {
   groin: { ...Object.fromEntries(['cradlelying', 'cradle', 'foottoface', 'legtoshoulder', 'lbhlying', 'lbh', 'lbback'].map((x) => [x, 'figure4'])), ...Object.fromEntries(PASTFLAT.map((x) => [x, 'splitmid'])) },
   // straight legs, sitting or lying: the backs of the legs and the inner thighs go on without the knee
   knee: {
-    jackknife: 'pikefold', ...Object.fromEntries(SPLITS.map((x) => [x, 'lyingpike'])), ...Object.fromEntries(MIDDLES.map((x) => [x, 'straddle'])), puppy: 'chestpillow', puppychin: 'chestpillow',
+    jackknife: 'pikefold', ...Object.fromEntries(SPLITS.map((x) => [x, 'lyingpike'])), ...Object.fromEntries(MIDDLES.map((x) => [x, 'straddle'])), puppy: 'chestpillow', puppychin: 'chestpillow', chesthang: 'chestpillow',
     ...Object.fromEntries([...BRIDGES, 'scorpion', 'standscorpion'].map((x) => [x, 'chestedge'])), cradlelying: 'figure4', cradle: 'figure4', foottoface: 'figure4', legtoshoulder: 'figure4', lbhlying: 'figure4', lbh: 'figure4', lbback: 'figure4',
     tortoise: 'tortoisebent', tortoiseclasp: 'tortoisebent', lbh2: 'tortoisebent', knottowel: 'tortoisebent', knot: 'tortoisebent',
   },

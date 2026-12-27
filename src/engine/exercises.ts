@@ -221,6 +221,8 @@ const list: Exercise[] = [
     press: ['Press your hands down', 'Relax, sink'], risk: ARMS, works: { shoulder: 1, upback: 1 } },
   { id: 'puppychin', name: 'Chest to floor', how: 'Hips over knees, chest and chin down', hold: 'Chest to the floor', feel: 'Feel it in your armpits and chest',
     press: ['Press hands down, chin lightly', 'Relax, sink'], risk: ARMS, works: { shoulder: 1, upback: 1 } },
+  { id: 'chesthang', name: 'Chest hang', how: 'Hands on the bed, chest sinks below them', ease: 'Hands wider, chest higher', hold: 'Let your chest sink', feel: 'Feel it in your armpits and chest',
+    press: ['Press your hands down', 'Relax, sink'], risk: ARMS, need: 'bed', without: 'puppychin', works: { shoulder: 1, upback: 1 } },
 
   // ── lying down, for bed ────────────────────────────────────────────────────
   { id: 'twist', name: 'Lying twist', how: 'Knees to one side, shoulder stays down', hold: 'Shoulder stays down', feel: 'Feel it along your side', sides: { say: ['Knees to the right', 'Knees to the left'] },

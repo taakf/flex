@@ -48,7 +48,8 @@ const REACH = 0.514
 /** From here on the camera steps back: she is one woman in one room, not a giant when she sits and small in a split. Not all of the way, or a leg behind the head would be too small to read. */
 const METRE = 210, BACK = 0.42
 /** The bed she uses runs out of the picture: that stays as wide as it can be, so that the bed goes on to the edge of the screen. */
-const OUT = new Set(['bridgeup', 'chestedge'])
+const OUT = new Set(['bridgeup', 'chestedge', 'chesthang'])
+export const goesOn = (id: string) => OUT.has(id)
 /** How large she is drawn. In her film she may stand higher than at its end: then the camera stays further away, too, and the room with it. */
 export function sizeOf(id: string) {
   const size = Math.min(zoomOf(id), REACH / (0.735 - (filmOf(id)?.top ?? 0.735 - REACH))), m = OUT.has(id) ? 0 : (photos[id]?.m ?? METRE) * size
@@ -56,7 +57,7 @@ export function sizeOf(id: string) {
 }
 export const wholeOf = (id: string) => photos[id]?.whole ?? 0
 /** On her feet, or with a thing beside her that needs the floor: this one is never shown on a bed. */
-const FLOOR = new Set(['body', 'widestand', 'jackknife', 'foldthrough', 'needle', 'standscorpion', 'standup', 'dropback', 'bridgeup', 'chestedge'])
+const FLOOR = new Set(['body', 'widestand', 'jackknife', 'foldthrough', 'needle', 'standscorpion', 'standup', 'dropback', 'bridgeup', 'chestedge', 'chesthang'])
 export const lies = (id: string) => !wholeOf(id) && !FLOOR.has(id)
 /** How warm the lamp of the photograph is at its left and at its right, red over blue on what is cream. */
 export const warmOf = (id: string) => photos[id]?.warm ?? [1.35, 1.35]

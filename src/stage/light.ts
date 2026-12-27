@@ -12,6 +12,8 @@ uniform vec2 page;
 uniform float dpr, corner, flip;
 // a picture that has no edges in its list has none on its way out of it either
 uniform float edgeless;
+// the bed she uses runs out of her picture on the left: it goes on from there, a little past it
+uniform float goes;
 uniform vec4 film, clip, room;
 // where the wall meets the floor, as a share of the picture; is that where it is in her photograph, too; and does she need the room of her photograph (a wall beside her, a machine)
 uniform float line, same, whole, foot;
@@ -196,6 +198,8 @@ void main() {
   // the lamp lies on the floor around her, too: so black cloth stands out against it, and one sees where her hips are
   vec2 lies = (q - vec2(.5, .75)) / vec2(.46, .13);
   float pool = mix(2., .30, bed) * exp(-dot(lies, lies)) * smoothstep(-.012, .03, r.y - line) * (1. - whole) * her;
+  float past = 1.;
+  if (goes > .5 && q.x < .004) { past = smoothstep(-.12, -.055, q.x); q.x = .004; inside = past > 0. && q.y > 0. && q.y < 1.; }
   // the wall she leans on goes on beside her picture, softer the further away
   if (!inside && her > 0. && whole > .5) {
     vec2 e = clamp(q, vec2(.004), vec2(.996));
@@ -233,8 +237,8 @@ void main() {
     }
     // a bed that runs out of her picture ends softly there, not with a cut
     // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
-    vec2 e = min(q, 1. - q);
-    c = mix(c, she, her * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)) * smoothstep(0., .035, e.x))));
+    vec2 e = min(q, 1. - q); float side = goes > .5 ? 1. - q.x : e.x;
+    c = mix(c, she, her * past * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)) * smoothstep(0., .035, side))));
     c *= 1. + pool * (1. - smoothstep(.34, .70, shade(q, k, .4)));
     // the dark for a hold; the same line stands below for the wall beside her picture
     c = mix(c, deep, veil * mix(.55 - .12 * pool, .04, smoothstep(.42, .92, shade(q, k, .8))));

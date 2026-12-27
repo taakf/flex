@@ -86,8 +86,8 @@ export interface Level {
   first?: string
   /** how long that first set is, when it is not the usual minute */
   firstFor?: number
-  /** one more set at the end: this exercise, 30 seconds */
-  last?: string
+  /** one more minute before everything else, where the session has room for it. Stands in GIVES under this name */
+  open?: string
   /** it bends the back as well: what opens it stays in its place before the split, it comes itself once shoulders and chest are open */
   late?: boolean
   /** sessions trained in all before anybody is asked about it: neck and spine need those weeks, however easy the step before feels */
@@ -96,6 +96,8 @@ export interface Level {
   prep?: string
   /** a deep picture comes only every second time, the other times this easier one with the normal dose of its ladder. What loads the neck takes turns */
   rest?: string
+  /** once what it builds on is reached, that one needs little time to stay: on the turns between, this comes instead of `rest`, when nothing is sore and nothing hurts */
+  quiet?: Quiet
   /** seconds and sets, when this rung differs from the rest of its ladder */
   grow?: Grow
   sets?: number
@@ -111,6 +113,8 @@ export interface Level {
   choice?: string
 }
 
+export type Quiet = Pick<Level, 'ex' | 'first' | 'prep' | 'sets' | 'grow'>
+
 export interface Track {
   id: string
   /** the ladder, in everyday words */
@@ -118,6 +122,8 @@ export interface Track {
   /** what it is for, as the end of a sentence: "for the front split" */
   goal: string
   levels: Level[]
+  /** one more stretch in its place when a split stands still for weeks and this is what stops it */
+  more?: string
   /** highest rung in the 5-minute version, which is done cold */
   cold?: number
   /** 1: takes its easier picture on the other turn */

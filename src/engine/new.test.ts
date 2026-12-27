@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, dayKey } from '@/lib/day'
-import { finish, levelOf, plan, setLevel, stalled, stalls, type Question } from './plan'
+import { easier, finish, hurts, levelOf, plan, setLevel, stalled, stalls, tooEasy, type Question } from './plan'
 import { TRACKS } from './program'
 import { begin, leaving, skip } from './run'
 import { simulate, weekly } from './simulate'
@@ -48,20 +48,20 @@ describe('new rules', () => {
       }
     }
   })
-  it('my inner thighs: the frog is there, also on the last steps of the middle split', () => {
+  it('my inner thighs: the half frog comes right after the frog, also on the last steps of the middle split', () => {
     const base = simulate({ count: 121 }).state
     const s = stalled(setLevel(base, 'middle', 4, addDays(START, 121)), 'middle', 'inner', addDays(START, 121))
     const p = plan(s, at(121))
     expect(p.session.id).toBe('B')
-    // two of the half frog, and the plain one that opens it
-    expect(new Set(p.items.filter((x) => x.track === 'frog').map((x) => x.set)).size).toBe(3)
-    expect(p.items.filter((x) => x.track === 'frog').map((x) => x.ex.id)).toEqual(['frog', ...Array(4).fill('halffrog')])
+    expect(p.items.filter((x) => x.track === 'frog').map((x) => [x.ex.id, x.seconds])).toEqual([['frog', 60], ['halffrog', 60], ['halffrog', 60]])
+    // and what helps comes on top: the split keeps its time
+    expect(hero(p.items, 'middle')).toBe(3)
     expect(p.minutes).toBeLessThanOrEqual(26)
   })
   it('after "not yet" for three weeks every ladder that can go on was asked about, and none is asked about in every session', () => {
     const all = years(never, { front: 'front', middle: 'inner' }, 22), n: Record<string, number> = {}
     for (const { p } of all) for (const q of p.asks) n[q.track] = (n[q.track] ?? 0) + 1
-    for (const t of ['front', 'middle', 'fold', 'hipflex', 'shoulders', 'frog', 'straddle', 'lizard', 'hips', 'knot', 'instep', 'back']) expect(n[t], t).toBeGreaterThan(0)
+    for (const t of ['front', 'middle', 'fold', 'hipflex', 'shoulders', 'straddle', 'lizard', 'hips', 'knot', 'instep', 'back']) expect(n[t], t).toBeGreaterThan(0)
     for (const [t, k] of Object.entries(n)) expect(k, t).toBeLessThanOrEqual(7)
   })
   it('rocking the baby in the morning is no step toward a leg behind the head', () => {
@@ -85,5 +85,40 @@ describe('new rules', () => {
     expect(p.items[n - 1].ex.id).toBe('chestedge')
     let r = { ...begin(p.items), n: n - 1, phase: 'work' as const, t: 59 }
     expect(leaving(skip(r))).toBe(false)
+  })
+})
+
+describe('the days between two high splits', () => {
+  const top = simulate({ count: 1100 })
+  /** a day on which this one is what a ladder shows in between */
+  const between = (ex: string) => { const d = top.plans.findLast((p) => p.plan.items.some((i) => i.ex.id === ex && i.standIn && !i.prep))!; expect(d, ex).toBeDefined(); return { s: top.plans[top.plans.indexOf(d) - 1].state, now: at(d.day), n: d.plan.items.findIndex((i) => i.ex.id === ex && !i.prep) } }
+  it('"Too hard" on the low raised one leads down to the floor, and there is no question and no "Too easy" on it', () => {
+    for (const [ex, flat] of [['oversplitback', 'split'], ['middleoverhalf', 'middle'], ['lbh2', 'tortoiseclasp']]) {
+      const { s, now, n } = between(ex), p = plan(s, now)
+      expect(p.items[n].ex.id).toBe(ex)
+      expect(easier(s, p, n, now)[n].ex.id, ex).toBe(flat)
+      expect(tooEasy(s, p, n, now), ex).toBeUndefined()
+      expect(p.asks.map((q) => q.track)).not.toContain(p.items[n].track)
+    }
+  })
+  it('nothing raised when it is sore, hurts, or the day is a light one', () => {
+    for (const ex of ['oversplitback', 'middleoverhalf', 'lbh2']) {
+      const { s, now } = between(ex), d = dayKey(now), ids = (x: State, short = false) => plan(x, now, short).items.map((i) => i.ex.id)
+      for (const x of [ids({ ...s, sore: d }), ids(hurts(s, 'groin', d)), ids(hurts(s, 'sitbone', d)), ids(s, true), ids({ ...s, bed: d })]) expect(x, ex).not.toContain(ex)
+    }
+  })
+  it('both legs behind the head never on the day of the plough, and only after each leg alone', () => {
+    for (const { plan: p } of top.plans) {
+      const x = p.items.map((i) => i.ex.id), k = x.indexOf('lbh2')
+      if (k < 0) continue
+      expect(['lbback', 'lbhlying']).toContain(x[k - 1])
+      expect(x.some((y) => ['ploughbed', 'plough', 'kneesears', 'frontbend'].includes(y))).toBe(false)
+    }
+  })
+  it('the chest hangs from a bed, and without one it lies on the floor', () => {
+    const d = top.plans.findLast((p) => p.plan.items.some((i) => i.ex.id === 'chesthang'))!, s = top.plans[top.plans.indexOf(d) - 1].state
+    const p = plan({ ...s, missing: { d: dayKey(at(d.day)), needs: ['bed'] } }, at(d.day)).items.filter((i) => i.track === 'shoulders').map((i) => i.ex.id)
+    expect(p).not.toContain('chesthang')
+    expect(p).toContain('puppychin')
   })
 })

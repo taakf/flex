@@ -66,6 +66,8 @@ const SAYS: Record<string, string> = {
   'slowly-down': 'chin-to-your-chest-lower-slowly', 'push-up-legs-straight': 'push-up-and-stay', 'push-up-hands-closer': 'push-up-and-stay', 'walk-down-slowly': 'slowly-down-and-up',
   'walk-back-up': '', 'hips-forward-reach-back': '', 'push-back-up': '', 'stand-up': '', 'a-little-lower': '', 'bend-it-again': '', 'left-foot-behind': 'left-foot', 'right-foot-behind': 'right-foot',
   'low-lunge-on-your-fists-or-forearms': '',
+  // the new exercise of the eighth version
+  'chest-hang': '', 'hands-on-the-bed-chest-sinks-below-them': '',
   // the new exercises of the seventh version
   'bend-it-a-little': 'bend-that-knee',
   'knee-out-chest-sinks': 'let-your-chest-sink',

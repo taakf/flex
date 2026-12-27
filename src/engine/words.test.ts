@@ -62,7 +62,7 @@ describe('the program holds together', () => {
   it('every picture, stand-in, preparation and gate exists', () => {
     for (const e of ALL) for (const x of [e.without, e.am, ...Object.values(e.home ?? {})]) if (x && x !== '-') expect(EX[x], `${e.id} ${x}`).toBeDefined()
     for (const t of Object.values(TRACKS)) for (const l of t.levels) {
-      for (const x of [l.ex, l.prep, l.rest, l.first, l.last]) if (x) expect(EX[x], `${t.id} ${x}`).toBeDefined()
+      for (const x of [l.ex, l.prep, l.rest, l.first, l.open, l.quiet?.ex]) if (x) expect(EX[x], `${t.id} ${x}`).toBeDefined()
       for (const [tr, n] of l.needs ?? []) expect(TRACKS[tr].levels[n], `${tr} ${n}`).toBeDefined()
     }
     for (const s of SESSIONS) {
@@ -88,7 +88,8 @@ describe('the program holds together', () => {
   })
   it('no exercise is left without a place', () => {
     const used = new Set<string>()
-    for (const t of Object.values(TRACKS)) for (const l of t.levels) for (const x of [l.ex, l.prep, l.rest, l.first, l.last]) if (x) used.add(x)
+    for (const t of Object.values(TRACKS)) if (t.more) used.add(t.more)
+    for (const t of Object.values(TRACKS)) for (const l of t.levels) for (const x of [l.ex, l.prep, l.rest, l.first, l.open, l.quiet?.ex]) if (x) used.add(x)
     for (const e of ALL) for (const x of [e.without, e.am, ...Object.values(e.home ?? {})]) if (x) used.add(x)
     for (const s of SESSIONS) for (const x of s.bed) if (x.ex) used.add(x.ex)
     // the figure four is only there for a knee that hurts now
@@ -113,7 +114,7 @@ describe('the program holds together', () => {
   })
   it('blocks and the machine are only ever a second way: no step, no bed line and no stand-in needs them', () => {
     const own = ['splitblocks', 'straddleblocks', 'machine']
-    for (const t of Object.values(TRACKS)) for (const l of t.levels) for (const x of [l.ex, l.first, l.last, l.rest, l.prep]) expect(own).not.toContain(x)
+    for (const t of Object.values(TRACKS)) for (const l of t.levels) for (const x of [l.ex, l.first, l.open, l.quiet?.ex, l.rest, l.prep]) expect(own).not.toContain(x)
     for (const e of ALL) for (const x of [e.without, e.am]) expect(own).not.toContain(x)
   })
 })

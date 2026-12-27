@@ -68,7 +68,7 @@ export function Goal({ state, goal, grown, onBack, onStretch }: { state: State; 
         <p className="tn mt-1 text-ink2">You are on step {Math.max(reached, 1)} of {all}</p>
         {g.way.map((t) => <Ladder key={t} state={state} track={t} title={g.way.length > 1 ? TRACKS[t].title : undefined} onStretch={onStretch} />)}
         {g.help.length > 0 && <h2 className="t22 mt-10 mb-2">Also helps</h2>}
-        {g.help.map((t) => { const ex = exerciseOf(state, t); return <Row key={t} id={ex.id} name={capital(stepName(t, ex))} sub={`Step ${levelOf(state, t) + 1} of ${TRACKS[t].levels.length}`} onClick={() => onStretch(ex.id)} /> })}
+        {g.help.map((t) => { const ex = exerciseOf(state, t); return <Row key={t} id={ex.id} name={capital(stepName(t, ex))} sub={TRACKS[t].levels.length > 1 ? `Step ${levelOf(state, t) + 1} of ${TRACKS[t].levels.length}` : undefined} onClick={() => onStretch(ex.id)} /> })}
       </div>
     </Over>
   )
