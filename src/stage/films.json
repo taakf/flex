@@ -20,6 +20,7 @@
   "lyingpike": {"v": "978c17db", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.121},
   "middle": {"v": "1806d99e", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.452},
   "middlefloor": {"v": "5318c69b", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.43},
+  "middlehalf": {"v": "657549ff", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.434},
   "middlemid": {"v": "e94c2a3d", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.401},
   "oversplitback": {"v": "0a78f85f", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.401},
   "pancakeflat": {"v": "f44b9e1a", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.449},
