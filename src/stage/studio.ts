@@ -1,4 +1,4 @@
-import { drawn, large, lies, lineOf, mapsOf, reachOf, sizeOf, wholeOf, zoomOf } from '@/ui/photos'
+import { drawn, large, lies, lineOf, mapsOf, reachOf, sizeOf, small, tileOf, wholeOf, zoomOf } from '@/ui/photos'
 import type { Size } from '@/ui/size'
 import { filmOf, loadTape } from './film'
 import { FRAG, VERT } from './light'
@@ -102,6 +102,15 @@ export async function decode(url: string): Promise<ImageBitmap | HTMLImageElemen
     return i
   }
 }
+
+/** a small picture in its place on the large one; around it nothing, there the room is drawn */
+function whereItIs(from: ImageBitmap | HTMLImageElement, [x, y, w, h]: number[]) {
+  const c = document.createElement('canvas'); c.width = 624; c.height = 936
+  c.getContext('2d')!.drawImage(from, x * 624, y * 936, w * 624, h * 936)
+  return c
+}
+/** milliseconds the large picture may take before the small one is asked for */
+const SOON = 260
 
 export class Studio {
   private readonly canvas: HTMLCanvasElement
@@ -216,17 +225,22 @@ export class Studio {
     const p: Picture = { state: drawn(id) ? 'comes' : 'none' }
     this.pictures.set(id, p)
     if (p.state === 'none') return p
-    const maps = mapsOf(id)
-    Promise.all([decode(large(id)), maps ? decode(maps) : undefined]).then(([a, b]) => {
-      if (this.pictures.get(id) !== p || this.lost) return
-      p.photo = this.texture()
-      this.fill(p.photo, a, true)
-      p.maps = this.texture()
-      if (b) this.fill(p.maps, b, true)
+    const maps = mapsOf(id), around = maps ? decode(maps) : undefined, mine = () => this.pictures.get(id) === p && !this.lost
+    const put = (photo: TexImageSource, m?: TexImageSource) => {
+      p.photo ??= this.texture()
+      this.fill(p.photo, photo, true)
+      if (!p.maps) { p.maps = this.texture(); if (m) this.fill(p.maps, m, true) }
       p.state = 'there'
       this.wake()
+    }
+    Promise.all([decode(large(id)), around]).then(([a, b]) => { if (mine()) put(a, b) })
       // no network and never loaded: the words guide alone, and it is asked for again next time
-    }).catch(() => { p.state = 'none'; setTimeout(() => { if (this.pictures.get(id) === p) this.pictures.delete(id) }, 4000); this.wake() })
+      .catch(() => { if (p.state === 'there') return; p.state = 'none'; setTimeout(() => { if (this.pictures.get(id) === p) this.pictures.delete(id) }, 4000); this.wake() })
+    // on a slow line her small picture is there long before the large one: she comes softly, and turns sharp
+    if (maps && !wholeOf(id)) setTimeout(() => {
+      if (!mine() || p.state !== 'comes') return
+      Promise.all([decode(small(id)), around]).then(([a, b]) => { if (mine() && p.state === 'comes') put(whereItIs(a, tileOf(id)), b) }).catch(() => { /* then she waits for the large one */ })
+    }, SOON)
     return p
   }
 
