@@ -37,12 +37,14 @@ jobs:
           xcrun simctl ui booted appearance dark
       - name: Build the app and serve it for the test without internet
         env: { SIZETEST: "${{ startsWith(inputs.part, 'testF') && '1' || '' }}" }
+        # a build that fails must end the run here, or an empty page gets tested
         run: |
-          npm ci --no-audit --no-fund > /dev/null && npm run build | tail -3
+          set -o pipefail
+          npm ci --no-audit --no-fund > /dev/null; npm run build | tail -3
           if [ -n "$SIZETEST" ]; then cp test/iphone/size.html dist/index.html; rm -f dist/sw.js; fi
           git worktree add -q ../before "${{ inputs.before }}" && (cd ../before && npm ci --no-audit --no-fund > /dev/null && npm run build | tail -1)
           nohup node test/iphone/serve.mjs dist ../before/dist > serve.log 2>&1 &
-          sleep 2; curl -sI http://localhost:4173/flex/ | head -1; curl -sI http://localhost:4174/flex/ | head -1
+          sleep 2; curl -sfI http://localhost:4173/flex/ > /dev/null; curl -sfI http://localhost:4174/flex/ > /dev/null; echo both are served
       - name: Run
         env: { TEST_RUNNER_ADDRESS: "${{ inputs.address }}" }
         # up to three tries, each on an empty phone with a fresh server: the simulated phone itself sometimes ignores a tap
