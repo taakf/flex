@@ -73,8 +73,6 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   clarkankle: ['Bernie Clark', 'https://yinyoga.com/yinsights/ankle-stretch/'],
   wilson: ['Chloe Wilson', 'https://www.foot-pain-explored.com/ankle-stretches.html'],
   sommertoes: ['Christopher Sommer', 'https://www.gymnasticbodies.com/forum/topic/63-pointing-your-toes/'],
-  kadel: ['Nancy Kadel', 'https://pointemagazine.com/?p=5033'],
-  athletico: ['Athletico', 'https://www.athletico.com/?p=32344'],
   // ── backbends, chest and shoulders ──
   bayram: ['Bayram 2026', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13094134/', true],
   winksupper: ['Dani Winks', 'https://www.daniwinksflexibility.com/bendy-blog/why-your-upper-back-sucks-at-backbending-and-how-to-make-it-suck-less'],
@@ -169,8 +167,7 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
 }
 
 export const PROOF: Record<string, Proof> = {
-  lungereach: { by: 'trial', from: ['ehresman', 'gonzalez'] },
-  lungelong: { by: 'near', from: ['ehresman', 'latticefront'] },
+  lungelong: { by: 'near', from: ['ehresman', 'gonzalez', 'latticefront'] },
   heelpull: { by: 'near', from: ['ebihara', 'donti', 'gmbsplits', 'winksquad'] },
   sidequad: { by: 'near', from: ['ebihara', 'donti'] },
   halfsplit: { by: 'near', from: ['decoster', 'sullivan', 'winksfront', 'kassandra'] },
@@ -207,13 +204,11 @@ export const PROOF: Record<string, Proof> = {
   lyingcurl: { by: 'measured', from: ['sandoval', 'clarkbaby'], note: 'Measured curled up on the side, not in this very one on the back.' },
   tortoisebent: { by: 'coaches', from: ['keil', 'dano', 'brightyoga', 'sell'] },
   tortoiseclasp: { by: 'coaches', from: ['iyengartortoise', 'griffinsupta', 'brightyoga'] },
-  knottowel: { by: 'coaches', from: ['christine', 'wikiknot'], note: 'Both legs behind the back: nobody has written down how it is learned. The steps are pieced together from films of people who do it.' },
-  knot: { by: 'coaches', from: ['spacedemarlo', 'hyper', 'chistyakova'], note: 'Both legs behind the back: no stiff adult is documented who got there.' },
+  knot: { by: 'coaches', from: ['spacedemarlo', 'hyper', 'chistyakova', 'christine', 'wikiknot'], note: 'Both legs behind the back: nobody has written down how it is learned, and no stiff adult is documented who got there.' },
 
   heelsit: { by: 'measured', from: ['koo', 'clarkankle', 'wilson'] },
   insteplift: { by: 'coaches', from: ['clarkankle', 'sommertoes'] },
-  kneelpoint: { by: 'coaches', from: ['kadel', 'athletico'] },
-  insteptowel: { by: 'coaches', from: ['sommertoes', 'clarkankle'] },
+  instephigh: { by: 'coaches', from: ['clarkankle', 'sommertoes'] },
 
   chestpillow: { by: 'coaches', from: ['bayram', 'winksupper', 'coleback'] },
   chestedge: { by: 'coaches', from: ['winksupper', 'coleback', 'blairbob'] },

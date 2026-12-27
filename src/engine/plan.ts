@@ -499,7 +499,7 @@ function contextOf(state: State, now: Date, short: boolean, only?: Session): Con
 const gone = (s: State, slot: Slot) => (!!slot.until && levelOf(s, slot.until[0]) >= slot.until[1]) || (!!slot.from && levelOf(s, slot.from[0]) < slot.from[1])
 
 /** What opens a day whose own first stretches all rest: the first one that hurts nothing. */
-const WARM: Record<string, string[]> = { front: ['lungereach', 'halfsplit'], middle: ['frog', 'widestand', 'straddle'] }
+const WARM: Record<string, string[]> = { front: ['lungelong', 'halfsplit'], middle: ['frog', 'widestand', 'straddle'] }
 
 /** Never a split first. On most days the places before it see to that; where something hurts and all of them rest, one minute of something easier comes before it. */
 function warmed(items: PlayItem[], c: Context): PlayItem[] {

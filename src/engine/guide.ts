@@ -1,0 +1,317 @@
+/* How to do it right, for whoever wants to read it: nothing of this is said or shown during a hold, it lies behind one button.
+   Everyday words, one movement per line, and the first line always says where one starts. The tests count the words. Reasons: docs/PROGRAM.md */
+
+export interface Guide {
+  /** one after the other, three to five steps of at most 13 words */
+  steps: string[]
+  /** what the feet do */
+  toes: string
+  /** where one feels it, or how one knows that it is right */
+  feel: string
+  /** the usual mistake … */
+  wrong: string
+  /** … and the way out of it */
+  fix: string
+  /** the feet, in three words: said while one gets into it. Only where it makes a difference */
+  cue?: string
+  /** the hips have to look ahead: there is a drawing for that */
+  square?: true
+}
+
+/** Square hips. It is the same everywhere, so it stands here once: one thing to look at, no free hand needed. */
+export const SQUARE = {
+  title: 'Square hips',
+  what: 'Think of the button on your jeans. It looks straight ahead, like your front foot.',
+  check: 'Look down at the button. Does it look ahead, or to the side of your back leg?',
+  fix: 'To the side? Come up a little. Push the hip of your back leg forward, until the button looks ahead.',
+}
+
+const POINT = 'Point your toes', FLEX = 'Flex your feet'
+/** the drawing stands right below this one */
+export const BUTTON = 'Turn your hips, until your jeans button looks at your front foot.'
+const KNEEL = 'Kneel, one heel out in front, hands on the floor.'
+const STOP = 'Stop when it pulls, but you still breathe calmly.', TABLE = 'Push your butt behind you, back flat like a table.'
+const HAM = 'Behind your front thigh, in the middle. Not under your butt, not behind your knee.', BOTH = 'Behind your front thigh, and high on the front of your back leg.'
+const LONGFEET = 'Point both feet softly. The back foot lies on its top.', HEEL = 'Slide on your heel. Then point both feet softly, back foot on its top.'
+const DOWN = 'Flex: pull your toes toward your knees. They look forward, weight on the inner edge.', WHEEL = 'First point and flex slowly. Then leave them long and loose, kneecaps up.'
+const HANDS = 'Loose. Your hands hold them.', FLAT = 'Feet flat, toes forward.', TOPS = 'The tops of your feet lie on the floor.', LONG = 'Long, heels together, never curled.', FIRM = 'Flex that foot, so the ankle stays firm.'
+const INNER = 'Both inner thighs the same, nothing at your knees.', MID = 'Behind your thighs, in the middle.', DEEP = 'Deep in your hip, not in your knee.', FACE = 'Let your head sink, face toward your pelvis.'
+
+const split = (steps: string[], toes: string, feel: string, wrong = 'Your hips turn to the side of your back leg.', fix = 'Come up a little, turn the button forward, then sink again.'): Guide => ({ steps, toes, feel, wrong, fix, cue: POINT, square: true })
+const wide = (steps: string[], wrong = 'It pulls on the inner side of your knees.', fix = 'Come up a little, squeeze your thighs, lean more on your hands.'): Guide => ({ steps, toes: DOWN, feel: INNER, wrong, fix, cue: FLEX })
+
+export const GUIDE: Record<string, Guide> = {
+  // ── front of the hips ──
+  heelpull: {
+    steps: ['Kneel on one knee, the other foot in front.', 'One hand on your front knee, so you do not fall.', 'Squeeze your butt and move your hips a little forward.', 'Reach back and hold the foot behind you.', 'Pull that heel slowly toward your butt.'],
+    toes: 'The foot in your hand stays loose.', feel: 'Down the front of the thigh you kneel on.', wrong: 'Your low back bends instead.', fix: 'Squeeze your butt again and pull less.', square: true,
+  },
+  lungelong: {
+    steps: ['Kneel on one knee, the other foot in front.', 'Hands on the floor. Move your back knee far back.', 'Squeeze your butt, then let your hips sink forward.', 'Chest up, one hand on your front knee.', 'Reach up with the arm on your kneeling side.'],
+    toes: 'The back foot lies long, its top on the floor.', feel: 'At the front of your hip, on the side you kneel on.', wrong: 'Your low back bends instead of your hip.', fix: 'Squeeze your butt and come up a little.', square: true,
+  },
+  sidequad: {
+    steps: ['Lie on your side, the bottom leg bent and a little forward.', 'Hold the foot of the top leg behind you.', 'Pull that heel to your butt.', 'Squeeze your butt and move the top knee back.'],
+    toes: HANDS, feel: 'Down the front of your top thigh.', wrong: 'Your top knee floats up.', fix: 'Lower it, until it is as high as your hip.',
+  },
+
+  // ── front split ──
+  halfsplit: {
+    steps: ['Kneel, then put one leg out straight in front.', 'Hands on the floor, beside your front leg.', 'Slide your hips back, until they are above your back knee.', 'Keep your back flat like a table.', 'Move your chest toward your front foot, your head last.'],
+    toes: 'Long and loose. Do not pull them toward you.', feel: 'Behind your front thigh, in the middle. Not behind your knee.', wrong: 'Your back rounds and your head drops.', fix: 'Come up, make your back flat, go less deep.', square: true,
+  },
+  splitfloor: split(['Kneel, one hand on the floor on each side.', 'Put one heel out in front. Your back knee stays.', BUTTON, 'Slide your front heel away slowly. Your hips sink.', STOP], HEEL, HAM),
+  splitblocks: split(['Kneel, one block on each side of you.', 'Hands on the blocks, one heel out in front.', BUTTON, 'Chest tall. Slide your front heel away slowly.', STOP], HEEL, BOTH),
+  splitmid: split([KNEEL, BUTTON, 'Slide your front heel away, until it pulls.', 'Lift your chest. Your hands carry less now.', 'Breathe out, and sink a little more.'], HEEL, BOTH),
+  splithalf: split([KNEEL, BUTTON, 'Slide your front heel away, until it pulls.', 'Chest up, only your fingertips on the floor.', 'Push the hip of your back leg forward while you sink.'], LONGFEET, BOTH),
+  splitlow: split([KNEEL, BUTTON, 'Slide your front heel away, until both legs are straight.', 'Sit tall, only a little weight on your hands.', 'Breathe out and let your hips sink.'], LONGFEET, BOTH),
+  split: split([KNEEL, BUTTON, 'Slide down slowly, legs straight, back kneecap to the floor.', 'Take your hands away and sit tall.', 'Breathe out and let your weight sink.'], LONGFEET, 'Both butt cheeks are equally low. Nothing hurts under your butt.', 'You sit on one side of your butt.', 'Come up, turn the button forward, go down again.'),
+  oversplitback: split(['Lay your back shin on a firm pile of folded towels.', BUTTON, 'Slide only your front heel away. The back shin stays there.', 'Squeeze both thighs, hands on the floor.', 'Let your hips sink slowly.'], 'Point both feet softly. The raised one hangs free behind the towels.', 'High on the front of your back leg, not in your knee.', undefined, 'Come up, turn the button forward, back kneecap down.'),
+  oversplit: split(['Go into your split, hands on the floor.', 'Push folded towels under your front calf, your heel past them.', BUTTON, 'Squeeze both thighs. Your hands carry you.', 'Let your hips sink slowly.'], LONGFEET, HAM, 'Only your heel is on the towels. That bends your knee backward.', 'Put your calf on them.'),
+  oversplitboth: split(['Make two equal piles of towels. Back shin on one.', 'Go into your split, front calf on the other, heel past it.', BUTTON, 'Squeeze both thighs. Your hands carry you.', 'Let your hips sink slowly.'], 'Point both feet softly. Both hang free, past the towels.', BOTH),
+  standsplit: {
+    steps: ['Stand with your back to a wall, hands on the floor.', 'Walk one foot up the wall.', 'Standing leg almost straight, chest toward it.', 'Walk your hands closer to your standing foot.'],
+    toes: 'Standing foot flat. The other one rests on the wall.', feel: 'Behind the thigh of your standing leg, in the middle.', wrong: 'Your upper hip turns out to the side.', fix: 'Turn it down to the floor, even if the foot sinks.',
+  },
+
+  // ── middle split ──
+  frog: {
+    steps: ['Kneel on something soft, forearms on the floor.', 'Slide your knees apart.', 'Feet straight behind your knees, as far apart as they are.', 'Push your hips back toward your heels.', 'Breathe out and let them sink.'],
+    toes: 'Flex: pull your toes toward your knees. They look out to the sides.', cue: FLEX, feel: 'Both inner thighs the same, not your knees.', wrong: 'Your feet come together behind you.', fix: 'Move them as wide as your knees.',
+  },
+  halffrog: {
+    steps: ['Kneel with your knees wide, forearms on the floor.', 'Put one leg out straight to the side.', 'Keep your hips in the middle.', 'Push them back and let them sink.'],
+    toes: 'Flex both feet. On the straight leg the toes look forward.', cue: FLEX, feel: 'The inner thigh of the straight leg, not the knee.', wrong: 'You lean over to the bent leg.', fix: 'Move your hips back to the middle.',
+  },
+  middlefloor: wide(['Stand with your legs very wide, hands on the floor.', 'Toes and knees look forward.', TABLE, 'Slide your feet apart slowly. Your hands carry you.', STOP]),
+  middlemid: wide(['Stand with your legs very wide, toes and knees forward.', 'Go down onto your forearms.', TABLE, 'Slide your feet a little wider with every breath out.']),
+  middlehalf: wide(['Stand with your legs very wide, toes and knees forward.', 'Go down onto your forearms.', TABLE, 'Slide your feet a little wider with every breath out.', 'Your butt stays back, your hips sink lower.']),
+  middlelow: wide(['Go down on your forearms, feet very wide.', 'Move your hips forward, until legs and hips are one line.', 'Let your belly and your hips sink.', 'Slide your feet a little wider with every breath out.'], 'Your butt is behind your legs. That is a wide sit.', 'Come up a little and move your hips forward.'),
+  middle: {
+    steps: ['Go down on your hands, legs and hips in one line.', 'Stop just above the floor.', 'Turn your legs out, until your kneecaps look up.', 'Walk your hands in and sit up slowly.', 'Breathe out and let your weight sink.'],
+    toes: 'Flex them on the way down. Point them once your kneecaps look up.', feel: INNER, wrong: 'Your legs come forward when you sit up.', fix: 'Lean forward again and come up more slowly.',
+  },
+  middleover: {
+    steps: ['Sit with wide legs, equal piles of towels under both calves.', 'Towels close to your knees, kneecaps up.', 'Hands in front of you. Lean forward and lift your butt.', 'Legs and hips in one line, squeeze your thighs.', 'Lean on your hands and sink slowly.'],
+    toes: 'Point them. They hang free, past the towels.', feel: INNER, wrong: 'The towels are under your feet, and it pulls in your knees.', fix: 'Come up and move them closer to your knees.',
+  },
+  machine: {
+    steps: ['Sit at the very back of the seat, chest up.', 'Legs on the pads, kneecaps up.', 'Turn the wheel until you feel your inner thighs. Stop.', 'Breathe out, and turn it a little more.'],
+    toes: WHEEL, feel: 'Both inner thighs the same, and you breathe calmly.', wrong: 'Your back rounds.', fix: 'Turn the wheel back a little and sit tall again.',
+  },
+
+  // ── wide fold ──
+  widestand: {
+    steps: ['Stand with your legs wide, toes forward.', 'Push your butt behind you.', 'Lean forward, back flat like a table.', 'Hands on your shins or on the floor.'],
+    toes: FLAT, feel: 'Behind and inside your thighs.', wrong: 'Your back rounds.', fix: 'Come higher and push your butt back more.',
+  },
+  straddle: {
+    steps: ['Sit with your legs wide, kneecaps up.', 'Sit tall, so your low back is not round.', 'Move your belly forward and down.', 'Walk your hands away from you.'],
+    toes: WHEEL, feel: 'Both inner thighs, and your back stays long.', wrong: 'Your low back is round and you lean back.', fix: 'Sit on a pillow and start again.',
+  },
+  straddleblocks: {
+    steps: ['Put one block on the other. Sit on them, legs wide.', 'Kneecaps up, back long.', 'Move your belly forward and down.', 'Walk your hands away from you.'],
+    toes: WHEEL, feel: 'Both inner thighs, and your back stays long.', wrong: 'Your back rounds.', fix: 'Go less deep, belly first.',
+  },
+  pancake: {
+    steps: ['Sit with your legs wide, kneecaps up.', 'Your belly goes toward the floor first.', 'Then your elbows go down.', 'Your head comes last.'],
+    toes: 'Point them softly, kneecaps still up.', cue: POINT, feel: 'Both inner thighs. Your belly gets closer to the floor.', wrong: 'Your head goes first and your back rounds.', fix: 'Look ahead and start with your belly.',
+  },
+  pancakeflat: {
+    steps: ['Sit with your legs wide, kneecaps up.', 'Belly down, then chest, then chin.', 'Arms long in front of you.', 'Breathe out and let your weight sink.'],
+    toes: 'Point them softly, kneecaps still up.', cue: POINT, feel: 'Both inner thighs, and your belly lies on the floor.', wrong: 'Your knees roll forward.', fix: 'Come up a little and turn your kneecaps up.',
+  },
+
+  // ── forward fold ──
+  jackknife: {
+    steps: ['Squat down and hold your ankles.', 'Press your chest onto your thighs.', 'Your chest stays there. Push your hips up.', 'Hold a moment, bend your knees, then again.'],
+    toes: FLAT, feel: MID, wrong: 'Your chest comes off your thighs.', fix: 'Bend your knees more. They need not be straight.',
+  },
+  pikefold: {
+    steps: ['Sit with your legs out in front of you.', 'Bend your knees, until your belly lies on your thighs.', 'Slide your heels away. Your belly stays on your thighs.', 'Then your chest goes down, your head last.', 'Hold your shins or ankles and pull softly.'],
+    toes: 'Point them softly. Do not pull them toward you.', cue: POINT, feel: MID, wrong: 'Only your back rounds.', fix: 'Bend your knees and put your belly down first.',
+  },
+  lyingpike: {
+    steps: ['Lie on your back, head down.', 'Lift both legs, knees almost straight.', 'Hold your calves.', 'Pull your legs over you.'],
+    toes: 'Loose or softly pointed.', feel: MID, wrong: 'Your head and shoulders come up.', fix: 'Put them down and pull less.',
+  },
+
+  // ── the round back ──
+  roundsit: {
+    steps: ['Sit, the soles of your feet together, knees out.', 'Feet about a forearm away from you.', 'Sit back a little, so your low back is round.', 'Hold your feet and round your whole back.', 'Bring your face toward your pelvis.'],
+    toes: HANDS, feel: 'Your whole back, from neck to tailbone.', wrong: 'Your back stays flat.', fix: 'Sit back more and pull your belly in.',
+  },
+  lyingcurl: {
+    steps: ['Lie on your back, knees bent and open.', 'Hold your feet.', 'Pull them over you, until your butt lifts a little.', 'Bring your face toward your pelvis. Neck tired? Head down.'],
+    toes: HANDS, feel: 'Your whole back gets long, and your tailbone is off the floor.', wrong: 'You roll far back onto your neck.', fix: 'Come down, until your shoulder blades carry you.',
+  },
+  ploughbed: {
+    steps: ['Folded towels on the floor, an arm’s length from the bed.', 'Lie down, shoulders on them, head on the floor toward the bed.', 'Press your arms down. Lift your legs slowly over your head.', 'Hands on your back, hips above your shoulders.', 'Put your feet on the bed.'],
+    toes: 'Loose. They rest on the bed.', feel: 'The weight is on your shoulders, and you breathe calmly.', wrong: 'The weight is on your neck.', fix: 'Come down slowly and use thicker towels.',
+  },
+  kneesears: {
+    steps: ['Lie down, shoulders on folded towels, head on the floor.', 'Press your arms down. Lift your legs slowly over your head.', 'Hands on your back, hips above your shoulders.', 'Bend your knees. They sink beside your ears.', 'Later, lay your arms on the floor, away from your head.'],
+    toes: 'Long, their tops on the floor.', feel: 'Your whole back is round, and your throat feels free.', wrong: 'You push your knees down.', fix: 'Let them hang and breathe out.',
+  },
+  tortoisebent: {
+    steps: ['Sit with your legs wide, knees bent, feet flat.', 'Lean forward. Slide your arms under your knees, from the inside.', 'Round your whole back.', FACE],
+    toes: 'Feet flat and loose.', feel: 'Your whole back and the back of your hips.', wrong: 'You push your chest flat to the floor.', fix: 'Make your back round instead.',
+  },
+  tortoiseclasp: {
+    steps: ['Sit, knees bent and wide, arms under them from the inside.', 'Turn your arms and reach around to your low back.', 'Hold your hands there, or a T-shirt between them.', FACE],
+    toes: 'Loose, heels on the floor.', feel: 'Your whole back and your shoulders.', wrong: 'You pull hard and your shoulder pinches.', fix: 'Arms forward again. Next time use a T-shirt.',
+  },
+
+  // ── legs behind the head and the back ──
+  figure4: {
+    steps: ['Lie on your back, knees bent, feet on the floor.', 'Put one ankle on the other knee.', 'Hold the crossed leg at its knee and its shin.', 'Pull its knee toward your other shoulder.'],
+    toes: 'Flex the crossed foot. That keeps the ankle firm.', feel: 'The side of your butt, not your knee.', wrong: 'You pull on the foot.', fix: 'Pull at the knee and the shin instead.',
+  },
+  cradlelying: {
+    steps: ['Lie on your back, one foot on the floor.', 'Lift the other leg. Hold its shin at the knee and ankle.', 'Knee and ankle stay equally high.', 'Pull the whole shin toward your chest.', 'Then pull it toward your other shoulder.'],
+    toes: 'Flex that foot. Never pull on the foot alone.', feel: DEEP, wrong: 'Only the foot comes closer, and your knee twists.', fix: 'Pull more at the knee.',
+  },
+  foottoface: {
+    steps: ['Sit tall, one leg bent on the floor.', 'Hold the other leg above the ankle, with both hands.', 'Move its knee out and back first.', 'Then bring the foot toward your face.'],
+    toes: FIRM, feel: DEEP, wrong: 'Your face goes down to the foot.', fix: 'Sit tall and move the knee back more.',
+  },
+  legtoshoulder: {
+    steps: ['Sit tall, one leg bent on the floor.', 'Lift the other leg. The opposite hand holds it above the ankle.', 'Push your free arm under that knee, from the inside.', 'Go on until the knee lies high on your upper arm.', 'Put that hand on the floor beside you.'],
+    toes: FIRM, feel: DEEP, wrong: 'You round forward to get under it.', fix: 'Sit tall and lift the leg higher.',
+  },
+  lbhlying: {
+    steps: ['Lie on your back, one leg long on the floor.', 'Hold the other shin. Move that knee out to the side.', 'Pull the leg over the shoulder on the same side.', 'Lift your head. Put the shin behind it, low on your shoulders.', 'Push your head back softly. Only then let the foot go.'],
+    toes: 'Flex that foot, so it does not slip.', feel: 'Deep in your hip. Nothing presses on your neck.', wrong: 'The shin presses on your neck.', fix: 'Push it lower, onto your shoulders, or come out.',
+  },
+  lbback: {
+    steps: ['Sit. Put one leg behind your head, shin on your shoulders.', 'Lean to your other side, onto that forearm.', 'Hold the shin and push it lower, across your back.', 'The foot comes out under your other armpit.', 'Put that arm over the shin, then sit up.'],
+    toes: 'Ankle firm, toes long, while the foot slips under your armpit.', feel: 'Deep in your hip, and your head is free.', wrong: 'The shin stays on your neck.', fix: 'Take it off, move your knee further out, try again.',
+  },
+  lbh2: {
+    steps: ['Lie on your back.', 'Put the first leg behind your head and hold it.', 'Bring the second leg over the first.', 'Cross your ankles, so they hold each other.', 'Push your head back softly.'],
+    toes: 'Flex both feet, so they hook.', feel: 'Deep in both hips, and you breathe calmly.', wrong: 'The shins bend your neck forward.', fix: 'Bring them lower, onto your shoulders.',
+  },
+  knot: {
+    steps: ['Lie on your back. Put one leg behind your upper back.', 'Its foot comes out under your other armpit.', 'Pull the second shin behind you, over the first.', 'That foot comes out under the other arm.', 'Arms over both shins. Round your back, face toward your pelvis.'],
+    toes: 'Ankles firm, toes long under your armpits. Point them once both are through.', feel: 'Deep in both hips, and along your round back.', wrong: 'The second leg does not come over.', fix: 'Push the first shin lower across your back, then try again.',
+  },
+
+  // ── feet ──
+  heelsit: {
+    steps: ['Kneel, the tops of your feet on the floor.', 'Heels together.', 'Sit back onto your heels, hands on the floor in front.', 'When it feels easy, sit tall. Then lean back a little.'],
+    toes: 'They point straight behind you, never curled under.', feel: 'The tops of your feet and ankles.', wrong: 'Your heels fall apart.', fix: 'Press them together, even if you sit higher.',
+  },
+  insteplift: {
+    steps: ['Sit on your heels, the tops of your feet on the floor.', 'Hands on the floor behind you.', 'Lean back and lift your knees.', 'Your weight goes onto the tops of your feet.'],
+    toes: LONG, feel: 'The tops of your feet. Nothing pinches behind your ankles.', wrong: 'Your ankles roll out to the sides.', fix: 'Heels together, knees lower.',
+  },
+  instephigh: {
+    steps: ['Sit on your heels, the tops of your feet on the floor.', 'Hands behind you. Lean back and lift your knees.', 'Lift your knees as high as you can.', 'Take weight off your hands, little by little.'],
+    toes: LONG, feel: 'The top of your foot, in the middle. Nothing pinches behind your ankles.', wrong: 'Your toes curl under.', fix: 'Lower your knees and make them long again.',
+  },
+
+  // ── backbends ──
+  chestpillow: {
+    steps: ['Roll up a towel.', 'Lie on it, right under your shoulder blades.', 'Knees bent, butt and head on the floor.', 'Arms long above your head. Breathe.'],
+    toes: FLAT, feel: 'Your upper back opens, not your low back.', wrong: 'The roll is too low.', fix: 'Move it up, under your shoulder blades.',
+  },
+  chestedge: {
+    steps: ['Lie on the bed, knees bent, head toward the edge.', 'Slide out, until the edge is under your shoulder blades.', 'Let your head and arms hang.', 'Breathe into your chest.'],
+    toes: FLAT, feel: 'Your chest and armpits, and your neck is relaxed.', wrong: 'Your low back hangs over the edge.', fix: 'Slide back onto the bed.',
+  },
+  bridgeup: {
+    steps: ['Start with your back over the edge of the bed.', 'Feet on the bed, palms on the floor.', 'Push the floor away, until your arms are straight.', 'Stay a moment, then come down slowly.'],
+    toes: 'Feet flat on the bed, toes away from you.', feel: 'Your arms are straight, and your shoulders open.', wrong: 'Your elbows go out to the sides.', fix: 'Turn them in before you push.',
+  },
+  bridge: {
+    steps: ['Lie on your back, feet close to your butt.', 'Palms beside your ears, fingers toward your shoulders.', 'Push up, until your arms are straight.', 'Push your chest over your hands.'],
+    toes: FLAT, feel: 'Your shoulders and upper back, not only your low back.', wrong: 'Your feet turn out and your knees fall apart.', fix: 'Point both straight ahead.',
+  },
+  bridgelong: {
+    steps: ['Push up into your bridge.', 'Walk your feet a little away.', 'Straighten your legs.', 'Push your chest past your hands.'],
+    toes: FLAT, feel: 'Your shoulders and your chest, much more.', wrong: 'Your arms bend.', fix: 'Come down, and walk your feet less far.',
+  },
+  bridgeclose: {
+    steps: ['Push up into your bridge.', 'Walk your hands toward your feet, small steps.', 'Push your hips up high.', 'Stop before your arms bend.'],
+    toes: FLAT, feel: 'Your whole back bends like one long curve.', wrong: 'It bends only in your low back.', fix: 'Walk back a little and lift your chest.',
+  },
+  wallwalk: {
+    steps: ['Stand an arm’s length from a wall, back to it.', 'Arms up beside your ears, hips forward, chest up.', 'Lean back, until your hands touch the wall.', 'Walk them down slowly.', 'Walk back up before you get tired.'],
+    toes: FLAT, feel: 'Your hips stay forward, above your feet.', wrong: 'Your hips move back to the wall.', fix: 'Push them forward again.',
+  },
+  dropback: {
+    steps: ['Stand with your back to a firm bed.', 'Arms up beside your ears, hips forward, chest up.', 'Look back and reach for the edge.', 'Land softly on long arms, then push back up.'],
+    toes: FLAT, feel: 'You reach the edge slowly, without falling.', wrong: 'You drop the last bit.', fix: 'Use something higher.',
+  },
+  standup: {
+    steps: ['Stand, feet as wide as your hips.', 'Arms up beside your ears, hips forward, chest up.', 'Look for the floor and land on long arms.', 'Rock forward onto your feet and stand up.'],
+    toes: FLAT, feel: 'Your hands land quietly.', wrong: 'Your knees shoot forward and you fall.', fix: 'Hips forward first, then reach back.',
+  },
+  scorpion: {
+    steps: ['Lie on your belly, forearms on the floor.', 'Lift your chest first.', 'Bend your knees, feet toward your head.', 'Breathe and let them come closer.'],
+    toes: 'Point them. A cramp in your calf? Let go for a moment.', cue: POINT, feel: 'Your upper back and the front of your thighs.', wrong: 'Your low back pinches.', fix: 'Come out slowly. Next time bring your feet less close.',
+  },
+  standscorpion: {
+    steps: ['Stand next to a wall.', 'Hold one foot behind you, with both hands.', 'Turn your elbows up beside your ears.', 'Chest up. Pull the foot up behind your head.'],
+    toes: 'Point the upper foot. The other one stands flat.', feel: 'Your chest stays up while the foot rises.', wrong: 'You tip forward.', fix: 'Lift your chest and pull less.',
+  },
+  needle: {
+    steps: ['Stand, a wall in front of you.', 'Hold one foot behind you, above your head.', 'Chest up.', 'Straighten that leg slowly.'],
+    toes: 'Point the upper foot. The other one stands flat.', feel: 'Your leg gets long, and your chest stays up.', wrong: 'Your hip turns out to the side.', fix: 'Bend the leg again and turn it back.',
+  },
+
+  // ── shoulders and chest ──
+  puppy: {
+    steps: ['Go on your hands and knees.', 'Hips stay above your knees.', 'Walk your hands forward.', 'Let your chest and forehead sink.'],
+    toes: TOPS, feel: 'Your armpits and your chest.', wrong: 'Your hips slide back to your heels.', fix: 'Move them above your knees.',
+  },
+  puppychin: {
+    steps: ['Go on your hands and knees.', 'Walk your hands far forward, hips above your knees.', 'Let your chest sink to the floor.', 'Chin down, almost no weight on it.'],
+    toes: TOPS, feel: 'Your armpits and your chest, and your neck is relaxed.', wrong: 'Your weight is on your chin.', fix: 'Press more into your hands.',
+  },
+  chesthang: {
+    steps: ['Kneel in front of a bed.', 'Hands on the bed, arms long.', 'Hips above your knees.', 'Let your chest sink below your hands.'],
+    toes: TOPS, feel: 'Your armpits and your chest.', wrong: 'Your elbows bend.', fix: 'Move your knees a little back.',
+  },
+
+  // ── lying down ──
+  twist: {
+    steps: ['Lie on your back, knees bent.', 'Let both knees fall to one side.', 'One hand on your knees, the other arm out.', 'Breathe out and let go.'],
+    toes: 'Loose.', feel: 'Along your side.', wrong: 'Your upper shoulder lifts.', fix: 'Let your knees sink less.',
+  },
+
+  // ── chest stand ──
+  forearmstand: {
+    steps: ['Forearms on the floor, fingertips close to a wall.', 'Walk your feet in, hips high.', 'Kick up softly, heels to the wall.', 'Push the floor away, head off the floor.'],
+    toes: 'Point them, legs long.', feel: 'Your head is well off the floor, and you feel tall.', wrong: 'You sink into your shoulders.', fix: 'Push the floor away.',
+  },
+  cheststandwall: {
+    steps: ['Lie on your belly, feet toward the wall.', 'Walk your feet up the wall.', 'Chest and shoulders stay on the floor.', 'Arms long beside you, pressing down.'],
+    toes: 'Soles or toes on the wall.', feel: 'Your shoulders carry you, and your chin is light.', wrong: 'Your neck carries you.', fix: 'Come down and start again.',
+  },
+  cheststand: {
+    steps: ['Go up at the wall first.', 'Shoulders on the floor, arms press down.', 'Take one foot off, then the other.', 'Let your feet come over your head.'],
+    toes: 'Point them.', feel: 'Your shoulders carry you, and your chin is light.', wrong: 'Your neck carries you.', fix: 'Put your feet back to the wall.',
+  },
+  cheststandfloor: {
+    steps: ['Go into your chest stand.', 'Arms press down, shoulders heavy.', 'Let your feet sink slowly toward the floor.', 'Stay only as long as you breathe calmly.'],
+    toes: 'Point them until they touch the floor.', feel: 'Your feet land softly, and your neck is quiet.', wrong: 'You let yourself fall.', fix: 'Go only as low as you can stop.',
+  },
+  forearmscorpion: {
+    steps: ['Go up into your forearm stand, near the wall.', 'Bend your knees, toes on the wall.', 'Push your chest away from the wall, head off the floor.', 'Walk your toes down the wall.'],
+    toes: 'Point them, toes on the wall.', feel: 'Your upper back, and your arms stay strong.', wrong: 'It bends only in your low back.', fix: 'Push your chest further away from the wall.',
+  },
+
+  // ── what gets something ready ──
+  chinlift: {
+    steps: ['Lie on your belly.', 'Make your neck long.', 'Lift your chin slowly, look ahead.', 'Then down again.'],
+    toes: 'Loose.', feel: 'Your neck stays long the whole time.', wrong: 'You throw your head back.', fix: 'Go slower and less far.',
+  },
+  wrists: {
+    steps: ['Go on your hands and knees.', 'Palms flat, fingers forward.', 'Rock your shoulders over your fingers.', 'Then back again.'],
+    toes: 'Loose.', feel: 'Your wrists get warm.', wrong: 'Your palms lift off.', fix: 'Rock less far.',
+  },
+}
+
+/** The three words about the feet for this exercise, where they matter. */
+export const cueOf = (id: string): string | undefined => GUIDE[id]?.cue

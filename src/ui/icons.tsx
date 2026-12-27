@@ -23,6 +23,11 @@ export const Bed = () => <Line><path d="M3.500 18.500V6M3.500 15.500h17M20.500 1
 export const House = () => <Line><path d="M4 11.200 12 4.500l8 6.700M6 9.800v9.200h12V9.800" /></Line>
 export const Goal = () => <Line><path d="M3.500 17.500a8.500 8.500 0 0 1 17 0" /><path d="M12 17.500 16.800 11" /><path d="M12 17.500h.01" strokeWidth={3} /></Line>
 export const Grid = () => <Line><rect x="4" y="4" width="6.700" height="6.700" rx="2" /><rect x="13.300" y="4" width="6.700" height="6.700" rx="2" /><rect x="4" y="13.300" width="6.700" height="6.700" rx="2" /><rect x="13.300" y="13.300" width="6.700" height="6.700" rx="2" /></Line>
+/** How is it done? */
+export const Ask = () => <Line w={2.1}><path d="M8.700 9.200a3.300 3.300 0 1 1 5 2.800c-1 .6-1.700 1.200-1.700 2.400" /><path d="M12 18h.01" strokeWidth={2.7} /></Line>
+/** A foot from the side: made long, and pulled up. */
+export const Pointed = () => <Line w={3.600}><path d="M3 9.500h8.500c4.200 0 7.300 1.900 9.500 6" /></Line>
+export const Flexed = () => <Line w={3.600}><path d="M3 17.500h13a3 3 0 0 0 3-3V6" /></Line>
 export const Tick = () => <Line w={2.5}><path d="m5 12.700 4.600 4.600L19.300 7.400" /></Line>
 /** The sun coming up. */
 export const Dawn = () => <Line><path d="M3.500 18.500h17M7 15a5 5 0 0 1 10 0M12 5.500v1.800M5.200 8.700l1.300 1.300M18.800 8.700l-1.300 1.300" /></Line>

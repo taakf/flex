@@ -22,9 +22,8 @@ const tracks: Track[] = [
     { ex: 'pikefold', ready: '' },
   ] },
   { id: 'hipflex', title: 'Front of the hips', goal: 'the front split', cold: 0, levels: [
-    // one day of the plain lunge, then the long muscle down the thigh joins: it goes over the knee, so only a bent knee reaches it
-    { ex: 'lungereach', ask: 1, ready: 'Can you lean over without a pinch in your low back?' },
-    // the hip itself, far back and with a long leg, as the split needs it: that is the last thing before the split
+    // the long muscle down the thigh first: it goes over the knee, so only a bent knee reaches it.
+    // Then the hip itself, far back and with a long leg, as the split needs it: that is the last thing before the split
     { ex: 'lungelong', first: 'heelpull', ready: '' },
   ] },
   // the split itself from the first day on: hands on the floor, and lower step by step
@@ -91,8 +90,7 @@ const tracks: Track[] = [
   // both legs: behind the head, then crossed behind the back. Each leg alone goes first
   { id: 'knot', title: 'Both legs behind', goal: 'the knot', levels: [
     { ex: 'lbh2', sets: 3, grow: [15, 20, 30], rest: 'tortoiseclasp', ready: 'Thirty calm seconds, and each leg alone goes behind your back?', needs: [['hips', 4]] },
-    { ex: 'knottowel', first: 'lbback', firstFor: 20, sets: 3, grow: [15, 20, 30], rest: 'tortoiseclasp', ready: 'Do both feet come out in front, without tingling?' },
-    // what it is all for: round the back in here, face toward the pelvis
+    // the hands pull the second leg in, no towel. What it is all for: round the back in here, face toward the pelvis
     { ex: 'knot', first: 'lbback', firstFor: 20, sets: 4, grow: [15, 30, 45], rest: 'tortoiseclasp', ready: '' },
   ] },
 
@@ -100,10 +98,9 @@ const tracks: Track[] = [
   { id: 'instep', title: 'Top of the feet', goal: 'pointed feet', levels: [
     { ex: 'heelsit', ready: 'Can you sit all the way down and breathe calmly?' },
     { ex: 'insteplift', ready: 'Do your knees lift easily?' },
-    // both feet at once, then each alone with all the weight
-    { ex: 'kneelpoint', first: 'insteplift', grow: [45, 45, 60], ready: 'Is nearly all your weight on that foot, without a pinch?' },
-    // the ankle ends at bone one day, the middle of the foot goes on: a towel under the toes bends it further
-    { ex: 'insteptowel', first: 'kneelpoint', ready: '' },
+    // both feet at once to the end: one at a time would halve the minutes of each. The ankle ends at bone one day, the middle of the foot goes on:
+    // the higher the knees and the lighter the hands, the more it bends
+    { ex: 'instephigh', step: 'Knees higher, lighter hands', first: 'insteplift', grow: [45, 60, 60], ready: '' },
   ] },
 
   // ── only for somebody who adds them ────────────────────────────────────────
@@ -170,13 +167,13 @@ export const SESSIONS: Session[] = [
     // 75 in between: in a hold of 90 there is a second press, and time and presses should not both jump on the same day
     { track: 'front', sets: three, seconds: [45, 60, 90], step: 75, press: true, short: { seconds: 'hold', sets: 1 } },
     // then the back rounds, sitting first, and lying down for the rest. Always with the soles together: the backs of the legs are slack, and it is one of the places to arrive at
-    { track: 'round', sets: once, most: 0, seconds: slow, until: ['knot', 2], short: { seconds: 60, sets: 1 } },
+    { track: 'round', sets: once, most: 0, seconds: slow, until: ['knot', 1], short: { seconds: 60, sets: 1 } },
     // once the knot comes on this day, the arms go under the knees: the same round back, and the hips are open before a leg goes behind
-    { track: 'round', sets: once, most: 1, seconds: slow, from: ['knot', 2] },
+    { track: 'round', sets: once, most: 1, seconds: slow, from: ['knot', 1] },
     { track: 'lying', sets: later },
     // the easy day of one leg: never behind the neck. Once the knot closes, the knot itself on this day, too
-    { track: 'hips', sets: once, most: 2, until: ['knot', 2], press: true },
-    { track: 'knot', sets: three, from: ['knot', 2] },
+    { track: 'hips', sets: once, most: 2, until: ['knot', 1], press: true },
+    { track: 'knot', sets: three, from: ['knot', 1] },
     { track: 'shoulders', sets: once, press: true },
     { track: 'back', sets: once },
     { track: 'stand', sets: once },
@@ -184,7 +181,7 @@ export const SESSIONS: Session[] = [
   ], bed: [
     // one long hold instead of two short ones: nobody wants to turn over again and again in bed
     line('round', 'roundsit', twice, hold, { seconds: 60, sets: 1 }),
-    line('hipflex', 'lungereach', once, long),
+    line('hipflex', 'lungelong', once, long),
     line('hipflex', 'sidequad', once, long, { seconds: 90, sets: 1 }),
     line('lying', 'lyingcurl', once, hold),
     line('instep', 'heelsit', twice, 60),
@@ -196,7 +193,7 @@ export const SESSIONS: Session[] = [
     { track: 'straddle', sets: once },
     { track: 'middle', sets: three, seconds: [60, 75, 90], press: 3, short: { seconds: 'hold', sets: 1 } },
     // the round back right before the legs: every bit it rounds, the hip has to bend less. Twice, because this is the shorter day
-    { track: 'round', sets: twice, less: ['knot', 2], seconds: slow, short: { seconds: 60, sets: 1 } },
+    { track: 'round', sets: twice, less: ['knot', 1], seconds: slow, short: { seconds: 60, sets: 1 } },
     { track: 'lying', sets: once },
     { track: 'twist', sets: once, seconds: [30, 30, 30] },
     // one leg, until both go behind the back: from then on it is the first set of that
@@ -218,7 +215,7 @@ export const GOALS: { id: string; title: string; way: string[]; help: string[]; 
   { id: 'front', title: 'Front oversplit', way: ['front'], help: ['hipflex', 'fold'], picture: 'oversplitboth' },
   { id: 'middle', title: 'Middle oversplit', way: ['middle'], help: ['frog', 'straddle'], picture: 'middleover' },
   { id: 'knot', title: 'Knot and reach', way: ['round', 'lying', 'hips', 'knot'], help: [], picture: 'knot' },
-  { id: 'feet', title: 'Point and arch', way: ['instep'], help: [], picture: 'kneelpoint' },
+  { id: 'feet', title: 'Point and arch', way: ['instep'], help: [], picture: 'insteplift' },
 ]
 
 /** What serves none of the goals, for the page with every stretch. */

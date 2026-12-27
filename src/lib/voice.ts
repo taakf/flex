@@ -86,7 +86,7 @@ export function news(before: Run | null, now: Run): string {
   if (v.doing === 'out') return was ? '' : sentence(v.line)
   if (!was || was.doing === 'out') {
     // first what to do, then the warning wherever one stands there: it comes once for each stretch, and from the mat the small line cannot be read
-    return v.again ? sentence(v.again, v.side, v.note) : sentence(v.name, v.side, v.line, v.note)
+    return v.again ? sentence(v.again, v.side, v.note) : sentence(v.name, v.side, v.line, v.feet, v.note)
   }
   // somebody is there now: the warning was said, what to do was not
   if (now.phase !== 'work') return was.waits && !v.waits ? sentence(v.line) : ''

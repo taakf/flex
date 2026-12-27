@@ -1,6 +1,7 @@
 import all from '@/room/photos.json'
 import type { Exercise, Spot } from '@/engine/types'
 import { filmOf } from '@/stage/film'
+import { SAME, shared } from '@/stage/same'
 import type { Size } from './size'
 
 /* One photograph of every exercise, in the same room and the same light. Three files each: the photograph, a small one around her for the lists,
@@ -28,8 +29,8 @@ export interface Photo {
   spots?: Record<Spot, [number, number]>
 }
 
-const photos = all as unknown as Record<string, Photo>
-const file = (id: string, part = '') => `${import.meta.env.BASE_URL}room/${id}${part}.webp?v=${photos[id]?.v ?? 0}`
+const photos = shared(all as unknown as Record<string, Photo>)
+const file = (id: string, part = '') => `${import.meta.env.BASE_URL}room/${SAME[id] ?? id}${part}.webp?v=${photos[id]?.v ?? 0}`
 
 /** the picture that explains the light, before the very first session */
 export const LIGHT = 'jackknife'

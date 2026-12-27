@@ -24,7 +24,7 @@ describe('one stretch on its own', () => {
   })
   it('on the first day: the first two steps, but nothing that loads the neck and nothing from further up', () => {
     const s = fresh(), begun = new Set(Object.values(TRACKS).filter((t) => trains(s, t.id)).map((t) => t.levels[0].ex))
-    for (const id of ['splitfloor', 'splitmid', 'jackknife', 'lungereach', 'frog', 'middlefloor']) expect(mayDo(s, id), id).toBe(true)
+    for (const id of ['splitfloor', 'splitmid', 'jackknife', 'lungelong', 'frog', 'middlefloor']) expect(mayDo(s, id), id).toBe(true)
     for (const id of all.filter((x) => EX[x].care && !begun.has(x))) expect(mayDo(s, id), id).toBe(false)
     for (const id of ['split', 'oversplit', 'knot', 'lbh2', 'cheststandfloor']) expect(mayDo(s, id), id).toBe(false)
   })

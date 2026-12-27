@@ -7,6 +7,7 @@ import type { State } from '@/engine/types'
 import { asking, NEEDS, stepName, whatFor } from '@/engine/view'
 import { capital, CATALOGUE, doseOf, muscleOf, small } from '@/app/words'
 import { Cap, Main, Pic } from '@/ui/bits'
+import { How } from '@/ui/How'
 import { List } from '@/ui/List'
 import { Over } from '@/ui/Over'
 import { drawn, liftOf } from '@/ui/photos'
@@ -90,7 +91,7 @@ const end = (x: string) => (/[.?!]$/.test(x) ? x : `${x}.`)
 export function Stretch({ id, state, grown, onBack, onDo, onLevel, onOut }: { id: string; state: State; grown?: boolean; onBack: () => void; onDo: () => void; onLevel: (track: string, lv: number) => void; onOut: (track: string) => void }) {
   const ex = EX[id], may = mayDo(state, id), home = homeOf(id)
   const run = useMemo(() => tourOf(id), [id])
-  const lift = liftOf(id, useSize(), true)
+  const lift = liftOf(id, useSize(), true), [reads, setReads] = useState(false)
   useScene({ id, run, lit: 0.85, high: true, lift })
   // large: how it is done. Below it, just as bright: what one needs, unless that was just said, what to watch out for, and how one gets out. Then where one feels it
   const said = (...xs: (string | false | undefined)[]) => xs.flatMap((x) => (x ? [end(capital(x))] : [])).join(' ')
@@ -103,12 +104,14 @@ export function Stretch({ id, state, grown, onBack, onDo, onLevel, onOut }: { id
         <h1 className="t34">{ex.name}</h1>
         <p className="mt-1 text-ink2">{step && step !== ex.name ? capital(step) : home?.lv !== undefined && !ex.why && ex.name.toLowerCase().includes(TRACKS[home.track].goal.replace(/^(the|a) /, '')) ? `Step ${home.lv + 1} of ${TRACKS[home.track].levels.length}` : home ? whatFor(ex, home.track) : muscleOf(ex)}</p>
         <p className="t22 mt-6">{end(capital(ex.how))}</p>
+        <div className="mt-4 mb-6 flex"><Cap data-do="how" onClick={() => setReads(true)}>How to do it</Cap></div>
         {care && <p className="mt-3 text-pretty" data-risk={ex.risk ? '' : undefined}>{care}</p>}
         {out && <p className={cn(care ? 'mt-2' : 'mt-3', 'text-pretty')}>{out}</p>}
         {more && <p className={cn(care || out ? 'mt-2' : 'mt-3', 'text-pretty text-ink2')}>{more}</p>}
         {!may && home?.lv !== undefined && trains(state, home.track) && levelOf(state, home.track) < home.lv && nextRung(state, home.track) !== home.lv && <p className="mt-3 text-ink2" data-later>Comes later. Your step now: {small(stepName(home.track, EX[TRACKS[home.track].levels[levelOf(state, home.track)].ex]))}.</p>}
         {home?.lv !== undefined && <Place state={state} track={home.track} lv={home.lv} onLevel={onLevel} onOut={onOut} />}
       </div>
+      <How ex={ex} open={reads} onOpen={setReads} />
     </Over>
   )
 }

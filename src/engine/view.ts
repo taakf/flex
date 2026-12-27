@@ -1,4 +1,5 @@
 import { EX } from './exercises'
+import { cueOf } from './guide'
 import { exerciseOf, type Question } from './plan'
 import { TRACKS } from './program'
 import { beatNow, leaving, left, pressLeft, waiting, type Run } from './run'
@@ -19,6 +20,8 @@ export interface View {
   sub: string
   /** the one thing to do now */
   line: string
+  /** the feet, in three words, where it makes a difference: while one gets into it */
+  feet?: string
   /** which side, always by its name */
   side?: string
   /** the same exercise goes on: "Switch sides", or "Round 2" */
@@ -54,6 +57,8 @@ const GENTLE = 10
 
 export const ROCK = 'Rock slowly in and out'
 export const STILL = 'Now hold still'
+/** And once in the hold what the feet do, where they matter and the line of the hold does not say it anyway. */
+const still = (ex: Exercise) => { const c = /toes/i.test(ex.hold) ? undefined : cueOf(ex.id); return !c ? STILL : c.startsWith('Point') ? `${STILL}, toes pointed` : `${STILL}, feet flexed` }
 /** before what can hurt a neck or a spine */
 export const SOMEBODY = 'Is somebody there to help you?'
 /** What the feet do at the start of a wide sit: first with a stop at the full point, later without one. */
@@ -90,7 +95,7 @@ export function viewOf(r: Run, sessions = 99): View {
     // read already, while it stood still for a helper
     const note = item.soft && !ex.care ? undefined : ex.care ? (before || (item.helper && !r.waits) ? undefined : warning) : !before && item.fresh ? ex.first ?? warning : second && ex.first ? warning : undefined
     if (waiting(r)) return { ...base, line: SOMEBODY, note, care: true, waits: true, doing: 'get' }
-    return { ...base, line: ex.how, note, ...(note && ex.care ? { care: true } : {}), doing: 'get' }
+    return { ...base, line: ex.how, feet: cueOf(ex.id), note, ...(note && ex.care ? { care: true } : {}), doing: 'get' }
   }
 
   const count = r.lead > 0 ? { lead: Math.ceil(r.lead) } : {}, usual = item.set > 0 && ex.mind ? ex.mind : ex.hold
@@ -103,7 +108,7 @@ export function viewOf(r: Run, sessions = 99): View {
   if (doing === 'reps') return { ...base, ...count, line: usual, doing }
   if (doing !== 'hold') return { ...base, ...count, line: item.feet ? pointing(item.feet) : ex.rock ?? ROCK, doing }
   if (beat && r.t < beat.at + SAID) return { ...base, ...count, line: beat.text, doing }
-  if (item.move && r.t < item.move + 4) return { ...base, ...count, line: item.feet ? `${STILL}, toes long` : STILL, doing }
+  if (item.move && r.t < item.move + 4) return { ...base, ...count, line: item.feet ? `${STILL}, toes long` : still(ex), doing }
   // early in the first real hold: how strong it should pull, and from the next one on where
   if (item.move && r.t < item.move + 4 + SAID) {
     const line = r.items.slice(0, r.n).every((i) => i.ex.tempo) ? PULL[sessions < GENTLE ? 0 : 1] : item.soft ? undefined : sessions >= GENTLE && !item.standIn && !item.prep && ['front', 'middle'].includes(item.track) ? SMILE : ex.feel

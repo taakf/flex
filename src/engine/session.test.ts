@@ -158,11 +158,11 @@ describe('the questions at the end', () => {
 })
 
 describe('too easy', () => {
-  const x = until(on(trained.plans[1].state, 2), working('hipflex')), q = harder(x)
+  const x = until(on(trained.plans[1].state, 2), working('fold')), q = harder(x)
   it('asks about the sign first: the clock stands, and nothing has changed yet', () => {
     expect(canHarder(x)).toBe(true)
     expect(q.live.run.phase).toBe('ask')
-    expect(asked(q.live)).toMatchObject({ kind: 'next', track: 'hipflex', now: 'lungereach', next: 'lungelong' })
+    expect(asked(q.live)).toMatchObject({ kind: 'next', track: 'fold', now: 'jackknife', next: 'pikefold' })
     expect(q.state).toBe(x.state)
     // it cannot be tapped twice
     expect(canHarder(q)).toBe(false)
@@ -178,11 +178,11 @@ describe('too easy', () => {
   })
   it('yes: the next picture at once, it stays, and what was done before counts', () => {
     const y = answer(q, true), { run } = y.live
-    expect([run.items[run.n].ex.id, run.phase]).toEqual(['heelpull', 'ready'])
-    expect(y.state.tracks.hipflex).toMatchObject({ lv: 1, n: 0 })
-    expect(run.work.hipflex).toBe(x.live.run.t)
+    expect([run.items[run.n].ex.id, run.phase]).toEqual(['pikefold', 'ready'])
+    expect(y.state.tracks.fold).toMatchObject({ lv: 1, n: 0 })
+    expect(run.work.fold).toBe(x.live.run.t)
     const e = end(over(y))
-    expect(e.state.tracks.hipflex).toMatchObject({ lv: 1, n: 1 })
+    expect(e.state.tracks.fold).toMatchObject({ lv: 1, n: 1 })
     expect(e.state.log.at(-1)!.eased).toBeUndefined()
     expect(e.state.tracks.front.n).toBe(x.state.tracks.front.n + 1)
   })
@@ -203,9 +203,9 @@ describe('too easy', () => {
     expect(y.live.early).toBeUndefined()
     expect(asked(y.live)).toBeUndefined()
     const again = JSON.parse(JSON.stringify(q)) as Now
-    expect(answer(again, true).live.run.items[q.live.run.n].ex.id).toBe('heelpull')
+    expect(answer(again, true).live.run.items[q.live.run.n].ex.id).toBe('pikefold')
     // left right there: nothing was answered, and only what was done counts
-    expect(end(q).state.tracks.hipflex?.lv ?? 0).toBe(0)
+    expect(end(q).state.tracks.fold?.lv ?? 0).toBe(0)
   })
 })
 

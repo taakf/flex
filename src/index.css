@@ -177,6 +177,9 @@
   .low .note { margin-top: calc(var(--u) * 6); font-size: max(17px, calc(var(--u) * 26)); line-height: 1.27; font-weight: 600; color: var(--ink2); }
   /* what to watch out for: it comes below what to do, and stays */
   .low .mind { margin-top: calc(var(--u) * 16); font-size: max(17px, calc(var(--u) * 24)); line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; color: var(--acc); text-wrap: balance; }
+  /* the feet: right below what to do, with a sign that is seen from the mat */
+  .low .toes { display: flex; align-items: center; justify-content: center; gap: 0.36em; margin-top: calc(var(--u) * 12); font-size: max(17px, calc(var(--u) * 24)); line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; color: var(--ink2); }
+  .low .toes svg { font-size: 1.2em; }
   .low .answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin-top: auto; padding-top: calc(var(--u) * 10); }
   .low .answers .cap { height: max(46px, calc(var(--u) * 60)); padding: 0 6px; font-size: max(16px, calc(var(--u) * 19)); }
   .low .helper { display: flex; gap: 10px; }
@@ -197,6 +200,8 @@
   .behind { transition: opacity 0.28s var(--soft); }
   [data-sheet] .behind { opacity: 0; }
   .sheet { background: var(--sheet) !important; }
+/* one reads how it is done and looks at her: she stays clear */
+[data-slot=drawer-portal]:has([data-page=how]) [data-slot=drawer-overlay] { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .paint { width: 26px; height: 26px; border-radius: 50%; }
   [aria-checked='true'] > .paint { outline: 2px solid var(--ink); outline-offset: 3px; }
   /* what scrolls in the sheet goes softly under its title and out at its foot */

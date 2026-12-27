@@ -29,7 +29,7 @@ function years(yes: (q: Question, i: number) => boolean, what: { front: 'front' 
 describe('new rules', () => {
   it('feet keep at least five minutes a week on every step', () => {
     const base = simulate({ count: 60, yes: never }).state
-    for (const lv of [0, 1, 2, 3]) {
+    for (const lv of [0, 1, 2]) {
       const s = setLevel(base, 'instep', lv, addDays(START, 60))
       const { plans } = simulate({ count: 42, yes: never, start: { ...s, log: s.log.map((e, n) => ({ ...e, d: addDays(START, n - s.log.length) })) } })
       const w = weekly(plans.slice(14).map((x) => x.plan), 4)
@@ -62,7 +62,7 @@ describe('new rules', () => {
   it('after "not yet" for three weeks every ladder that can go on was asked about, and none is asked about in every session', () => {
     const all = years(never, { front: 'front', middle: 'inner' }, 22), n: Record<string, number> = {}
     for (const { p } of all) for (const q of p.asks) n[q.track] = (n[q.track] ?? 0) + 1
-    for (const t of ['front', 'middle', 'fold', 'hipflex', 'straddle', 'round', 'lying', 'hips', 'instep']) expect(n[t], t).toBeGreaterThan(0)
+    for (const t of ['front', 'middle', 'fold', 'straddle', 'round', 'lying', 'hips', 'instep']) expect(n[t], t).toBeGreaterThan(0)
     for (const [t, k] of Object.entries(n)) expect(k, t).toBeLessThanOrEqual(7)
   })
   it('rocking the baby in the morning is no step toward a leg behind the head', () => {
@@ -108,7 +108,7 @@ describe('the deep ones', () => {
   })
   it('both legs behind the head or the back only right after each leg alone', () => {
     for (const { plan: p } of top.plans) {
-      const x = p.items.map((i) => i.ex.id), k = x.findIndex((i) => ['lbh2', 'knottowel', 'knot'].includes(i))
+      const x = p.items.map((i) => i.ex.id), k = x.findIndex((i) => ['lbh2', 'knot'].includes(i))
       if (k < 0) continue
       expect(x[k - 1]).toBe('lbback')
     }

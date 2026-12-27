@@ -1,4 +1,5 @@
 import films from './films.json'
+import { SAME, shared } from './same'
 import type { Parts } from './score'
 import { readTape, type Tape } from './tape'
 
@@ -17,10 +18,10 @@ export interface Film extends Parts {
   glow?: number
 }
 
-export const all = films as unknown as Record<string, Film>
+export const all = shared(films as unknown as Record<string, Film>)
 export const filmOf = (id: string): Film | undefined => all[id]
 export const filmed = Object.keys(all)
-export const filmFile = (id: string) => `${import.meta.env.BASE_URL}film/${id}.mp4?v=${all[id].v}`
+export const filmFile = (id: string) => `${import.meta.env.BASE_URL}film/${SAME[id] ?? id}.mp4?v=${all[id].v}`
 
 const tapes = new Map<string, Promise<Tape>>()
 /** The film, unpacked as far as needed. This one and the next stay in memory. */

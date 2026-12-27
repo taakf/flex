@@ -11,11 +11,11 @@ const there = new Set(have)
 /** Sentences that are newer than the recordings, by the name their file would have: until they are recorded an older sentence with the same
     meaning is said in their place, and '' = this one is only read. When a recording is there, its line here goes. */
 const SAYS: Record<string, string> = {
-  'feel-the-back-of-your-front-leg': 'feel-it-behind-your-front-thigh', 'front-heel-off-the-mat-slide-slowly': '', 'feet-off-the-mat-slide-slowly': '',
+  'front-heel-off-the-mat-slide-slowly': '', 'feet-off-the-mat-slide-slowly': '',
   'is-somebody-there-to-help-you-q': '',
   ...Object.fromEntries([2, 3, 4, 5, 6].map((n) => [`round-${n}`, 'once-more'])),
   ...Object.fromEntries(Array.from({ length: HIGHEST }, (_, i) => [`${cmOf(i + 1)}-cm-under-each-leg-sink-slowly`, ''])),
-  'come-up-a-little-breathe-sink-deeper': 'up-a-little-breathe-sink-deeper', 'hips-forward-reach-up-lean-over': 'butt-tight-hips-forward-reach-up-lean-over',
+  'come-up-a-little-breathe-sink-deeper': 'up-a-little-breathe-sink-deeper', 
   'squat-hold-your-ankles-chest-on-thighs': 'hold-your-ankles-chest-on-thighs-hips-up',
   'hurts-under-your-butt-or-foot-tingles-q': 'hurts-high-up-under-your-butt-q',
   'low-back-pinches-thigh-tingles-q': 'low-back-pinches-q',
@@ -64,25 +64,26 @@ const SAYS: Record<string, string> = {
   'practise-getting-out-first': '', 'lift-your-arches-toes-long': '', 'lift-your-front-arch-toes-long': '', 'let-go-butt-back': 'butt-back-back-flat',
   // up and down in one's own rhythm
   'slowly-down': 'chin-to-your-chest-lower-slowly', 'push-up-legs-straight': 'push-up-and-stay', 'push-up-hands-closer': 'push-up-and-stay', 'walk-down-slowly': 'slowly-down-and-up',
-  'walk-back-up': '', 'hips-forward-reach-back': '', 'push-back-up': '', 'stand-up': '', 'a-little-lower': '', 'bend-it-again': '', 'left-foot-behind': 'left-foot', 'right-foot-behind': 'right-foot',
+  'walk-back-up': '', 'hips-forward-reach-back': '', 'push-back-up': '', 'stand-up': '', 'a-little-lower': '', 'bend-it-again': '', 
   // the new exercise of the eighth version
   'chest-hang': '', 'hands-on-the-bed-chest-sinks-below-them': '',
   // the new exercises of the seventh version
   'bend-it-a-little': 'bend-that-knee',
   'tortoise-knees-bent': 'tortoise',
   'arms-under-your-knees-round-your-whole-back': 'arms-under-your-knees-chest-sinks',
-  'toes-on-a-towel': '', 'folded-towel-under-your-toes-lift-your-knees': 'hands-behind-you-lift-your-knees', 'ankle-or-toes-hurt-q': 'ankle-hurts-front-or-back-q',
+  'toes-pointed-knees-higher': 'toes-pointed-knees-up', 'knees-higher-lighter-hands': 'hands-behind-you-lift-your-knees', 'heels-together-lighter-hands': 'heels-together-knees-up', 'ankle-or-toes-hurt-q': 'ankle-hurts-front-or-back-q',
   'press-your-legs-inward': '', 'relax-turn-it-a-little': 'let-go-sink-wider',
   'low-back-aches-or-foot-tingles-q': 'low-back-or-butt-hurts-q',
   'tortoise-hands-together': 'tortoise',
   'arm-foot-tingles-or-knee-hurts-q': 'knee-hurts-neck-or-arm-tingles-q',
-  'arm-or-foot-tingles-knee-or-neck-hurts-q': 'knee-hurts-neck-or-arm-tingles-q',
+  
+  'point-your-toes': 'toes-pointed', 'flex-your-feet': '', 'now-hold-still-toes-pointed': 'now-stay-toes-long', 'now-hold-still-feet-flexed': 'now-stay',
   'half-frog': '', 'one-leg-straight-to-the-side-sink-back': '', 
   'turn-your-arms-back-hold-hands-behind-you': '',
   'hold-a-t-shirt': '', 'arms-forward-again': '', 'free-your-hands-first-then-your-arms': '', 'other-leg-on-top-this-time': '',
   'shoulders-on-folded-towels-feet-on-the-bed': 'shoulders-on-folded-towels-shins-on-the-bed',
-  'shin-behind-your-back-foot-under-other-armpit': '', 'arm-over-shin-breathe': '', 'arm-off-first-then-lift-your-leg-off': '', 'knot-with-a-towel': '',
-  'one-leg-behind-towel-pulls-the-second-leg': '', 'lean-back-breathe': '', 'free-your-arms-first-then-each-foot': '', 'legs-crossed-behind-back': '',
+  'shin-behind-your-back-foot-under-other-armpit': '', 'arm-over-shin-breathe': '', 'arm-off-first-then-lift-your-leg-off': '',
+  'free-your-arms-first-then-each-foot': '', 'legs-crossed-behind-back': '',
 }
 export const standsIn = Object.entries(SAYS)
 
@@ -108,7 +109,7 @@ export const wordsOf = (e: Exercise) =>
 
 /** What is said in every session, whatever is in it. */
 export const COMMON = [
-  'Switch sides', 'Round 2', 'Round 3', 'Round 4', 'Round 5', 'Round 6', 'Rock slowly in and out', 'Now hold still', 'Now hold still, toes long', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
+  'Switch sides', 'Round 2', 'Round 3', 'Round 4', 'Round 5', 'Round 6', 'Rock slowly in and out', 'Now hold still', 'Now hold still, toes long', 'Now hold still, toes pointed', 'Now hold still, feet flexed', 'Point your toes', 'Flex your feet', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
   'Come up a little, breathe, sink deeper', 'Come higher, softer', 'Is somebody there to help you?', 'One question', 'Done',
 ]
 

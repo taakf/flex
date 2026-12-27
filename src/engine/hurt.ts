@@ -24,36 +24,36 @@ const WIDE = ['widestand', 'straddle', 'straddleblocks', 'machine', 'pancake', '
 const FOLDS = ['jackknife', 'pikefold', 'lyingpike', 'ploughbed', 'kneesears']
 /** The back rounds with bent knees: nothing for the backs of the legs to do. */
 const ROUND = ['roundsit', 'lyingcurl']
-const BEHIND = ['lbhlying', 'lbh2', 'lbback', 'knottowel', 'knot']
+const BEHIND = ['lbhlying', 'lbh2', 'lbback', 'knot']
 const TORTOISES = ['tortoisebent', 'tortoiseclasp']
 const BRIDGES = ['bridgeup', 'bridge', 'bridgelong', 'bridgeclose', 'wallwalk', 'dropback', 'standup']
 const DEEPBACK = ['scorpion', 'standscorpion', 'needle', 'forearmscorpion']
 const STANDS = ['cheststandwall', 'cheststand', 'cheststandfloor']
 const FOOTHELD = ['heelpull']
 /** The weight is on a knee, or the knee is bent all the way under it. */
-const KNEELING = ['lungereach', 'lungelong', 'puppy', 'puppychin', 'chesthang', 'frog', 'halffrog', 'heelsit', 'insteplift', 'kneelpoint', 'insteptowel']
+const KNEELING = ['lungelong', 'puppy', 'puppychin', 'chesthang', 'frog', 'halffrog', 'heelsit', 'insteplift', 'instephigh']
 const PASTFLAT = ['splitlow', 'split', 'oversplitback', 'oversplit', 'oversplitboth']
 
 /** What stays out. */
 export const OUT: Record<Spot, string[]> = {
   sitbone: [...FOLDS, ...SPLITS, ...WIDE, ...BEHIND, ...TORTOISES, 'foottoface', 'legtoshoulder', 'needle'],
   // a pinch there comes from bending the hip deeply, a pull from stretching it: both kinds rest
-  hip: ['lungereach', 'lungelong', 'sidequad', ...FOOTHELD, ...SPLITS.slice(1), ...MIDDLES, 'machine', 'widestand', 'pancake', 'pancakeflat', ...FOLDS, 'lyingcurl', ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND, 'standscorpion', 'needle', 'frog', 'halffrog'],
+  hip: ['lungelong', 'sidequad', ...FOOTHELD, ...SPLITS.slice(1), ...MIDDLES, 'machine', 'widestand', 'pancake', 'pancakeflat', ...FOLDS, 'lyingcurl', ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND, 'standscorpion', 'needle', 'frog', 'halffrog'],
   // a leg behind the head opens the hip as far as it goes, too
   groin: ['frog', 'halffrog', ...MIDDLES, ...WIDE, 'roundsit', ...TORTOISES, 'cradlelying', 'foottoface', 'legtoshoulder', ...BEHIND, ...PASTFLAT],
   // nothing that kneels on it, bends it all the way, twists it or pushes it inwards. In a front split the back knee lies on the floor under her weight
   knee: [...KNEELING, ...FOOTHELD, 'sidequad', 'jackknife', ...SPLITS, ...MIDDLES, 'machine', 'roundsit', 'cradlelying', 'foottoface', 'legtoshoulder', 'tortoiseclasp', ...BEHIND, ...BRIDGES, 'scorpion', 'standscorpion'],
-  back: [...FOLDS, ...ROUND, 'widestand', 'lungereach', 'lungelong', ...SPLITS.slice(1), ...BRIDGES, ...DEEPBACK, ...STANDS, 'chestpillow', 'chestedge', ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND],
+  back: [...FOLDS, ...ROUND, 'widestand', 'lungelong', ...SPLITS.slice(1), ...BRIDGES, ...DEEPBACK, ...STANDS, 'chestpillow', 'chestedge', ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND],
   neck: [...BRIDGES, ...DEEPBACK, ...STANDS, ...BEHIND, 'lyingpike', 'ploughbed', 'kneesears', 'roundsit', 'chinlift', 'chestpillow', 'chestedge', 'puppychin', 'forearmstand'],
   shoulder: [...BRIDGES, ...DEEPBACK, ...STANDS, 'puppy', 'puppychin', 'chesthang', 'chestedge', 'forearmstand', 'wrists', 'chestpillow', 'legtoshoulder', ...TORTOISES, ...BEHIND],
-  wrist: [...BRIDGES, 'wrists', 'insteplift', 'insteptowel'],
-  foot: ['heelsit', 'insteplift', 'kneelpoint', 'insteptowel'],
+  wrist: [...BRIDGES, 'wrists', 'insteplift', 'instephigh'],
+  foot: ['heelsit', 'insteplift', 'instephigh'],
   // whatever makes the back of a straight leg longer; with bent knees the hips go on
   thigh: [...FOLDS, ...SPLITS, ...WIDE, ...TORTOISES, 'foottoface', 'legtoshoulder', ...BEHIND, 'needle'],
   // the hip opened to the front, the knee bent all the way, or both: that muscle crosses both joints
-  quad: ['lungereach', 'lungelong', 'sidequad', ...FOOTHELD, ...SPLITS.slice(1), ...BRIDGES, ...DEEPBACK, 'cheststandfloor', 'heelsit', 'insteplift', 'kneelpoint', 'insteptowel'],
+  quad: ['lungelong', 'sidequad', ...FOOTHELD, ...SPLITS.slice(1), ...BRIDGES, ...DEEPBACK, 'cheststandfloor', 'heelsit', 'insteplift', 'instephigh'],
   // it crosses the knee: a straight leg with the foot pulled up or flat on the floor makes it long. Sitting on the heels presses it, pointing hard tenses it
-  calf: ['halfsplit', 'widestand', 'pikefold', 'lyingpike', 'ploughbed', 'standsplit', 'heelsit', 'insteplift', 'kneelpoint', 'insteptowel'],
+  calf: ['halfsplit', 'widestand', 'pikefold', 'lyingpike', 'ploughbed', 'standsplit', 'heelsit', 'insteplift', 'instephigh'],
 }
 
 /** What comes in its place; without an entry nothing does. */
@@ -66,11 +66,11 @@ export const INSTEAD: Partial<Record<Spot, Record<string, string>>> = {
   knee: {
     jackknife: 'pikefold', ...Object.fromEntries(SPLITS.map((x) => [x, 'lyingpike'])), ...Object.fromEntries(MIDDLES.map((x) => [x, 'straddle'])), puppy: 'chestpillow', puppychin: 'chestpillow', chesthang: 'chestpillow',
     ...Object.fromEntries([...BRIDGES, 'scorpion', 'standscorpion'].map((x) => [x, 'chestedge'])), cradlelying: 'figure4', foottoface: 'figure4', legtoshoulder: 'figure4', lbhlying: 'figure4', lbback: 'figure4', roundsit: 'lyingcurl',
-    tortoiseclasp: 'tortoisebent', lbh2: 'tortoisebent', knottowel: 'tortoisebent', knot: 'tortoisebent',
+    tortoiseclasp: 'tortoisebent', lbh2: 'tortoisebent', knot: 'tortoisebent',
   },
-  neck: { puppychin: 'puppy', roundsit: 'lyingcurl', ploughbed: 'lyingcurl', kneesears: 'lyingcurl', lbhlying: 'legtoshoulder', lbback: 'legtoshoulder', lbh2: 'tortoisebent', knottowel: 'tortoisebent', knot: 'tortoisebent' },
+  neck: { puppychin: 'puppy', roundsit: 'lyingcurl', ploughbed: 'lyingcurl', kneesears: 'lyingcurl', lbhlying: 'legtoshoulder', lbback: 'legtoshoulder', lbh2: 'tortoisebent', knot: 'tortoisebent' },
   shoulder: { legtoshoulder: 'foottoface', lbhlying: 'foottoface', lbback: 'foottoface', tortoisebent: 'roundsit', tortoiseclasp: 'roundsit' },
-  wrist: { insteplift: 'heelsit', insteptowel: 'heelsit' },
+  wrist: { insteplift: 'heelsit', instephigh: 'heelsit' },
   calf: { widestand: 'straddle' },
   thigh: { tortoisebent: 'roundsit', tortoiseclasp: 'roundsit', ...Object.fromEntries(['foottoface', 'legtoshoulder', 'lbhlying', 'lbback'].map((x) => [x, 'cradlelying'])) },
   sitbone: { tortoisebent: 'roundsit', tortoiseclasp: 'roundsit' },

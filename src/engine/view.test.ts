@@ -127,7 +127,7 @@ describe('what the screen says', () => {
   it('where it should pull is said early in the first hold, and in the very first one how strong', () => {
     const { seen } = moments(begin(all[0].items))
     const said = new Set(seen.filter((x) => x.v.line.startsWith('Feel ')).map((x) => x.v.ex.id))
-    expect([...said].sort()).toEqual(['cradlelying', 'heelsit', 'lungereach', 'lyingcurl', 'roundsit'])
+    expect([...said].sort()).toEqual(['cradlelying', 'heelpull', 'heelsit', 'lyingcurl', 'roundsit'])
     // in the split it is known after three times: from then on it says how strong
     const line = (n: number) => { const i = all[0].items.find((x) => x.track === 'front')!; return viewOf({ ...begin(all[0].items), n: all[0].items.indexOf(i), phase: 'work', t: i.move + 6 }, n).line }
     expect([line(9), line(10)]).toEqual([EX.splitfloor.feel, 'Strong pull, you could still smile'])
@@ -155,7 +155,7 @@ describe('what the screen says', () => {
     // ten sessions in place of fourteen: in the studies the stronger pull was as good or better from the start, but not on the day when the holds get longer
     // the jackknife goes up and down: the first real hold is the lunge
     const n0 = all[0].items.findIndex((i) => !i.ex.tempo)
-    expect(all[0].items[n0].ex.id).toBe('lungereach')
+    expect(all[0].items[n0].ex.id).toBe('heelpull')
     const line = (sessions: number) => { const r: Run = { ...begin(all[0].items), n: n0, phase: 'work', t: 22 }; return viewOf(r, sessions).line }
     for (const n of [0, 9]) expect(line(n)).toBe('Medium pull, no pain')
     for (const n of [10, 400]) expect(line(n)).toBe('Strong pull, no pain')
@@ -168,11 +168,11 @@ describe('what is said out loud', () => {
     const { said } = moments(begin(all[0].items))
     // the warning comes with the first time of a stretch, after what to do: nobody can read it from the mat
     expect(said[0]).toBe('Jackknife. Squat, hold your ankles, chest on thighs. Hurts under your butt, or foot tingles? Bend your knees.')
-    expect(said.some((x) => x.startsWith('Lunge and reach. Left foot in front. Hips forward, reach up, lean over. Low back pinches'))).toBe(true)
+    expect(said.some((x) => x.startsWith('Lunge, foot in hand. Left foot in front. Butt tight first, then pull your heel in. Kneel on something soft'))).toBe(true)
     expect(said).toContain('Switch sides. Right foot in front.')
     // out of the jackknife first, then what comes next
     expect(said).toContain('Hands on your thighs, come up slowly.')
-    expect(said.indexOf('Hands on your thighs, come up slowly.')).toBeLessThan(said.findIndex((x) => x.startsWith('Lunge and reach')))
+    expect(said.indexOf('Hands on your thighs, come up slowly.')).toBeLessThan(said.findIndex((x) => x.startsWith('Lunge, foot in hand')))
     // the second round of a split begins on the first side again: a new round, not the third "Switch sides"
     expect(said).toContain('Round 2. Left foot in front.')
     expect(said).not.toContain('Switch sides. Left foot in front.')

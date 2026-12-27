@@ -32,7 +32,7 @@ describe('just up', () => {
     const legs = (s: State) => ['hips', 'knot'].map((k) => s.tracks[k]?.lv ?? 0)
     const with_ = simulate({ count: 200, hour: 7, start: { ...fresh(), up: 'always' } }).state, evenings = simulate({ count: 200 }).state
     expect(legs(with_)).toEqual(legs(evenings))
-    expect(Math.min(...legs(with_))).toBeGreaterThan(1)
+    expect(Math.min(...legs(with_))).toBeGreaterThan(0)
   })
   it('one evening among the mornings: no question', () => {
     const s = simulate({ count: 5, hour: 7 }).state, more = simulate({ count: 1, start: s }).state

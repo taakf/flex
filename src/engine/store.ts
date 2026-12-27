@@ -18,7 +18,9 @@ const KITS: Kit[] = ['blocks', 'machine']
 /** The name of a rung; past the last picture with the number of layers more. */
 const nameOf = (track: string, lv: number) => { const { levels } = TRACKS[track], last = levels.length - 1; return lv > last ? `${levels[last].ex}+${lv - last}` : levels[lv].ex }
 /** Pictures that left their ladder, and the one closest to them that is still in it. None since the ladders began anew. */
-export const MOVED: Record<string, Record<string, string>> = {}
+export const MOVED: Record<string, Record<string, string>> = {
+  hipflex: { lungereach: 'lungelong' }, knot: { knottowel: 'knot' }, instep: { kneelpoint: 'instephigh', insteptowel: 'instephigh' },
+}
 /** Where that picture stands in the ladder now. One that is gone: the number counts. */
 function rungAt(track: string, name: string | undefined, lv: number) {
   const [ex, more = '0'] = (name ?? '').split('+'), n = TRACKS[track].levels.findIndex((l) => l.ex === (MOVED[track]?.[ex] ?? ex))

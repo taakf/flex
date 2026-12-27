@@ -17,7 +17,7 @@ const DIP = 6, LITTLE = 0.2
 export const pressesOf = (i: PlayItem): [number, number][] => i.ex.back ? i.beats.flatMap((b): [number, number][] => (b.sound === 'release' ? [[b.at - i.ex.stay!, b.at]] : [])) : i.beats.flatMap((b, k): [number, number][] => { const end = i.beats[k + 1]; return b.sound === 'press' && end ? [[b.at, end.at]] : [] })
 
 /** where halfway is not the easier one: both hands stay on the knee */
-const LESS: Record<string, number> = { lungereach: 0 }
+const LESS: Record<string, number> = { lungelong: 0 }
 
 /** the least glow there is once it has begun */
 const EMBER = 0.12
