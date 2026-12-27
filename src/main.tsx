@@ -18,7 +18,7 @@ class Net extends Component<{ children: ReactNode }, { broken: boolean }> {
   }
 }
 
-try { countLeft() } catch { rescue() }
+try { countLeft(undefined, true) } catch { rescue() }
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

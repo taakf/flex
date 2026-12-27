@@ -88,7 +88,10 @@ describe('the clock', () => {
     let r = begin(items)
     for (let k = 0; k < 600; k++) r = advance(r, 0.1).run
     expect([waiting(r), r.t, r.total]).toEqual([true, 0, 0])
-    expect(skip(r)).toMatchObject({ phase: 'ready', t: 0, waits: undefined })
+    // nobody comes: then it is left out, and with it the way back stands still again
+    expect(skip(r).over).toBe(true)
+    const two = skip({ ...r, items: [...items, { ...items[0], ex: EX.heelsit, helper: undefined }] })
+    expect([two.n, waiting(two), waiting(back(two))]).toEqual([1, false, true])
     expect(pass(helped(r), 31)).toMatchObject({ phase: 'work' })
     for (const { state, day } of long.plans.filter((_, k) => k % 3 === 0)) for (const i of plan(state, evening(addDays(START, day + 1))).items) if (i.helper) { expect(i.ex.helper).toBe(true); expect(state.tracks[i.track]?.n ?? 0).toBeLessThan(8) }
   })

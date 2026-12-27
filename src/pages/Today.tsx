@@ -53,7 +53,7 @@ export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
     : plan.light ? ['One easy round of everything'] as const : plan.sore ? ['Soft where you are sore', onHurts] as const : plan.early ? ['Easy on your back this early', onSheet] as const : []
 
   /** a bad day has a short way: it stands beside the whole one, and one tap begins it. On the narrowest pages the three stand closer */
-  const other = plainly ? flex.short.minutes : undefined, narrow = s.bw < 350, tight = s.bw < 386
+  const other = plainly && flex.short.items.length ? flex.short.minutes : undefined, narrow = s.bw < 350, tight = s.bw < 386
 
   const foot = lowOf(s.sb) + TABS + 8 + 60, title = none ? 'Rest day' : done ? 'Done for today' : session.title
   // pulled up, the list begins below the small title; before that it lies unseen a little lower

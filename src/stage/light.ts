@@ -91,9 +91,10 @@ float shade(vec2 q, vec2 k, float blur) {
 float near(vec2 q, vec2 k) {
   float still = outline(k, 5.);
   if (moving <= 0. || part > .99) return still;
-  float sum = 0., all = 0., turn = .5 * fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+  // the same places for every point: with a turn by chance her toes and her mirror image were full of specks
+  float sum = 0., all = 0.;
   for (int i = 0; i < 22; i++) {
-    float r = sqrt((float(i) + .5) / 22.), a = float(i) * 2.39996 + turn, w = 1. - .75 * r;
+    float r = sqrt((float(i) + .5) / 22.), a = float(i) * 2.39996, w = 1. - .75 * r;
     sum += w * texture(reel, vec2(0., part) + clamp(q + r * vec2(cos(a) * .085, sin(a) * .11), .004, .996) * vec2(.25, 1. - part)).r; all += w;
   }
   return mix(still, sum / all, moving);
@@ -176,8 +177,8 @@ void main() {
     if ((flip > .5 || lamp > 0. || bed > 0.) && whole < .5) she = max(she + (bare - empty(f)) * (1. - hers), 0.);
     // a picture knows the dark floor only in coarse steps: where nothing but the room is seen, the room is drawn.
     // What is left is her mirror image, close to her and with a soft end; single specks further away are none
-    vec3 o = she - bare; float up = max(o.r, max(o.g, o.b)), by = whole < .5 && soft < 1. && up > .011 && hers < .99 ? smoothstep(.0, .32, near(q, k)) : 0.;
-    if (whole < .5) she = mix(bare, she, max(hers, (1. - soft) * smoothstep(.012, .06, up) * by));
+    vec3 o = she - bare; float up = max(o.r, max(o.g, o.b)), by = whole < .5 && soft < 1. && up > .011 && hers < .99 ? smoothstep(.0, .20, near(q, k)) : 0.;
+    if (whole < .5) she = mix(bare, she, max(hers, (1. - soft) * smoothstep(.014, .075, up) * by));
     if (whole < .5) she = mix(max(she, bare), she, hers);
     // against a coloured wall she needs a little more light on her, or she looks cut out
     if (toned > 0.) she = mix(she, screen(she * 1.30, vec3(.026, .016, .009)), toned * hers);
@@ -210,6 +211,8 @@ void main() {
       // everything else on her steps back a little
       c *= 1. - .16 * glow * her * here * (1. - clamp(wide * 1.6, 0., 1.));
       c *= 1. + vec3(2.0, 1.35, .75) * pow(max(m, .8 * w), 1.1) * here * (1. - smoothstep(.07, .20, lum)) * g * max(early * .8, late);
+      // and right over the muscle the cloth itself glows a little, with its folds: so the light is one, and does not break off at her shorts
+      c = screen(c, vec3(.23, .11, .042) * pow(max(m, .8 * w), 1.6) * here * (1. - smoothstep(.07, .20, lum)) * (.45 + 7. * min(lum, .10)) * clamp(g, 0., 1.3) * max(early * .8, late));
       c = mix(c, dodge(c, vec3(.46, .29, .12)), clamp(max(core * early, wide * late) * g * (1. + flare * .5), 0., 1.));
       c = screen(c, vec3(1., .50, .21) * clamp(wide * (.09 * early + .27 * late + .20 * flare) * g, 0., 1.));
       c = screen(c, vec3(1., .70, .44) * clamp(core * (.30 * early + .21 * late + .30 * flare) * g, 0., 1.));

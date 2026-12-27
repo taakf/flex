@@ -27,6 +27,9 @@ const inTab = (navigator as Nav).standalone === false && /iPhone|iPod/.test(navi
 /** Pages that were opened from others; the last one is seen. `grown`: it came out of a picture in a list. */
 interface Open { page: 'goal' | 'stretch' | 'hurts'; id: string; grown?: boolean }
 
+/** One stretch on its own is not kept: a session that was left in the middle still waits there. */
+const nothing = () => {}
+
 export default function App() {
   const size = useSize()
   const [here, setHere] = useState(!inTab)
@@ -66,7 +69,7 @@ export default function App() {
   const home = !here || screen !== 'today' || flex.intro || solo || just ? undefined : tab
   // one stretch on its own began on its page: there one is again afterwards
   const full = !here ? <Install key="install" onHere={() => setHere(true)} />
-    : solo ? <Player key={`solo${solo.start}`} start={{ state, live: solo }} place="anywhere" solo quiet={quiet} onQuiet={flex.mute} keep={flex.keep} onOver={(x) => { setJust(true); flex.leaveAlone(x) }} onLeave={flex.leaveAlone} onHurts={(spot, sudden) => { flex.hurts(spot, sudden); flex.leaveAlone({ state, live: solo }); setTab('today'); setOpen([{ page: 'hurts', id: '' }]) }} />
+    : solo ? <Player key={`solo${solo.start}`} start={{ state, live: solo }} place="anywhere" solo quiet={quiet} onQuiet={flex.mute} keep={nothing} onOver={(x) => { setJust(true); flex.leaveAlone(x) }} onLeave={flex.leaveAlone} onHurts={(spot, sudden) => { flex.hurts(spot, sudden); flex.leaveAlone({ state, live: solo }); setTab('today'); setOpen([{ page: 'hurts', id: '' }]) }} />
       : just ? <Just key="just" onClose={() => setJust(false)} />
       : screen === 'play' && live ? <Player key={`play${live.start}`} start={{ state, live }} place={live.plan.place} first={!daysTrained(state)} quiet={quiet} onQuiet={flex.mute} keep={flex.keep} onOver={flex.finish} onLeave={flex.leave} />
         : screen === 'done' && flex.ended ? <Done key="done" flex={flex} onClose={(read) => { setTab('today'); setOpen([]); flex.close(read) }} />

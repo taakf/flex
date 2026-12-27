@@ -28,6 +28,9 @@ const over = (x: Now) => until(x, () => false)
 const working = (track: string) => (r: Run) => r.items[r.n].track === track && r.phase === 'work' && r.t > 5
 const on = (state: State, n: number, short = false) => start(state, at(n), short)
 
+/** what comes later on that ladder: it is deeper */
+const above = (track: string, id: string) => { const l = TRACKS[track].levels.map((x) => x.ex); return l.includes(id) ? l.slice(l.indexOf(id) + 1) : [] }
+
 describe('from the first tap to the last', () => {
   it('a whole session: the day counts, the ladders move, tomorrow is known', () => {
     const e = end(over(on(fresh(), 0)))
@@ -230,7 +233,7 @@ describe('changes on the way', () => {
     expect(x.live.run.over).toBe(false)
     const y = itHurts(x, 'hip', false)
     // and the one on the screen goes in any case, whatever it pulls at
-    for (const { id } of SPOTS) { const z = itHurts(x, id, false), here = x.live.run.items[x.live.run.n].ex.id; expect(z.live.run.items.slice(z.live.run.n).map((i) => i.ex.id), id).not.toContain(here); expect(z.state.hurt!.not).toEqual([here]); expect(plan(z.state, new Date(2027, 1, 1, 20)).items.map((i) => i.ex.id)).not.toContain(here) }
+    for (const { id } of SPOTS) { const z = itHurts(x, id, false), here = x.live.run.items[x.live.run.n].ex.id; expect(z.live.run.items.slice(z.live.run.n).map((i) => i.ex.id), id).not.toContain(here); expect(z.state.hurt!.not).toEqual([here, ...above('hipflex', here)]); expect(plan(z.state, new Date(2027, 1, 1, 20)).items.map((i) => i.ex.id)).not.toContain(here) }
     const rest = y.live.run.items.slice(y.live.run.n)
     expect(rest.length).toBeGreaterThan(0)
     for (const i of rest) expect(OUT.hip).not.toContain(i.ex.id)
@@ -243,10 +246,11 @@ describe('changes on the way', () => {
   it('it hurts right after a change: it was the one before. Later it may be the way into the new one: then both go', () => {
     const next = until(on(fresh(), 0), (r) => r.items[r.n].track === 'front' && r.phase === 'ready' && r.t >= 0), prior = next.live.run.items[next.live.run.n - 1].ex.id, here = next.live.run.items[next.live.run.n].ex.id
     expect(prior).not.toBe(here)
-    expect(itHurts(next, 'wrist', false).state.hurt!.not).toEqual([prior])
-    expect(itHurts(until(next, (r) => r.t >= 6), 'wrist', false).state.hurt!.not).toEqual([prior, here])
+    const was = next.live.run.items[next.live.run.n - 1].track
+    expect(itHurts(next, 'wrist', false).state.hurt!.not).toEqual([prior, ...above(was, prior)])
+    expect(itHurts(until(next, (r) => r.t >= 6), 'wrist', false).state.hurt!.not).toEqual([prior, ...above(was, prior), here, ...above('front', here)])
     // at the very beginning there is none before
-    expect(itHurts(on(fresh(), 0), 'wrist', false).state.hurt!.not).toEqual(['jackknife'])
+    expect(itHurts(on(fresh(), 0), 'wrist', false).state.hurt!.not).toEqual(['jackknife', ...above('fold', 'jackknife')])
   })
   it('back: this hold again, or the one before, but never one that hurts or needs what is not here', () => {
     const x = until(on(fresh(), 0), working('hipflex'))

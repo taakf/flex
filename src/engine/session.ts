@@ -1,9 +1,10 @@
-import { dayKey, daysBetween } from '@/lib/day'
+import { addDays, dayKey, daysBetween } from '@/lib/day'
 import { restsFor } from './hurt'
-import { counts, leftover, readLive, saveLive, type Live } from './live'
-import { askQuiet, easier, exerciseOf, finish, higher, homeKey, hurts, nextSession, pains, plan, rated, rebuilt, reply, settle, sooner, stalls, tooEasy, without, type Answer, type Plan, type Question } from './plan'
-import { again as once, back, begin, didOf, LEAD, share, waiting, withItems, type Run } from './run'
-import { update } from './store'
+import { AWAY, counts, KEEP, leftover, readLive, saveLive, warmed, type Live } from './live'
+import { askQuiet, easier, exerciseOf, finish, fitted, higher, homeKey, hurts, missingOf, pains, plan, rated, rebuilt, reply, sessionNow, settle, sooner, stalls, tooEasy, without, type Answer, type Plan, type Question } from './plan'
+import { TRACKS } from './program'
+import { again as once, back, begin, didOf, FAR, LEAD, share, waiting, withItems, type Run } from './run'
+import { getState, update } from './store'
 import type { Exercise, Felt, Kit, Need, PlayItem, Session, Spot, State } from './types'
 
 /* Everything that can happen to a session from the first tap to the last, without any screen:
@@ -25,7 +26,7 @@ export function start(state: State, now: Date, short: boolean): Now {
 
 /** Other items from here on, without the question about this ladder. */
 const others = (live: Live, run: Run, items: PlayItem[], track: string): Live => {
-  const l = with_(live, withItems(run, items))
+  const l = with_(live, withItems(run, fitted(items, run.n, live.plan.session.hero)))
   return { ...l, plan: { ...l.plan, asks: l.plan.asks.filter((q) => q.track !== track) } }
 }
 
@@ -47,7 +48,7 @@ export function harder(now: Now): Now {
   return q ? { ...now, live: { ...now.live, early: { q, run }, run: { ...run, phase: 'ask', lead: 0 } } } : now
 }
 
-const again = (state: State, live: Live): Live => with_(live, withItems(live.run, rebuilt(state, planOf(live), live.run.n, new Date(live.start))))
+const again = (state: State, live: Live): Live => with_(live, withItems(live.run, fitted(rebuilt(state, planOf(live), live.run.n, new Date(live.start)), live.run.n, live.plan.session.hero)))
 
 /** What this exercise needs is not here: something else comes, only today. */
 export function notHere({ state, live }: Now, need: Need): Now {
@@ -63,12 +64,30 @@ export function chooseWay({ state, live }: Now, id: string, way: Kit | 'none'): 
 
 /** Seconds of getting ready after which one is on the way into the next one: before that it was the one before that hurt. */
 const INTO = 5
+/** It hurt in this one: then in the deeper ones of its ladder, too. Whoever took an easier one before is not sent back into the harder one. */
+function deeper(state: State, i: PlayItem): string[] {
+  const { levels } = TRACKS[i.track], k = levels.findIndex((l) => l.ex === i.ex.id)
+  return [i.ex.id, ...(k >= 0 ? levels.slice(k + 1).map((l) => l.ex) : i.prep ? [] : [exerciseOf(state, i.track).id])]
+}
 /** Something hurts: the rest of today and the days after go on without what pulls there, and without the exercise it hurt in. */
 export function itHurts({ state, live }: Now, spot: Spot, sudden: boolean): Now {
-  const { items, n, phase, t } = live.run, here = items[n]?.ex.id, before = phase === 'ready' && n ? items[n - 1].ex.id : undefined
-  const s = hurts(state, spot, today(live), sudden, [...(before ? [before] : []), ...(here && (!before || t >= INTO) ? [here] : [])])
+  const { items, n, phase, t } = live.run, here = items[n], before = phase === 'ready' && n ? items[n - 1] : undefined
+  const s = hurts(state, spot, today(live), sudden, [...(before ? deeper(state, before) : []), ...(here && (!before || t >= INTO) ? deeper(state, here) : [])])
   const l = { ...live, early: undefined, plan: { ...live.plan, asks: [] } }
   return { state: s, live: { ...again(s, l), hurt: true } }
+}
+
+/** The session that was left goes on. What hurts or is sore by now, or is not here any more, has gone out of it in the meantime; after a while away the hold begins again,
+    after a long one something easy comes first. Nothing left: then it is over. */
+export function resume({ state, live }: Now, now = Date.now()): Live {
+  const day = today(live), away = now - live.at, missing = missingOf(state, day), rests = (i: PlayItem) => !!restsFor(pains(state), i.ex.id) || (!!i.ex.need && missing.includes(i.ex.need))
+  const hurt = live.run.items.slice(live.run.n).some(rests), sore = state.sore === day && (!live.plan.sore || String(state.soreAt ?? '') !== String(live.plan.soreAt ?? ''))
+  const l = live.alone || (!hurt && !sore) ? live
+    : again(state, { ...live, early: undefined, ...(hurt ? { hurt: true } : {}), plan: { ...live.plan, asks: [], ...(sore ? { sore: true, soreAt: state.soreAt?.length ? state.soreAt : undefined } : {}) } })
+  if (l.run.over) return l
+  if (away > KEEP) return warmed(l, (i) => !rests(i))
+  const inside = l.run.phase === 'work'
+  return { ...l, run: away > AWAY && inside ? once(l.run) : { ...l.run, lead: inside ? FAR : 0 } }
 }
 
 /** This hold once more, or the one before when it has only just begun: never one that hurts now, or that needs something that is not here.
@@ -109,6 +128,9 @@ export interface Ended {
   asks: Question[]
 }
 
+/** What comes the day after. */
+const tomorrow = (s: State, day: string) => sessionNow(s, new Date(`${addDays(day, 1)}T19:00`))
+
 /** Over, or left early. One finished exercise is enough for the day to count. */
 export function end({ state, live }: Now): Ended {
   const { run } = live
@@ -120,7 +142,7 @@ export function end({ state, live }: Now): Ended {
   const before = saved ? finish(state, planOf(live), did, new Date(live.start), o) : state
   const { hero } = live.plan.session, last = before.log.at(-1)
   const real = saved && did.has(hero) && !!last && !last.short && !last.light && !last.bed && !last.sore && !last.hurt && !last.part && !live.eased?.includes(hero) && run.items.some((i) => i.track === hero && !i.standIn && !i.prep)
-  const e: Ended = { saved, state: before, next: nextSession(before), picture: exerciseOf(before, nextSession(before).hero), answers: [], before, minutes, asks }
+  const next = tomorrow(before, today(live)), e: Ended = { saved, state: before, next, picture: exerciseOf(before, next.hero), answers: [], before, minutes, asks }
   return real && !asks.length ? { ...e, hero } : e
 }
 
@@ -135,7 +157,7 @@ export const isDone = (s: State, day: string) => s.log.some((e) => e.d === day &
 
 /** What the answers change comes after everything that was done. */
 function after(e: Ended, before: State, answers: Answer[], day: string): Ended {
-  const state = answers.reduce((s, a) => reply(s, a.q, a.yes, day, a.sure), before), next = nextSession(state)
+  const state = answers.reduce((s, a) => reply(s, a.q, a.yes, day, a.sure), before), next = tomorrow(state, day)
   return { ...e, state, next, picture: exerciseOf(state, next.hero), answers, before, asks: e.asks.filter((q) => !answers.some((a) => a.q.track === q.track)) }
 }
 
@@ -149,9 +171,9 @@ export const rate = (e: Ended, felt: Felt, day: string): Ended => (e.hero ? afte
 /** "Too easy", and the next picture may come at once: the question about it. */
 export const mayStep = (e: Ended): Question | undefined => (e.hero && !e.answers.some((a) => a.q.track === e.hero) ? sooner(e.state, e.hero) : undefined)
 
-/** A session that was left too long ago to go on: what was done counts for its own day. True if there was one. */
-export function countLeft(now = Date.now()): boolean {
-  const live = readLive(true, now), old = live ? undefined : leftover()
+/** A session that was left too long ago to go on: what was done counts for its own day. True if there was one. `opening`: the app is opened again, and nothing of it may go on because it hurts by now. */
+export function countLeft(now = Date.now(), opening = false): boolean {
+  const last = opening ? readLive(false, now) : null, live = readLive(true, now) ?? (last && resume({ state: getState(), live: last }, now).run.over ? last : null), old = live ? undefined : leftover()
   if (old) { saveLive(null); update((s) => ({ ...s, log: [...s.log, old] })); return true }
   if (!live) return false
   saveLive(null)

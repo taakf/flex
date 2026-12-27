@@ -283,6 +283,8 @@ export interface State {
   stall?: { track: string; what?: 'front' | 'back' | 'inner' | 'pinch' | 'unsure'; from: string }
   sound: SoundMode
   voice?: boolean
+  /** what was on before everything was made quiet */
+  was?: { sound: SoundMode; voice: boolean }
   /** up for an hour already, so that the back may bend far in the morning, too: the day it was said, or always */
   up?: string
   /** the colour of the room; brown when left out */

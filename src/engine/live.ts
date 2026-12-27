@@ -3,7 +3,7 @@ import { EX } from './exercises'
 import type { Plan, Question } from './plan'
 import { SESSIONS, TRACKS } from './program'
 import { again, didOf, type Run } from './run'
-import type { LogEntry } from './types'
+import type { LogEntry, PlayItem } from './types'
 
 /* A session that was left in the middle, so that a phone call or a closed app loses nothing. */
 
@@ -18,11 +18,15 @@ export interface Live {
   eased?: string[]
   /** something hurt during it */
   hurt?: boolean
+  /** one stretch from its own page: nothing of the program */
+  alone?: boolean
 }
 
 const KEY = 'flex.live'
 /** So long it goes on over midnight, too; else a session belongs to its day. After that one is cold again, and it goes on with something easy first. */
 export const KEEP = 3600_000
+/** Longer away than this: nobody is in the hold any more, it begins again with the time to get ready. */
+export const AWAY = 600_000
 
 export function saveLive(l: Live | null) {
   try {
@@ -53,10 +57,10 @@ export function readLive(old = false, now = Date.now()): Live | null {
   } catch { return null }
 }
 
-/** Cold again after a long break: the first exercise of the day comes once more, one round, and then it goes on where it was. */
-export function warmed(l: Live): Live {
+/** Cold again after a long break: the first exercise of the day comes once more, one round, and then it goes on where it was. `may`: not when it hurts by now. */
+export function warmed(l: Live, may: (i: PlayItem) => boolean = () => true): Live {
   const { items, n } = l.run, here = items[n], [first] = items
-  if (here.slot === first.slot) return { ...l, run: again(l.run) }
+  if (here.slot === first.slot || !may(first)) return { ...l, run: again(l.run) }
   const warm = items.filter((i) => i.slot === first.slot && i.set === first.set).map((i) => ({ ...i, slot: here.slot - 0.5, prep: true, fresh: undefined })), all = [...items.slice(0, n), ...warm, ...items.slice(n)]
   return { ...l, plan: { ...l.plan, items: all }, run: { ...again(l.run), items: all } }
 }

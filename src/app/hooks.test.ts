@@ -1,0 +1,191 @@
+import { beforeEach, expect, it, vi } from 'vitest'
+
+vi.mock('react', () => import('./mini'))
+vi.mock('motion/react', () => ({ MotionGlobalConfig: {} }))
+const pic = { there: true }
+vi.mock('@/ui/Room', () => ({ there: () => pic.there }))
+const heard = { sounds: [] as string[], said: [] as string[] }
+vi.mock('@/lib/sound', () => ({ play: (x: string) => heard.sounds.push(x), sleepSound() {}, wakeSound() {}, setSound() {}, setTalk() {}, speaker: async () => null }))
+
+const box = new Map<string, string>()
+const g = globalThis as any
+g.localStorage = { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => box.set(k, v), removeItem: (k: string) => box.delete(k) }
+const on: Record<string, Set<() => void>> = {}
+const add = (n: string, f: () => void) => { (on[n] ??= new Set()).add(f) }, off = (n: string, f: () => void) => { on[n]?.delete(f) }
+g.document = { visibilityState: 'visible', addEventListener: add, removeEventListener: off }
+g.addEventListener = add; g.removeEventListener = off; g.location = { search: '' }; g.window = g
+let frames: ((t: number) => void)[] = [], time = 0
+g.requestAnimationFrame = (f: any) => { frames.push(f); return frames.length }
+g.cancelAnimationFrame = () => { frames = [] }
+vi.spyOn(performance, 'now').mockImplementation(() => time)
+/** so many seconds of the phone, 60 pictures each */
+const pass = (s: number) => { for (let k = 0; k < s * 60; k++) { time += 1000 / 60; const f = frames; frames = []; f.forEach((x) => x(time)) } }
+const see = (state: string) => { g.document.visibilityState = state; for (const f of [...(on.visibilitychange ?? [])]) f() }
+
+beforeEach(() => { box.clear(); frames = []; pic.there = true; vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'setTimeout'] }) })
+const all = async () => ({ mini: await import('./mini'), flex: await import('@/app/useFlex'), player: await import('@/app/usePlayer'), store: await import('@/engine/store'), sess: await import('@/engine/session'), hurt: await import('@/engine/hurt'), sim: await import('@/engine/simulate'), live: await import('@/engine/live') })
+const nights = (d: string, h: number) => new Date(`${d}T${String(h).padStart(2, '0')}:00:00`)
+
+async function app(when: Date, state?: any) {
+  vi.setSystemTime(when)
+  const x = await all()
+  x.live.saveLive(null)
+  x.store.update(() => ({ ...x.store.fresh(), told: ['intro'], ...state }))
+  const f = x.mini.mount(() => x.flex.useFlex(true, true))
+  const play = () => x.mini.mount(() => x.player.usePlayer({ start: { state: f.now.state, live: f.now.live }, bed: false, keep: f.now.keep, onOver: f.now.finish, onLeave: f.now.leave }))
+  return { ...x, f, play, act: x.mini.act }
+}
+
+it('A. left the session, said on the first page that the knee hurts, went on: nothing for the knee comes', async () => {
+  const a = await app(nights('2027-03-01', 20))
+  a.act(() => a.f.now.start(false))
+  let p = a.play()
+  a.act(() => p.now.now()); pass(20)
+  a.act(() => p.now.leave()); p.off()
+  a.act(() => a.f.now.hurts('knee', true))
+  a.act(() => a.f.now.goOn())
+  p = a.play()
+  const rest = p.now.run.items.slice(p.now.run.n).map((i: any) => i.ex.id)
+  expect(rest.filter((id: string) => a.hurt.OUT.knee.includes(id))).toEqual([])
+})
+
+it('B. it hurt in the session; left, back after two hours: the warm-up is not what hurts', async () => {
+  const a = await app(nights('2027-03-01', 15))
+  a.act(() => a.f.now.start(false))
+  let p = a.play()
+  // into the third exercise
+  while (p.now.item.track !== 'front') { a.act(() => p.now.now()); pass(3); a.act(() => p.now.next()) }
+  a.act(() => p.now.now()); pass(20); a.act(() => p.now.pause())
+  a.act(() => { p.now.hurts('thigh', false) }); a.act(() => p.now.rested('on')); pass(2)
+  a.act(() => p.now.leave()); p.off()
+  vi.setSystemTime(nights('2027-03-01', 17))
+  a.act(() => a.f.now.goOn())
+  p = a.play()
+  expect(a.hurt.OUT.thigh).not.toContain(p.now.item.ex.id)
+})
+
+it('C. the clock waits three seconds at most for a picture that does not come', async () => {
+  const a = await app(nights('2027-03-01', 20))
+  a.act(() => a.f.now.start(false))
+  pic.there = false
+  const p = a.play()
+  pass(3 + 10)
+  const at13 = p.now.view.seconds
+  pass(60)
+  let more = 73; while (p.now.run.phase === 'ready' && more < 600) { pass(1); more++ }
+  expect(at13).toBeLessThanOrEqual(21)
+})
+
+it('D. the phone was locked in the middle of a hold for three hours: warm again first, or at least the whole time to get ready', async () => {
+  const a = await app(nights('2027-03-01', 12))
+  a.act(() => a.f.now.start(false))
+  const p = a.play()
+  while (p.now.item.track !== 'front') { a.act(() => p.now.now()); pass(3); a.act(() => p.now.next()) }
+  a.act(() => p.now.now()); pass(20)
+  see('hidden')
+  vi.setSystemTime(nights('2027-03-01', 15))
+  a.act(() => see('visible'))
+  expect(a.f.now.screen).toBe('play')
+  a.act(() => p.now.goOn())
+  expect(p.now.item.prep || p.now.run.phase === 'ready').toBe(true)
+})
+
+it('E. paused right after a change, then "Next" in the pause: the next exercise', async () => {
+  const a = await app(nights('2027-03-01', 20))
+  a.act(() => a.f.now.start(false))
+  const p = a.play()
+  a.act(() => p.now.now())
+  // out of the one before already
+  while (p.now.run.n === 0 || p.now.run.t < 0) pass(0.1)
+  a.act(() => p.now.pause())
+  const was = p.now.item.ex.id
+  a.act(() => p.now.next())
+  expect(p.now.item.ex.id).not.toBe(was)
+})
+
+
+it('F. a groin that hurts, middle split day: something can be done, and no button does nothing', async () => {
+  const a = await app(nights('2027-03-02', 20), { log: [{ d: '2027-03-01', s: 'A', m: 20 }] })
+  a.act(() => a.f.now.hurts('groin', false))
+  const short = a.f.now.short.items.length
+  a.act(() => a.f.now.start(!!short))
+  expect(a.f.now.screen).toBe('play')
+})
+
+it('G. it hurts in the last exercise, the phone is put away there and the app is closed by the phone: what hurts is not offered again', async () => {
+  const a = await app(nights('2027-03-01', 20))
+  a.act(() => a.f.now.start(false))
+  const p = a.play()
+  while (p.now.item.track !== 'shoulders') { a.act(() => p.now.now()); pass(3); a.act(() => p.now.next()) }
+  a.act(() => p.now.now()); pass(20); a.act(() => p.now.pause())
+  a.act(() => { p.now.hurts('shoulder', true) })
+  see('hidden'); p.off(); a.f.off()
+  vi.setSystemTime(nights('2027-03-01', 21)); g.document.visibilityState = 'visible'
+  a.sess.countLeft(undefined, true)
+  const f = a.mini.mount(() => a.flex.useFlex(true, true))
+  expect(f.now.live?.run.items.slice(f.now.live.run.n).filter((i: any) => a.hurt.OUT.shoulder.includes(i.ex.id)) ?? []).toEqual([])
+})
+
+it('H. nobody is there to help, the phone was locked: "Next" in the pause leaves the exercise out', async () => {
+  const a = await app(nights('2027-03-01', 20), { tracks: { stand: { lv: 1, n: 0 }, back: { lv: 3, n: 1 }, shoulders: { lv: 1, n: 1 }, fold: { lv: 1, n: 1 } }, log: Array.from({ length: 30 }, (_, i) => ({ d: `2027-01-${String(i + 1).padStart(2, '0')}`, s: i % 2 ? 'B' : 'A', m: 20 })).concat([{ d: '2027-02-28', s: 'B', m: 20 }]) })
+  a.act(() => a.f.now.start(false))
+  const p = a.play()
+  for (let k = 0; k < 400 && !p.now.waits; k++) { a.act(() => p.now.next()); pass(1.1) }
+  see('hidden'); see('visible')
+  const was = p.now.item.ex.id
+  a.act(() => p.now.next())
+  // it was the last one: then the session is over
+  expect(p.now.item.ex.id !== was || a.f.now.screen !== 'play').toBe(true)
+})
+
+it('I. too hard, and then it hurts: the harder one does not come back, not now and not tomorrow', async () => {
+  const a = await app(nights('2027-03-02', 20), { tracks: { lizard: { lv: 1, n: 2 } }, log: [{ d: '2027-03-01', s: 'A', m: 20 }] })
+  a.act(() => a.f.now.start(false))
+  const p = a.play()
+  while (p.now.item.track !== 'lizard') { a.act(() => p.now.now()); pass(3); a.act(() => p.now.next()) }
+  const hard = p.now.item.ex.id
+  a.act(() => p.now.now()); pass(10); a.act(() => p.now.pause()); a.act(() => p.now.easier())
+  a.act(() => p.now.now()); pass(10); a.act(() => p.now.pause())
+  a.act(() => { p.now.hurts('back', false) }); a.act(() => p.now.rested('on'))
+  expect(p.now.item.ex.id).not.toBe(hard)
+})
+
+it('J. made quiet, the app closed, and loud again: the voice is back', async () => {
+  const a = await app(nights('2027-03-01', 20), { voice: true })
+  a.act(() => a.f.now.mute(true)); a.f.off()
+  const f = a.mini.mount(() => a.flex.useFlex(true, true))
+  a.act(() => f.now.mute(false))
+  expect(f.now.state.voice).toBe(true)
+})
+
+
+it('K. session left, one stretch looked at on its own, app closed: the session is still there', async () => {
+  const a = await app(nights('2027-03-01', 20))
+  a.act(() => a.f.now.start(false))
+  let p = a.play()
+  while (p.now.item.track !== 'front') { a.act(() => p.now.now()); while (p.now.run.phase === 'work') pass(1); if (p.now.run.n > 60) break }
+  a.act(() => p.now.leave()); p.off()
+  const before = a.live.readLive()!
+  a.act(() => a.f.now.alone('puppy'))
+  const solo = a.mini.mount(() => a.player.usePlayer({ start: { state: a.f.now.state, live: a.f.now.solo! }, bed: false, keep: () => {}, onOver: a.f.now.leaveAlone, onLeave: a.f.now.leaveAlone }))
+  a.act(() => solo.now.now()); pass(20)
+  a.act(() => solo.now.leave()); solo.off(); a.f.off()
+  const f = a.mini.mount(() => a.flex.useFlex(true, true))
+  vi.setSystemTime(nights('2027-03-02', 20)); a.sess.countLeft()
+  expect(f.now.live?.run.items.length).toBe(before.run.items.length)
+})
+
+
+it('L. as K, but the stretch on its own was half done: what is in the log on the next day', async () => {
+  const a = await app(nights('2027-03-01', 20))
+  a.act(() => a.f.now.start(false))
+  let p = a.play()
+  a.act(() => p.now.now()); pass(20)
+  a.act(() => p.now.leave()); p.off()
+  a.act(() => a.f.now.alone('puppy'))
+  const solo = a.mini.mount(() => a.player.usePlayer({ start: { state: a.f.now.state, live: a.f.now.solo! }, bed: false, keep: () => {}, onOver: a.f.now.leaveAlone, onLeave: a.f.now.leaveAlone }))
+  a.act(() => solo.now.now()); while (solo.now.run.n === 0) pass(1); pass(3)
+  a.act(() => solo.now.pause()); a.act(() => solo.now.leave()); solo.off(); a.f.off()
+  vi.setSystemTime(nights('2027-03-02', 20)); a.sess.countLeft()
+  expect(a.store.getState().log.filter((e: any) => !e.part)).toEqual([])
+})

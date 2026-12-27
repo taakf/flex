@@ -20,7 +20,7 @@ export interface Run {
   /** this moment came with a tap, not with the clock */
   hand?: boolean
   /** left with "next" just now: the way back leads exactly there */
-  left?: { n: number; t: number; work: Record<string, number>; ready?: boolean }
+  left?: { n: number; t: number; work: Record<string, number>; ready?: boolean; waits?: boolean }
   /** the exercise before was left behind: how to get out of it is not said any more */
   clear?: boolean
   /** another exercise stands here than a moment ago: it says its name, not "the other side" */
@@ -124,17 +124,16 @@ export const again = (r: Run): Run => ({ ...r, phase: 'ready', t: 0, lead: 0, cl
 
 /** The hold before this one once more; at the very beginning the first one again. Right after "next": exactly where one was. */
 export const back = (r: Run): Run =>
-  r.left && r.phase === 'ready' ? { ...r, n: r.left.n, t: r.left.t, work: r.left.work, phase: r.left.ready ? 'ready' : 'work', lead: r.left.ready ? 0 : LEAD, clear: true, hand: true, swap: undefined, left: undefined } : again({ ...r, n: Math.max(r.n - 1, 0) })
+  r.left && r.phase === 'ready' ? { ...r, n: r.left.n, t: r.left.t, work: r.left.work, phase: r.left.ready ? 'ready' : 'work', lead: r.left.ready ? 0 : LEAD, clear: true, hand: true, swap: undefined, left: undefined, waits: r.left.waits } : again({ ...r, n: Math.max(r.n - 1, 0) })
 
 const kept = (r: Run): Run => (r.phase === 'work' ? { ...r, work: credit(r, r.t) } : r)
 
 /** The finger came down just after the clock had gone on by itself. */
 const late = (r: Run) => !r.hand && !r.lead && (r.t < 0 ? r.t + OUT : r.t) < LATE && (r.n > 0 || r.phase === 'work')
 
-/** "Next" is always the next exercise: what is left of this one, with its other side and its other rounds, is left out. */
+/** "Next" is always the next exercise: what is left of this one, with its other side and its other rounds, is left out. Where a helper is asked for, it leaves that one out. */
 export function skip(r: Run): Run {
   if (r.phase === 'ask' || late(r)) return r
-  if (waiting(r)) return helped(r)
   const ready = r.phase === 'ready'
   if (ready && r.t < 0) return { ...r, t: 0, clear: true, hand: true }
   const { track, ex } = r.items[r.n]
@@ -142,7 +141,7 @@ export function skip(r: Run): Run {
   while (n + 1 < r.items.length && r.items[n + 1].track === track && r.items[n + 1].ex.id === ex.id) n++
   const x = next({ ...kept(r), n })
   // nobody was in it yet: then there is no way out of it to be told
-  return x.over ? x : { ...x, ...(ready ? { t: 0, clear: true } : {}), hand: true, left: { n: r.n, t: r.t, work: r.work, ...(ready ? { ready } : {}) } }
+  return x.over ? x : { ...x, ...(ready ? { t: 0, clear: true } : {}), hand: true, left: { n: r.n, t: r.t, work: r.work, ...(ready ? { ready } : {}), ...(waiting(r) ? { waits: true } : {}) } }
 }
 
 /** Go on with other items from here: made easier, not here, another way at home, it hurts. */

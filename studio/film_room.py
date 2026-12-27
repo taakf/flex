@@ -34,6 +34,12 @@ def empty(e, new, m, w, h):
     p = cv2.resize(cv2.imread(f"G:/Flex 3D/studio/oneroom/{e}.png"), (w, h), interpolation=cv2.INTER_AREA); k = w / 720; g = cv2.dilate((m > .12).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * round(9 * k) + 1,) * 2)); b = bed(e, w, h)
     ys, xs = np.nonzero(b > .5); y0, y1, x0, x1 = max(ys.min() - 4, 0), ys.max() + 5, max(xs.min() - 4, 0), xs.max() + 5; q = p.copy(); q[y0:y1, x0:x1] = cv2.inpaint(p[y0:y1, x0:x1], ((g > 0) | (cv2.erode(b, np.ones((3, 3))) < .5)).astype(np.uint8)[y0:y1, x0:x1], 6 * k, cv2.INPAINT_TELEA); q = q.astype(np.float32); q = np.where(((g > 0) & (b > .5))[..., None], cv2.GaussianBlur(q, (0, 0), 1.5 * k), p.astype(np.float32))
     a = cv2.GaussianBlur((g * (b <= .5)).astype(np.float32), (0, 0), 3 * k) * (1 - cv2.GaussianBlur(b, (0, 0), .7)); a = np.clip(a * 1.15, 0, 1)[..., None]; return q * (1 - a) + new * a
+def melt(glow, dist, k):
+    """her mirror image in a film, as in the photographs (melt in oneroom.py): sharp at her, softer the further away, no grain and no stains"""
+    out = (dist > 0).astype(np.float32); glow = np.clip(glow - 1.6, 0, None) * (glow / (glow + 2.5)) * out[..., None]; h, w = out.shape; S = []
+    for s, z in ((2., 1), (5.2, 2), (11.5, 4)):                                       # wide ones on a smaller picture: the same, and quick
+        a, n = (glow, out) if z == 1 else (cv2.resize(x, (w // z, h // z), interpolation=cv2.INTER_AREA) for x in (glow, out)); q = cv2.GaussianBlur(a, (0, 0), sigmaX=s * 1.25 * k / z, sigmaY=s * k / z) / (cv2.GaussianBlur(n, (0, 0), sigmaX=s * 1.25 * k / z, sigmaY=s * k / z) + 1e-3)[..., None]; S.append(q if z == 1 else cv2.resize(q, (w, h), interpolation=cv2.INTER_CUBIC))
+    a, b = o.step(dist, 3.5, 20)[..., None], o.step(dist, 20, 75)[..., None]; return np.clip((S[0] * (1 - a) + S[1] * a) * (1 - b) + S[2] * b, 0, None)
 def one(e, d):
     M = np.load(d + "/mark.npz")["m"]; old = None; out = None; z = o.zoom_of(e); l = o.line_of(e); n = 0; last = cv2.imread(f"G:/Flex 3D/studio/oneroom/{e}.png"); fair = even(d, M) if e in EVEN else None
     for i, a in enumerate(frames(d + "/in2.mkv")):
@@ -48,7 +54,7 @@ def one(e, d):
         if e in BEDS:
             if n == 0: still = empty(e, new, cv2.resize(M[-1], (w, h), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255, w, h)
             r = s_ * m + still * (1 - m); out.stdin.write(np.clip(r + .5, 0, 255).astype(np.uint8).tobytes()); n += 1; continue
-        far = o.step(cv2.GaussianBlur(np.abs(g).max(2), (0, 0), 1.6), 3., 8.)[..., None]; dark = 1 + (np.clip(cv2.GaussianBlur(q, (0, 0), 1.), .15, 1) - 1) * far * keep; glow = np.clip(g, 0, None) * (q > 1) * far * shine; soft = cv2.GaussianBlur(glow, (0, 0), 3.5 * k); u = (ground * o.step(dist, 4, 16))[..., None]; glow = glow * (1 - u) + soft * u; b = new * dark + glow; r = s_ * m + b * (1 - m); out.stdin.write(np.clip(r + .5, 0, 255).astype(np.uint8).tobytes()); n += 1
+        far = o.step(cv2.GaussianBlur(np.abs(g).max(2), (0, 0), 1.6), 3., 8.)[..., None]; dark = 1 + (np.clip(cv2.GaussianBlur(q, (0, 0), 1.), .15, 1) - 1) * far * keep; glow = np.clip(g, 0, None) * (q > 1) * far * shine; u = ground[..., None]; glow = glow * (1 - u) + melt(glow, dist, k) * u; b = new * dark + glow; r = s_ * m + b * (1 - m); out.stdin.write(np.clip(r + .5, 0, 255).astype(np.uint8).tobytes()); n += 1
     out.stdin.close(); out.wait(); s = cv2.resize(last, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32); print(e, n, "pictures; last one and the photograph differ by", round(float(np.abs(r - s).mean()), 2), flush=True)
 if __name__ == "__main__":
     for a in sys.argv[1:]: e, d = a.split("=", 1); one(e, d)

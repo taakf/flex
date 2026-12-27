@@ -10,8 +10,8 @@ class Glow:
         g.s = s = Stage(eid); p = parts()[0]; h = s.way.her; n = h.off[3]; v = np.zeros(n, np.float32); a = s.way.G["hot"].astype(np.float32); v[:len(a)] = np.clip(a, 0, 1)
         keep = maps.LIT.get(eid) or [k for k in p if k != "head" and (p[k] > .8).any() and np.percentile(v[p[k] > .8], 98) >= .35]
         if keep == ["front"]: J = json.loads(str(s.way.G["joints"]))[1]; keep = ["thigh." + ("L" if J["kneeL"][2] > J["kneeR"][2] else "R")]
-        on = np.clip(sum(p[k] for k in keep), 0, 1); u = v * on; ok = (on > .8) & (u > .02); u = np.clip(u / max(np.percentile(u[ok], 98) if ok.any() else 1., .05), 0, 1); body = np.arange(n) < h.off[1]
-        src = np.flatnonzero((u > .6) & body); src = src[:: max(1, len(src) // 5000)]; lit = np.flatnonzero((on > .3) & body); P = s.way.at(s.N - 1); d, _ = cKDTree(P[src]).query(P[lit], distance_upper_bound=maps.REACH * 2.2); z = np.zeros(n, np.float32); z[lit] = .72 * np.exp(-(np.minimum(d, 9.) / maps.REACH) ** 2) * on[lit]
+        RE = maps.reach(eid); on = maps.parts_on(p, keep, eid); u = v * on; ok = (on > .8) & (u > .02); u = np.clip(u / max(np.percentile(u[ok], 98) if ok.any() else 1., .05), 0, 1); body = np.arange(n) < h.off[1]
+        src = np.flatnonzero((u > .6) & body); src = src[:: max(1, len(src) // 5000)]; lit = np.flatnonzero((on > .3) & body); P = s.way.at(s.N - 1); d, _ = cKDTree(P[src]).query(P[lit], distance_upper_bound=RE * 2.2); z = np.zeros(n, np.float32); z[lit] = .72 * np.exp(-(np.minimum(d, 9.) / RE) ** 2) * on[lit]
         g.u, g.h = np.maximum(u, z), h; g.arm = np.clip(sum(p[k] for k in p if k.split('.')[0] in ('arm', 'hand')), 0, 1).astype(np.float32); g.dark = 1 - on; g.dark[h.off[2]:] = 1.; g.top = g.k = None
     def raw(g, i):
         s, h = g.s, g.h; P = s.way.at(i); face = np.clip(h.normal(P) @ s.way.R[2], 0, 1); m0 = max(s.w, s.h); q = s.way.see(P); p = s.put(q); s.figure(i)

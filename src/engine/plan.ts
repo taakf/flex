@@ -92,6 +92,16 @@ export function nextSession(s: State): Session {
   return SESSIONS[last ? (SESSIONS.findIndex((x) => x.id === last.s) + 1) % SESSIONS.length : 0]
 }
 
+/** A session shorter than this is hardly one. */
+const LITTLE = 6 * 60
+/** The session of the day: the next one in the row. When so much hurts that next to nothing is left of it, the other one, where that one has more. */
+export function sessionNow(s: State, now: Date): Session {
+  const due = nextSession(s)
+  if (!pains(s).length) return due
+  const long = (x: Session) => secondsOf(plan(s, now, false, 0, x).items), mine = long(due)
+  return mine >= LITTLE ? due : SESSIONS.find((x) => x.id !== due.id && long(x) > mine) ?? due
+}
+
 /** "In bed" holds for the day it was chosen. */
 export const placeOf = (s: State, today: string): Place => (s.bed === today ? 'bed' : s.place)
 
@@ -405,10 +415,10 @@ function bedItems(c: Context): PlayItem[] {
 
 export const minutesOf = (items: PlayItem[]) => Math.max(1, Math.round(secondsOf(items) / 60))
 
-function contextOf(state: State, now: Date, short: boolean): Context {
+function contextOf(state: State, now: Date, short: boolean, only?: Session): Context {
   const today = dayKey(now)
   const s = settle(state, today)
-  const session = nextSession(s)
+  const session = only ?? sessionNow(s, now)
   const last = state.log.at(-1)
   const done = full(s, session).length
   // after four weeks away the dose climbs once more, only faster
@@ -419,9 +429,9 @@ function contextOf(state: State, now: Date, short: boolean): Context {
 /** Has a place left the session? In the short version what opens the split stays. */
 const gone = (s: State, slot: Slot) => !!slot.until && levelOf(s, slot.until[0]) >= slot.until[1]
 
-/** `from`: the places before that one are over already, and do not count when the same exercise would come twice. */
-export function plan(state: State, now = new Date(), short = false, from = 0): Plan {
-  const c = contextOf(state, now, short)
+/** `from`: the places before that one are over already, and do not count when the same exercise would come twice. `only`: this session, whichever is next. */
+export function plan(state: State, now = new Date(), short = false, from = 0, only?: Session): Plan {
+  const c = contextOf(state, now, short, only)
   const { s, session } = c
   const raw = () => {
     if (c.place === 'bed') return bedItems(c)
@@ -570,10 +580,25 @@ export function takeOut(s: State, track: string): State {
 
 // ── in the middle of a session ───────────────────────────────────────────────
 
+/** The session that runs, as it is in the program now. */
+const running = (p: Plan) => SESSIONS.find((x) => x.id === p.session.id)
+
+/** A change on the way makes no session longer than any may be: the last extra round of what matters least goes, the one of the split comes last. */
+export function fitted(items: PlayItem[], n: number, hero: string): PlayItem[] {
+  let all = items
+  while (minutesOf(all) > MOST) {
+    const here = all[n], can = all.filter((x, k) => k > n && !(x.slot === here.slot && x.set === here.set) && all.some((y) => y.slot === x.slot && y.ex.id === x.ex.id && y.set < x.set))
+    const out = can.findLast((x) => x.track !== hero) ?? can.at(-1)
+    if (!out) break
+    all = all.filter((x, k) => k <= n || x.slot !== out.slot || x.set !== out.set || x.ex.id !== out.ex.id)
+  }
+  return all
+}
+
 /** The rest of the session once more, after something changed: not here, another way at home, it hurts. */
 export function rebuilt(state: State, p: Plan, n: number, now: Date): PlayItem[] {
   const here = p.items[n]
-  const items = plan(state, now, p.short, here.slot).items.filter((i) => i.slot > here.slot || (i.slot === here.slot && i.set >= here.set))
+  const items = plan(state, now, p.short, here.slot, running(p)).items.filter((i) => i.slot > here.slot || (i.slot === here.slot && i.set >= here.set))
   return [...p.items.slice(0, n), ...items]
 }
 
@@ -581,7 +606,7 @@ export function rebuilt(state: State, p: Plan, n: number, now: Date): PlayItem[]
     `alone`: it asks for a helper and nobody is there. Then only one that needs nobody will do, however far down it is, and without any it is left out. */
 export function easier(state: State, p: Plan, n: number, now: Date, alone = false): PlayItem[] {
   const here = p.items[n]
-  const c = contextOf(state, now, p.short)
+  const c = contextOf(state, now, p.short, running(p))
   const track = TRACKS[here.track]
   const lv = levelOf(c.s, here.track)
   const level = track.levels[lv]

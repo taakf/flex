@@ -37,7 +37,7 @@ export function parse(text: string | null): State | null {
     const texts = (l: unknown) => (Array.isArray(l) ? l.filter((v): v is string => typeof v === 'string') : [])
     const day = (v: unknown) => (typeof v === 'string' && DAY.test(v) ? v : undefined)
     const same = x.program === PROGRAM
-    const tracks = Object.fromEntries(Object.entries((same && x.tracks) || {}).filter(([k, t]) => TRACKS[k] && t && typeof t === 'object').map(([k, t]) => [k, { ...t, since: day(t.since), kept: day(t.kept), lv: rungAt(k, t.at, whole(t.lv)), n: MOVED[k]?.[t.at ?? ''] ? 0 : Math.max(0, Number(t.n) || 0), ...(t.best === undefined ? {} : { best: rungAt(k, t.bestAt, whole(t.best)) }) }]))
+    const tracks = Object.fromEntries(Object.entries((same && x.tracks) || {}).filter(([k, t]) => TRACKS[k] && t && typeof t === 'object').map(([k, t]) => [k, { ...t, since: day(t.since), kept: day(t.kept), lv: rungAt(k, t.at, whole(t.lv)), n: Math.max(0, Number(t.n) || 0), ...(MOVED[k]?.[t.at ?? ''] ? { n: 0, ask: undefined, yes: undefined, no: undefined } : {}), ...(t.best === undefined ? {} : { best: rungAt(k, t.bestAt, whole(t.best)) }) }]))
     const s: State = {
       ...fresh(), ...x, v: 1, program: PROGRAM, log, tracks,
       seen: same ? texts(x.seen).filter((id) => EX[id]) : [],
@@ -50,6 +50,7 @@ export function parse(text: string | null): State | null {
     if (s.hurt && (!OUT[s.hurt.spot] || !DAY.test(s.hurt.until))) delete s.hurt
     if (s.room && !ROOMS.includes(s.room)) delete s.room
     if (s.linen !== true) delete s.linen
+    if (s.was && (typeof s.was !== 'object' || !['on', 'off', 'music'].includes(s.was.sound))) delete s.was
     if (s.others) s.others = Array.isArray(s.others) && s.hurt ? s.others.filter((x) => x && OUT[x.spot] && DAY.test(x.until)) : []
     if (!s.others?.length) delete s.others
     if (s.healed && !Array.isArray(s.healed)) delete s.healed

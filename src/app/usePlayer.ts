@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionGlobalConfig } from 'motion/react'
-import { answer, asked, canHarder, chooseWay, goBack, harder, itHurts, makeEasier, notHere, type Now } from '@/engine/session'
+import { answer, asked, canHarder, chooseWay, goBack, harder, itHurts, makeEasier, notHere, resume, type Now } from '@/engine/session'
+import { AWAY } from '@/engine/live'
 import { advance, FAR, go, helped, LEAD, left, skip, toGo, waiting, type Run } from '@/engine/run'
 import { pains, practice } from '@/engine/plan'
 import { asking, viewOf, type Asking, type View } from '@/engine/view'
@@ -81,7 +82,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
   const [shown, setShown] = useState<Now>(start)
   const [paused, setPaused] = useState(false)
   const [beat, setBeat] = useState(0)
-  const stands = useRef(false)
+  const stands = useRef(false), since = useRef(0)
   const calls = useRef({ keep, onOver })
   /** something was said to hurt, and it is not decided yet how it goes on */
   const after = useRef<Now>(undefined)
@@ -106,14 +107,15 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
     if (paused || asks) return
     let raf = 0
     let last = performance.now()
-    let kept = last, late = 0
+    let kept = last, late = 0, waited = -1
     const tick = (now: number) => {
       // the time of the first picture can lie before the start of the clock
       const dt = Math.max(0, Math.min((now - last) / 1000, 1)) * clock.speed
       last = Math.max(now, last)
       const before = at.current.live.run
+      // so long for one exercise, and not once more for every picture of the screen
+      if (before.n !== waited) { waited = before.n; late = 0 }
       if (before.phase === 'ready' && before.t < 0.5 && late < LATE && !there(pictureOf(before.items[before.n].ex.id, bed))) { late += dt; raf = requestAnimationFrame(tick); return }
-      late = 0
       const { run: r, sound } = advance(before, dt)
       if (r !== before) {
         at.current = put(r)
@@ -136,6 +138,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
   }, [])
   const pause = useCallback(() => {
     if (at.current.live.run.over) return
+    if (!stands.current) since.current = Date.now()
     setPaused(true)
     hush()
     store()
@@ -184,10 +187,12 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
     part: slots.indexOf(item.slot),
     minutes: Math.max(1, Math.round(toGo(run) / 60)),
     pause,
-    goOn: (far) => on(at.current, far),
+    // the phone lay there locked for a while: nobody is in the hold any more
+    goOn: (far) => { const n = at.current, away = paused && Date.now() - since.current > AWAY; on(away ? { ...n, live: resume({ ...n, live: { ...n.live, at: since.current } }) } : n, far) },
     answer: (yes) => on(answer(at.current, yes)),
     back: change(goBack),
-    next: () => on(put(skip(at.current.live.run))),
+    // in the pause the finger never comes too late
+    next: () => on(put(skip(paused ? { ...at.current.live.run, hand: true } : at.current.live.run))),
     now: () => {
       const was = at.current.live.run, n = put(go(was))
       if (n.live.run === was) return

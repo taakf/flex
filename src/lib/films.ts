@@ -1,4 +1,4 @@
-import { nextSession, plan } from '@/engine/plan'
+import { plan } from '@/engine/plan'
 import type { State } from '@/engine/types'
 import { dayKey } from './day'
 import { drawn, pictureOf } from '@/ui/photos'
@@ -13,7 +13,7 @@ const KEEP = 40
 
 /** What the coming session shows, then what the one after it shows. */
 export function soon(s: State, now = new Date()): string[] {
-  const after: State = { ...s, bed: undefined, log: [...s.log, { d: dayKey(now), s: nextSession(s).id, m: 1 }] }
+  const after: State = { ...s, bed: undefined, log: [...s.log, { d: dayKey(now), s: plan(s, now).session.id, m: 1 }] }
   const items = [...plan(s, now).items.map((i) => pictureOf(i.ex.id, plan(s, now).place === 'bed', drawn)), ...plan(after, new Date(now.getTime() + 864e5)).items.map((i) => i.ex.id)]
   return [...new Set(items)].filter((id) => filmOf(id))
 }
