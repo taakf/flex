@@ -6,9 +6,10 @@ import type { Kit, Part, Room, State, TrackState } from './types'
 
 const KEY = 'flex.v1'
 /** A new number starts every ladder at its first picture again. The days trained always stay. */
-const PROGRAM = 4
+const PROGRAM = 5
 
-export const fresh = (): State => ({ v: 1, program: PROGRAM, log: [], tracks: {}, seen: [], told: [], place: 'anywhere', kit: [], way: {}, sound: 'on' })
+/** The split machine counts as there until one says otherwise: without it the same time goes to the floor. */
+export const fresh = (): State => ({ v: 1, program: PROGRAM, log: [], tracks: {}, seen: [], told: [], place: 'home', kit: ['machine'], way: {}, sound: 'on' })
 
 const DAY = /^\d{4}-\d\d-\d\d$/
 export const ROOMS: Room[] = ['blue', 'brown', 'burgundy', 'grey']
@@ -16,8 +17,8 @@ const KITS: Kit[] = ['blocks', 'machine']
 
 /** The name of a rung; past the last picture with the number of layers more. */
 const nameOf = (track: string, lv: number) => { const { levels } = TRACKS[track], last = levels.length - 1; return lv > last ? `${levels[last].ex}+${lv - last}` : levels[lv].ex }
-/** Pictures that left their ladder, and the one closest to them that is still in it: with the seventh version both legs got a ladder of their own. */
-export const MOVED: Record<string, Record<string, string>> = { hips: { figure4: 'cradlelying', tortoise: 'legtoshoulder', lbh2: 'lbback' }, back: { chestpillow: 'chestedge' }, frog: { halffrog: 'frog' } }
+/** Pictures that left their ladder, and the one closest to them that is still in it. None since the ladders began anew. */
+export const MOVED: Record<string, Record<string, string>> = {}
 /** Where that picture stands in the ladder now. One that is gone: the number counts. */
 function rungAt(track: string, name: string | undefined, lv: number) {
   const [ex, more = '0'] = (name ?? '').split('+'), n = TRACKS[track].levels.findIndex((l) => l.ex === (MOVED[track]?.[ex] ?? ex))
@@ -37,14 +38,14 @@ export function parse(text: string | null): State | null {
     const texts = (l: unknown) => (Array.isArray(l) ? l.filter((v): v is string => typeof v === 'string') : [])
     const day = (v: unknown) => (typeof v === 'string' && DAY.test(v) ? v : undefined)
     const same = x.program === PROGRAM
-    const tracks = Object.fromEntries(Object.entries((same && x.tracks) || {}).filter(([k, t]) => TRACKS[k] && t && typeof t === 'object').map(([k, t]) => [k, { ...t, since: day(t.since), kept: day(t.kept), lv: rungAt(k, t.at, whole(t.lv)), n: Math.max(0, Number(t.n) || 0), ...(MOVED[k]?.[t.at ?? ''] ? { n: 0, ask: undefined, yes: undefined, no: undefined } : {}), ...(t.best === undefined ? {} : { best: rungAt(k, t.bestAt, whole(t.best)) }) }]))
+    const tracks = Object.fromEntries(Object.entries((same && x.tracks) || {}).filter(([k, t]) => TRACKS[k] && t && typeof t === 'object').map(([k, t]) => [k, { ...t, since: day(t.since), kept: day(t.kept), lv: rungAt(k, t.at, whole(t.lv)), n: Math.max(0, Number(t.n) || 0), ...(MOVED[k]?.[t.at ?? ''] ? { n: 0, ask: undefined, no: undefined } : {}), ...(t.best === undefined ? {} : { best: rungAt(k, t.bestAt, whole(t.best)) }) }]))
     const s: State = {
       ...fresh(), ...x, v: 1, program: PROGRAM, log, tracks,
       seen: same ? texts(x.seen).filter((id) => EX[id]) : [],
       told: same ? texts(x.told) : [],
-      kit: KITS.filter((k) => texts(x.kit).includes(k)),
-      way: x.way && typeof x.way === 'object' ? x.way : {},
-      place: x.place === 'home' ? 'home' : 'anywhere',
+      kit: KITS.filter((k) => texts(x.kit).includes(k) || (!same && k === 'machine')),
+      way: same && x.way && typeof x.way === 'object' ? x.way : {},
+      place: x.place === 'home' || !same ? 'home' : 'anywhere',
       sound: x.sound === 'off' || x.sound === 'music' ? x.sound : 'on',
     }
     if (s.hurt && (!OUT[s.hurt.spot] || !DAY.test(s.hurt.until))) delete s.hurt

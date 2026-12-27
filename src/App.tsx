@@ -88,7 +88,7 @@ export default function App() {
           {home && open.map((o, i) => (
             <Layer key={`${i}${o.page}${o.id}`} on={i === open.length - 1}>
               {o.page === 'goal' ? <Goal state={state} goal={o.id} grown={o.grown} onBack={back} onStretch={stretch} />
-                : o.page === 'stretch' ? <Stretch id={o.id} state={state} grown={o.grown} onBack={back} onDo={() => flex.alone(o.id)} onLevel={flex.choose} />
+                : o.page === 'stretch' ? <Stretch id={o.id} state={state} grown={o.grown} onBack={back} onDo={() => flex.alone(o.id)} onLevel={flex.choose} onOut={flex.takeOut} />
                   : <Hurts hurt={pains(state)} sore={state.sore === today} soreAt={state.soreAt} onBack={back} onPick={flex.hurts} onSore={flex.sore} onGone={(spot, yes) => flex.quiet(yes, spot)} />}
             </Layer>
           ))}

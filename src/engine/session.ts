@@ -56,7 +56,7 @@ export function notHere({ state, live }: Now, need: Need): Now {
   return { state: s, live: again(s, live) }
 }
 
-/** At home: with the blocks, on the machine, or without anything. It is remembered. */
+/** At home: with the blocks, on the machine, or without them. It is remembered. */
 export function chooseWay({ state, live }: Now, id: string, way: Kit | 'none'): Now {
   const s = { ...state, way: { ...state.way, [homeKey(id)]: way } }
   return { state: s, live: again(s, live) }
@@ -161,12 +161,12 @@ export const isDone = (s: State, day: string) => s.log.some((e) => e.d === day &
 
 /** What the answers change comes after everything that was done. */
 function after(e: Ended, before: State, answers: Answer[], day: string): Ended {
-  const state = answers.reduce((s, a) => reply(s, a.q, a.yes, day, a.sure), before), next = tomorrow(state, day, e.hour)
+  const state = answers.reduce((s, a) => reply(s, a.q, a.yes, day), before), next = tomorrow(state, day, e.hour)
   return { ...e, state, next, picture: exerciseOf(state, next.hero), answers, before, asks: e.asks.filter((q) => !answers.some((a) => a.q.track === q.track)) }
 }
 
-/** The answer to a question at the end. `sure`: "Too easy" was said right before it, so one yes is enough. */
-export const say = (e: Ended, q: Question, yes: boolean, day: string, sure = false): Ended => after(e, e.before, [...e.answers.filter((a) => a.q.track !== q.track), { q, yes, ...(sure ? { sure } : {}) }], day)
+/** The answer to a question at the end. */
+export const say = (e: Ended, q: Question, yes: boolean, day: string): Ended => after(e, e.before, [...e.answers.filter((a) => a.q.track !== q.track), { q, yes }], day)
 /** A yes that is taken back is a "not yet". The other answers stay. */
 export const takeBack = (e: Ended, track: string, day: string): Ended => after(e, e.before, e.answers.map((a) => (a.q.track === track ? { ...a, yes: false } : a)), day)
 

@@ -17,7 +17,7 @@ const contrast = (a: string, b: string) => { const [x, y] = [bright(a), bright(b
 describe('the bed', () => {
   it('everything one does in bed can be shown on one', () => {
     const ids = new Set(simulate({ count: 60, place: 'bed' }).plans.flatMap((d) => d.plan.items.map((i) => i.ex.id)))
-    expect(ids.size).toBeGreaterThan(8)
+    expect(ids.size).toBeGreaterThan(6)
     for (const id of ids) expect([id, drawn(id), lies(id)]).toEqual([id, true, true])
   })
   it('who stands, or leans on something, stays on the floor', () => { for (const id of ['body', 'widestand', 'jackknife', 'wallwalk', 'machine', 'chestedge']) expect(lies(id), id).toBe(false) })

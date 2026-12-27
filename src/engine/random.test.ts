@@ -3,7 +3,7 @@ import { addDays } from '@/lib/day'
 import { news } from '@/lib/voice'
 import { EX } from './exercises'
 import { OUT, SPOTS } from './hurt'
-import { levelOf, notHurt, placeOf, pains, plan, quiet, rungOf, setLevel, stalled, trains } from './plan'
+import { levelOf, MOST, notHurt, placeOf, pains, plan, quiet, rungOf, setLevel, stalled, trains } from './plan'
 import { SESSIONS, TRACKS } from './program'
 import { advance, go, helped, skip, waiting } from './run'
 import { answer, asked, canHarder, chooseWay, copied, end, goBack, harder, hasBlocks, itHurts, makeEasier, mayStep, notHere, rate, say, smallQuestion, start, takeBack, type Now } from './session'
@@ -24,8 +24,8 @@ const words = (x: string) => x.split(/\s+/).length
 const NEEDS: Need[] = ['roll', 'towel', 'towels', 'wall', 'bed', 'lift']
 /** lying, sitting or kneeling on the mattress; the last ones only stand in for others */
 const BED = new Set([...SESSIONS.flatMap((s) => s.bed.flatMap((b) => (b.ex ? [b.ex] : TRACKS[b.track].levels.slice(0, (b.most ?? 0) + 1).map((l) => l.ex)))), 'halfsplit', 'puppy', 'figure4'])
-/** what puts weight on the neck; with the legs over but the head and shoulders down there is none */
-const NECK = [['ploughbed', 'plough', 'kneesears', 'frontbend'], ['lbhlying', 'lbh', 'lbback'], ['lbh2', 'knottowel', 'knot']]
+/** the hips over the head and the chest stand: never both on one day */
+const NECK = [['ploughbed', 'kneesears'], ['cheststandwall', 'cheststand', 'cheststandfloor']]
 
 function check(x: Now, day: string, place: string) {
   const { run } = x.live
@@ -82,7 +82,7 @@ function live(seed: number, days: number) {
     const short = r() < 0.12
     let x = start(s, now, short)
     const place = placeOf(s, day)
-    if (x.live.plan.minutes > 26) throw new Error(`${x.live.plan.minutes} minutes`)
+    if (x.live.plan.minutes > MOST) throw new Error(`${x.live.plan.minutes} minutes`)
     if (NECK.filter((f) => x.live.plan.items.some((k) => !k.prep && f.includes(k.ex.id))).length > 1) throw new Error('two things on the neck in one session')
     check(x, day, place)
     count.longest = Math.max(count.longest, x.live.plan.minutes)
@@ -120,7 +120,7 @@ function live(seed: number, days: number) {
     if (!e.saved && e.state !== x.state) throw new Error('counted although nothing was done')
     // the questions at the end: most are answered, some are left, some are taken back
     for (const q of e.asks) if (r() < 0.9) { count.asked++; const a = asking(e.state, q); if (!a.text.endsWith('?')) throw new Error(a.text); e = say(e, q, r() < agree, day) }
-    if (e.hero && r() < 0.7) { e = rate(e, one(['easy', 'right', 'hard'] as const), day); const q = mayStep(e); if (q && r() < agree) e = say(e, q, true, day, true) }
+    if (e.hero && r() < 0.7) { e = rate(e, one(['easy', 'right', 'hard'] as const), day); const q = mayStep(e); if (q && r() < agree) e = say(e, q, true, day) }
     s = e.answers.length && r() < 0.1 ? takeBack(e, one(e.answers).q.track, day).state : e.state
     for (const k of Object.keys(s.tracks)) if (!(rungOf(s, k) >= 0 && levelOf(s, k) < TRACKS[k].levels.length && Number.isFinite(s.tracks[k].n))) throw new Error(`ladder ${k}: ${JSON.stringify(s.tracks[k])}`)
     // saved and read again it is the same
@@ -144,6 +144,6 @@ describe('somebody taps everything', () => {
       expect(sum('taps')).toBeGreaterThan(400)
       expect(sum('asked')).toBeGreaterThan(40)
       expect(sum('easy')).toBeGreaterThan(20)
-      expect(Math.max(...all.map((c) => c.longest))).toBeLessThanOrEqual(26)
+      expect(Math.max(...all.map((c) => c.longest))).toBeLessThanOrEqual(MOST)
     }, 120_000)
 })

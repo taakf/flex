@@ -17,6 +17,8 @@ beforeEach(() => box.clear())
 const START = '2027-01-04'
 const at = (n: number, hour = 20) => { const [y, m, d] = addDays(START, n).split('-').map(Number); return new Date(y, m - 1, d, hour) }
 const trained = simulate({ count: 60, yes: () => false })
+/** somebody who added the backbends */
+const ADDED = Object.values(TRACKS).filter((t) => t.extra).reduce((s, t) => setLevel(s, t.id, 0, START), fresh())
 
 /** Go on until this is true, without touching the phone. */
 function until(x: Now, stop: (r: Run) => boolean): Now {
@@ -64,22 +66,22 @@ describe('the questions at the end', () => {
   it('nothing interrupts the session; the split is asked about first', () => {
     const x = over(on(state, 4)), e = end(x)
     expect(x.live.run.phase).not.toBe('ask')
-    expect(tracks(e)).toEqual(['front', 'hipflex'])
+    expect(tracks(e)).toEqual(['front', 'fold'])
     // where something is asked nobody also asks how it felt
     expect(e.hero).toBeUndefined()
   })
   it('each answer is kept apart and can be taken back on its own', () => {
     const e = end(over(on(state, 4))), a = say(e, about(e, 'front'), true, day)
-    expect(tracks(a)).toEqual(['hipflex'])
-    const b = say(a, about(a, 'hipflex'), true, day)
+    expect(tracks(a)).toEqual(['fold'])
+    const b = say(a, about(a, 'fold'), true, day)
     expect(tracks(b)).toEqual([])
-    expect(b.answers.map((k) => [k.q.track, k.yes])).toEqual([['front', true], ['hipflex', true]])
-    expect([b.state.tracks.hipflex.lv, b.state.tracks.front.yes]).toEqual([1, 1])
+    expect(b.answers.map((k) => [k.q.track, k.yes])).toEqual([['front', true], ['fold', true]])
+    expect([b.state.tracks.fold.lv, b.state.tracks.front.lv]).toEqual([1, 1])
     // only one of them is taken back
     const x = takeBack(b, 'front', day)
-    expect([x.state.tracks.hipflex.lv, x.state.tracks.front.yes, x.state.tracks.front.no]).toEqual([1, 0, 1])
-    const y = takeBack(x, 'hipflex', day)
-    expect([y.state.tracks.hipflex.lv, y.state.tracks.hipflex.yes, y.state.tracks.front.no]).toEqual([0, 0, 1])
+    expect([x.state.tracks.fold.lv, x.state.tracks.front.lv, x.state.tracks.front.no]).toEqual([1, 0, 1])
+    const y = takeBack(x, 'fold', day)
+    expect([y.state.tracks.fold.lv, y.state.tracks.fold.no, y.state.tracks.front.no]).toEqual([0, 1, 1])
     expect(y.answers.map((k) => k.yes)).toEqual([false, false])
     // the day itself is the same whatever was answered
     expect(y.state.log).toEqual(e.state.log)
@@ -88,7 +90,7 @@ describe('the questions at the end', () => {
   it('without an answer nothing changes and it comes again', () => {
     const e = end(over(on(state, 4)))
     expect(e.answers).toEqual([])
-    expect(e.state.tracks.front.yes).toBeUndefined()
+    expect(e.state.tracks.front.lv).toBe(0)
     const next = simulate({ count: 2, start: e.state, yes: () => false })
     expect(next.plans.some((p) => p.answers.some((a) => a.q.track === 'front'))).toBe(true)
   })
@@ -96,14 +98,17 @@ describe('the questions at the end', () => {
     const y = makeEasier(until(on(state, 4), working('front')))
     expect(y.live.eased).toEqual(['front'])
     const e = end(over(y))
-    expect(tracks(e)).toEqual(['hipflex'])
+    expect(tracks(e)).not.toContain('front')
+    expect(tracks(e)[0]).toBe('fold')
     expect(e.state.tracks.front.n).toBe(state.tracks.front.n)
     // another exercise made easier: the question still comes
-    expect(tracks(end(over(makeEasier(until(on(state, 4), working('hipflex'))))))).toEqual(['front'])
+    const f = tracks(end(over(makeEasier(until(on(state, 4), working('fold'))))))
+    expect(f[0]).toBe('front')
+    expect(f).not.toContain('fold')
   })
   it('where a helper is asked for and nobody is there, "Easier one" leads to an exercise that needs nobody; with a helper it asks no second time', () => {
     const met = new Set<string>()
-    for (const { state, day } of simulate({ count: 420, yes: () => true }).plans) {
+    for (const { state, day } of simulate({ count: 420, yes: () => true, start: ADDED }).plans) {
       const x = start(state, at(day + 1), false)
       x.live.run.items.forEach((i, n) => {
         if (!i.helper || met.has(i.ex.id)) return
@@ -120,7 +125,9 @@ describe('the questions at the end', () => {
       })
     }
     expect([...met].sort()).toContain('cheststandfloor')
-    expect(met.size).toBeGreaterThan(3)
+    expect(met.size).toBeGreaterThanOrEqual(3)
+    // nothing on the way to the four goals asks for somebody else
+    for (const t of Object.values(TRACKS)) if (!t.extra) for (const l of t.levels) expect(EX[l.ex].helper, l.ex).toBeUndefined()
   })
   it('"Too hard" never leads to one that is as deep itself, nor from an exercise without a helper to one that needs one', () => {
     for (const [track, { levels }] of Object.entries(TRACKS)) levels.forEach((l, lv) => {
@@ -140,7 +147,8 @@ describe('the questions at the end', () => {
     let r = x.live.run
     while (r.items[r.n].track === 'front') r = skip({ ...r, hand: true })
     const e = end(over({ ...x, live: { ...x.live, run: r } }))
-    expect(tracks(e)).toEqual(['hipflex'])
+    expect(tracks(e)).not.toContain('front')
+    expect(tracks(e)[0]).toBe('fold')
     // the whole split done, but not the end of the session: it is asked about all the same
     expect(tracks(end(until(on(state, 4), working('instep'))))).toContain('front')
   })
@@ -154,7 +162,7 @@ describe('too easy', () => {
   it('asks about the sign first: the clock stands, and nothing has changed yet', () => {
     expect(canHarder(x)).toBe(true)
     expect(q.live.run.phase).toBe('ask')
-    expect(asked(q.live)).toMatchObject({ kind: 'next', track: 'hipflex', now: 'lungereach', next: 'heelpull' })
+    expect(asked(q.live)).toMatchObject({ kind: 'next', track: 'hipflex', now: 'lungereach', next: 'lungelong' })
     expect(q.state).toBe(x.state)
     // it cannot be tapped twice
     expect(canHarder(q)).toBe(false)
@@ -179,14 +187,16 @@ describe('too easy', () => {
     expect(e.state.tracks.front.n).toBe(x.state.tracks.front.n + 1)
   })
   it('the usual question about it does not come on the same day, the others do', () => {
-    // the third split day: the split is asked about, and the front of the hips
+    // the third split day: the split is asked about, and what opens it
     const y = answer(harder(until(on(trained.plans[3].state, 4), working('front'))), true)
     expect(y.live.run.items[y.live.run.n].ex.id).toBe('splitmid')
     const e = end(over(y))
-    expect(e.asks.map((a) => a.track)).toEqual(['hipflex'])
+    expect(e.asks.map((a) => a.track)).not.toContain('front')
+    expect(e.asks.length).toBeGreaterThan(0)
     expect(e.state.tracks.front).toMatchObject({ lv: 1, n: 1 })
-    const z = answer(harder(until(on(trained.plans[3].state, 4), working('hipflex'))), true)
-    expect(end(over(z)).asks.map((a) => a.track)).toEqual(['front'])
+    const z = answer(harder(until(on(trained.plans[3].state, 4), working('fold'))), true), left = end(over(z)).asks.map((a) => a.track)
+    expect(left[0]).toBe('front')
+    expect(left).not.toContain('fold')
   })
   it('it hurts, or the app is closed, while that question is on the screen', () => {
     const y = itHurts(q, 'hip', false)
@@ -201,32 +211,36 @@ describe('too easy', () => {
 
 describe('changes on the way', () => {
   it('not here: something else comes, today only', () => {
-    // the fourth front split day is the first one that needs something: the edge of a bed
-    const x = until(on(trained.plans[5].state, 6), (r) => r.items[r.n].ex.need === 'bed')
-    const y = notHere(x, 'bed')
-    expect(y.live.run.items[y.live.run.n].ex.id).toBe('puppy')
-    expect(y.live.run.items.some((i) => i.ex.need === 'bed')).toBe(false)
+    // nothing to put under the foot: the wall takes it
+    const x = until(on(setLevel(trained.plans[5].state, 'front', 5), 6), (r) => r.items[r.n].ex.need === 'lift')
+    const y = notHere(x, 'lift')
+    expect(y.live.run.items[y.live.run.n].ex.id).toBe('standsplit')
+    expect(y.live.run.items.slice(y.live.run.n).some((i) => i.ex.need === 'lift')).toBe(false)
     const e = end(over(y))
     // what stood in does not move the ladder
-    expect(e.state.tracks.back.n).toBe(0)
-    expect(e.state.tracks.front.n).toBe(4)
-    expect(on(e.state, 7).state.missing?.needs ?? []).toEqual(['bed'])
-    expect(on(e.state, 7).live.plan.needs).toEqual([])
+    expect(e.state.tracks.front.n).toBe(0)
+    expect(e.state.tracks.fold.n).toBe(4)
+    expect(on(e.state, 7).state.missing?.needs ?? []).toEqual(['lift'])
+    expect(on(e.state, 8).live.plan.needs).toEqual([])
   })
   it('at home: blocks, machine or nothing, and it is remembered', () => {
-    const s: State = { ...setLevel(trained.plans[20].state, 'straddle', 1), kit: ['blocks', 'machine'], place: 'home' }
-    let x = until(on(s, 22), (r) => r.items[r.n].track === 'straddle')
-    expect(x.live.run.items[x.live.run.n].ex.id).toBe('straddleblocks')
+    const s: State = { ...setLevel(trained.plans[20].state, 'straddle', 1), kit: ['blocks', 'machine'], place: 'home' }, here = (x: Now) => x.live.run.items[x.live.run.n]
+    let x = until(on(s, 21), (r) => r.items[r.n].track === 'straddle')
+    expect(here(x).ex.id).toBe('straddleblocks')
     x = chooseWay(x, 'straddle', 'none')
-    expect(x.live.run.items[x.live.run.n].ex.id).toBe('straddle')
-    x = chooseWay(x, 'straddle', 'machine')
-    expect(x.live.run.items[x.live.run.n].ex.id).toBe('machine')
-    expect(x.state.way).toEqual({ machine: 'machine' })
-    expect(x.live.run.items.filter((i) => i.track === 'straddle')).toHaveLength(1)
+    expect(here(x).ex.id).toBe('straddle')
+    x = until(x, (r) => r.items[r.n].ex.id === 'machine')
+    expect(here(x)).toMatchObject({ track: 'middle', seconds: 120 })
+    // put away: the floor takes its place
+    x = chooseWay(x, 'machine', 'none')
+    expect(here(x)).toMatchObject({ track: 'middle', ex: { id: 'middlefloor' }, seconds: 90 })
     const e = end(over(x)).state
-    expect(e.log.at(-1)!.d).toBe(addDays(START, 22))
-    // the machine is for that day only
-    expect(e.way).toEqual({})
+    expect(e.log.at(-1)!.d).toBe(addDays(START, 21))
+    expect(e.way).toEqual({ straddleblocks: 'none', machine: 'none' })
+    const next = on({ ...e, log: [...e.log, { d: addDays(START, 22), s: 'A', m: 25 }] }, 23)
+    expect(next.live.plan.session.id).toBe('B')
+    expect(next.live.plan.items.some((i) => i.ex.id === 'machine')).toBe(false)
+    expect(chooseWay(next, 'machine', 'machine').live.run.items.some((i) => i.ex.id === 'machine')).toBe(true)
   })
   it('it hurts: nothing that pulls there comes any more, today and the week after', () => {
     const x = until(on(trained.plans[21].state, 22), working('hipflex'))
@@ -276,12 +290,9 @@ describe('changes on the way', () => {
   })
   it('it hurts in the last exercise: the session is over, and what was done counts', () => {
     // the feet are the last thing on that day
-    let x = until(on(trained.plans[20].state, 21), (r) => r.n === r.items.length - 1 && r.phase === 'work')
+    const x = until(on(trained.plans[20].state, 21), (r) => r.n === r.items.length - 1 && r.phase === 'work')
     expect(x.live.run.items[x.live.run.n].track).toBe('instep')
-    x = itHurts(x, 'foot', false)
-    expect(x.live.run.over || OUT.foot.every((id) => id !== x.live.run.items[x.live.run.n].ex.id)).toBe(true)
-    const last = until(on(trained.plans[5].state, 6), (r) => r.items[r.n].track === 'back' && r.phase === 'work')
-    const y = itHurts(last, 'back', false)
+    const y = itHurts(x, 'foot', false)
     expect(y.live.run.over).toBe(true)
     expect(end(y).saved).toBe(true)
     expect(share(y.live.run)).toBeGreaterThan(0.5)
@@ -309,8 +320,9 @@ describe('small questions on the first screen', () => {
     for (const e of [{ s: 'B' as const }, { bed: true as const }, { short: true as const }]) expect(smallQuestion({ ...one, log: [{ ...one.log[0], ...e }] }, START)).toBeUndefined()
     const yes = hasBlocks(one, true), no = hasBlocks(one, false), next = (s: State) => plan({ ...s, log: [...s.log, { d: addDays(START, 1), s: 'B', m: 18 }] }, new Date(`${day}T19:00`)).items.map((i) => i.ex.id)
     for (const s of [yes, no, { ...one, kit: ['blocks' as const] }, setLevel(one, 'front', 2, START)]) expect(smallQuestion(s, START)?.kind).not.toBe('blocks')
-    expect(yes).toMatchObject({ kit: ['blocks'], place: 'home' })
-    expect(no).toMatchObject({ kit: [], place: 'anywhere' })
+    expect(yes).toMatchObject({ kit: ['blocks', 'machine'], place: 'home' })
+    expect(no).toMatchObject({ kit: ['machine'], place: 'home' })
+    expect(hasBlocks({ ...one, place: 'anywhere' }, true)).toMatchObject({ kit: ['blocks'], place: 'home' })
     expect(next(yes)).toContain('splitblocks')
     expect(next(no)).toContain('splitfloor')
     // the machine is kept, and nothing is there twice

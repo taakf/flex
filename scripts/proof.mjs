@@ -2,7 +2,7 @@
 // behind every exercise. Each list goes between its two marks. Run: npm run proof
 import { readFileSync, writeFileSync } from 'node:fs'
 import { ALL, EX } from '../src/engine/exercises.ts'
-import { GOALS, SESSIONS, TRACKS } from '../src/engine/program.ts'
+import { ALSO, GOALS, SESSIONS, TRACKS } from '../src/engine/program.ts'
 import { PROOF, SOURCES } from '../src/engine/proof.ts'
 
 const name = (id) => EX[id].name
@@ -10,7 +10,8 @@ const steps = (t) => t.levels.map((l) => l.step ?? name(l.ex)).join(' → ')
 const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n')
 
 // every place in the two sessions, in the order they are done, with sets and seconds in the four stages
-const firstOf = (slot) => TRACKS[slot.track].levels.find((l) => !slot.late || l.late)
+// a place that only comes later begins with the step it waits for
+const firstOf = (slot) => TRACKS[slot.track].levels[slot.from?.[0] === slot.track ? slot.from[1] : 0]
 const dose = (slot, stage, between) => {
   if (!slot.sets[stage]) return '–'
   const first = firstOf(slot)
@@ -18,19 +19,19 @@ const dose = (slot, stage, between) => {
   return `${first.sets ?? slot.sets[between && slot.keep ? 1 : stage]} × ${seconds}`
 }
 const days = SESSIONS.map((s) => {
-  const rows = s.slots.map((x) => {
-    const track = TRACKS[x.track], first = firstOf(x), all = x.late ? track.levels.filter((l) => l.late) : [first]
+  const rows = s.slots.filter((x) => !TRACKS[x.track].extra).map((x) => {
+    const track = TRACKS[x.track], first = firstOf(x)
     const each = EX[first.ex].sides ? ' each side' : ''
-    return [`${all.map((l, i) => (i ? name(l.ex).toLowerCase() : name(l.ex))).join(' or ')}${each}${x.late || first.needs ? ', joins later' : ''}`, track.goal, dose(x, 0), dose(x, 1), dose(x, 2, true), dose(x, 2)]
+    return [`${name(first.ex)}${each}${first.needs || x.from ? ', joins later' : ''}`, track.goal, dose(x, 0), dose(x, 1), dose(x, 2, true), dose(x, 2)]
   })
   return `**${s.title} day**, sets × seconds\n\n${table(['In this order', 'For', 'Sessions 1 to 3', '4 to 10', '11 to 14', 'From 15 on'], rows)}`
 }).join('\n\n')
 
-const mine = new Set(GOALS.flatMap((g) => [...g.way, ...g.help]))
 const up = (x) => x[0].toUpperCase() + x.slice(1)
 const ladders = [
   table(['Goal', 'Pictures'], GOALS.flatMap((g) => g.way.map((k) => [g.way.length > 1 ? `${g.title}: ${TRACKS[k].title.toLowerCase()}` : g.title, steps(TRACKS[k])]))),
-  table(['Helps with', 'Pictures'], [...GOALS.flatMap((g) => g.help), ...Object.keys(TRACKS).filter((k) => !mine.has(k))].map((k) => [`${up(TRACKS[k].goal)}: ${TRACKS[k].title.toLowerCase()}`, steps(TRACKS[k])])),
+  table(['Helps with', 'Pictures'], GOALS.flatMap((g) => g.help).map((k) => [`${up(TRACKS[k].goal)}: ${TRACKS[k].title.toLowerCase()}`, steps(TRACKS[k])])),
+  `**${ALSO.title}**, only for somebody who adds them by hand\n\n${table(['Ladder', 'Pictures'], ALSO.way.map((k) => [TRACKS[k].title, steps(TRACKS[k])]))}`,
 ].join('\n\n')
 
 const without = ALL.filter((e) => !PROOF[e.id]).map((e) => e.id)

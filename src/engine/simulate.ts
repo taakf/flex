@@ -15,7 +15,7 @@ export function simulate(o: {
   eased?: (i: number) => string[]
   sore?: (i: number) => boolean
   hour?: number | ((i: number) => number)
-  place?: 'home' | 'bed'
+  place?: 'home' | 'anywhere' | 'bed'
   /** evenings in bed, some of them */
   bed?: (i: number) => boolean
   start?: State
@@ -27,7 +27,7 @@ export function simulate(o: {
     const [y, m, d] = addDays('2027-01-04', i).split('-').map(Number)
     const now = new Date(y, m - 1, d, (typeof o.hour === 'function' ? o.hour(i) : o.hour) ?? 20)
     if (o.place === 'bed' || o.bed?.(i)) s = { ...s, bed: dayKey(now) }
-    if (o.place === 'home') s = { ...s, place: 'home' }
+    if (o.place === 'home' || o.place === 'anywhere') s = { ...s, place: o.place }
     if (o.sore?.(i)) s = { ...s, sore: dayKey(now) }
     const p = plan(s, now, o.short?.(i) ?? false)
     const answers = p.asks.map((q) => ({ q, yes: o.yes?.(q, i) ?? true }))

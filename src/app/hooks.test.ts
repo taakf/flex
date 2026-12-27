@@ -116,14 +116,14 @@ it('G. it hurts in the last exercise, the phone is put away there and the app is
   const a = await app(nights('2027-03-01', 20))
   a.act(() => a.f.now.start(false))
   const p = a.play()
-  while (p.now.item.track !== 'shoulders') { a.act(() => p.now.now()); pass(3); a.act(() => p.now.next()) }
+  while (p.now.item.track !== 'instep') { a.act(() => p.now.now()); pass(3); a.act(() => p.now.next()) }
   a.act(() => p.now.now()); pass(20); a.act(() => p.now.pause())
-  a.act(() => { p.now.hurts('shoulder', true) })
+  a.act(() => { p.now.hurts('foot', true) })
   see('hidden'); p.off(); a.f.off()
   vi.setSystemTime(nights('2027-03-01', 21)); g.document.visibilityState = 'visible'
   a.sess.countLeft(undefined, true)
   const f = a.mini.mount(() => a.flex.useFlex(true, true))
-  expect(f.now.live?.run.items.slice(f.now.live.run.n).filter((i: any) => a.hurt.OUT.shoulder.includes(i.ex.id)) ?? []).toEqual([])
+  expect(f.now.live?.run.items.slice(f.now.live.run.n).filter((i: any) => a.hurt.OUT.foot.includes(i.ex.id)) ?? []).toEqual([])
 })
 
 it('H. nobody is there to help, the phone was locked: "Next" in the pause leaves the exercise out', async () => {
@@ -139,10 +139,10 @@ it('H. nobody is there to help, the phone was locked: "Next" in the pause leaves
 })
 
 it('I. too hard, and then it hurts: the harder one does not come back, not now and not tomorrow', async () => {
-  const a = await app(nights('2027-03-02', 20), { tracks: { lizard: { lv: 1, n: 2 } }, log: [{ d: '2027-03-01', s: 'A', m: 20 }] })
+  const a = await app(nights('2027-03-02', 20), { tracks: { round: { lv: 1, n: 2 } }, log: [{ d: '2027-03-01', s: 'A', m: 20 }] })
   a.act(() => a.f.now.start(false))
   const p = a.play()
-  while (p.now.item.track !== 'lizard') { a.act(() => p.now.now()); pass(3); a.act(() => p.now.next()) }
+  while (p.now.item.track !== 'round') { a.act(() => p.now.now()); pass(3); a.act(() => p.now.next()) }
   const hard = p.now.item.ex.id
   a.act(() => p.now.now()); pass(10); a.act(() => p.now.pause()); a.act(() => p.now.easier())
   a.act(() => p.now.now()); pass(10); a.act(() => p.now.pause())

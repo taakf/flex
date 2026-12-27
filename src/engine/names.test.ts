@@ -12,9 +12,7 @@ it('a ladder is found again by the name of its picture, not by its number', () =
   // a picture that is gone, or progress saved before there were names: the number counts
   expect(read({ front: { lv: 3, n: 5, at: 'gone' } }).front.lv).toBe(3)
   expect(read({ front: { lv: 3, n: 5 } }).front.lv).toBe(3)
-  // a picture that left its ladder: the closest one that is still in it, and it starts from zero there
-  expect(read({ hips: { lv: 7, n: 9, at: 'lbh2', best: 7, bestAt: 'lbh2' } }).hips).toMatchObject({ lv: TRACKS.hips.levels.findIndex((l) => l.ex === 'lbback'), n: 0 })
-  expect(read({ hips: { lv: 0, n: 4, at: 'figure4' }, back: { lv: 0, n: 12, at: 'chestpillow' } })).toMatchObject({ hips: { lv: 0, n: 0 }, back: { lv: 0, n: 0 } })
+  // a picture that leaves its ladder is sent to one that is still in it
   for (const [t, m] of Object.entries(MOVED)) for (const [old, x] of Object.entries(m)) { const has = (id: string) => TRACKS[t].levels.some((l) => l.ex === id); expect([has(old), has(x)], `${t} ${old}`).toEqual([false, true]) }
   // one that is still there keeps what it had, although its number changed
   expect(read({ back: { lv: 3, n: 5, at: 'bridge' } }).back).toMatchObject({ lv: TRACKS.back.levels.findIndex((l) => l.ex === 'bridge'), n: 5 })

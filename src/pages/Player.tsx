@@ -2,10 +2,11 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type HTMLAttrib
 import { cn } from 'cn'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Now } from '@/engine/session'
+import { EX } from '@/engine/exercises'
 import { kneels } from '@/engine/hurt'
-import { exerciseOf } from '@/engine/plan'
+import { exerciseOf, kitOf } from '@/engine/plan'
 import type { View } from '@/engine/view'
-import type { Exercise, Kit, Need, Place, Spot } from '@/engine/types'
+import type { Exercise, Kit, Need, Place, Spot, State } from '@/engine/types'
 import { usePlayer, type Player as Clock } from '@/app/usePlayer'
 import { NONE_WORDS } from '@/app/things'
 import { filmOf, loadTape } from '@/stage/film'
@@ -70,7 +71,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
 
   // on the smallest pages there is room for one row: without the thing it needs, too easy or too hard means nothing
   const lacks = !solo && ex.need ? ex.need : undefined, few = !!lacks && s.k < 0.78
-  const ways = !solo && place === 'home' && view.doing === 'get' && !view.again ? waysOf(start.state.kit, exerciseOf(start.state, item.track), item.ex.id) : undefined
+  const ways = !solo && place === 'home' && view.doing === 'get' && !view.again ? waysOf(start.state, exerciseOf(start.state, item.track), item.ex.id) : undefined
   const told = first && run.n === 0 && holds && run.t < 8
   // the other side: first only that and which one, while she comes out of the old one; then she lies the other way round, and with her comes what to do
   const turns = get && !!view.turns, turning = turns && !paused && !run.clear && run.t < Math.max(flips(filmOf(pictureOf(ex.id, bed)), item.ready), TURN)
@@ -227,9 +228,9 @@ function Parts({ parts, sizes, part, inside, n }: { parts: number[]; sizes: numb
 }
 
 /** At home some exercises can be done with the blocks or on the machine. */
-function waysOf(kit: Kit[], base: Exercise, now: string) {
-  const mine = kit.filter((k) => base.home?.[k])
+function waysOf(state: State, base: Exercise, now: string) {
+  const mine = state.kit.filter((k) => base.home?.[k])
   if (!mine.length) return undefined
-  const way = mine.find((k) => base.home![k] === now)
-  return way || base.id === now ? { id: base.id, all: [...mine, 'none'] as (Kit | 'none')[], now: way ?? ('none' as const) } : undefined
+  // the first hold of a middle split is on the floor on the machine's day, too: then the machine is what comes after it
+  return base.id === now || mine.some((k) => base.home![k] === now || EX[now].home?.[k]) ? { id: base.id, all: [...mine, 'none'] as (Kit | 'none')[], now: kitOf(state, base.id) ?? ('none' as const) } : undefined
 }

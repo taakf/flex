@@ -71,8 +71,8 @@ export interface Flex {
   takeBack: (track: string) => void
   /** how the split of today felt */
   rate: (felt: Felt) => void
-  /** the answer to a question about the next step; `sure`: "Too easy" was said right before it */
-  say: (q: Question, yes: boolean, sure?: boolean) => void
+  /** the answer to a question about the next step */
+  say: (q: Question, yes: boolean) => void
   /** `read`: a line that is said only once was on the page */
   close: (read?: string) => void
   choose: (track: string, lv: number) => void
@@ -248,9 +248,9 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       heardNow(e.state)
       setEnded(e)
     },
-    say: (q, yes, sure) => {
+    say: (q, yes) => {
       if (!ended) return
-      const e = say(ended, q, yes, today, sure)
+      const e = say(ended, q, yes, today)
       heardNow(e.state)
       setEnded(e)
     },
@@ -270,7 +270,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     setRoom: (room) => update((s) => ({ ...s, room })),
     setLinen: (linen) => update((s) => ({ ...s, linen })),
     // what is here, today and until one says otherwise
-    setKit: (k, on) => update((s) => { const had = s.place === 'home' ? s.kit.filter((x) => x !== k) : [], kit = on ? [...had, k] : had; return { ...s, kit, place: kit.length ? 'home' : 'anywhere' } }),
+    setKit: (k, on) => update((s) => { const had = s.place === 'home' ? s.kit.filter((x) => x !== k) : [], kit = on ? [...had, k] : had; return { ...s, kit, way: on ? {} : s.way, place: kit.length ? 'home' : 'anywhere' } }),
     load: (text) => { const s = parse(text); if (s) update(() => s); return !!s },
   }
 }

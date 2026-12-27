@@ -36,8 +36,7 @@ export interface Question {
   /** what to look for */
   ready: string
 }
-/** sure: "Too easy" was said right before it, so that one yes is enough where it usually takes two */
-export interface Answer { q: Question; yes: boolean; sure?: boolean }
+export interface Answer { q: Question; yes: boolean }
 
 type Stage = 0 | 1 | 2
 
@@ -49,7 +48,7 @@ const READY = { first: 30, fresh: 30, fetch: 45, care: 30, next: 20, same: 15 }
 const readyFor = (e: Exercise, fresh: boolean) =>
   fresh ? (e.care || e.kit || (e.need && e.need !== 'wall') ? READY.fetch : READY.fresh) : e.care || e.kit === 'machine' ? READY.care : READY.next
 /** Minutes. No session gets longer. What gives way, one after the other, stands in GIVES; the third set of the split goes last of all. */
-const MOST = 26
+export const MOST = 30
 /** Without its own number a picture is asked about from the third time on, and again after two more. */
 const ASK = 3
 const AGAIN = 2
@@ -58,6 +57,11 @@ const MANY = 2
 /** Point and flex at the start of a wide sit, while one settles in: four slow ones that stay at the full point, and after so many
     sessions (two months) eight quick ones without a stop. That is the way ballet teaches it. */
 const FEET = { seconds: 32, slow: { tempo: 8, stay: 3 }, quick: { tempo: 4, stay: 0 }, after: 60 }
+/** The arch of a foot that stands on the floor anyway: up for ten seconds, twice, in the first set, once it was said how strong it should pull. It takes no time of its own. */
+const ARCH = [27, 42]
+/** Seconds of a hold on the split machine. It takes the place of the last one on the floor, and of the second frog; once the holds have their full length there are two, and the second one has the presses. */
+const WHEEL = 120
+const wheelsOf = (c: Context) => (c.stage === 2 ? 2 : 1)
 /** The step of the front split that lies flat. */
 const FLAT = TRACKS.front.levels.findIndex((l) => l.ex === 'split')
 /** Longer without training: a light day. Longer still: every ladder starts lower. */
@@ -87,7 +91,7 @@ export function exerciseOf(s: State, track: string): Exercise {
   return higher && more ? { ...EX[ex], how: higher.how.replace('#', String(cmOf(more))) } : EX[ex]
 }
 
-/** Was everything there that this day is for? The short version has only the split, the bed no split, and right after waking up the legs behind head and back stay out. */
+/** Was everything there that this day is for? The short version has little more than the split, the bed no split, and right after waking up the legs behind head and back stay out. */
 const LEGS = 'B'
 const whole = (e: State['log'][number]) => !e.part && !e.short && !e.bed && !(e.am && e.s === LEGS)
 
@@ -200,7 +204,7 @@ interface Context {
   /** sessions of this kind so far, and of both; short ones do not count */
   done: number
   all: number
-  /** of this kind those on which the deep positions could come: they take turns, and a day that is short, soft or in bed does not use one up */
+  /** of this kind those on which what takes turns could come: a day that is short, soft or in bed does not use one up */
   turn: number
   stage: Stage
   /** sessions of this kind the body is used to: fewer than `done` after a long break */
@@ -219,7 +223,7 @@ interface Context {
   swapped: boolean
 }
 
-/** The choice at home is kept for all pictures that share the same things: whoever puts the machine away for the standing fold does not get it back with the sitting one. */
+/** The choice at home is kept for all pictures that share the same things: whoever puts the machine away for one step of the split does not get it back with the next one. */
 export const homeKey = (id: string) => Object.values(EX[id].home ?? {})[0] ?? id
 
 export const kitOf = (s: State, id: string): Kit | 'none' | undefined => {
@@ -228,9 +232,10 @@ export const kitOf = (s: State, id: string): Kit | 'none' | undefined => {
   if (!have.length) return undefined
   const way = s.way[homeKey(id)] ?? s.way[id]
   if (way && (way === 'none' || have.includes(way))) return way
-  // the machine is only there when it is asked for: it shows nothing of what the ladder asks for, and with it the ladder would stand still
-  return have.find((k) => k !== 'machine') ?? 'none'
+  return have[0]
 }
+/** Is the split machine part of this exercise today? All but the last hold stay on the floor: the split itself is the best practice for it, and there the ladder goes on. */
+export const wheels = (s: State, id: string) => !!EX[id].home?.machine && kitOf(s, id) === 'machine'
 
 /** Two places that hurt at the same time: then it was too much for all of it, and for a week after the second one there is one easy round of everything. */
 const worn = (s: State, today: string) => {
@@ -256,19 +261,15 @@ function pick(id: string, c: Context): { ex: Exercise; same: boolean } | null {
     if (!next) break
     if (c.early && next === ex.am) c.swapped = true
     if (next === '-') return null
-    // an equal stretch for the morning counts. Rocking the baby is no leg behind the head: for that one has to be up for a while
-    if (!(c.early && next === ex.am && next !== 'cradle')) same = false
+    // an equal stretch for the morning counts. A shin in the arms is no leg behind the head: for that one has to be up for a while
+    if (!(c.early && next === ex.am && next !== 'cradlelying')) same = false
     ex = EX[next]
   }
   // what comes instead for one place may pull at another one, or need what is not here
   if (restsFor(c.pains, ex.id) || (ex.need && missing.includes(ex.need))) return null
   if (c.place === 'home') {
     const way = kitOf(c.s, ex.id)
-    if (way && way !== 'none' && !restsFor(c.pains, ex.home![way]!) && !(way === 'machine' && (c.light || softer(ex, c)))) {
-      // the machine shows nothing of what the next picture asks for
-      if (way === 'machine') same = false
-      ex = EX[ex.home![way]!]
-    }
+    if (way && way !== 'none' && way !== 'machine' && !restsFor(c.pains, ex.home![way]!)) ex = EX[ex.home![way]!]
   }
   return { ex, same }
 }
@@ -282,8 +283,15 @@ export const DEEPER = 'Come up a little, breathe, sink deeper'
 const HELPED = 8
 
 /** The first hold of a wide sit begins with the feet. Not when a foot hurts. */
-const feetFor = (ex: Exercise, seconds: number, set: number, c: Context): PlayItem['feet'] =>
-  ex.feet && !set && seconds >= 60 && !c.hurt.includes('foot') ? (c.all < FEET.after ? FEET.slow : FEET.quick) : undefined
+const feetFor = (ex: Exercise, seconds: number, nth: number, c: Context): PlayItem['feet'] =>
+  ex.feet && !nth && seconds >= 60 && !c.hurt.includes('foot') ? (c.all < FEET.after ? FEET.slow : FEET.quick) : undefined
+
+/** The arch of the foot in front, or of both: ten seconds up, ten seconds of nothing, once more. Not when a foot hurts. */
+const archFor = (ex: Exercise, seconds: number, c: Context): Beat[] => {
+  if (!ex.arch || seconds < 60 || c.hurt.includes('foot')) return []
+  const [lift, release] = ex.arch
+  return ARCH.flatMap((t): Beat[] => [{ at: t, text: lift, sound: 'press' }, { at: t + 10, text: release, sound: 'release' }])
+}
 
 /** Up a little and deeper again beats staying at one depth. As long as the feet move, nothing else does. */
 function deeper(ex: Exercise, seconds: number, feet = false): Beat[] {
@@ -306,65 +314,59 @@ function presses(ex: Exercise, seconds: number, once = false): Beat[] {
   return (seconds >= 90 && !once ? [20, 50] : [20]).flatMap((t): Beat[] => [{ at: t, text: press, sound: 'press' }, { at: t + 10, text: release, sound: 'release' }])
 }
 
-/** The ladders that load the neck at their deep end. Never two of them on one day: they take turns.
-    Once all three are there, the knot gets every other one: both legs behind the head is also the deepest leg behind the head. */
-const NECK = ['knot', 'hips', 'lying']
-function deepToday(id: string, c: Context): boolean {
-  const mine = NECK.filter((k) => joins(c.s, k) && c.session.slots.some((x) => x.track === k && setsOf(x, c)) && TRACKS[k].levels[levelOf(c.s, k)].rest)
-  if (mine.length < 2 || !mine.includes(id)) return (c.turn + (TRACKS[id].shift ?? 0)) % 2 === 0
-  const turns = mine.length > 2 ? ['knot', 'hips', 'knot', 'lying'] : mine
-  return turns[c.turn % turns.length] === id
-}
+/** The chest stand and the lying fold both rest on the neck. Whoever added the one has them in turns, never both on one day. */
+const NECK = ['lying', 'stand']
+const both = (id: string, c: Context) => NECK.includes(id) && NECK.every((k) => c.session.slots.some((x) => x.track === k) && c.s.tracks[k] && TRACKS[k].levels[levelOf(c.s, k)].rest)
+/** The turn of the other one. */
+const others = (id: string, c: Context) => both(id, c) && c.turn % 2 === NECK.indexOf(id)
+const resting = (id: string, level: Level, c: Context) => others(id, c) || (!!level.turns && (both(id, c) ? c.turn % 4 === 2 : c.turn % 2 === 1))
 
-/** Is there something better on this turn than what is reached already? Both legs behind the head only right after each leg alone behind the back. */
-const quietToday = (id: string, c: Context) => id !== 'knot' || (deepToday('hips', c) && TRACKS.hips.levels[levelOf(c.s, 'hips')].ex === 'lbback')
+/** On the machine today? Not in the short version, on no gentle day, and not where it hurts. `id`: the step of the middle split. */
+const wheelOf = (id: string, c: Context) => c.place === 'home' && !c.short && !c.light && wheels(c.s, id) && !softer(EX[id], c) && !restsFor(c.pains, 'machine') && !restsFor(c.pains, id)
 
-/** Sets of a place today. What comes later comes at once for somebody who chose it by hand. */
-const setsOf = (slot: Slot, c: Context) => slot.sets[c.stage] || (c.s.tracks[slot.track] ? 1 : 0)
+/** Sets of a place today. */
+const setsOf = (slot: Slot, c: Context) =>
+  slot.track === 'frog' && wheelOf(TRACKS.middle.levels[levelOf(c.s, 'middle')].ex, c) ? 1 : slot.less && levelOf(c.s, slot.less[0]) >= slot.less[1] ? 1 : slot.sets[slot.keep && c.stage === 2 && steps(c.s, c.session) < 2 ? 1 : c.stage]
 
 /** Everything one place in the session asks for. */
 function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   const { s, stage } = c
-  if (!c.short && !setsOf(slot, c)) return []
-  if (slot.spare && GIVES[c.session.id].slice(0, c.plain).includes(slot.track)) return []
   const track = TRACKS[slot.track]
   const t = at(s, track.id)
-  let lv = levelOf(s, track.id)
+  let lv = Math.min(levelOf(s, track.id), slot.most ?? end(track.id))
   const sore = softer(EX[track.levels[lv].ex], c), gentle = c.light || sore
   // the short version is done cold: the picture before the current one, and never a deep one
   if (c.short) lv = Math.min(Math.max(lv - 1, 0), track.cold ?? lv)
   else if (c.hurt.some((x) => HIGHER[x]?.includes(track.id))) lv = Math.max(lv - 1, 0)
   let level: Level = track.levels[lv]
   let own = lv === levelOf(s, track.id)
-  // the deepest positions come only every second time, and neither on a gentle day nor where the morning swaps them anyway
+  // the deepest positions come every time, only not on a gentle day nor where the morning swaps them anyway
   const calm = gentle || !!c.hurt.length || (c.early && !!EX[level.ex].am)
-  if (level.rest && (calm || !deepToday(track.id, c))) {
+  if (level.rest && (calm || resting(track.id, level, c))) {
     if (c.early && EX[level.ex].am) c.swapped = true
-    const between = !calm && level.quiet && quietToday(track.id, c) ? level.quiet : undefined
-    level = between ? { ...between, ready: '' } : track.levels.find((x) => x.ex === level.rest) ?? { ex: level.rest, ready: '' }
+    const other = others(track.id, c), between = !calm && !other ? level.quiet : undefined, low = other && track.id === 'stand' ? track.levels[0].ex : level.rest
+    level = between ? { ...between, ready: '' } : track.levels.find((x) => x.ex === low) ?? { ex: low, ready: '' }
     own = false
   }
-
-  // what bends the back too waits until the shoulders are open. In its usual place only what opens it
-  if (slot.late && (!level.late || c.short)) return []
-  if (level.late && !slot.late) { level = track.levels.find((x) => x.ex === level.first) ?? { ex: level.first!, ready: '' }; level = { ...level, first: undefined, sets: 1 }; own = false }
-  else if (level.late) level = { ...level, first: undefined }
 
   const id = level.ex, hero = track.id === c.session.hero
   const base = hero ? heroHold(c) : slot.seconds?.[stage] ?? 60
   let seconds = level.grow ? growth(level.grow, own ? t.n : 9) : base
-  let sets = level.sets ?? (slot.keep && stage === 2 && steps(s, c.session) < 2 ? slot.sets[1] : setsOf(slot, c))
+  let sets = level.sets ?? setsOf(slot, c)
+  // the first height is hardly higher than the floor: the flat holds stay as they were, and two raised ones join
+  const near = !!level.firsts && rungOf(s, track.id) === lv
+  if (near) sets = Math.min(sets, 2)
   // a harder picture that also has more goes than the one before: the first three times with one less
   if (level.sets && level.sets > 2 && !level.grow && own && t.n < 3) sets--
   const gives = GIVES[c.session.id], over = c.plain - gives.length
-  // sets of its own a rung keeps; the folds do not
-  if (!level.sets || track.id === 'fold') sets = Math.max(1, sets - gives.slice(0, c.plain).filter((x) => x === track.id).length)
+  // sets of its own a rung keeps, but for one
+  sets = Math.max(level.sets && !track.extra ? Math.min(sets, 2) : 1, sets - gives.slice(0, c.plain).filter((x) => x === track.id).length)
   if (over > 0 && !hero) sets = Math.min(sets, 2)
   if (over > 1 && hero && !level.grow) sets = Math.min(sets, 2)
   // past flat, on a day when no leg goes up: the floor ends the stretch, two are plenty
-  if (hero && !level.grow && track.levels[lv].quiet) sets = Math.min(sets, 2)
-  if (track.id === 'hipflex' && !slot.late && extra(s, c) === 'front') sets++
-  if (c.short) { sets = slot.short!.sets; if (slot.short!.seconds !== 'hold') seconds = slot.short!.seconds }
+  if (hero && !level.grow && track.levels[lv].grow) sets = Math.min(sets, 2)
+  if (track.id === 'hipflex' && extra(s, c) === 'front') sets++
+  if (c.short) { sets = slot.short!.sets; seconds = slot.short!.seconds === 'hold' ? Math.min(seconds, EX[id].sides ? 60 : 90) : slot.short!.seconds }
   else if (c.light) sets = 1
   else if (sore) sets = Math.max(1, Math.floor(sets / 2))
 
@@ -375,8 +377,7 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   if (own && !c.short && ex.id === level.ex) ex = { ...ex, how: exerciseOf(s, track.id).id === ex.id ? exerciseOf(s, track.id).how : ex.how }
   const say = c.hurt.map((x) => SAY[x]?.[ex.id]).find(Boolean)
   if (say) ex = { ...ex, ...say }
-  if (ex.id === 'machine') { sets = 1; seconds = 120 }
-  else if (it.ex.id !== id && ex.sides && !EX[id].sides) {
+  if (it.ex.id !== id && ex.sides && !EX[id].sides) {
     // one side at a time where the exercise it stands in for works both: they share the time
     const total = sets * seconds
     sets = Math.max(1, Math.floor((sets * 2) / 3))
@@ -390,6 +391,9 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
 
   const once = typeof slot.press === 'number' && lv === from && t.n < 5
 
+  const wheel = hero && wheelOf(id, c)
+  /** one hold and no more: then the press comes in that one */
+  const lone = sets === 1 && !level.first && !hero
   const items: PlayItem[] = []
   let set = 0
   const add = (e: Exercise, time: number, o: { prep?: boolean; standIn?: boolean } = {}) => {
@@ -398,12 +402,14 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
     for (const side of e.sides ? ([0, 1] as const) : [undefined]) {
       const same = items.at(-1)?.ex.id === e.id
       // every exercise starts with slow in-and-out, so the first hold is never cold; what comes cold gets more of it
-      const feet = feetFor(e, time, set, c)
+      const nth = items.filter((i) => i.ex.id === e.id && i.side === side).length, feet = feetFor(e, time, nth, c), arch = nth ? [] : archFor(e, time, c)
+      const pushes = push && !!e.press && !e.tempo && time >= 60 && (e.kit === 'machine' ? nth > 0 : set > 0 || lone)
       const move = e.tempo ? time : feet ? FEET.seconds : set > 0 || e.still ? 0 : c.short ? 20 : time >= 60 ? 15 : 10
       items.push({
         ex: e, track: track.id, slot: index, side, set, seconds: time, move,
         ready: same ? READY.same : readyFor(e, fresh),
-        beats: e.back ? reps(e, time) : push && set > 0 ? presses(e, time, once) : deeper(e, time, !!feet),
+        // where both would come into one hold the press goes first, and the arch once after it
+        beats: e.back ? reps(e, time) : pushes ? [...presses(e, time, once || !!arch.length), ...arch.slice(2)] : arch.length ? [...arch, ...deeper(e, time, true)] : deeper(e, time, !!feet),
         ...(feet ? { feet } : {}),
         ...(fresh ? { fresh } : {}),
         ...(o.prep ? { prep: true } : {}),
@@ -418,24 +424,30 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
     if (x) add(x.ex, round(time, x.ex), { prep: true })
   }
 
-  const extras = !c.short && ex.id !== 'machine'
+  const extras = !c.short
   // neck and wrists get ready right before they carry something
   if (extras && level.prep && ex.id === level.ex) { side(level.prep, 30); set = 0 }
   if (extras && level.open && !c.light && !gives.slice(0, c.plain).includes('open')) { side(level.open, 60); set = 0 }
   // what opens the exercise: one set more where a rung has its own number of sets, otherwise the first of them
   if (extras && level.first && (level.grow && level.sets ? true : sets > 1)) {
-    const usual = level.firstFor ?? (level.grow && level.sets ? base : 60)
-    side(level.first, usual)
+    const times = near ? level.firsts! : 1, usual = level.firstFor ?? (near ? base : 60)
+    // past flat the machine takes the last of the flat holds
+    for (let k = 0; k < (wheel ? times - 1 : times); k++) side(level.first, usual)
+    if (wheel) for (let k = 0; k < wheelsOf(c); k++) add(EX.machine, WHEEL, { prep: true })
     if (!(level.grow && level.sets)) sets--
   }
+  // the other raised one, unless nothing is here to put under the foot
+  for (let k = 0; extras && !gentle && pick(level.also?.ex ?? id, c)?.ex.id === level.also?.ex && k < (level.also?.sets ?? 0); k++) side(level.also!.ex, seconds)
   // what stands in for the exercise was just there for longer, to get ready for it: that was it already
   if (!own && items.some((i) => i.prep && i.ex.id === ex.id && i.seconds > seconds)) return items
-  for (let k = 0; k < sets; k++) add(ex, seconds, { standIn: !own })
+  const last = wheel && !level.grow
+  for (let k = 0; k < (last ? sets - 1 : sets); k++) add(ex, seconds, { standIn: !own })
+  if (last) for (let k = 0; k < wheelsOf(c); k++) add(EX.machine, WHEEL, { standIn: true })
   return items
 }
 
 /** Does the split come with a raised leg today? */
-const raised = (s: State, c: Context) => !!TRACKS[c.session.hero].levels[levelOf(s, c.session.hero)].grow && c.turn % 2 === 0
+const raised = (s: State, c: Context) => !!TRACKS[c.session.hero].levels[levelOf(s, c.session.hero)].grow
 
 /** What a stalled split gets, for four weeks. Not on days with a raised leg: they are long enough. */
 const extra = (s: State, c: Context) =>
@@ -481,7 +493,7 @@ function contextOf(state: State, now: Date, short: boolean, only?: Session): Con
 }
 
 /** Has a place left the session? In the short version what opens the split stays. */
-const gone = (s: State, slot: Slot) => !!slot.until && levelOf(s, slot.until[0]) >= slot.until[1]
+const gone = (s: State, slot: Slot) => (!!slot.until && levelOf(s, slot.until[0]) >= slot.until[1]) || (!!slot.from && levelOf(s, slot.from[0]) < slot.from[1])
 
 /** `from`: the places before that one are over already, and do not count when the same exercise would come twice. `only`: this session, whichever is next. */
 export function plan(state: State, now = new Date(), short = false, from = 0, only?: Session): Plan {
@@ -536,10 +548,8 @@ export function finish(state: State, p: Plan, did: Set<string>, now = new Date()
   }
   const seen = [...new Set([...s.seen, ...p.items.filter((i) => did.has(i.track)).map((i) => i.ex.id)])]
   const flags = { ...(p.short ? { short: true } : {}), ...(o.part ? { part: true } : {}), ...(p.place === 'bed' ? { bed: true } : {}), ...(p.light ? { light: true } : {}), ...(soft(p.session.hero) ? { sore: true } : {}), ...(p.hurt || o.hurt ? { hurt: true } : {}), ...(eased.length ? { eased } : {}), ...(p.early ? { am: true } : {}) }
-  // the machine is for the day it was asked for
-  const way = Object.fromEntries(Object.entries(s.way).filter(([, w]) => w !== 'machine'))
-  s = { ...s, way, tracks, seen, log: [...s.log, { d: today, s: p.session.id, m: o.minutes ?? p.minutes, ...flags }] }
-  for (const a of o.answers ?? []) s = reply(s, a.q, a.yes, today, a.sure)
+  s = { ...s, tracks, seen, log: [...s.log, { d: today, s: p.session.id, m: o.minutes ?? p.minutes, ...flags }] }
+  for (const a of o.answers ?? []) s = reply(s, a.q, a.yes, today)
   return s
 }
 
@@ -548,18 +558,12 @@ export function finish(state: State, p: Plan, did: Set<string>, now = new Date()
 export const open = (s: State, track: string, lv: number) =>
   (TRACKS[track].levels[lv]?.needs ?? []).every(([t, min]) => levelOf(s, t) >= min)
 
-/** A ladder joins when its first picture has what it needs from the others. Once trained, it stays. */
-export const joins = (s: State, track: string) => !!s.tracks[track] || open(s, track, 0)
+/** A ladder joins when its first picture has what it needs from the others, and one that serves no goal only when somebody adds it. Once trained, it stays. */
+export const joins = (s: State, track: string) => !!s.tracks[track] || (!TRACKS[track].extra && open(s, track, 0))
 
 /** Is this ladder part of the sessions now? */
 export const trains = (s: State, track: string) =>
   joins(s, track) && SESSIONS.some((x) => x.slots.some((y) => y.track === track && !gone(s, y)))
-
-/** Sessions still to train before a rung may be asked about. */
-export function sessionsLeft(s: State, track: string, lv: number): number {
-  const { after = 0 } = TRACKS[track].levels[lv] ?? {}
-  return (at(s, track).best ?? 0) >= lv ? 0 : Math.max(0, after - s.log.filter((e) => !e.short && !e.part).length)
-}
 
 /** The next rung that can be reached: what somebody said no to is left out. */
 export function nextRung(s: State, track: string): number | undefined {
@@ -576,7 +580,7 @@ export function question(s: State, track: string): Question | undefined {
   const level = levels[levelOf(s, track)]
   const to = nextRung(s, track)
   const q = { track, now: level.ex, ready: level.ready }
-  if (to === undefined || !open(s, track, Math.min(to, end(track))) || sessionsLeft(s, track, to)) return undefined
+  if (to === undefined || !open(s, track, Math.min(to, end(track)))) return undefined
   if (to > end(track)) return { ...q, kind: 'higher' }
   return { ...q, kind: levels[to].choice ? 'choice' : 'next', next: levels[to].ex }
 }
@@ -585,7 +589,7 @@ export function question(s: State, track: string): Question | undefined {
 const calmed = (s: State, id: string, today: string) => !!s.calm && today < s.calm.until && s.calm.tracks.includes(id)
 
 /** Which goal a ladder leads to or helps with: the first ones are the most important. */
-const rank = (id: string) => GOALS.findIndex((g) => g.way.includes(id) || g.help.includes(id))
+const rank = (id: string) => { const n = GOALS.findIndex((g) => g.way.includes(id) || g.help.includes(id)); return n < 0 ? GOALS.length : n }
 
 /** Two questions at most after a session: the split first, then the ladders that have waited longest, and among those the ones of the more important goal. */
 function asksOf(items: PlayItem[], c: Context): Question[] {
@@ -607,7 +611,7 @@ function asksOf(items: PlayItem[], c: Context): Question[] {
   return asks.sort((a, b) => first(b.track) - first(a.track))
 }
 
-export function reply(s: State, q: Question, yes: boolean, today: string, sure = false): State {
+export function reply(s: State, q: Question, yes: boolean, today: string): State {
   const t = at(s, q.track)
   const level = TRACKS[q.track].levels[levelOf(s, q.track)]
   const put = (x: TrackState): State => ({ ...s, tracks: { ...s.tracks, [q.track]: x } })
@@ -615,9 +619,8 @@ export function reply(s: State, q: Question, yes: boolean, today: string, sure =
   if (!yes) {
     if (q.kind === 'choice') return { ...put({ ...t, ask: t.n + 1 }), told: [...s.told, `no:${q.track}`] }
     // the splits ask every second time. Everything else asks less often the longer it takes, or there would be two questions on every single day: "Too easy" is always there
-    return put({ ...t, yes: 0, no: (t.no ?? 0) + 1, ask: t.n + (level.again ?? AGAIN) + (level.twice ? 0 : Math.min(t.no ?? 0, 2)) })
+    return put({ ...t, no: (t.no ?? 0) + 1, ask: t.n + (level.again ?? AGAIN) + (SESSIONS.some((x) => x.hero === q.track) ? 0 : Math.min(t.no ?? 0, 2)) })
   }
-  if (level.twice && !t.yes && !sure) return put({ ...t, yes: 1, no: 0, ask: t.n + 1 })
   return setLevel(s, q.track, nextRung(s, q.track) ?? rungOf(s, q.track), today)
 }
 
@@ -635,7 +638,7 @@ export function setLevel(s: State, track: string, lv: number, today = dayKey()):
 /** Take a ladder that was chosen by hand out again. */
 export function takeOut(s: State, track: string): State {
   const { [track]: _, ...tracks } = s.tracks
-  return open(s, track, 0) ? s : { ...s, tracks }
+  return open(s, track, 0) && !TRACKS[track].extra ? s : { ...s, tracks }
 }
 
 // ── in the middle of a session ───────────────────────────────────────────────
@@ -696,28 +699,28 @@ export function easier(state: State, p: Plan, n: number, now: Date, alone = fals
   return [...p.items.slice(0, n), ...changed, ...p.items.slice(n).filter((i) => i.slot !== here.slot)]
 }
 
-/** "Too easy": the question of this ladder now instead of on its day. Only where the next picture is an ordinary stretch. The deep ones, the risky ones
-    and every rung with a longer waiting time of its own keep it: there joints, neck and spine need the weeks, however easy it feels. */
+/** "Too easy": the question of this ladder now instead of on its day. The sign decides, not the calendar. */
 export function tooEasy(state: State, p: Plan, n: number, now: Date): Question | undefined {
   const here = p.items[n], today = dayKey(now), s = settle(state, today), id = here.track
   if (p.short || p.light || p.place === 'bed' || pains(s).length || here.prep || here.standIn || here.soft || calmed(s, id, today)) return undefined
   if (p.sore && softer(here.ex, { sore: true, s: { ...s, soreAt: p.soreAt } } as Context)) return undefined
+  // where this day always keeps the same picture a yes would change nothing today: the other day asks
+  const most = p.session.slots[here.slot]?.most
+  if (most !== undefined && levelOf(s, id) >= most) return undefined
   return sooner(s, id)
 }
 
 /** The question about the next picture, where it may come before its day. */
 export function sooner(s: State, id: string): Question | undefined {
   const q = question(s, id)
-  if (q?.kind !== 'next' || (TRACKS[id].levels[levelOf(s, id)].ask ?? ASK) > ASK) return undefined
-  const to = TRACKS[id].levels[nextRung(s, id)!]
-  return to.rest || EX[to.ex].care ? undefined : q
+  return q && q.kind !== 'choice' ? q : undefined
 }
 
-/** How the split of the day felt, said right after it. Too easy: the question comes next time at the latest, where no rung keeps a longer time of its own.
+/** How the split of the day felt, said right after it. Too easy: the question comes next time at the latest.
     Too hard: it counts as made easier (three in a row, and the app offers the one before), and nobody is asked for more the next time. */
 export function rated(s: State, id: string, felt: Felt): State {
   const t = at(s, id), level = TRACKS[id].levels[levelOf(s, id)], usual = t.ask ?? level.ask ?? ASK, last = s.log.length - 1
-  const ask = felt === 'easy' && (level.ask ?? ASK) <= ASK ? Math.min(usual, t.n + 1) : felt === 'hard' ? Math.max(usual, t.n + 2) : t.ask
+  const ask = felt === 'easy' ? Math.min(usual, t.n + 1) : felt === 'hard' ? Math.max(usual, t.n + 2) : t.ask
   return {
     ...s, tracks: { ...s.tracks, [id]: ask === undefined ? t : { ...t, ask } },
     log: s.log.map((e, i) => (i === last ? { ...e, felt, ...(felt === 'hard' ? { eased: [...new Set([...(e.eased ?? []), id])] } : {}) } : e)),
@@ -755,7 +758,7 @@ export const hurts = (s: State, spot: Spot, today: string, sudden = false, durin
   const twice = s.healed?.some((x) => x.spot === spot && daysBetween(x.d, today) < TWICE.within)
   const until = addDays(today, sudden ? LONGREST : twice ? TWICE.rest : REST), was = pains(s).find((x) => x.spot === spot), old = was?.until ?? ''
   const not = [...new Set([...(was?.not ?? []), ...during])]
-  return withPains(s, [{ spot, from: today, until: old > until ? old : until, ...(not.length ? { not } : {}) }, ...pains(s).filter((x) => x.spot !== spot)])
+  return withPains(s, [{ spot, from: today, until: old > until ? old : until, ...(twice || was?.again ? { again: true as const } : {}), ...(not.length ? { not } : {}) }, ...pains(s).filter((x) => x.spot !== spot)])
 }
 
 /** The place to ask about: the one whose rest ended first. */

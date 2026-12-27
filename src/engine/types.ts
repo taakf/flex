@@ -51,6 +51,8 @@ export interface Exercise {
   deeper?: string
   /** other pictures of the same position, for the start of the first hold: the feet go from pulled up to pointed */
   feet?: string
+  /** a foot stands on the floor anyway: in the first set its arch lifts twice for a few seconds. What is said for it, and for letting go */
+  arch?: [lift: string, release: string]
   /** starts where this one ends: nobody has to get out in between */
   from?: string
   /** what to imagine while holding, from the second set on, at most 8 words */
@@ -86,34 +88,37 @@ export interface Level {
   first?: string
   /** how long that first set is, when it is not the usual minute */
   firstFor?: number
+  /** the first one comes so many times, each as long as the split of the day is held, as long as this is the first height: near the floor nothing is taken away */
+  firsts?: number
+  /** another raised one between the first and the exercise itself, held as long as that one */
+  also?: { ex: string; sets: number }
   /** one more minute before everything else, where the session has room for it. Stands in GIVES under this name */
   open?: string
-  /** it bends the back as well: what opens it stays in its place before the split, it comes itself once shoulders and chest are open */
-  late?: boolean
   /** sessions trained in all before anybody is asked about it: neck and spine need those weeks, however easy the step before feels */
   after?: number
   /** a short preparation right before the exercise, 30 seconds */
   prep?: string
-  /** a deep picture comes only every second time, the other times this easier one with the normal dose of its ladder. What loads the neck takes turns */
+  /** on a gentle day, and when something hurts, this easier one comes in its place with the normal dose of its ladder */
   rest?: string
-  /** once what it builds on is reached, that one needs little time to stay: on the turns between, this comes instead of `rest`, when nothing is sore and nothing hurts */
+  /** it comes only every second time, the other times the one of `rest`: the last backbends, which nobody needs every other day */
+  turns?: boolean
+  /** on the turns between, this instead of `rest`, when nothing is sore and nothing hurts */
   quiet?: Quiet
   /** seconds and sets, when this rung differs from the rest of its ladder */
   grow?: Grow
   sets?: number
   /** rungs of other ladders that must be reached first (0 = the first picture); on the first rung: when the ladder joins */
   needs?: [track: string, level: number][]
-  /** times on the rung before the question, and before it comes again; `twice`: it takes two yes in a row */
+  /** times on the rung before the question, and before it comes again */
   ask?: number
   again?: number
-  twice?: boolean
   /** only on the last picture: it goes on past it, a few centimetres at a time, without an end */
   higher?: { ask: string; how: string }
   /** strength and balance more than stretching: comes only when the person says so. The question for it */
   choice?: string
 }
 
-export type Quiet = Pick<Level, 'ex' | 'first' | 'prep' | 'sets' | 'grow'>
+export type Quiet = Pick<Level, 'ex' | 'open' | 'first' | 'firstFor' | 'prep' | 'sets' | 'grow'>
 
 export interface Track {
   id: string
@@ -126,8 +131,8 @@ export interface Track {
   more?: string
   /** highest rung in the 5-minute version, which is done cold */
   cold?: number
-  /** 1: takes its easier picture on the other turn */
-  shift?: number
+  /** serves none of the goals: comes only for somebody who adds it */
+  extra?: boolean
 }
 
 /** A place in a session. */
@@ -138,16 +143,18 @@ export interface Slot {
   seconds?: Stages
   /** presses in the sets after the first, from the second stage on; a number: only from this rung on */
   press?: boolean | number
-  /** the second place of a ladder in one session: only for a rung that comes `late` */
-  late?: boolean
-  /** left out altogether when the session gets too long; everything else keeps one set */
-  spare?: boolean
+  /** never higher than this rung in this place: the easy day of a ladder that goes deep on the other one */
+  most?: number
+  /** one set from the day a ladder has reached this rung */
+  less?: [track: string, level: number]
   /** one more step on the way to the longest holds of a split, so that they do not grow by half on one day */
   step?: number
   /** keeps the sets of the second stage for four good sessions more: the split of the day grows first */
   keep?: boolean
   /** leaves the session when a ladder has reached this rung */
   until?: [track: string, level: number]
+  /** and only comes into it when a ladder has reached this one */
+  from?: [track: string, level: number]
   /** seconds in the 5-minute version ('hold' = as long as the normal hold), and how often; without it the slot is left out there */
   short?: { seconds: number | 'hold'; sets: number }
 }
@@ -221,8 +228,6 @@ export interface TrackState {
   n: number
   /** when to ask again about the next rung */
   ask?: number
-  /** yes in a row, for rungs that take two */
-  yes?: number
   /** "not yet" in a row on this rung */
   no?: number
   /** a higher rung that was reached before: up to there the question comes sooner */
@@ -269,7 +274,7 @@ export type Felt = 'easy' | 'right' | 'hard'
 export type Part = 'behind' | 'inner' | 'front' | 'upper'
 
 /** Something hurts: what pulls there stays out until `until`, then the question whether it is quiet. */
-export interface Hurt { spot: Spot; from: string; until: string; /** quiet once already: a sit bone needs two */ yes?: number; /** the exercises it hurt in: they rest too, whatever they pull at */ not?: string[] }
+export interface Hurt { spot: Spot; from: string; until: string; /** it hurt there not long ago already */ again?: true; /** quiet once already: a sit bone needs two */ yes?: number; /** the exercises it hurt in: they rest too, whatever they pull at */ not?: string[] }
 
 export interface State {
   v: 1

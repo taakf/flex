@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { addDays } from '@/lib/day'
 import { news } from '@/lib/voice'
 import { EX } from './exercises'
-import { finish, plan, question, reply, setLevel } from './plan'
+import { finish, plan, question, setLevel } from './plan'
 import { TRACKS } from './program'
 import { advance, begin, comesOut, go, helped, left, OUT, waiting, type Run } from './run'
 import { simulate } from './simulate'
@@ -14,6 +14,8 @@ const evening = (key: string) => { const [y, m, d] = key.split('-').map(Number);
 const words = (t: string) => t.split(/\s+/).filter(Boolean).length
 const trained = simulate({ count: 60, yes: () => false })
 const long = simulate({ count: 700 })
+/** somebody who added the backbends */
+const added = simulate({ count: 400, start: Object.values(TRACKS).filter((t) => t.extra).reduce((s, t) => setLevel(s, t.id, 0, START), fresh()) })
 
 /** Every moment of a session: what is on the screen, and what is said. */
 function moments(r: Run, dt = 0.25) {
@@ -52,8 +54,8 @@ describe('what the screen says', () => {
         if (line.startsWith(STILL)) { expect(s, item.ex.id).toBeLessThanOrEqual(4.5); continue }
         if (line === item.ex.feel) { expect(item.move, item.ex.id).toBeGreaterThan(0); expect(s).toBeLessThanOrEqual(8.5); continue }
         // the feet move for half a minute, and the words stay as long as they do
-        if (item.feet && s > 10.5) { expect(line).toMatch(/^Point\b/); expect(item.set).toBe(0); expect(s).toBeLessThanOrEqual(32.25); continue }
-        expect(s, `${item.ex.id}: ${line}`).toBeLessThanOrEqual(item.beats.length > 3 || item.seconds >= 90 ? 20.5 : 10.5)
+        if (item.feet && /^Point\b/.test(line)) { const p = seen[0].r.items; expect(p.slice(0, +n).some((x) => x.ex.id === item.ex.id)).toBe(false); expect(s).toBeLessThanOrEqual(32.25); continue }
+        expect(s, `${item.ex.id}: ${line}`).toBeLessThanOrEqual(item.seconds >= 120 ? 24.5 : item.beats.length > 3 || item.seconds >= 90 ? 20.5 : 10.5)
       }
     }
   })
@@ -77,11 +79,11 @@ describe('what the screen says', () => {
   it('counts down the press, then says to stop', () => {
     const v = moments(begin(all[3].items)).seen.filter((x) => !x.v.ex.back), press = v.filter((x) => x.v.doing === 'press')
     expect(press.length).toBeGreaterThan(0)
-    for (const x of press) { expect(x.v.press).toBeLessThanOrEqual(10); expect(x.v.press).toBeGreaterThanOrEqual(1); expect(x.v.line).toMatch(/^(Press|Push|Pull) /) }
+    for (const x of press) { expect(x.v.press).toBeLessThanOrEqual(10); expect(x.v.press).toBeGreaterThanOrEqual(1); expect(x.v.line).toMatch(/^(Press|Push|Pull|Lift) /) }
     for (const x of v.filter((k) => k.v.doing !== 'press')) expect(x.v.press).toBeUndefined()
     const after = v.filter((x, k) => k && v[k - 1].v.doing === 'press' && x.v.doing !== 'press')
     expect(after.length).toBeGreaterThan(0)
-    for (const x of after) expect(x.v.line).toMatch(/^Relax, /)
+    for (const x of after) expect(x.v.line).toMatch(/^(Relax|Let go), |^Next: /)
   })
   it('says in the last ten seconds what comes next, and not before', () => {
     for (const { seen } of runs) for (const { r, v } of seen) {
@@ -95,7 +97,7 @@ describe('what the screen says', () => {
   })
   it('a warning comes the first time, and every time before what is risky', () => {
     const met = new Set<string>()
-    for (const p of [...trained.plans, ...long.plans.slice(0, 500)].map((x) => x.plan)) p.items.forEach((i, n) => {
+    for (const p of [...trained.plans, ...long.plans.slice(0, 500), ...added.plans].map((x) => x.plan)) p.items.forEach((i, n) => {
       const r = { ...begin(p.items), n, phase: 'ready' as const, t: i.helper ? 0 : 6, waits: i.helper }, v = viewOf(r)
       const b = p.items[n - 1], first = b?.ex.id !== i.ex.id
       if (i.ex.care && first) { expect(v.note, i.ex.id).toBe(i.ex.risk); expect(v.care).toBe(true) }
@@ -105,7 +107,7 @@ describe('what the screen says', () => {
       else expect(v.waits).toBeUndefined()
       if (i.fresh && first && (i.ex.risk || i.ex.why)) { expect(v.note, i.ex.id).toBeTruthy(); met.add(i.ex.id) }
       // one thing at a time: what is said before the very first time comes first, the warning on the second go
-      if (first && i.fresh && i.ex.first) { expect(v.note).toBe(i.ex.first); expect(viewOf({ ...r, n: n + 1 }).note, i.ex.id).toBe(i.ex.risk) }
+      if (first && i.fresh && i.ex.first) { expect(v.note).toBe(i.ex.first); expect(p.items[n + 1].ex.id, i.ex.id).toBe(i.ex.id); expect(viewOf({ ...r, n: n + 1 }).note, i.ex.id).toBe(i.ex.risk) }
       if (!i.fresh && !i.ex.care) expect(!!v.note, i.ex.id).toBe(!!i.ex.first && !first && !!b?.fresh && p.items[n - 2]?.ex.id !== i.ex.id)
     })
     expect(met.size).toBeGreaterThan(50)
@@ -125,13 +127,13 @@ describe('what the screen says', () => {
   it('where it should pull is said early in the first hold, and in the very first one how strong', () => {
     const { seen } = moments(begin(all[0].items))
     const said = new Set(seen.filter((x) => x.v.line.startsWith('Feel ')).map((x) => x.v.ex.id))
-    expect([...said].sort()).toEqual(['heelsit', 'lungereach', 'puppy'])
+    expect([...said].sort()).toEqual(['cradlelying', 'heelsit', 'lungereach', 'lyingcurl', 'roundsit'])
     // in the split it is known after three times: from then on it says how strong
     const line = (n: number) => { const i = all[0].items.find((x) => x.track === 'front')!; return viewOf({ ...begin(all[0].items), n: all[0].items.indexOf(i), phase: 'work', t: i.move + 6 }, n).line }
     expect([line(9), line(10)]).toEqual([EX.splitfloor.feel, 'Strong pull, you could still smile'])
   })
   it('the wide sit: first the feet, with a stop at the full point for two months, then hold still with loose feet', () => {
-    const years = simulate({ count: 63, yes: () => false, start: setLevel(fresh(), 'straddle', 1) }).plans
+    const years = simulate({ count: 63, yes: () => false, place: 'anywhere', start: setLevel(fresh(), 'straddle', 1) }).plans
     for (const [n, line] of [[20, 'Point, hold three seconds, flex'], [60, 'Point and flex, keep moving']] as const) {
       const p = plan(years[n].state, evening(addDays(START, n + 1))), { seen, said } = moments(begin(p.items))
       const mine = seen.filter(({ r }) => r.phase === 'work' && r.items[r.n].ex.id === 'straddle'), first = mine.filter(({ r }) => !r.items[r.n].set)
@@ -193,7 +195,7 @@ describe('the question', () => {
   it('every kind has a picture, says what it is for, asks one thing and has two answers', () => {
     const met = new Set<string>()
     let s = fresh()
-    for (const p of [...trained.plans, ...long.plans]) for (const { q } of p.answers) { s = p.state; met.add(q.kind); const a = asking(s, q); expect(a.ex.name).toBeTruthy(); expect(words(a.head), a.head).toBeLessThanOrEqual(9); expect(words(a.head) + words(a.text), a.text).toBeLessThanOrEqual(18); expect(a.text).toMatch(/[?]$/); expect(a.yes).not.toBe(a.no) }
+    for (const p of [...trained.plans, ...long.plans, ...added.plans]) for (const { q } of p.answers) { s = p.state; met.add(q.kind); const a = asking(s, q); expect(a.ex.name).toBeTruthy(); expect(words(a.head), a.head).toBeLessThanOrEqual(9); expect(words(a.head) + words(a.text), a.text).toBeLessThanOrEqual(18); expect(a.text).toMatch(/[?]$/); expect(a.yes).not.toBe(a.no) }
     for (const k of ['next', 'choice', 'higher']) expect(met, k).toContain(k)
     expect(asking(s, { kind: 'back', track: 'front', now: 'splitmid', next: 'splitfloor', ready: 'You made it easier three times in a row.' })).toMatchObject({ head: 'You made it easier three times in a row.', text: 'Back to hands on the floor?' })
     // one leg after the other: the button names both, so that the stiffer one decides
@@ -203,13 +205,11 @@ describe('the question', () => {
     expect(asking(fresh(), question(setLevel(fresh(), 'front', 0), 'front')!).text).toMatch(/^Hands on the floor: [a-z]/)
   })
   it('says what the answer changed', () => {
-    const s = { ...fresh(), tracks: { front: { lv: 0, n: 3 }, hipflex: { lv: 0, n: 4 } } }
-    const front = question(s, 'front')!, hip = question(s, 'hipflex')!
-    const once = reply(s, front, true, START), twice = reply(once, front, true, START)
-    expect(answerText(s, once, front, true)).toBe('Yes again next time, and you move on.')
-    expect(answerText(once, twice, front, true)).toBe('From next time on.')
-    expect(answerText(s, reply(s, hip, true, START), hip, true)).toBe('From next time on.')
-    expect(answerText(s, reply(s, hip, false, START), hip, false)).toBe('It asks again soon.')
+    const s = { ...fresh(), tracks: { front: { lv: 0, n: 3 } } }, front = question(s, 'front')!
+    expect(answerText(front, true)).toBe('From next time on.')
+    expect(answerText(front, false)).toBe('It asks again soon.')
+    expect(answerText({ ...front, kind: 'choice' }, false)).toBe('Left out. You find it under Stretches.')
+    expect(answerText({ ...front, kind: 'back' }, false)).toBe('It stays.')
   })
   it('everything that can be missing has a name of at most four words', () => {
     for (const x of Object.values(NEEDS)) expect(words(x)).toBeLessThanOrEqual(4)
@@ -218,7 +218,6 @@ describe('the question', () => {
   it('a finished session is saved with its answer', () => {
     const p = plan(trained.plans[3].state, evening(addDays(START, 4)))
     const s = finish(trained.plans[3].state, p, new Set(['front']), evening(addDays(START, 4)), { answers: [{ q: p.asks.find((q) => q.track === 'front')!, yes: true }] })
-    expect(s.tracks.front.yes).toBe(1)
-    expect(TRACKS.front.levels[0].twice).toBe(true)
+    expect(s.tracks.front).toMatchObject({ lv: 1, n: 0 })
   })
 })

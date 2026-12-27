@@ -36,7 +36,7 @@ describe('how the split felt', () => {
   it('too easy: the next step may come right away, and otherwise the question comes next time', () => {
     const e = rate(did(base, day), 'easy', day), q = mayStep(e)
     expect(q).toMatchObject({ track: 'front', kind: 'next' })
-    const yes = say(e, q!, true, day, true)
+    const yes = say(e, q!, true, day)
     expect(yes.state.tracks.front.lv).toBe(e.state.tracks.front.lv + 1)
     expect(yes.state.log.at(-1)).toMatchObject({ felt: 'easy' })
     expect(mayStep(yes)).toBeUndefined()

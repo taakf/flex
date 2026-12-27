@@ -45,6 +45,8 @@ def main(boxes, photos, maps):
         im.save(mark, quality=95, method=6); t, rect = tile(im, b); t.save(f'{OUT}/{e}-t.webp', quality=82, method=6)
         if has: Image.fromarray(a).convert('RGB').save(f'{OUT}/{e}-m.webp', quality=78, method=6)
         return e, dict(v=v, box=[round(x, 3) for x in b], tile=rect, **r, **({'reach': json.load(open(j))['reach']} if has else {}), **({'m': METRE[e]} if e in METRE else {}), **({'spots': P[e]} if e in P else {})), dust
+    # only what the program has: the photograph of an exercise that left it stays outside
+    TEXT = open(ROOT + '/src/engine/exercises.ts', encoding='utf-8').read(); src = {e: p for e, p in src.items() if e == 'body' or f"'{e.split('_')[0]}'" in TEXT}
     ids = [e for e in src if e.removesuffix('_bed') in B]
     with ThreadPoolExecutor(6) as pool: done = list(pool.map(one, ids))
     all_ = {e: d for e, d, _ in done}

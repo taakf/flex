@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ALL, EX } from './exercises'
 import { INSTEAD, SPOTS } from './hurt'
-import { GOALS, SESSIONS, TRACKS } from './program'
+import { ALSO, GOALS, SESSIONS, TRACKS } from './program'
 
 /* The app has few words. Every one of them is counted here. */
 
@@ -28,7 +28,7 @@ describe('the words', () => {
     for (const s of SPOTS) most(s.name, 5, s.id)
   })
   it('no sentence hides in what has to be read at a glance', () => {
-    for (const e of ALL) for (const t of [e.name, e.how, e.hold, ...(e.press ?? [])]) expect(t, e.id).not.toMatch(/[.!?;:]/)
+    for (const e of ALL) for (const t of [e.name, e.how, e.hold, ...(e.press ?? []), ...(e.arch ?? [])]) expect(t, e.id).not.toMatch(/[.!?;:]/)
     // a warning is one or two whole sentences
     for (const e of ALL) if (e.risk) expect(e.risk, e.id).toMatch(/^[A-Z].*\.$/)
   })
@@ -71,8 +71,8 @@ describe('the program holds together', () => {
       for (const x of s.bed) { expect(TRACKS[x.track], x.track).toBeDefined(); if (x.ex) expect(EX[x.ex], x.ex).toBeDefined() }
     }
     for (const g of GOALS) { for (const k of [...g.way, ...g.help]) expect(TRACKS[k], k).toBeDefined(); expect(EX[g.picture], g.id).toBeDefined() }
-    // and every ladder leads to one of the goals or helps with one: nothing is in the program for its own sake
-    expect(Object.keys(TRACKS).filter((k) => !GOALS.some((g) => g.way.includes(k) || g.help.includes(k)))).toEqual([])
+    // and every ladder leads to one of the goals or helps with one: nothing is in the program for its own sake. The others wait until somebody adds them
+    for (const [k, t] of Object.entries(TRACKS)) { expect(GOALS.some((g) => g.way.includes(k) || g.help.includes(k)), k).toBe(!t.extra); expect(ALSO.way.includes(k), k).toBe(!!t.extra) }
     for (const m of Object.values(INSTEAD)) for (const [a, b] of Object.entries(m)) expect(EX[a] && EX[b], `${a} ${b}`).toBeDefined()
     // "For …" is one line next to the pause button
     for (const t of Object.values(TRACKS)) expect(t.goal.length, t.goal).toBeLessThanOrEqual(21)
@@ -99,12 +99,10 @@ describe('the program holds together', () => {
   it('there are only stretches: whatever does not add range says why it is there', () => {
     const range = (id: string) => Object.entries(EX[id].works).filter(([m]) => !['strong', 'wrist', 'neck'].includes(m)).reduce((s, [, v]) => s + v, 0)
     const others = ALL.filter((e) => e.why).map((e) => e.id).sort()
-    expect(others).toEqual(['chinlift', 'dropback', 'forearmscorpion', 'forearmstand', 'headpress', 'standup', 'wrists'])
+    expect(others).toEqual(['chinlift', 'dropback', 'forearmscorpion', 'forearmstand', 'standup', 'wrists'])
     for (const e of ALL) if (!e.why) expect(range(e.id), e.id).toBeGreaterThanOrEqual(0.9)
     // what is strength and balance more than stretching is asked for first
     for (const id of ['dropback', 'standup']) expect(TRACKS.back.levels.find((l) => l.ex === id)!.choice).toBeTruthy()
-    // and what loads the neck without being needed for a goal
-    expect(TRACKS.hips.levels.find((l) => l.ex === 'lbh')!.choice).toBeTruthy()
   })
   it('every ladder says what it is for and has its place in a session', () => {
     for (const t of Object.values(TRACKS)) {

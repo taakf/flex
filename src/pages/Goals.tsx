@@ -16,7 +16,7 @@ import { ahead, openFrom, useScene } from '@/ui/Room'
 import { useSize } from '@/ui/size'
 import { cn } from 'cn'
 
-/* Where it all leads: seven goals, one large picture each, and how far one is. Behind each: where one stands, what comes next, what is done. */
+/* Where it all leads: four goals, one large picture each, and how far one is. Behind each: where one stands, what comes next, what is done. */
 
 /** Of a goal the picture where it ends, or, while there is none of that, the last of its steps there is one of. */
 export const pictureFor = (g: (typeof GOALS)[number]) => [g.picture, ...g.way.flatMap((t) => TRACKS[t].levels.map((l) => l.ex)).reverse()].find(drawn)!
@@ -33,22 +33,27 @@ function Steps({ step, all, wide }: { step: number; all: number; wide: number })
 }
 
 export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) => void }) {
-  const s = useSize(), W = s.land ? (s.W - s.sl - s.sr - 72) / 3 : s.W
-  // on its side a whole row with its names is seen above the three words
-  const share = Math.min(0.62, (s.H - s.st - s.sb - 178) / 1.5 / W)
+  const s = useSize(), W = s.land ? (s.W - s.sl - s.sr - 84) / 4 : s.W
   return (
     <List name="goals" cover>
       <h1 className="t34 px-6 pb-3" style={{ paddingTop: s.st + 4, ...(s.land ? { paddingLeft: s.sl + 24 } : {}) }}>Goals</h1>
-      <div className={s.land ? 'grid grid-cols-3 gap-x-3 gap-y-4' : ''} style={s.land ? { paddingLeft: s.sl + 24, paddingRight: s.sr + 24 } : undefined}>
+      <div className={s.land ? 'grid grid-cols-4 gap-x-3 gap-y-4' : ''} style={s.land ? { paddingLeft: s.sl + 24, paddingRight: s.sr + 24 } : undefined}>
         {GOALS.map((g, i) => {
-          const [reached, all] = wayOf(state, g.id), id = pictureFor(g), low = s.land ? lowOf(id) - 0.06 : Math.min(lowOf(id) + 0.015, 0.94), top = s.land ? low - share : topOf(id) + 0.025, high = (low - top) * 1.5 * W
+          const [reached, all] = wayOf(state, g.id), id = pictureFor(g), step = Math.max(reached, 1), low = Math.min(lowOf(id) + 0.015, 0.94), top = topOf(id) + 0.025, high = (low - top) * 1.5 * W
+          // on its side the four stand in one row, as small as in the lists: each of them whole
+          if (s.land) return (
+            <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, step ${step} of ${all}`} className="press min-w-0 text-left" onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.pic'), id); onGoal(g.id) }}>
+              <Pic id={id} className="aspect-[4/3] h-auto w-full" />
+              <span className="mt-[9px] flex items-start justify-between gap-2"><span className="min-w-0"><b className={cn('block font-semibold whitespace-nowrap', W < 165 ? 'text-[13px] tracking-tight' : W < 200 && 'text-[15px]')}>{g.title}</b><span className="tn block text-ink2">Step {step} of {all}</span></span><span className="pt-[3px]"><Steps step={step} all={all} wide={34} /></span></span>
+            </button>
+          )
           return (
-            <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, step ${Math.max(reached, 1)} of ${all}`} className={cn('relative block w-full text-left', i && !s.land && 'mt-1')} style={{ height: high + (s.land ? 36 : 0) }}
+            <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, step ${step} of ${all}`} className={cn('relative block w-full text-left', i && 'mt-1')} style={{ height: high }}
               onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.tall'), id, true); onGoal(g.id) }}>
               <span className="tall absolute inset-x-0 top-0 overflow-hidden" style={{ height: high }} data-top={top}><Painted id={id} rows={[top, low]} alt="" draggable={false} loading={i > 2 ? 'lazy' : undefined} decoding="async" className="absolute left-0 w-full" style={{ top: -top * 1.5 * W }} /></span>
               {/* out of the dark and into it again: no edges */}
-              <i className="absolute inset-x-0 -top-px h-[22%] bg-linear-to-b from-bg from-[2px] to-transparent" /><i className="absolute inset-x-0 h-[24%] bg-linear-to-t from-bg from-[2px] to-transparent" style={{ bottom: s.land ? 35 : -1 }} />
-              <span className={cn('absolute inset-x-0 bottom-0 flex items-end justify-between', s.land ? 'gap-2 pb-1' : 'gap-4 px-6 pb-4')}><span className={s.land ? cn('font-semibold whitespace-nowrap', W < 200 && (W < 165 ? 'text-[13px] tracking-tight' : 'text-[15px]')) : 't28'}>{g.title}{!s.land && <span className="tn block text-[17px] leading-[22px] font-normal tracking-normal text-ink2">Step {Math.max(reached, 1)} of {all}</span>}</span><span className={s.land ? 'pb-1' : 'pb-[7px]'}><Steps step={Math.max(reached, 1)} all={all} wide={s.land ? 34 : 54} /></span></span>
+              <i className="absolute inset-x-0 -top-px h-[22%] bg-linear-to-b from-bg from-[2px] to-transparent" /><i className="absolute inset-x-0 h-[24%] bg-linear-to-t from-bg from-[2px] to-transparent" style={{ bottom: -1 }} />
+              <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 px-6 pb-4"><span className="t28">{g.title}<span className="tn block text-[17px] leading-[22px] font-normal tracking-normal text-ink2">Step {step} of {all}</span></span><span className="pb-[7px]"><Steps step={step} all={all} wide={54} /></span></span>
             </button>
           )
         })}

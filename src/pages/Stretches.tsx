@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { homeOf, mayDo, single } from '@/engine/single'
 import { EX } from '@/engine/exercises'
-import { cmOf, levelOf, nextRung, question, rungOf, sessionsLeft, trains } from '@/engine/plan'
-import { GOALS, TRACKS } from '@/engine/program'
+import { cmOf, levelOf, nextRung, question, rungOf, trains } from '@/engine/plan'
+import { ALSO, GOALS, TRACKS } from '@/engine/program'
 import type { State } from '@/engine/types'
 import { asking, NEEDS, stepName, whatFor } from '@/engine/view'
 import { capital, CATALOGUE, doseOf, muscleOf, small } from '@/app/words'
@@ -16,14 +16,16 @@ import { tourOf } from '@/stage/moment'
 import { cn } from 'cn'
 import { pictureFor } from './Goals'
 
-/* Every stretch there is, under the goal it is for; and one of them, large, with how it is done. */
+/* Every stretch there is, under the goal it is for, and last the backbends, which are for none of them; and one of them, large, with how it is done. */
 
 /** A split has eight steps with one name: in the list they are one picture, and behind it is the page with the steps. */
 const SPLITS = ['front', 'middle']
-const SECTIONS = GOALS.flatMap((g) => {
+const SECTIONS = [...GOALS, ALSO].flatMap((g) => {
   const steps = SPLITS.includes(g.id) ? TRACKS[g.id].levels.map((l) => l.ex) : [], ids = CATALOGUE.find((c) => c.goal === g.id)!.ids.filter((x) => drawn(x) && !steps.includes(x))
   return ids.length || steps.length ? [{ ...g, ids, steps: steps.length, cover: pictureFor(g) }] : []
 })
+
+const last = SECTIONS.find((g) => g.id === ALSO.id)
 
 /** The names of the parts in one line that stays: a tap goes there, and the light one is where one is. */
 function Parts({ at, onGo }: { at: string; onGo: (id: string) => void }) {
@@ -53,7 +55,8 @@ export function Stretches({ state, onStretch, onSteps }: { state: State; onStret
           return (
             <section key={g.id} data-goal={g.id} className={n ? 'pt-9' : 'pt-2'}>
               {/* the first one stands right above, in the line that stays */}
-              {n > 0 && <h2 className="t22 mb-4">{g.title}</h2>}
+              {n > 0 && <h2 className={cn('t22', g !== last && 'mb-4')}>{g.title}</h2>}
+              {g === last && <p className="mt-1 mb-4 text-pretty text-ink2">Not in your sessions. Open one to add it.</p>}
               <div className={cn('grid items-start gap-x-3 gap-y-6', s.land ? 'grid-cols-4' : 'grid-cols-2')}>
                 {steps > 0 && (
                   <button type="button" data-steps={g.id} className="press min-w-0 text-left" onPointerDown={() => ahead([cover])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.pic'), cover); onSteps(g.id) }}>
@@ -84,7 +87,7 @@ const LOCKED = /^(free|arm off|wheel)/i
 
 const end = (x: string) => (/[.?!]$/.test(x) ? x : `${x}.`)
 
-export function Stretch({ id, state, grown, onBack, onDo, onLevel }: { id: string; state: State; grown?: boolean; onBack: () => void; onDo: () => void; onLevel: (track: string, lv: number) => void }) {
+export function Stretch({ id, state, grown, onBack, onDo, onLevel, onOut }: { id: string; state: State; grown?: boolean; onBack: () => void; onDo: () => void; onLevel: (track: string, lv: number) => void; onOut: (track: string) => void }) {
   const ex = EX[id], may = mayDo(state, id), home = homeOf(id)
   const run = useMemo(() => tourOf(id), [id])
   const lift = liftOf(id, useSize(), true)
@@ -103,28 +106,35 @@ export function Stretch({ id, state, grown, onBack, onDo, onLevel }: { id: strin
         {care && <p className="mt-3 text-pretty" data-risk={ex.risk ? '' : undefined}>{care}</p>}
         {out && <p className={cn(care ? 'mt-2' : 'mt-3', 'text-pretty')}>{out}</p>}
         {more && <p className={cn(care || out ? 'mt-2' : 'mt-3', 'text-pretty text-ink2')}>{more}</p>}
-        {!may && home?.lv !== undefined && levelOf(state, home.track) < home.lv && nextRung(state, home.track) !== home.lv && <p className="mt-3 text-ink2" data-later>Comes later. Your step now: {small(stepName(home.track, EX[TRACKS[home.track].levels[levelOf(state, home.track)].ex]))}.</p>}
-        {home?.lv !== undefined && <Place state={state} track={home.track} lv={home.lv} onLevel={onLevel} />}
+        {!may && home?.lv !== undefined && trains(state, home.track) && levelOf(state, home.track) < home.lv && nextRung(state, home.track) !== home.lv && <p className="mt-3 text-ink2" data-later>Comes later. Your step now: {small(stepName(home.track, EX[TRACKS[home.track].levels[levelOf(state, home.track)].ex]))}.</p>}
+        {home?.lv !== undefined && <Place state={state} track={home.track} lv={home.lv} onLevel={onLevel} onOut={onOut} />}
       </div>
     </Over>
   )
 }
 
 /** Where it stands on its ladder, and the one thing one can do about it. */
-function Place({ state, track, lv, onLevel }: { state: State; track: string; lv: number; onLevel: (track: string, lv: number) => void }) {
+function Place({ state, track, lv, onLevel, onOut }: { state: State; track: string; lv: number; onLevel: (track: string, lv: number) => void; onOut: (track: string) => void }) {
   const { levels } = TRACKS[track], on = trains(state, track), now = on ? levelOf(state, track) : -1, next = on ? nextRung(state, track) : 0, more = rungOf(state, track) - levelOf(state, track)
   const [sure, setSure] = useState(false), [went, setWent] = useState(false)
   const q = on ? question(state, track) : undefined, top = lv === levels.length - 1 && !!levels[lv].higher
-  const missing = (levels[lv].needs ?? []).find(([t, min]) => levelOf(state, t) < min), wait = on && lv === next && !missing ? sessionsLeft(state, track, lv) : 0
+  const missing = (levels[lv].needs ?? []).find(([t, min]) => levelOf(state, t) < min)
   const mine = lv === now, coming = lv === next && !mine && !!q && q.next === levels[lv].ex, title = mine ? 'Your step now' : coming ? (q.kind === 'choice' ? levels[lv].choice : 'Ready for this step?') : lv < now ? 'You are past this step' : undefined
   // just now one went a step back from here: that can be taken back
   if (went && lv > now) return <div className="mt-9" data-place="went"><h2 className="t22">One step back</h2><p className="mt-1 text-ink2">Next time: {small(stepName(track, EX[levels[now].ex]))}</p><div className="mt-4 flex"><Cap data-do="undo" onClick={() => { setWent(false); onLevel(track, lv) }}>Undo</Cap></div></div>
-  if (!title && !missing && !wait) return null
+  // what serves none of the goals: in by hand, from its first step on, and out again
+  if (TRACKS[track].extra && !on) return (
+    <div className="mt-12" data-place="out">
+      <h2 className="t22">Not in your sessions</h2>
+      <p className="mt-1 text-pretty text-ink2">It is for none of your four goals, and makes the day longer.{lv > 0 && ` You begin with: ${small(stepName(track, EX[levels[0].ex]))}.`}</p>
+      <div className="mt-4 flex"><Cap data-do="add" onClick={() => onLevel(track, 0)}>Add it</Cap></div>
+    </div>
+  )
+  if (!title && !missing) return null
   return (
     <div className="mt-12" data-place={mine ? 'now' : lv < now ? 'ok' : lv === next ? 'next' : 'far'}>
       {title && <h2 className="t22">{title}</h2>}
       {missing && <p className="mt-1 text-ink2">First: {small(stepName(missing[0], EX[TRACKS[missing[0]].levels[missing[1]].ex]))}</p>}
-      {wait > 0 && <p className="mt-1 text-ink2" data-wait={wait}>Comes after {wait} more session{wait === 1 ? '' : 's'}: your neck and back need the time.</p>}
       {mine && top && more > 0 && <p className="mt-1 text-ink2">{cmOf(more)} cm under each leg</p>}
       {mine && top && (more > 0 || q?.kind === 'higher') && (
         <div className="mt-4 flex gap-[10px]">
@@ -133,6 +143,7 @@ function Place({ state, track, lv, onLevel }: { state: State; track: string; lv:
         </div>
       )}
       {mine && lv > 0 && !more && <div className="mt-4 flex"><Cap data-do="easier" onClick={() => { setWent(true); onLevel(track, lv - 1) }}>Too hard? One step back</Cap></div>}
+      {mine && TRACKS[track].extra && <div className="mt-4 flex"><Cap data-do="out" onClick={() => onOut(track)}>Take it out of my sessions</Cap></div>}
       {coming && (
         <>
           {/* the question is about the step before this one: say so */}

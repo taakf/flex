@@ -34,7 +34,7 @@ const MORE = 'One more round for it, for four weeks.'
 const HELP: Record<What, string> = { front: MORE, back: MORE, inner: MORE, pinch: 'Stay a little higher, just before it pinches.', unsure: 'Go on as before.' }
 const helpFor = (track: string, w: What) => (track === 'middle' && w === 'pinch' ? 'Stay a little higher, turn your knees up a little.' : HELP[w])
 
-type Card = { kind: 'done' } | { kind: 'ask'; q: Q; sure?: boolean } | { kind: 'small'; small: Small } | { kind: 'stops'; track: string }
+type Card = { kind: 'done' } | { kind: 'ask'; q: Q } | { kind: 'small'; small: Small } | { kind: 'stops'; track: string }
 
 /** One after the other. */
 const card = { initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.3, delay: 0.14, ease: SOFT } }, exit: { opacity: 0, transition: { duration: 0.12 } } }
@@ -85,7 +85,7 @@ export function Done({ flex, onClose }: { flex: Flex; onClose: (read?: string) =
                   {ended.hero ? <Felt3 split={SPLIT[ended.hero]} onPick={(f) => {
                     flex.rate(f)
                     const q = f === 'easy' ? mayStep(ended) : undefined
-                    if (q) more({ kind: 'ask', q, sure: true })
+                    if (q) more({ kind: 'ask', q })
                     next(q ? 0.7 : 1.8)
                   }} /> : <>
                     {hint && <p className="mb-5 text-balance text-ink2">{hint.say}</p>}
@@ -94,7 +94,7 @@ export function Done({ flex, onClose }: { flex: Flex; onClose: (read?: string) =
                 </Late>
               </Low>
             </>
-          ) : c.kind === 'ask' ? <Step flex={flex} before={ended.before} q={c.q} moved={moved} then={last1 ? 'Close' : 'Continue'} onNext={() => setAt(n + 1)} onSay={(yes) => { flex.say(c.q, yes, c.sure); next(yes ? 2.6 : 1.5) }} onUndo={() => { flex.takeBack(c.q.track); next(0.9) }} />
+          ) : c.kind === 'ask' ? <Step flex={flex} before={ended.before} q={c.q} moved={moved} then={last1 ? 'Close' : 'Continue'} onNext={() => setAt(n + 1)} onSay={(yes) => { flex.say(c.q, yes); next(yes ? 2.6 : 1.5) }} onUndo={() => { flex.takeBack(c.q.track); next(0.9) }} />
             : c.kind === 'small' ? <Little flex={flex} small={c.small} onSaid={(track, read) => { if (track) more({ kind: 'stops', track }); next(track ? 0.4 : read ? 3 : 1) }} />
               : <Stops track={c.track} onPick={(w) => { flex.stalled(w); next(3) }} />}
         </Awake></motion.div>
@@ -134,7 +134,7 @@ function Step({ flex, before, q, moved, then, onNext, onSay, onUndo }: { flex: F
       <Word data-do="takeback" className="mt-1 min-w-12 text-left text-ink2" onClick={() => { setSaid(false); onUndo() }}>Undo</Word>
     </Top>
     <Awake time={0.9}><Low><Main data-do="next" onClick={onNext}>{then}</Main></Low></Awake>
-  </> : <Question bar {...a} reply={said === undefined ? undefined : answerText(before, flex.state, q, said)} said={said} onAnswer={(yes) => { setSaid(yes); onSay(yes) }} />}</motion.div></AnimatePresence>
+  </> : <Question bar {...a} reply={said === undefined ? undefined : answerText(q, said)} said={said} onAnswer={(yes) => { setSaid(yes); onSay(yes) }} />}</motion.div></AnimatePresence>
 }
 
 /** Something small, once a day at most. */

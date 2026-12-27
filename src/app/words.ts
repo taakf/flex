@@ -1,5 +1,5 @@
 import { EX } from '@/engine/exercises'
-import { GOALS, TRACKS } from '@/engine/program'
+import { ALSO, GOALS, TRACKS } from '@/engine/program'
 import type { Exercise, Hurt, Muscle, Need, PlayItem, Session, Spot, State } from '@/engine/types'
 import { levelOf } from '@/engine/plan'
 import { homeOf } from '@/engine/single'
@@ -52,22 +52,26 @@ export function restOf({ spot, from, until }: Hurt, today: string): string {
 }
 export const QUIET = Object.fromEntries(Object.entries(PLACE).map(([k, x]) => [k, `Is ${small(x)} OK again?`])) as Record<Spot, string>
 
-/** "9 stretches, with a wall and a bed", "6 stretches in bed" */
-export const countOf = (rows: Row[], needs: Need[] = [], bed = false) =>
-  `${rows.length} ${rows.length > 1 ? 'stretches' : 'stretch'}${bed ? ' in bed' : ''}${needs.length ? `, with ${list(needs.map((n) => NEEDS[n].replace(/^(two )?folded |rolled /, '')))}` : ''}`
+const OWN = { machine: 'your split machine', blocks: 'your blocks' }
+/** "9 stretches, with a bed and towels", "8 stretches, with your split machine", "6 stretches in bed": what has to be fetched before one begins, each thing once */
+export const countOf = (rows: Row[], needs: Need[] = [], bed = false) => {
+  const things = [...new Set([...needs.map((n) => NEEDS[n].replace(/^(two )?folded |rolled /, '')), ...(bed ? [] : rows.flatMap((r) => (r.ex.kit ? [OWN[r.ex.kit]] : [])))])].filter((x, _, all) => !(x.startsWith('a towel') && all.includes('towels')))
+  return `${rows.length} ${rows.length > 1 ? 'stretches' : 'stretch'}${bed ? ' in bed' : ''}${things.length ? `, with ${list(things)}` : ''}`
+}
 
 /** The ladder of a goal that one is on: the last one that has begun. */
 export const trackOf = (s: State, goal: string) => { const { way } = GOALS.find((x) => x.id === goal)!; return way.findLast((k) => s.tracks[k] && (levelOf(s, k) || s.tracks[k].n)) ?? way[0] }
 
-/** Every exercise for the page with all of them, each once and next to its goal. */
+const EVERY = [...GOALS, ALSO]
+/** Every exercise for the page with all of them, each once and next to its goal; at the end what serves none of them. */
 export const CATALOGUE: { goal: string; ids: string[] }[] = (() => {
   const had = new Set<string>()
-  return GOALS.map((g) => {
-    const ids = [...g.way, ...g.help].flatMap((t) => [...TRACKS[t].levels.flatMap((l) => [l.ex, l.first, l.rest, l.open, l.quiet?.ex, l.prep]), TRACKS[t].more]).filter((x): x is string => !!x && !!EX[x])
+  return EVERY.map((g) => {
+    const ids = [...g.way, ...g.help].flatMap((t) => [...TRACKS[t].levels.flatMap((l) => [l.ex, l.first, l.also?.ex, l.rest, l.open, l.quiet?.ex, l.prep]), TRACKS[t].more]).filter((x): x is string => !!x && !!EX[x])
     return { goal: g.id, ids: ids.filter((x) => { if (had.has(x)) return false; had.add(x); return true }) }
   }).map((c, _, all) => {
     // and what only stands in for one of them: on the blocks, on the machine, without the wall
-    const g = GOALS.find((x) => x.id === c.goal)!, mine = Object.keys(EX).filter((x) => { const t = homeOf(x)?.track; return !had.has(x) && !!t && [...g.way, ...g.help].includes(t) && all.find((y) => { const z = GOALS.find((k) => k.id === y.goal)!; return [...z.way, ...z.help].includes(t) }) === c })
+    const g = EVERY.find((x) => x.id === c.goal)!, mine = Object.keys(EX).filter((x) => { const t = homeOf(x)?.track; return !had.has(x) && !!t && [...g.way, ...g.help].includes(t) && all.find((y) => { const z = EVERY.find((k) => k.id === y.goal)!; return [...z.way, ...z.help].includes(t) }) === c })
     return { ...c, ids: [...c.ids, ...mine] }
   })
 })()

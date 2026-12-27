@@ -1,5 +1,5 @@
 import { EX } from './exercises'
-import { exerciseOf, rungOf, type Question } from './plan'
+import { exerciseOf, type Question } from './plan'
 import { TRACKS } from './program'
 import { beatNow, leaving, left, pressLeft, waiting, type Run } from './run'
 import type { Exercise, Need, PlayItem, State } from './types'
@@ -142,10 +142,8 @@ export function asking(s: State, q: Question): Asking {
 export const stepName = (track: string, ex: Exercise) => TRACKS[track].levels.find((l) => l.ex === ex.id)?.step ?? ex.name
 
 /** What an answer changed, in one line. */
-export function answerText(before: State, after: State, q: Question, yes: boolean): string {
+export function answerText(q: Question, yes: boolean): string {
   if (!yes) return q.kind === 'choice' ? 'Left out. You find it under Stretches.' : q.kind === 'back' ? 'It stays.' : 'It asks again soon.'
-  // the splits take two yes in a row
-  if (rungOf(after, q.track) === rungOf(before, q.track)) return 'Yes again next time, and you move on.'
   return 'From next time on.'
 }
 
