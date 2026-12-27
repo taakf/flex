@@ -171,15 +171,14 @@ void main() {
       if (glow > 0.) for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; shot += dot(texture(reel, vec2(clamp(q.x + cos(a) * .008, 0., 1.), clamp(q.y + sin(a) * .0054, 0., .999) * part)).rgb, vec3(.3, .59, .11)) / 6.; }
     }
     float hers = smoothstep(.18, .78, shade(q, k, .4));
-    if (soft > 0. && hers < .99) bare *= mix(1., under(q, k), soft);
+    // her shadow is drawn, on linen and on the floor: that of the photograph is so faint that only torn pieces of it are left
+    if (whole < .5 && hers < .99 && r.y > line - .01) bare *= mix(1., under(q, k), max(soft, .62 * smoothstep(-.01, .03, r.y - line)));
     if ((flip > .5 || lamp > 0. || bed > 0.) && whole < .5) she = max(she + (bare - empty(f)) * (1. - hers), 0.);
-    // a film knows the dark floor only in coarse steps: where nothing but the room is seen, the room is drawn
-    // (a mirror image counts close to her and ends softly, in a film a shadow, too: single specks further away are none.
-    // In the photograph her shadow stays whole behind her; in front of her it is the dark mirror image of her clothes, and that ends softly)
-    vec3 o = she - bare; float up = max(o.r, max(o.g, o.b)), down = -min(o.r, min(o.g, o.b)), by = whole < .5 && soft < 1. && max(up - .006, down) > .005 && hers < .99 ? smoothstep(.0, .32, near(q, k)) : 0., dark = mix(1. - smoothstep(.742, .772, q.y) * (1. - smoothstep(.02, .13, outline(k, 5.))), by, moving);
-    if (whole < .5) she = mix(bare, she, max(hers, (1. - soft) * max(smoothstep(.005, mix(.05, .024, dark), down) * dark, smoothstep(.012, .06, up) * by)));
-    // a shadow on this floor is never a hole in it
-    if (whole < .5) she = mix(max(she, bare * mix(.58, .74, toned)), she, hers);
+    // a picture knows the dark floor only in coarse steps: where nothing but the room is seen, the room is drawn.
+    // What is left is her mirror image, close to her and with a soft end; single specks further away are none
+    vec3 o = she - bare; float up = max(o.r, max(o.g, o.b)), by = whole < .5 && soft < 1. && up > .011 && hers < .99 ? smoothstep(.0, .32, near(q, k)) : 0.;
+    if (whole < .5) she = mix(bare, she, max(hers, (1. - soft) * smoothstep(.012, .06, up) * by));
+    if (whole < .5) she = mix(max(she, bare), she, hers);
     // against a coloured wall she needs a little more light on her, or she looks cut out
     if (toned > 0.) she = mix(she, screen(she * 1.30, vec3(.026, .016, .009)), toned * hers);
     if (toned > 0.) she = mix(painted(she), she, max(hers * mix(.80, 1., smoothstep(.10, .45, dot(she, vec3(.3, .59, .11)))), smoothstep(mix(.05, .13, moving), mix(.16, .24, moving), dot(she - bare, vec3(.3, .59, .11))) * by));
@@ -188,7 +187,7 @@ void main() {
       vec2 d = vec2(.012, 0.);
       float edge = (shade(q + d, k + d, 2.5) - shade(q - d, k - d, 2.5)) * (flip > .5 ? -1. : 1.) * mix(1., -1., lamp);
       vec3 cool = tone / max(max(tone.r, tone.g), max(tone.b, 1e-3));
-      she = mix(she, mix(she, she * (.55 + .6 * cool), .5), toned * hers);
+      she = mix(she, mix(she, she * (.55 + .6 * cool), .72), toned * hers);
       she = screen(she, cool * (.030 + .26 * smoothstep(.05, .75, edge)) * toned * hers * smoothstep(.08, .30, dot(she, vec3(.3, .59, .11))));
     }
     // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
@@ -196,7 +195,7 @@ void main() {
     c = mix(c, she, her * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)))));
     c *= 1. + pool * (1. - smoothstep(.12, .62, shade(q, k, .4)));
     // the dark for a hold; the same line stands below for the wall beside her picture
-    c = mix(c, deep, veil * mix(.55 - .12 * pool, .04, shade(q, k, .8)));
+    c = mix(c, deep, veil * mix(.55 - .12 * pool, .04, smoothstep(.42, .92, shade(q, k, .8))));
     // the room goes dark, she does not: what lies in the shade on her skin is lifted, so that from the mat one still sees each leg
     if (veil > 0.) { float l = dot(c, vec3(.3, .59, .11)); c *= mix(1., pow(max(l, .02), -.27), .85 * veil * smoothstep(.72, .99, shade(q, k, .8)) * smoothstep(.05, .14, l)); }
 

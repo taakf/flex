@@ -39,7 +39,7 @@ export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) =>
       <h1 className="t34 px-6 pb-3" style={{ paddingTop: s.st + 4, ...(s.land ? { paddingLeft: s.sl + 24 } : {}) }}>Goals</h1>
       <div className={s.land ? 'grid grid-cols-3 gap-x-3 gap-y-4' : ''} style={s.land ? { paddingLeft: s.sl + 24, paddingRight: s.sr + 24 } : undefined}>
         {GOALS.map((g, i) => {
-          const [reached, all] = wayOf(state, g.id), id = pictureFor(g), low = s.land ? lowOf(id) - 0.06 : Math.min(lowOf(id) + 0.03, 0.94), top = s.land ? low - share : topOf(id), high = (low - top) * 1.5 * W
+          const [reached, all] = wayOf(state, g.id), id = pictureFor(g), low = s.land ? lowOf(id) - 0.06 : Math.min(lowOf(id) + 0.015, 0.94), top = s.land ? low - share : topOf(id) + 0.025, high = (low - top) * 1.5 * W
           return (
             <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, step ${Math.max(reached, 1)} of ${all}`} className={cn('relative block w-full text-left', i && !s.land && 'mt-1')} style={{ height: high + (s.land ? 36 : 0) }}
               onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.tall'), id, true); onGoal(g.id) }}>
@@ -63,7 +63,7 @@ export function Goal({ state, goal, grown, onBack, onStretch }: { state: State; 
     <Over name={g.title} grown={grown} lift={lift} onBack={onBack}>
       <div data-goal={goal}>
         <h1 className="t34">{g.title}</h1>
-        <p className="tn mt-1 text-ink2">Step {Math.max(reached, 1)} of {all}</p>
+        <p className="tn mt-1 text-ink2">You are on step {Math.max(reached, 1)} of {all}</p>
         {g.way.map((t) => <Ladder key={t} state={state} track={t} title={g.way.length > 1 ? TRACKS[t].title : undefined} onStretch={onStretch} />)}
         {g.help.length > 0 && <h2 className="t22 mt-10 mb-2">Also helps</h2>}
         {g.help.map((t) => { const ex = exerciseOf(state, t); return <Row key={t} id={ex.id} name={capital(stepName(t, ex))} sub={`Step ${levelOf(state, t) + 1} of ${TRACKS[t].levels.length}`} onClick={() => onStretch(ex.id)} /> })}

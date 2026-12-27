@@ -131,7 +131,8 @@ function Place({ state, track, lv, onLevel }: { state: State; track: string; lv:
       {mine && lv > 0 && !more && <div className="mt-4 flex"><Cap data-do="easier" onClick={() => { setWent(true); onLevel(track, lv - 1) }}>Too hard? One step back</Cap></div>}
       {coming && (
         <>
-          {q.kind !== 'choice' && <p className="mt-1 text-balance">{q.ready}</p>}
+          {/* the question is about the step before this one: say so */}
+          {q.kind !== 'choice' && <p className="mt-1 text-pretty"><span className="block text-ink2">In your step now, {small(stepName(track, EX[levels[now].ex]))}:</span>{q.ready}</p>}
           <Main data-do="up" className="mt-4" onClick={() => onLevel(track, lv)}>{q.kind === 'choice' ? 'Add it' : 'Yes, make it my step'}</Main>
         </>
       )}
