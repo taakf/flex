@@ -71,10 +71,10 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
   const lacks = !solo && ex.need ? ex.need : undefined, few = !!lacks && s.k < 0.78
   const ways = !solo && place === 'home' && view.doing === 'get' && !view.again ? waysOf(start.state.kit, exerciseOf(start.state, item.track), item.ex.id) : undefined
   const told = first && run.n === 0 && holds && run.t < 8
-  // the other side: first only that, while she comes out of the old one; then she lies the other way round, and with her come the words
+  // the other side: first only that and which one, while she comes out of the old one; then she lies the other way round, and with her comes what to do
   const turns = get && !!view.turns, turning = turns && !paused && !run.clear && run.t < Math.max(flips(filmOf(pictureOf(ex.id, bed)), item.ready), TURN)
   /** one thing at a time: what belongs together stands together, comes together, and is gone before the next comes */
-  const block = asks ? undefined : waits && !paused ? 'waits' : paused ? 'paused' : out ? `out${run.n}` : view.lead !== undefined ? 'lead' : turning ? `turn${run.n}` : get ? `get${run.n}` : `hold${run.n}`
+  const block = asks ? undefined : waits && !paused ? 'waits' : paused ? 'paused' : out ? `out${run.n}` : view.lead !== undefined ? 'lead' : get ? `get${run.n}` : `hold${run.n}`
   const off = (time: number) => ({ opacity: 0, transition: { duration: time, ease: SOFT } }), on = { opacity: 1, transition: { duration: 0.28, delay: 0.1, ease: SOFT } }
   return (
     <div className="absolute inset-0" data-screen="play" data-ex={ex.id} data-phase={paused ? 'paused' : asks ? 'ask' : waits ? 'wait' : view.lead ? 'lead' : view.press ? 'press' : get ? 'ready' : 'work'} data-doing={view.doing} data-side={item.side} data-left={view.seconds} data-n={run.n}>
@@ -95,8 +95,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
                 : paused ? <Stopped pl={pl} solo={solo} lacks={lacks} few={few} onHurts={() => setHurting(true)} />
                   : out ? <><h2 className="head">{view.head}</h2><Say text={view.line} /></>
                     : view.lead !== undefined ? <><h2 className="name">{view.name}</h2>{view.side && <p className="head">{view.side}</p>}<Say text={ex.how} below={!!view.side} /></>
-                      : turning ? <><h2 className="name">{view.side ? 'Switch sides' : view.name}</h2><p className={view.side ? 'head' : 'say'}>{view.side ?? 'Switch sides'}</p></>
-                        : get ? <Ready view={view} all={item.ready} />
+                        : get ? <Ready view={view} all={item.ready} turning={turning} />
                           : <Hold view={view} />}
             </motion.div>
           )}
@@ -133,11 +132,11 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
 }
 
 const small = (x: string) => x[0].toLowerCase() + x.slice(1)
-/** The one thing to do now: it is read from the mat, two metres away. A line ends where one would breathe: at a comma. Always the same size; only a long one, or one with a side above it, is a little smaller, and a warning of two sentences once more. */
-const Say = ({ text, below, ...p }: { text: string; below?: boolean } & HTMLAttributes<HTMLParagraphElement>) => <p aria-live="polite" className="say" data-len={text.length > 45 ? 'd' : text.length <= 40 && !below ? undefined : 'c'} {...p}>{text.split(/(?<=,) /).map((x, i) => <Fragment key={i}>{i > 0 && ' '}<span>{x}</span></Fragment>)}</p>
+/** The one thing to do now: it is read from the mat, two metres away. A line ends where one would breathe: at a comma or a colon. Always the same size; only a long one, or one with a side above it, is a little smaller, and a warning of two sentences once more. */
+const Say = ({ text, below, ...p }: { text: string; below?: boolean } & HTMLAttributes<HTMLParagraphElement>) => <p aria-live="polite" className="say" data-len={text.length > 45 ? 'd' : text.length <= 40 && !below ? undefined : 'c'} {...p}>{text.split(/(?<=[,:]) /).map((x, i) => <Fragment key={i}>{i > 0 && ' '}<span>{x}</span></Fragment>)}</p>
 
 /** Into the position: what comes, on which side, and what to do. That stays. What to watch out for comes a little later below it, and stays, too. */
-function Ready({ view, all }: { view: View; all: number }) {
+function Ready({ view, all, turning }: { view: View; all: number; turning: boolean }) {
   // as large as it fits, on three lines at most, with the warning that comes later already counted
   const box = useRef<HTMLDivElement>(null), s = useSize(), [size, setSize] = useState({ s, n: 0 }), n = size.s === s ? size.n : 0
   useLayoutEffect(() => {
@@ -148,13 +147,14 @@ function Ready({ view, all }: { view: View; all: number }) {
   return (
     <div ref={box} className="flex w-full flex-none flex-col items-center">
       {/* quietly what comes, then which side, then what to do */}
-      <h2 className="name">{view.turns ? view.name : view.again ? `${view.head}, ${small(view.again)}` : view.head}</h2>
+      <h2 className="name"><motion.span key={`${turning}`} {...(view.turns ? soon : {})}>{turning ? 'Switch sides' : view.turns ? view.name : view.again ? `${view.head}, ${small(view.again)}` : view.head}</motion.span></h2>
       {view.side && <p className="head">{view.side}</p>}
-      <Say text={view.line} data-len={LENS[n]} />
+      <motion.div aria-hidden={turning} initial={false} animate={{ opacity: turning ? 0 : 1 }} transition={{ duration: 0.4, ease: SOFT }}><Say text={view.line} data-len={LENS[n]} /></motion.div>
       {view.note && <motion.p className="mind" data-care={view.care || undefined} data-soon={!warns || undefined} aria-hidden={!warns} initial={{ opacity: 0 }} animate={{ opacity: warns ? 1 : 0 }} transition={{ duration: 0.4, ease: SOFT }}>{view.note}</motion.p>}
     </div>
   )
 }
+const soon = { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.4, ease: SOFT } }
 /** the sizes of what to do, from the largest down */
 const LENS = ['a', 'b', 'c', 'd']
 /** seconds until the warning comes */
