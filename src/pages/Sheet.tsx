@@ -19,7 +19,7 @@ import { useSize } from '@/ui/size'
 
 /* The one sheet of the app: first what is different today, and behind it the settings. Down with a finger, and it is gone. */
 
-const KITS: [Kit, string][] = [['blocks', 'Two yoga blocks'], ['machine', 'Split machine']]
+const KITS: [Kit, string][] = [['blocks', 'Yoga blocks or thick books'], ['machine', 'Split machine']]
 
 interface Props { flex: Flex; open: boolean; onOpen: (yes: boolean) => void; onHurts: () => void }
 

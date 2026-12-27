@@ -122,13 +122,13 @@ describe('what the screen says', () => {
     })
     expect(met).toBeGreaterThan(5)
   })
-  it('where it should pull is said early in the first hold of every exercise but the first', () => {
+  it('where it should pull is said early in the first hold, and in the very first one how strong', () => {
     const { seen } = moments(begin(all[0].items))
     const said = new Set(seen.filter((x) => x.v.line.startsWith('Feel ')).map((x) => x.v.ex.id))
     expect([...said].sort()).toEqual(['heelsit', 'lungereach', 'puppy'])
     // in the split it is known after three times: from then on it says how strong
     const line = (n: number) => { const i = all[0].items.find((x) => x.track === 'front')!; return viewOf({ ...begin(all[0].items), n: all[0].items.indexOf(i), phase: 'work', t: i.move + 6 }, n).line }
-    expect([line(5), line(6)]).toEqual([EX.splitfloor.feel, 'Strong pull, you could still smile'])
+    expect([line(9), line(10)]).toEqual([EX.splitfloor.feel, 'Strong pull, you could still smile'])
   })
   it('the wide sit: first the feet, with a stop at the full point for two months, then hold still with loose feet', () => {
     const years = simulate({ count: 63, yes: () => false, start: setLevel(fresh(), 'straddle', 1) }).plans
@@ -150,11 +150,14 @@ describe('what the screen says', () => {
     }
   })
   it('how strong it should pull is said once, gently in the first week', () => {
-    // six sessions in place of fourteen: in the studies the stronger pull was as good or better from the start, the first week is for getting to know the positions
-    const line = (sessions: number) => { const r: Run = { ...begin(all[0].items), phase: 'work', t: 22 }; return viewOf(r, sessions).line }
-    for (const n of [0, 5]) expect(line(n)).toBe('Medium pull, no pain')
-    for (const n of [6, 400]) expect(line(n)).toBe('Strong pull, no pain')
-    expect(viewOf({ ...begin(all[0].items), phase: 'work', t: 40 }, 0).line).not.toBe(line(0))
+    // ten sessions in place of fourteen: in the studies the stronger pull was as good or better from the start, but not on the day when the holds get longer
+    // the jackknife goes up and down: the first real hold is the lunge
+    const n0 = all[0].items.findIndex((i) => !i.ex.tempo)
+    expect(all[0].items[n0].ex.id).toBe('lungereach')
+    const line = (sessions: number) => { const r: Run = { ...begin(all[0].items), n: n0, phase: 'work', t: 22 }; return viewOf(r, sessions).line }
+    for (const n of [0, 9]) expect(line(n)).toBe('Medium pull, no pain')
+    for (const n of [10, 400]) expect(line(n)).toBe('Strong pull, no pain')
+    expect(viewOf({ ...begin(all[0].items), n: n0, phase: 'work', t: 40 }, 0).line).not.toBe(line(0))
   })
 })
 
@@ -173,7 +176,6 @@ describe('what is said out loud', () => {
     expect(said).not.toContain('Switch sides. Left foot in front.')
     expect(said).toContain('Round 2.')
     expect(said).toContain('Rock slowly in and out.')
-    expect(said).toContain('Straighten your legs, bend, repeat.')
     expect(said).toContain('Now hold still.')
     expect(said.at(-1)).toBe('Done.')
     expect(moments(begin(all[3].items)).said.filter((x) => /^Relax, /.test(x)).length).toBeGreaterThan(0)

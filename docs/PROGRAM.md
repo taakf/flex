@@ -82,25 +82,54 @@ Not taken:
 - **A second bridge in the first year.** Backbends are the last goal, and those days are full.
 - **A leg behind the head on every middle split day.** The plough loads the neck too, and the two take turns.
 - **Shorter scorpions.** They were never long: four times six seconds inside one minute.
-- **A twist, and curling up at the end.** No goal needs them, and nothing shows that they add range.
+- **Curling up at the end.** No goal needs it, and nothing shows that it adds range. (A twist was left out here for the same reason. It came in with the next round.)
 
-Nobody has compared this version with the others again, and AI readers can share the same blind spots. So it is the best-reasoned version found, not a proven best one.
+- **27 December, compared blind again, twice.** Three new readers wrote a program each from an empty page. They knew the person and the goals, not this program. Five judges got all of them on anonymous cards: one looked at the studies, one judged as a split coach, one as a contortion teacher, one looked at load and injuries, one saw it with the eyes of the person who trains. **This program came second of six, 7.1 out of 10. The best one had 8.1.** So the best ideas of the winner and of the judges went in, and five other judges compared again:
+
+| Program | Before | After |
+|---|---|---|
+| This one, improved | – | **8.0** |
+| The winner of the first round | 8.1 | 7.3 |
+| This one, as it was | 7.1 | 6.9 |
+| Two others from an empty page | 6.9 and 6.7 | 6.5 and 6.1 |
+| Two from 22 December | 6.3 and 5.9 | not compared again |
+
+Four of the five put the improved one first, the one who looked at the studies put it second, 7.6 against 7.9, and wrote that the studies cannot really separate the two.
+
+| Taken over | Now |
+|---|---|
+| With the hands on the floor the chest leans over the front leg, and [the front of the back hip gets little of the stretch](https://www.daniwinksflexibility.com/bendy-blog/stop-leaning-forwards-in-your-front-splits). The most frequent point in both rounds | "Chest up" is what the first step says. After the first front split the app asks once for blocks or thick books, and then the hands go on them |
+| Hold time, pull and presses all grew in the first three weeks | One after the other: longer holds from the 4th session of a kind, strong pull from the 11th session, presses from the 8th of a kind, 90 seconds from the 11th |
+| The frog went down to one set just when the split got its long holds | Two, unless the day gets too long |
+| "What stops you?" came after six weeks | After four, and again four weeks later |
+| The jackknife was held for a minute | Pushes of five seconds, as in the only study of it |
+| Nothing turned the spine | A lying twist, half a minute on each side, on middle split days in the first months |
+| Two places that hurt at the same time only rested themselves | For a week there is one easy round of everything |
+
+Not taken, though several judges wanted it:
+
+- **A deep squat with the heels down.** All five named it, but only because the description of the person said that they cannot do it. No goal here needs it, and no contortion teacher we read trains it.
+- **Less for the back of the legs.** They get 25 to 35 minutes a week, about three times what the largest review finds useful. The time comes from the splits themselves and the folds, and it is a bet (see "The reasons"). Two judges would hold the front split for 60 seconds instead of 90, at least until the hips are low. The split coach counted the long time in the split as its strength.
+- **A stack of pillows under the hips.** It makes the way down easy to see. But nothing should be needed, and the visible signs do the same.
+- **No fixed waits.** Two judges found 120 to 300 sessions before a chest stand, dropping back and the knot too rigid, the one who looked at injuries found them right.
+
+What this does not show: judges and writers are the same kind of AI and can share the same blind spots, the second round came after this program had learned from the first, and nobody has trained with any of these programs for a year. So it is the best-reasoned version found, not a proven best one.
 
 ## The program in short
 
 | | |
 |---|---|
 | How often | One session a day, never two. Two sessions take turns. One that was not whole (short, in bed, right after waking up) comes again before the other. |
-| How long | 16 to 19 minutes in the first six days, 21 to 26 in the next three weeks, then 22 to 26. The short version takes 4 to 5. |
+| How long | 17 to 19 minutes in the first six days, 23 to 24 in the next two weeks, then 24 to 26. The short version takes 4 to 5. |
 | The splits | Three goes until you are flat. Front split: 45 seconds each in the first three sessions of its kind, then 60, from the 11th on 90. Middle split: 60, 75, 90. The 90 only come when the last four sessions were free of "Sore", "It hurts" and "Easier". Past flat: one long flat hold, then the raised one, three times 15 to 30 seconds. |
 | Everything else | 1 or 2 × 60 seconds. The deepest positions are short, mostly 10 to 30 seconds. |
-| How hard | 5 out of 10 in the first six sessions, then 6 to 7: strong, but you could smile. Feet, neck and back stay at 4 to 5. |
-| Inside a long hold | Every first set: at 30 and 60 seconds come up a little, breathe, sink deeper. The wide sit begins with half a minute of slow point and flex. From the 4th session of each kind on the later sets have presses: push against the stretch at half strength for 10 seconds, let go, sink. |
+| How hard | 5 out of 10 in the first ten sessions, then 6 to 7: strong, but you could smile. Feet, neck and back stay at 4 to 5. |
+| Inside a long hold | Every first set: at 30 and 60 seconds come up a little, breathe, sink deeper. The wide sit begins with half a minute of slow point and flex. From the 8th session of each kind on the later sets have presses: push against the stretch at half strength for 10 seconds, let go, sink. |
 | The next step | In the splits the app asks after three sessions on a step, then every second time, and two yes in a row are needed. Elsewhere it asks after three sessions, about the first lunge after one, and one yes is enough. Bridges, the neck, the last step of the feet, legs behind the head or the back and everything past flat wait 6 to 14. Chest stands, dropping back and the knot also wait until 120 to 300 sessions are done. Two questions a day at most, none after a bad day. |
 | Too easy | A button in the pause menu. It asks for the same sign; a yes brings the next picture at once. It is not there where joints, neck or spine need their weeks. |
-| When a split stalls | Six weeks on the same step and two "not yet": the app asks what stops you, and for four weeks exactly that gets one more set. |
+| When a split stalls | Four weeks on the same step and two "not yet": the app asks what stops you, and for four weeks exactly that gets one more set. If it still stands still then, it asks again. On a full day something else gives way for it. |
 | Sore | Tap where. Only what pulls there gets half the sets and no presses; everything else stays. |
-| Something hurts | What loads that place rests for a week, after something sudden for four. The same place again within eight weeks rests for two. Where there is one, a stretch that leaves it alone stands in. A knee that only hurts when you kneel on it gets something soft instead. Afterwards it starts lower. With a sore low back, hip or inner thigh every leg behind the head or the back rests. |
+| Something hurts | What loads that place rests for a week, after something sudden for four. The same place again within eight weeks rests for two. Where there is one, a stretch that leaves it alone stands in. A knee that only hurts when you kneel on it gets something soft instead. Afterwards it starts lower. With a sore low back, hip or inner thigh every leg behind the head or the back rests. Two places at once: for a week one easy round of everything. |
 | One leg after the other | The question names both sides: the stiffer one decides. |
 | After missed days | Up to 6: nothing changes. 7 to 13: the first day is a light one. From 14: one step easier. From 28: two, and the holds grow once more. |
 
@@ -122,11 +151,12 @@ Nobody has compared this version with the others again, and AI readers can share
 
 | In this order | For | Sessions 1 to 3 | 4 to 10 | From 11 on |
 |---|---|---|---|---|
-| Frog | the middle split | 2 × 60 | 2 × 60 | 1 × 60 |
+| Frog | the middle split | 2 × 60 | 2 × 60 | 2 × 60 |
 | Standing wide fold | the middle split | 1 × 60 | 1 × 60 | 1 × 60 |
 | Middle split | the middle split | 3 × 60 | 3 × 75 | 3 × 90 |
 | Lizard each side | legs behind the back | 1 × 60 | 1 × 60 | 1 × 60 |
-| Legs over, joins later | the deep front fold | – | – | 2 × 60 |
+| Lying twist each side | backbends | – | 1 × 30 | 1 × 30 |
+| Legs over, joins later | the deep front fold | – | – | 1 × 60 |
 | Rock the baby, lying each side | a leg behind the head | 1 × 60 | 2 × 60 | 2 × 60 |
 | Tortoise, knees bent | legs behind the back | 1 × 60 | 2 × 60 | 3 × 60 |
 | Toes pointed | pointed feet | 2 × 60 | 2 × 60 | 2 × 60 |
@@ -134,9 +164,9 @@ Nobody has compared this version with the others again, and AI readers can share
 
 **Joins later:** the hang over the edge in the fourth front split session, the lying folds together with the flat fold but not before the 11th middle split session, the wrists before the first push-up, and the way to the chest stand once the closed bridge is there and chest and chin lie on the floor easily.
 
-**When it gets too long:** no session is longer than 26 minutes. One set after the other gives way: on front split days the shoulders, the edge of the bed, the feet, the front of the hips, the fold; on middle split days the frog, a tortoise, the feet, the lying fold. The legs behind head and back keep theirs the longest, the split keeps its three goes.
+**When it gets too long:** no session is longer than 26 minutes. One set after the other gives way: on front split days the shoulders, the edge of the bed, the feet, the front of the hips, the fold; on middle split days the twist, the frog, a tortoise, the feet, the lying fold. The legs behind head and back keep theirs the longest, the split keeps its three goes.
 
-**Leaves again:** the lizard, once a leg goes behind the head.
+**Leaves again:** the twist, when the deep positions need its minute. The lizard, once a leg goes behind the head.
 
 Three ladders end with weight on the neck: one leg behind, both legs behind, and the plough. They take turns, never two of them in one session. Only right before both legs each one comes alone, lying, for 15 to 20 seconds. And once each leg alone lies behind the back, where the neck is free, both legs behind the head follow on the same day.
 
@@ -184,6 +214,7 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 | The middle split: wide fold | Standing wide fold → Wide sit → Wide fold → Flat wide fold |
 | Legs behind the back: lizard | Lizard → Lizard, forearms down → Lizard, shoulder under |
 | Backbends: shoulders and chest | Puppy → Chest to floor → Chest hang |
+| Backbends: twist | Lying twist |
 <!-- /ladders -->
 
 **In bed** there is a list of its own, only lying and sitting.
@@ -220,15 +251,15 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 | Three goes from the first day, 45 to 90 seconds | Most front split coaches give three or more. For the same total time, holds of 10 to 45 seconds gained the same in two trials [19]. Three of 30 seconds did better than one of 90 in 57 girl gymnasts and the same in 19 others [20]. No study we found says that a beginner has to start with fewer. | Fair |
 | The time grows in three steps | It protects the tendon at the sit bone. One of three students at a ballet school had hurt the back of the thigh, nearly always close to the sit bone, and mostly in slow stretching such as splits [21]. | Reasoned |
 | Each area hard every other day | Three days a week did better than one, and five no better than three, 31 people [22]. In 77 studies the number of days did not matter [23]. Several split coaches want a rest day in between. | Fair |
-| 6 to 7 out of 10, after six sessions at 5 | In one trial 6 to 7 out of 10 gained more than twice as much as a stretch that is barely felt [24], in another a clear pull beat a comfortable one [25]. In 77 studies together there was no difference [23], and going into pain gave nothing clear on top [26]. Six gentle sessions at the start are our own choice. | Fair, small trials |
-| Presses, from the 4th session of each kind on | They add about 3 degrees in one review [27] and nothing clear in another [23]. They work without a helper, 19 people [28]. Ten seconds did better than five [29], and half strength did as well as full strength [30]. Not in the feet, the spine, the lizard and the tortoises, the raised splits or anything behind the head. In the middle split not before the hips are a fist from the floor: with straight legs high up they pull sideways on the knees. | Fair |
+| 6 to 7 out of 10, after ten sessions at 5 | In one trial 6 to 7 out of 10 gained more than twice as much as a stretch that is barely felt [24], in another a clear pull beat a comfortable one [25]. In 77 studies together there was no difference [23], and going into pain gave nothing clear on top [26]. Ten gentle sessions at the start are our own choice. | Fair, small trials |
+| Presses, from the 8th session of each kind on | They add about 3 degrees in one review [27] and nothing clear in another [23]. They work without a helper, 19 people [28]. Ten seconds did better than five [29], and half strength did as well as full strength [30]. Not in the feet, the spine, the lizard and the tortoises, the raised splits or anything behind the head. In the middle split not before the hips are a fist from the floor: with straight legs high up they pull sideways on the knees. | Fair |
 | Up a little, breathe, deeper | Going deeper every 30 seconds gave more range than 5 minutes at one depth [31]. One session, 14 people. | Low |
 | The real split from the first day | 11 of the 17 front split coaches who say when to start do it this way, and 8 of 14 for the middle split. No study compared the two ways. | Coaches agree, no study |
 | Five small steps down to the floor | On one big step nothing seems to move for months. Coaches use two to four; the five heights are our own. | Reasoned |
 | Two to three sets for the front of the hip right before the front split | The back hip is the usual brake. The lunge gained 5.9 degrees in six weeks against 2.6 in people who did not stretch, 23 people [32]. Butt tight: the front of the hip was looser afterwards only with the pelvis tucked, 26 people, one session [33]. The foot in the hand can join after one session: only a bent knee stretches the long muscle down the thigh, and pulling by hand brought 15 degrees more knee bend in four weeks, 15 men, no comparison group [34]. | Fair |
 | Frog, then the wide fold, right before the middle split | The frog adds minutes for the inner thighs that are easy on the knees. But the long inner thigh muscle needs a straight knee [35], so the wide fold with both legs straight comes next, and then the split itself. | Coaches differ on the order |
 | The parts first, the whole shape right after them | 6 of 7 coaches do it. In one session with 108 people only the muscle stretched last kept its gain [36]. | Low |
-| Jackknife: chest on the thighs, then the knees get straight | In four weeks 8 adults came 22 cm further down, and 17 young athletes with back pain 18 cm, without a comparison group [37]. It opens both legs at once, and whether the stretch comes from the hip or from the knee made no difference [38]. | Low to fair |
+| Jackknife: chest on the thighs, then five seconds of getting the knees straight, again and again | In four weeks 8 adults came 22 cm further down, and 17 young athletes with back pain 18 cm, without a comparison group [37]. They did ten pushes of five seconds a day; here it is twelve every second day. It opens both legs at once, and whether the stretch comes from the hip or from the knee made no difference [38]. | Low to fair |
 | Lying on the back, hugging the whole shin, before anything goes to the face | A strong pull on the deep seat muscles, measured in similar positions [39], and the knee carries nothing. Nine coaches we read begin with the shin across, most of them in pigeon; nobody has compared the two. Others open the hip outward at once, and that is what the lizard does on the same day. | Coaches differ |
 | Pointed feet in every session, about 10 to 14 minutes a week | They need your weight on the foot: ballet dancers pointed to 77 degrees with muscle alone and to 83 with their weight on it [40]. The closest study: 10 gym members knelt and sank back toward their heels, and after eight weeks their feet pointed 8 degrees further, without a comparison group [41]. Until this version they got 4 to 6 minutes. | Low |
 | Softly pointed feet in the splits and folds, from the first day | It is the shape dancers and gymnasts train, and it costs nothing: 13 people got as far with pointed feet as with relaxed ones [42]. Softly, because a calf that is short and works hard cramps easily [42]. Not while a foot carries weight sideways, and not where a firm foot protects the knee. | Coaches, one small study |

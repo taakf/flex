@@ -8,6 +8,8 @@ import type { BedSlot, Grow, Quiet, Session, Stages, Track } from './types'
    behind the back have their own way from the second day on.
    Eighth version, after three more readers: whatever is reached gives its time to what is still open. A flat split gets one long hold instead of three, the raised one
    comes every time; the wide fold stands before the middle split; the half frog left, and its minutes went to the legs behind the back and to the feet.
+   Ninth version, after a second blind comparison with five others (second place) and what its judges took from the winner: the frog keeps its second set, a twist comes
+   in the first months, the lying fold gave a set away, and a split that stands still is asked about after four weeks.
    Reasons, sources and what nobody knows: docs/PROGRAM.md */
 
 /** On the turns between two high ones: flat once, then a low one that spares the sit bone or the knee. */
@@ -57,6 +59,8 @@ const tracks: Track[] = [
     // once the chest lies on the floor, the floor ends the stretch: the hands go up, and the chest sinks further
     { ex: 'chesthang', first: 'puppychin', ready: '' },
   ] },
+  // the upper back turns more easily than it bends back, and turning is a part of contortion of its own
+  { id: 'twist', title: 'Twist', goal: 'backbends', levels: [{ ex: 'twist', ready: '' }] },
   { id: 'back', title: 'Backbend', goal: 'backbends', levels: [
     // the arms only hang: nothing for the wrists to get ready for yet
     { ex: 'chestedge', ask: 6, ready: 'Do your arms hang past your ears without any pinching?' },
@@ -201,13 +205,17 @@ export const SESSIONS: Session[] = [
   ] },
   { id: 'B', title: 'Middle split', hero: 'middle', slots: [
     // first the bent knees, then the straight ones, then the split: nobody goes into it cold
-    { track: 'frog', sets: [2, 2, 1], press: true, short: { seconds: 60, sets: 1 } },
+    // its second set stays as long as the day has room for it: with the hips bent it reaches a part of the inner thigh the split itself leaves out
+    { track: 'frog', sets: twice, press: true, short: { seconds: 60, sets: 1 } },
     { track: 'straddle', sets: once },
     { track: 'middle', sets: three, seconds: [60, 75, 90], press: 3, short: { seconds: 'hold', sets: 2 } },
     // hips and legs last, when everything is warm. From the hands on the floor straight into the lizard; it makes room once a leg goes behind the head
     { track: 'lizard', sets: once, until: ['hips', 4] },
     // the round back right before the legs: every bit it rounds, the hip has to bend less
-    { track: 'lying', sets: [0, 0, 2] },
+    // half a minute on each side, as soon as one lies down. The first thing to go when the deep positions need the time
+    { track: 'twist', sets: [0, 1, 1], seconds: [30, 30, 30], spare: true },
+    // once: the backs of the legs worked hard the day before
+    { track: 'lying', sets: [0, 0, 1] },
     { track: 'hips', sets: later, press: true },
     // both legs at once and three places in one: no other minute brings as much for the legs
     { track: 'knot', sets: more },
@@ -232,7 +240,7 @@ export const GOALS: { id: string; title: string; way: string[]; help: string[]; 
   { id: 'hips', title: 'Leg behind the head', way: ['hips'], help: [], picture: 'lbh' },
   { id: 'feet', title: 'Feet', way: ['instep'], help: [], picture: 'kneelpoint' },
   { id: 'fold', title: 'Deep front fold', way: ['fold', 'lying'], help: [], picture: 'frontbend' },
-  { id: 'back', title: 'Backbends', way: ['back', 'stand'], help: ['shoulders'], picture: 'cheststandfloor' },
+  { id: 'back', title: 'Backbends', way: ['back', 'stand'], help: ['shoulders', 'twist'], picture: 'cheststandfloor' },
 ]
 
 /** Growth of a hold where a rung has its own seconds: after three times on it, after six, and so on. */
@@ -240,4 +248,4 @@ export const growth = (g: Grow, n: number) => g[Math.min(Math.floor(n / 3), g.le
 
 /** What gives way when a session gets too long, one set after the other: first what brings least for the goals. The legs behind head and back go last,
     the split itself never does. */
-export const GIVES: Record<string, string[]> = { A: ['shoulders', 'open', 'instep', 'hipflex', 'fold'], B: ['frog', 'open', 'knot', 'instep', 'lying', 'knot', 'hips'] }
+export const GIVES: Record<string, string[]> = { A: ['shoulders', 'open', 'instep', 'hipflex', 'fold'], B: ['twist', 'frog', 'open', 'knot', 'instep', 'lying', 'knot', 'hips'] }

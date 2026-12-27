@@ -30,6 +30,8 @@ export function needed(s: State, there = drawn): string[] {
   // and what may come in their place: not here, early in the morning, at home, when something hurts
   for (const id of [...ids]) for (const x of !EX[id] ? [] : [EX[id].without, EX[id].am, ...Object.entries(EX[id].home ?? {}).filter(([k]) => s.kit.includes(k as Kit)).map(([, v]) => v)]) if (x && EX[x]) ids.add(x)
   for (const id of [...ids]) for (const x of Object.values(INSTEAD)) if (x[id]) ids.add(x[id])
+  // the picture of the question about the blocks, as long as it may still come
+  if (!s.told.includes('blocks') && !s.kit.includes('blocks')) ids.add('splitblocks')
   // the same position with moving feet
   for (const id of [...ids]) { const ex = EX[id.replace('_bed', '')], feet = ex && feetOf(ex, id.endsWith('_bed'), there); if (feet) ids.add(feet) }
   return [...ids].filter((id) => there(id))

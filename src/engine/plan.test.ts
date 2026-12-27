@@ -64,8 +64,8 @@ describe('the order inside a session', () => {
   const all = [beginner, climber, mixed].flatMap((x) => x.plans.map((p) => p.plan))
   const order: Record<string, string[]> = {
     A: ['fold', 'hipflex', 'front', 'instep', 'shoulders', 'back', 'stand'],
-    // bent knees, straight knees, the split; from the hands into the lizard; then on the back: the round fold, one leg, both legs. The feet close it
-    B: ['frog', 'straddle', 'middle', 'lizard', 'lying', 'hips', 'knot', 'instep'],
+    // bent knees, straight knees, the split; from the hands into the lizard; then on the back: the twist, the round fold, one leg, both legs. The feet close it
+    B: ['frog', 'straddle', 'middle', 'lizard', 'twist', 'lying', 'hips', 'knot', 'instep'],
   }
   it('is always the same', () => {
     for (const p of all) {
@@ -133,8 +133,13 @@ describe('the dose', () => {
   })
   it('from 11 on every split for 90 seconds, three times', () => {
     for (const p of A.slice(10)) expect([sets(p, 'fold'), sets(p, 'front'), sets(p, 'shoulders')]).toEqual([[60, 60], [90, 90, 90], [60, 60]])
-    // one frog is enough once the wide fold and three long splits follow; the time goes to a third tortoise, which opens both hips and the round back at once
-    for (const p of B.slice(10)) expect([sets(p, 'frog'), sets(p, 'straddle'), sets(p, 'middle'), sets(p, 'hips'), sets(p, 'knot')]).toEqual([[60], [60], [90, 90, 90], [60, 60], [60, 60, 60]])
+    // both frogs stay while there is room, and a third tortoise joins, which opens both hips and the round back at once
+    for (const p of B.slice(10)) expect([sets(p, 'frog'), sets(p, 'straddle'), sets(p, 'middle'), sets(p, 'hips'), sets(p, 'knot')]).toEqual([[60, 60], [60], [90, 90, 90], [60, 60], [60, 60, 60]])
+    // the twist: half a minute on each side from the fourth middle split day on, as long as the day has room for it
+    const turns = B.map((p) => p.items.filter((i) => i.track === 'twist').map((i) => [i.side, i.seconds]))
+    expect(turns.slice(0, 3)).toEqual([[], [], []])
+    expect(turns.slice(3, 14)).toEqual(turns.slice(3, 14).map(() => [[0, 30], [1, 30]]))
+    expect(A.some((p) => p.items.some((i) => i.track === 'twist'))).toBe(false)
   })
   it('the longest holds wait while the four sessions before them were not good ones', () => {
     // the eleventh middle split day would bring them; one of the four before was too much, so the question comes four sessions later
@@ -714,12 +719,12 @@ describe('after a break', () => {
       expect(X.slice(3, 10)).toEqual(X.slice(3, 10).map(() => [then, then, then]))
       expect(X.slice(10)).toEqual(X.slice(10).map(() => [90, 90, 90]))
     }
-    // and no presses in the first three sessions of each
+    // and no presses in the first seven sessions of each: they come after the longer holds, not with them
     for (const id of ['A', 'B'] as const) {
-      for (const p of mine(after, id).slice(0, 3)) expect(p.plan.items.some((i) => presses(i).length), `day ${p.day}`).toBe(false)
-      expect(mine(after, id)[3].plan.items.some((i) => presses(i).length)).toBe(true)
+      for (const p of mine(after, id).slice(0, 7)) expect(p.plan.items.some((i) => presses(i).length), `day ${p.day}`).toBe(false)
+      expect(mine(after, id)[7].plan.items.some((i) => presses(i).length)).toBe(true)
     }
-    // the pull starts at medium again, too: "strong" comes back after three sessions (at six, see view.ts)
+    // the pull starts at medium again, too: "strong" comes back after seven sessions (at ten, see view.ts)
     const s = plans.filter((p) => p.day < from).at(-1)!.state
     expect(practice(s, day(from))).toBe(from)
     expect(practice(s, day(from + away))).toBe(3)
@@ -845,6 +850,18 @@ describe('something hurts', () => {
     expect(hurts(one, 'knee', day(130)).hurt!.until).toBe(day(137))
     // the same place again never makes its rest shorter
     expect(hurts(hurts(s, 'knee', day(65), true), 'knee', day(66)).hurt!.until).toBe(day(93))
+  })
+  it('two places at once: a week with one easy round of everything, and the splits stay in it', () => {
+    const one = hurts(beginner.plans[60].state, 'wrist', day(61)), two = hurts(one, 'neck', day(63))
+    const goes = (s: State, d: number) => { const p = plan(s, at(day(d))); return sets(p, p.session.hero).length }
+    expect(plan(one, at(day(62))).light).toBeUndefined()
+    expect(goes(one, 62)).toBe(3)
+    for (const d of [63, 66]) { expect(plan(two, at(day(d))).light).toBe(true); expect(goes(two, d)).toBe(1) }
+    // only a week, however long the two rest
+    const long = hurts(hurts(beginner.plans[60].state, 'wrist', day(61), true), 'neck', day(63), true)
+    const came = (d: number) => ({ ...long, log: [...long.log, { d: day(d), s: 'A' as const, m: 20 }] })
+    expect(plan(came(68), at(day(69))).light).toBe(true)
+    expect(plan(came(69), at(day(70))).light).toBeUndefined()
   })
   it('after something hurt no question about a higher picture before the calm weeks are over, and never back past flat after a sit bone', () => {
     const top = { ...climber.state }
@@ -1075,10 +1092,10 @@ describe('too easy', () => {
 })
 
 describe('a split that does not move', () => {
-  it('asks what stops it after six weeks of "not yet", and gives that part one more set for four weeks', () => {
+  it('asks what stops it after four weeks of "not yet", and gives that part one more set for four weeks', () => {
     const when = beginner.plans.findIndex((p) => stalls(p.state, day(p.day)))
-    expect(when).toBeGreaterThanOrEqual(41)
-    expect(when).toBeLessThan(50)
+    expect(when).toBeGreaterThanOrEqual(27)
+    expect(when).toBeLessThan(36)
     const { state } = beginner.plans[when]
     const id = stalls(state, day(when))!
     expect(['front', 'middle']).toContain(id)
@@ -1099,9 +1116,11 @@ describe('a split that does not move', () => {
     expect(ids(inner).slice(0, 2)).toEqual(['frog', 'halffrog'])
     expect(ids(plan(B, at(day(50))))).not.toContain('halffrog')
     expect(count(inner, 'middle')).toBe(3)
-    // after four weeks it is as before, and the question does not come again for eight
+    // after four weeks it is as before and is asked again, after a pinch only in eight
     expect(plan(stalled(base, 'front', 'front', day(10)), at(day(50))).items).toEqual(A.items)
-    expect(stalls(stalled(base, 'front', 'front', day(50)), day(100))).toBeUndefined()
+    expect(stalls(stalled(base, 'front', 'front', day(50)), day(77))).toBeUndefined()
+    expect(stalls(stalled(base, 'front', 'front', day(50)), day(78))).toBeDefined()
+    expect(stalls(stalled(base, 'front', 'pinch', day(50)), day(105))).toBeUndefined()
     // a pinch is no muscle: nothing is added
     expect(plan(stalled(base, 'front', 'pinch', day(50)), at(day(50))).items).toEqual(A.items)
   })

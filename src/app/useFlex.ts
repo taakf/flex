@@ -3,7 +3,7 @@ import { found, hurts, minutesOf, missingOf, notHurt, placeOf, plan, quiet, setL
 import { begin as clockOf } from '@/engine/run'
 import { single } from '@/engine/single'
 import { type Live, readLive, saveLive } from '@/engine/live'
-import { copied, countLeft, end, isDone, rate, resume, say, sits, smallQuestion, start, stop, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
+import { copied, countLeft, end, hasBlocks, isDone, rate, resume, say, sits, smallQuestion, start, stop, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
 import { exportText, keepData, parse, update, useStore } from '@/engine/store'
 import type { Felt, Kit, Need, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
 import { dayKey } from '@/lib/day'
@@ -61,6 +61,7 @@ export interface Flex {
   sits: () => void
   stalled: (what: NonNullable<State['stall']>['what']) => void
   copied: () => void
+  hasBlocks: (yes: boolean) => void
   /** in the player: keep where we are */
   keep: (n: Now) => void
   /** in the player: over, or left with the cross */
@@ -217,6 +218,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     sits: () => update(sits),
     stalled: (what) => { if (small?.kind === 'stall') update((s) => stalled(s, small.track, what, today)) },
     copied: () => update((s) => copied(s, today)),
+    hasBlocks: (yes) => update((s) => hasBlocks(s, yes)),
     keep: (n) => {
       if (!readLive()) return // already counted: the player that fades out must not write it back
       if (n.state !== latest.current) { latest.current = n.state; heardNow(n.state) }

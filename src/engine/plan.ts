@@ -65,8 +65,10 @@ const BREAK = 7
 const LONG = 14
 /** After four weeks away the dose climbs again, like for a beginner: so many sessions until everything is as before. */
 const BACK = 10
-/** A split that has not moved for six weeks. What the answer changes lasts four weeks, and it can come again after eight. */
-const STALL = { after: 42, lasts: 28, again: 56 }
+/** A split that has not moved for four weeks. What the answer changes lasts four weeks, then it is asked again; after an answer that changes nothing in eight. */
+const STALL = { after: 28, lasts: 28, again: 56 }
+/** Presses join from the eighth session of a kind on. One thing grows at a time: first longer holds and more sets, then a stronger pull (GENTLE in view.ts), then the presses, then the full time. */
+const PRESS = 7
 
 const at = (s: State, track: string): TrackState => s.tracks[track] ?? { lv: 0, n: 0 }
 const end = (track: string) => TRACKS[track].levels.length - 1
@@ -194,6 +196,8 @@ interface Context {
   /** of this kind those on which the deep positions could come: they take turns, and a day that is short, soft or in bed does not use one up */
   turn: number
   stage: Stage
+  /** sessions of this kind the body is used to: fewer than `done` after a long break */
+  used: number
   place: Place
   short: boolean
   light: boolean
@@ -219,6 +223,12 @@ export const kitOf = (s: State, id: string): Kit | 'none' | undefined => {
   if (way && (way === 'none' || have.includes(way))) return way
   // the machine is only there when it is asked for: it shows nothing of what the ladder asks for, and with it the ladder would stand still
   return have.find((k) => k !== 'machine') ?? 'none'
+}
+
+/** Two places that hurt at the same time: then it was too much for all of it, and for a week after the second one there is one easy round of everything. */
+const worn = (s: State, today: string) => {
+  const all = pains(s)
+  return new Set(all.map((x) => x.spot)).size > 1 && all.some((x) => daysBetween(x.from, today) < 7)
 }
 
 /** Is this one softer today, because what it pulls at is sore? */
@@ -308,6 +318,7 @@ const setsOf = (slot: Slot, c: Context) => slot.sets[c.stage] || (c.s.tracks[slo
 function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   const { s, stage } = c
   if (!c.short && !setsOf(slot, c)) return []
+  if (slot.spare && GIVES[c.session.id].slice(0, c.plain).includes(slot.track)) return []
   const track = TRACKS[slot.track]
   const t = at(s, track.id)
   let lv = levelOf(s, track.id)
@@ -365,7 +376,7 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
 
   // presses: never in the first set, never on the first day of a new picture
   const from = typeof slot.press === 'number' ? slot.press : slot.press ? 0 : 99
-  const push = stage >= 1 && lv >= from && !c.short && !gentle && !calmed(s, track.id, c.today) && (t.n > 0 || t.lv === 0) && !c.hurt.some((x) => NOPUSH[x]?.includes(ex.id))
+  const push = c.used >= PRESS && lv >= from && !c.short && !gentle && !calmed(s, track.id, c.today) && (t.n > 0 || t.lv === 0) && !c.hurt.some((x) => NOPUSH[x]?.includes(ex.id))
 
   const items: PlayItem[] = []
   let set = 0
@@ -453,8 +464,8 @@ function contextOf(state: State, now: Date, short: boolean, only?: Session): Con
   const last = state.log.at(-1)
   const done = full(s, session).length
   // after four weeks away the dose climbs once more, only faster
-  const n = since(s, today, (e) => e.s === session.id && !e.short && !e.part)
-  return { s, session, now, today, done, turn: full(s, session).filter((e) => whole(e) && !e.light && !e.sore && !e.hurt).length, all: s.log.filter((e) => !e.short && !e.part).length, stage: stageOf(n === undefined ? done : Math.min(done, BORDERS[1] - BACK + n)), place: placeOf(s, today), short, light: !!last && missed(last.d, today) >= BREAK, sore: s.sore === today, hurt: pains(s).map((x) => x.spot), pains: pains(s), plain: 0, early: justUp(s, now), swapped: false }
+  const n = since(s, today, (e) => e.s === session.id && !e.short && !e.part), used = n === undefined ? done : Math.min(done, BORDERS[1] - BACK + n)
+  return { s, session, now, today, done, turn: full(s, session).filter((e) => whole(e) && !e.light && !e.sore && !e.hurt).length, all: s.log.filter((e) => !e.short && !e.part).length, stage: stageOf(used), used, place: placeOf(s, today), short, light: (!!last && missed(last.d, today) >= BREAK) || worn(s, today), sore: s.sore === today, hurt: pains(s).map((x) => x.spot), pains: pains(s), plain: 0, early: justUp(s, now), swapped: false }
 }
 
 /** Has a place left the session? In the short version what opens the split stays. */
@@ -659,7 +670,7 @@ export function easier(state: State, p: Plan, n: number, now: Date, alone = fals
   const rest = p.items.slice(n).filter((i) => i.slot === here.slot && (it || !alone || i.ex.id !== here.ex.id))
   const calm = (i: PlayItem): PlayItem => ({ ...i, beats: i.ex.back ? reps(i.ex, i.seconds) : i.soft ? [] : deeper(i.ex, i.seconds, !!i.feet) })
   const changed: PlayItem[] = []
-  if (!it || it.ex.id === here.ex.id) for (const i of rest) changed.push(calm(i.ex.id === here.ex.id ? { ...i, helper: undefined, soft: true, ex: { ...i.ex, how: i.ex.ease ?? 'Come higher, softer', hold: 'Higher and softer' } } : i))
+  if (!it || it.ex.id === here.ex.id) for (const i of rest) changed.push(calm(i.ex.id === here.ex.id ? { ...i, helper: undefined, soft: true, ex: { ...i.ex, how: i.ex.ease ?? 'Come higher, softer', hold: i.ex.back ? i.ex.hold : 'Higher and softer' } } : i))
   else for (const i of rest) {
     if (i.ex.id !== here.ex.id) { changed.push(calm(i)); continue }
     const { ex } = it, time = (s: number) => round(own ? growth(own, 9) : s, ex)
@@ -761,9 +772,9 @@ export const notHurt = (s: State): State => withPains(s, pains(s).slice(1))
 
 // ── a split that does not move ───────────────────────────────────────────────
 
-/** The split to ask about: no new picture for six weeks and the last two answers were "not yet". Only the one that comes next, because that one is on the page. */
+/** The split to ask about: no new picture for four weeks and the last two answers were "not yet". Only the one that comes next, because that one is on the page. */
 export function stalls(s: State, today: string): string | undefined {
-  if (s.stall && daysBetween(s.stall.from, today) < STALL.again) return undefined
+  if (s.stall && daysBetween(s.stall.from, today) < (['front', 'back', 'inner'].includes(s.stall.what ?? '') ? STALL.lasts : STALL.again)) return undefined
   const id = nextSession(s).hero, t = s.tracks[id]
   return t && (t.no ?? 0) >= 2 && t.since && daysBetween(t.since, today) >= STALL.after && !isTop(s, id) ? id : undefined
 }

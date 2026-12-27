@@ -49,8 +49,8 @@ const SOON = 10
 const PULL = ['Medium pull, no pain', 'Strong pull, no pain']
 /** And in the split itself, once one knows where it pulls: six to seven out of ten, in words. */
 const SMILE = 'Strong pull, you could still smile'
-/** Sessions until the second one: three of each kind. No study found that longer is needed, and a stronger pull was never worse in men. */
-const GENTLE = 6
+/** Sessions until the second one: five of each kind, so that it does not come on the day when the holds get longer. */
+const GENTLE = 10
 
 export const ROCK = 'Rock slowly in and out'
 export const STILL = 'Now hold still'
@@ -104,9 +104,9 @@ export function viewOf(r: Run, sessions = 99): View {
   if (doing !== 'hold') return { ...base, ...count, line: item.feet ? pointing(item.feet) : ex.rock ?? ROCK, doing }
   if (beat && r.t < beat.at + SAID) return { ...base, ...count, line: beat.text, doing }
   if (item.move && r.t < item.move + 4) return { ...base, ...count, line: item.feet ? `${STILL}, toes long` : STILL, doing }
-  // early in the first hold: how strong it should pull, and from the second exercise on where
+  // early in the first real hold: how strong it should pull, and from the next one on where
   if (item.move && r.t < item.move + 4 + SAID) {
-    const line = r.n === 0 || (r.n === 1 && item.side === 1) ? PULL[sessions < GENTLE ? 0 : 1] : item.soft ? undefined : sessions >= GENTLE && !item.standIn && !item.prep && ['front', 'middle'].includes(item.track) ? SMILE : ex.feel
+    const line = r.items.slice(0, r.n).every((i) => i.ex.tempo) ? PULL[sessions < GENTLE ? 0 : 1] : item.soft ? undefined : sessions >= GENTLE && !item.standIn && !item.prep && ['front', 'middle'].includes(item.track) ? SMILE : ex.feel
     if (line) return { ...base, ...count, line, doing }
   }
   return { ...base, ...count, line: usual, doing }

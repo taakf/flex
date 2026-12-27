@@ -6,7 +6,7 @@ import { OUT, SPOTS } from './hurt'
 import { levelOf, notHurt, placeOf, pains, plan, quiet, rungOf, setLevel, stalled, trains } from './plan'
 import { SESSIONS, TRACKS } from './program'
 import { advance, go, helped, skip, waiting } from './run'
-import { answer, asked, canHarder, chooseWay, copied, end, goBack, harder, itHurts, makeEasier, mayStep, notHere, rate, say, smallQuestion, start, takeBack, type Now } from './session'
+import { answer, asked, canHarder, chooseWay, copied, end, goBack, harder, hasBlocks, itHurts, makeEasier, mayStep, notHere, rate, say, smallQuestion, start, takeBack, type Now } from './session'
 import { fresh, parse } from './store'
 import type { Kit, Need, State } from './types'
 import { asking, viewOf } from './view'
@@ -76,6 +76,7 @@ function live(seed: number, days: number) {
     if (small?.kind === 'quiet') s = r() < 0.1 ? notHurt(s) : quiet(s, r() < 0.7, day)
     if (small?.kind === 'stall') s = stalled(s, small.track, one(['front', 'back', 'inner', 'pinch', 'unsure'] as const), day)
     if (small?.kind === 'copy') s = copied(s, day)
+    if (small?.kind === 'blocks') s = hasBlocks(s, r() < 0.5)
     if (r() < 0.08) s = { ...s, missing: { d: day, needs: [one(NEEDS)] } }
 
     const short = r() < 0.12

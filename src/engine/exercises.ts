@@ -64,7 +64,7 @@ const list: Exercise[] = [
   // ── front split ────────────────────────────────────────────────────────────
   { id: 'halfsplit', name: 'Half split', how: 'Hips back, front leg straight, long back', hold: 'Long back, chest forward', feel: 'Feel it behind your thigh, not your knee', sides: SPLIT,
     press: ['Press your heel down', 'Relax, chest forward'], risk: UNDERBUTT, works: { ham: 1, calf: 0.3 } },
-  { id: 'splitfloor', name: 'Front split', how: 'Hips face forward, slide your heel out', ease: 'Come up, more weight on your hands', hold: 'Back kneecap down, sink', feel: 'Feel the back of your front leg', sides: SPLIT, mind: HEELS,
+  { id: 'splitfloor', name: 'Front split', how: 'Hips face forward, slide your heel out', ease: 'Come up, more weight on your hands', hold: 'Chest up, sink', feel: 'Feel the back of your front leg', sides: SPLIT, mind: HEELS,
     press: ['Press both legs down', 'Relax, sink'], risk: UNDERBUTT, first: SLIDE, out: OUTSPLIT, home: { blocks: 'splitblocks' }, works: { ham: 1, hipflex: 0.7 } },
   { id: 'splitblocks', name: 'Front split', how: 'Hands on the blocks, slide your heel out', hold: 'Chest tall, sink', kit: 'blocks', feel: 'Feel the back of your front leg', sides: SPLIT, mind: HEELS,
     press: ['Press both legs down', 'Relax, sink'], risk: UNDERBUTT, first: SLIDE, out: OUTSPLIT, works: { ham: 1, hipflex: 0.9 } },
@@ -124,8 +124,8 @@ const list: Exercise[] = [
   { id: 'pancakeflat', name: 'Flat wide fold', how: 'Belly, chest, then chin down', hold: 'Belly down, chest long', feel: 'Feel it in your inner thighs',
     press: ['Press your heels down', 'Relax, sink wider'], risk: FOLD, works: { add: 1, ham: 0.8 } },
   // ── deep front fold ────────────────────────────────────────────────────────
-  { id: 'jackknife', name: 'Jackknife', how: 'Squat, hold your ankles, chest on thighs', rock: 'Straighten your legs, bend, repeat', ease: 'Bend your knees more, chest stays on', hold: 'Chest stays, hips up', feel: 'Feel it mid thigh, not under your butt',
-    press: ['Press your heels down', 'Relax, hips higher'], risk: FOLD, out: 'Hands on your thighs, come up slowly.', am: 'halfsplit', works: { ham: 1, round: 0.8 } },
+  { id: 'jackknife', name: 'Jackknife', how: 'Squat, hold your ankles, chest on thighs', ease: 'Bend your knees more, chest stays on', hold: 'Chest stays, hips up', back: 'Bend your knees', tempo: 10, stay: 5, feel: 'Feel it mid thigh, not under your butt',
+    risk: FOLD, out: 'Hands on your thighs, come up slowly.', am: 'halfsplit', works: { ham: 1, round: 0.8 } },
   { id: 'roundfold', name: 'Round fold', how: 'Chest on thighs, slide your heels away', hold: 'Heels slide away', feel: 'Feel it all along your back',
     risk: 'Foot tingles? Bend your knees more.', am: 'halfsplit', works: { round: 1, ham: 0.5, neck: 0.4 } },
   { id: 'pikefold', name: 'Flat fold', how: 'Tip your hips, belly on thighs, then chest', hold: 'Belly down, chest long', feel: 'Feel it mid thigh, not under your butt',

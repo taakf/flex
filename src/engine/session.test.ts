@@ -5,7 +5,7 @@ import { OUT, SPOTS } from './hurt'
 import { nextSession, plan, setLevel } from './plan'
 import { TRACKS } from './program'
 import { advance, go, helped, LEAD, share, skip, type Run } from './run'
-import { answer, asked, canHarder, goBack, chooseWay, copied, end, harder, itHurts, makeEasier, notHere, onceLine, say, sits, smallQuestion, start, takeBack, tell, type Ended, type Now } from './session'
+import { answer, asked, canHarder, goBack, chooseWay, copied, end, harder, hasBlocks, itHurts, makeEasier, notHere, onceLine, say, sits, smallQuestion, start, takeBack, tell, type Ended, type Now } from './session'
 import { simulate } from './simulate'
 import { fresh } from './store'
 import type { State } from './types'
@@ -291,7 +291,7 @@ describe('changes on the way', () => {
 describe('small questions on the first screen', () => {
   const today = addDays(START, 60)
   it('one at a time: what hurts comes first', () => {
-    const s = sits(trained.state)
+    const s = tell(sits(trained.state), 'blocks')
     expect(smallQuestion(trained.state, today)).toEqual({ kind: 'sit' })
     expect(smallQuestion(fresh(), START)).toBeUndefined()
     const sore: State = { ...s, hurt: { spot: 'knee', from: addDays(START, 50), until: addDays(START, 57) } }
@@ -302,6 +302,19 @@ describe('small questions on the first screen', () => {
     expect(both).toEqual([{ kind: 'stall', track: 'middle' }, { kind: 'stall', track: 'front' }])
     const one = setLevel(s, 'middle', 1, addDays(START, 59))
     expect((['A', 'B'] as const).map((last) => smallQuestion({ ...one, log: [...s.log, { d: today, s: last, m: 20 }] }, today)?.kind)).toEqual(['copy', 'stall'])
+  })
+  it('after the first front split: are there blocks for the hands? Asked once, and with a yes they are in the next front split', () => {
+    const one: State = { ...fresh(), log: [{ d: START, s: 'A', m: 19 }] }, day = addDays(START, 2)
+    expect(smallQuestion(one, START)).toEqual({ kind: 'blocks' })
+    for (const e of [{ s: 'B' as const }, { bed: true as const }, { short: true as const }]) expect(smallQuestion({ ...one, log: [{ ...one.log[0], ...e }] }, START)).toBeUndefined()
+    const yes = hasBlocks(one, true), no = hasBlocks(one, false), next = (s: State) => plan({ ...s, log: [...s.log, { d: addDays(START, 1), s: 'B', m: 18 }] }, new Date(`${day}T19:00`)).items.map((i) => i.ex.id)
+    for (const s of [yes, no, { ...one, kit: ['blocks' as const] }, setLevel(one, 'front', 2, START)]) expect(smallQuestion(s, START)?.kind).not.toBe('blocks')
+    expect(yes).toMatchObject({ kit: ['blocks'], place: 'home' })
+    expect(no).toMatchObject({ kit: [], place: 'anywhere' })
+    expect(next(yes)).toContain('splitblocks')
+    expect(next(no)).toContain('splitfloor')
+    // the machine is kept, and nothing is there twice
+    expect(hasBlocks({ ...one, place: 'home', kit: ['machine'] }, true).kit).toEqual(['blocks', 'machine'])
   })
   it('a copy of the progress once a month, not before', () => {
     const s = setLevel(setLevel(sits(trained.state), 'front', 1, addDays(START, 59)), 'middle', 1, addDays(START, 59))

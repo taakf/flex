@@ -140,6 +140,8 @@ export interface Slot {
   press?: boolean | number
   /** the second place of a ladder in one session: only for a rung that comes `late` */
   late?: boolean
+  /** left out altogether when the session gets too long; everything else keeps one set */
+  spare?: boolean
   /** leaves the session when a ladder has reached this rung */
   until?: [track: string, level: number]
   /** seconds in the 5-minute version ('hold' = as long as the normal hold), and how often; without it the slot is left out there */
@@ -295,7 +297,7 @@ export interface State {
   /** what is at home, and what was chosen last for an exercise that has more than one way */
   kit: Kit[]
   way: Record<string, Kit | 'none'>
-  /** a split that has not moved for six weeks: what stops it, and since when */
+  /** a split that has not moved for four weeks: what stops it, and since when */
   stall?: { track: string; what?: 'front' | 'back' | 'inner' | 'pinch' | 'unsure'; from: string }
   sound: SoundMode
   voice?: boolean
