@@ -47,7 +47,8 @@ jobs:
           sleep 2; curl -sfI http://localhost:4173/flex/ > /dev/null; curl -sfI http://localhost:4174/flex/ > /dev/null; echo both are served
       - name: Run
         env: { TEST_RUNNER_ADDRESS: "${{ inputs.address }}" }
-        # up to three tries, each on an empty phone with a fresh server: the simulated phone itself sometimes ignores a tap
+        # up to three tries, each on an empty phone with a fresh server: the simulated phone itself sometimes ignores a tap,
+        # and xcodebuild sometimes hangs before the first one, so a try ends after 25 minutes
         run: |
           brew install xcodegen > /dev/null
           cd test/iphone && xcodegen generate
@@ -58,7 +59,7 @@ jobs:
             if [ "$try" -gt 1 ]; then xcrun simctl shutdown "$id" || true; xcrun simctl erase "$id"; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b > /dev/null; xcrun simctl ui "$id" appearance dark; fi
             sleep 75      # until the phone has settled
             curl -sI http://localhost:4173/flex/ | head -1; curl -sI http://localhost:4174/flex/ | head -1
-            if xcodebuild test -project FlexTest.xcodeproj -scheme FlexTest -destination "platform=iOS Simulator,id=$id" -resultBundlePath "try-$try.xcresult" ${{ inputs.part && format('-only-testing:FlexUITests/FlexOnIPhone/{0}', inputs.part) || '' }} 2>&1 | grep -E 'NOT FOUND|ICON|error|Test Case|passed|failed|SUCCEEDED|FAILED' | tail -60; then good=0; break; fi
+            if perl -e 'alarm shift; exec @ARGV' 1500 xcodebuild test -project FlexTest.xcodeproj -scheme FlexTest -destination "platform=iOS Simulator,id=$id" -resultBundlePath "try-$try.xcresult" ${{ inputs.part && format('-only-testing:FlexUITests/FlexOnIPhone/{0}', inputs.part) || '' }} 2>&1 | grep -E 'NOT FOUND|ICON|error|Test Case|passed|failed|SUCCEEDED|FAILED' | tail -60; then good=0; break; fi
           done
           exit $good
       - name: Screenshots
