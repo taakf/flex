@@ -54,7 +54,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
   const holds = !get && !paused && !asks && view.lead === undefined
   /** it began with a tap on "next" just now: a second one there still means "next" */
   const quick = holds && !!run.hand && run.t < 1.2
-  useScene(pl.ask ? { id: pictureOf(pl.ask.ex.id, bed), high: true, poster: true } : { run: pl.moment, high: !holds })
+  useScene(pl.ask ? { id: pictureOf(pl.ask.ex.id, bed), high: true, poster: true, bed } : { run: pl.moment, high: !holds, bed })
 
   // the next ones are there before they are called
   const next = run.items[run.n + 1], near = [item.ex, next?.ex, ...pl.later.slice(0, 2).map((id) => ({ id }))].flatMap((e) => (e ? [pictureOf(e.id, bed)] : []))

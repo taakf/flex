@@ -287,4 +287,6 @@ export interface State {
   up?: string
   /** the colour of the room; brown when left out */
   room?: Room
+  /** she is shown on a bed instead of the floor */
+  linen?: boolean
 }

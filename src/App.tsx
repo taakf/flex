@@ -78,7 +78,7 @@ export default function App() {
         <AnimatePresence initial={false}>
           {home && home !== 'today' && <motion.div key={home} className="absolute inset-0" inert={covered} {...page}><motion.div className="absolute inset-0" style={{ opacity: under }}>{home === 'goals' ? <Goals state={state} onGoal={(id) => push({ page: 'goal', id, grown: true })} /> : <Stretches onStretch={(id) => stretch(id, true)} onSteps={(id) => push({ page: 'goal', id, grown: true })} />}</motion.div></motion.div>}
         </AnimatePresence>
-        <Room size={size} dark={night} colour={colour} />
+        <Room size={size} dark={night} bed={!!state.linen} colour={colour} />
         {size.bar && <i aria-hidden className="bar-fade" data-off={(home && home !== 'today' && !open.length) || undefined} />}
         <AnimatePresence initial={false}>
           {home === 'today' && <Layer key="today" on={!open.length}><Today flex={flex} onStretch={stretch} onSheet={() => setSheet(true)} onHurts={() => push({ page: 'hurts', id: '' })} /></Layer>}

@@ -49,6 +49,9 @@ export function sizeOf(id: string) {
   return size * Math.min((METRE / m) ** BACK, 1)
 }
 export const wholeOf = (id: string) => photos[id]?.whole ?? 0
+/** On her feet, or with a thing beside her that needs the floor: this one is never shown on a bed. */
+const FLOOR = new Set(['body', 'widestand', 'jackknife', 'foldthrough', 'needle', 'standscorpion', 'standup', 'dropback', 'bridgeup', 'chestedge'])
+export const lies = (id: string) => !wholeOf(id) && !FLOOR.has(id)
 export const reachOf = (id: string) => photos[id]?.reach ?? 0
 export const large = (id: string) => file(id)
 export const small = (id: string) => file(id, '-t')

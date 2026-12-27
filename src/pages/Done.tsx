@@ -61,7 +61,7 @@ export function Done({ flex, onClose }: { flex: Flex; onClose: (read?: string) =
   const about = c.kind === 'ask' ? c.q.track : c.kind === 'stops' ? c.track : c.kind === 'small' && c.small.kind === 'stall' ? c.small.track : undefined
   const moved = !!about && c.kind === 'ask' && rungOf(state, about) > rungOf(ended.before, about)
   const her = c.kind === 'ask' && !moved ? asking(ended.before, c.q).ex : about ? exerciseOf(state, about) : was
-  useScene(flare ? { stay: true, flash: true, high: true, poster: true, ring: 1, sun: 1 } : { id: pictureOf(her.id, bed), high: true, poster: true, ring: 1, sun: 1 })
+  useScene(flare ? { stay: true, flash: true, high: true, poster: true, ring: 1, sun: 1, bed } : { id: pictureOf(her.id, bed), high: true, poster: true, ring: 1, sun: 1, bed })
   // a new step stays until one has seen it
   useEffect(() => { if (moved) clearTimeout(timer.current) }, [moved])
   const last1 = n === cards.length - 1

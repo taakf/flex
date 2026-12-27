@@ -1,7 +1,8 @@
-import { drawn, large, lineOf, mapsOf, reachOf, sizeOf, wholeOf, zoomOf } from '@/ui/photos'
+import { drawn, large, lies, lineOf, mapsOf, reachOf, sizeOf, wholeOf, zoomOf } from '@/ui/photos'
 import type { Size } from '@/ui/size'
 import { filmOf, loadTape } from './film'
 import { FRAG, VERT } from './light'
+import linen from './linen.webp'
 import { breath } from './move'
 import { canPlay, Reel } from './reel'
 import { poseOf } from './score'
@@ -60,6 +61,8 @@ export interface Scene {
   flash?: boolean
   /** something lies on the wall above her */
   high?: boolean
+  /** she lies on a bed */
+  bed?: boolean
   /** in bed at night */
   night?: boolean
 }
@@ -70,7 +73,7 @@ export interface Tile { film: Rect; clip: Rect; corner: number }
 type Ease = (x: number) => number
 const soft: Ease = (x) => 1 - (1 - x) ** 3.4, both: Ease = (x) => x * x * (3 - 2 * x), late: Ease = (x) => x * x, even: Ease = (x) => x
 interface Value { v: number; from: number; to: number; t: number; time: number; ease: Ease }
-const NAMES = ['her', 'moving', 'alive', 'bright', 'veil', 'glow', 'press', 'marks', 'flare', 'grow', 'dim', 'high', 'low', 'paint', 'line', 'stand', 'near', 'lift', 'lamp'] as const
+const NAMES = ['her', 'moving', 'alive', 'bright', 'veil', 'glow', 'press', 'marks', 'flare', 'grow', 'dim', 'high', 'low', 'paint', 'line', 'stand', 'near', 'lift', 'lamp', 'bed'] as const
 type Name = (typeof NAMES)[number]
 
 interface Picture { photo?: WebGLTexture; maps?: WebGLTexture; state: 'comes' | 'there' | 'none' }
@@ -105,6 +108,9 @@ export class Studio {
   private gl!: WebGL2RenderingContext
   private at: Record<string, WebGLUniformLocation | null> = {}
   private strip?: WebGLTexture
+  private linen?: WebGLTexture
+  /** the linen is there */
+  private made = false
   /** the share of a film picture that is the picture: below it lies her outline */
   private part = 1
   private pen?: CanvasRenderingContext2D
@@ -155,7 +161,7 @@ export class Studio {
   }
 
   private gone = (e: Event) => { e.preventDefault(); this.lost = true }
-  private back = () => { this.lost = false; this.pictures.clear(); this.strip = undefined; this.on = undefined; this.set('her', 0); this.begin(); this.wake() }
+  private back = () => { this.lost = false; this.pictures.clear(); this.strip = this.linen = undefined; this.made = false; this.on = undefined; this.set('her', 0); this.begin(); this.wake() }
 
   // ── the chip ───────────────────────────────────────────────────────────────
 
@@ -175,7 +181,7 @@ export class Studio {
     gl.useProgram(program)
     gl.bindVertexArray(gl.createVertexArray())
     for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(program, i)!; this.at[name.replace('[0]', '')] = gl.getUniformLocation(program, name) }
-    ;['photo', 'maps', 'reel'].forEach((name, i) => gl.uniform1i(this.at[name], i))
+    ;['photo', 'maps', 'reel', 'linen'].forEach((name, i) => gl.uniform1i(this.at[name], i))
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
   }
 
@@ -266,6 +272,22 @@ export class Studio {
     this.wake()
   }
 
+  /** The floor becomes a bed, and a floor again. Its linen is fetched when it is needed for the first time. */
+  private makeBed(yes: boolean) {
+    if (this.values.bed.to === (yes ? 1 : 0) || (yes && this.linen && !this.made)) return
+    if (!yes || this.made) { this.to('bed', yes ? 1 : 0, 0.5); return }
+    const t = this.linen = this.texture()
+    decode(linen).then((a) => {
+      if (this.linen !== t || this.lost) return
+      const { gl } = this
+      this.fill(t, a, true)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT)
+      this.made = true
+      this.wake()
+      // no network and never loaded: she lies on the floor, and it is asked for again a little later
+    }).catch(() => setTimeout(() => { if (this.linen === t) this.linen = undefined }, 5000))
+  }
+
   private seen(yes: boolean, time = 0, later = 0) { Object.assign(this.canvas.style, { transition: time ? `opacity ${time}s ${later}s` : 'none', opacity: yes ? '1' : '0' }) }
 
   /** A picture of a list grows to the whole page: she stands exactly where she stood in it. `begin`: now it lies over the one in the list. */
@@ -294,7 +316,7 @@ export class Studio {
     this.set('stand', 0)
     this.set('lift', this.scene?.lift ?? 0)
     this.set('near', sizeOf(o.id) / zoomOf(o.id))
-    this.set('line', lineOf(o.id)); this.set('lamp', 0)
+    this.set('line', lineOf(o.id)); this.set('lamp', 0); this.set('bed', 0)
     this.set('grow', 0); this.set('her', this.picture(o.id).state === 'there' ? 1 : 0); this.set('dim', 0); this.set('moving', 0); this.set('alive', 1)
     this.sighs = 0
     this.draw()
@@ -368,6 +390,8 @@ export class Studio {
     if (this.opening) return this.grows(dt)
     const m = this.scene?.run?.(), before = this.values.grow.t
     let moves = this.follow(m, dt)
+    // it changes while nobody is there; a picture of a list lies on the floor
+    if (this.scene || this.closing) this.makeBed(!this.closing && !!this.scene?.bed && (!this.on?.id || lies(this.on.id)))
     this.lights(m)
     const sun = m?.sun ?? this.scene?.sun ?? 0, far = sun - this.sun
     this.sun = Math.abs(far) < 0.003 ? sun : this.sun + far * (1 - Math.exp(-dt * (m ? 1.6 : 2.6)))
@@ -525,7 +549,7 @@ export class Studio {
     const part = h?.press ? partOf(h) : undefined, all = part ? part[1] - part[0] : h?.all ?? 1, over = h ? h.t - (part?.[0] ?? 0) : 0, step = part ? 1 : all / 60, n = part ? Math.max(Math.round(all), 1) : 60
     const p = this.on?.id ? this.pictures.get(this.on.id) : undefined
     gl.viewport(0, 0, this.canvas.width, this.canvas.height)
-    ;[p?.photo, p?.maps, this.strip].forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex ?? null) })
+    ;[p?.photo, p?.maps, this.strip, this.linen].forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex ?? null) })
     const one = (name: string, x: number) => gl.uniform1f(at[name], x), four = (name: string, x: Rect) => gl.uniform4f(at[name], ...x), three = (name: string, x: number[]) => gl.uniform3f(at[name], x[0], x[1], x[2])
     gl.uniform2f(at.page, s.W, s.H)
     one('dpr', this.dpr); one('corner', t ? t.corner * (1 - g) : 0); one('edgeless', t && !t.corner ? Math.min((1 - g) * 4, 1) : 0); one('flip', this.on?.mirror ? 1 : 0);
@@ -537,7 +561,7 @@ export class Studio {
     one('bright', v.bright.v); one('veil', v.veil.v); one('high', v.high.v * g); one('foot', g); one('top', s.st + 45); one('side', s.land ? 0.86 * g : 0); one('dim', v.dim.v)
     one('glow', v.glow.v * glows * (v.alive.v + (1 - v.alive.v) * pull)); one('early', k1); one('late', k2); one('flare', v.flare.v)
     four('arc', [s.fx + s.fw / 2, floor, 0.464 * s.fw, 1]); four('marks', [n, over / step, 8 * s.k * (part ? 1.6 : 1), v.marks.v])
-    one('sun', this.sun); one('dusk', night ? 1 : 0)
+    one('sun', this.sun); one('dusk', night ? 1 : 0); one('bed', v.bed.v)
     const parts = new Float32Array(16)
     if (!part) h?.parts.slice(0, 8).forEach(([a, z], i) => { parts[i * 2] = a / step; parts[i * 2 + 1] = z / step })
     gl.uniform2fv(at.press, parts)

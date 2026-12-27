@@ -36,14 +36,18 @@ uniform float glow, early, late, flare;
 uniform vec4 arc, marks;
 uniform vec2 press[8];
 uniform vec3 lit, faint, ground;
-uniform sampler2D photo, maps, reel;
+// she is in bed: how much of the floor is a bed, and its linen (upper half its flat top, lower half the front that hangs down)
+uniform float bed;
+uniform sampler2D photo, maps, reel, linen;
 out vec4 color;
 
 const float PI = 3.14159265;
 float box(vec2 p, vec4 r, float c) { vec2 h = r.zw * .5, d = abs(p - r.xy - h) - h + c; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - c; }
 vec3 dodge(vec3 b, vec3 s) { return min(vec3(1.), b / max(1. - s, 1e-3)); }
 vec3 screen(vec3 b, vec3 s) { return b + s - b * s; }
-vec3 painted(vec3 x) { return mix(x, dot(x, vec3(.3, .59, .11)) * tone, toned); }
+// linen keeps a little of its own colour in every room
+float own = 0.;
+vec3 painted(vec3 x) { return mix(x, dot(x, vec3(.3, .59, .11)) * tone, toned * (1. - own)); }
 // the one room, as a formula: a wall with one lamp on it, and a dark floor that mirrors it a little. u: across, a: how high above the floor, d: how far in front of the wall
 // (studio/oneroom.py lays her photographs into exactly the same room)
 float hill(float u, float a, vec4 s) { vec2 x = (vec2(u, a) - s.xy) / s.zw; return exp(-dot(x, x)); }
@@ -58,6 +62,17 @@ vec3 floorAt(float u, float d) {
   return (0.0314 + 0.0451 * (1. - exp(-d / 0.22)) + 0.0157 * exp(-x * x)) * vec3(1.1300, 0.9700, 0.8000) + wallAt(u, d * 1.15) * 0.13 * exp(-d / 0.15);
 }
 vec3 empty(vec2 r) { float a = line - r.y; return mix(wallAt(r.x, max(a, 0.)), floorAt(r.x, max(-a, 0.)), smoothstep(-.0085, .0085, -a)); }
+// in bed the same wall, and before it a bed that goes on to both sides. Its near edge lies a little in front of her
+const float EDGE = .795;
+vec3 bedAt(vec2 r) {
+  float d = r.y - line, v = r.y < EDGE ? .5 * d / (EDGE - line) : .5 + .5 * (r.y - EDGE) / .16, x = (r.x - .40) / .50;
+  vec3 cloth = textureGrad(linen, vec2(r.x, clamp(v, .004, .996)), vec2(1. / (room.z * dpr), 0.), vec2(0., (r.y < EDGE ? .5 / (EDGE - line) : 3.1) / (room.w * dpr))).rgb;
+  // the lamp stands at the front left; towards the wall and over the near edge its light falls off
+  float light = (.40 + .60 * exp(-x * x)) * (.42 + .58 * smoothstep(-.01, .13, d)) * mix(1., .16, smoothstep(EDGE - .03, EDGE + .055, r.y));
+  // sand coloured, not brown; its folds a little deeper than the photograph has them
+  float l = dot(cloth, vec3(.3, .59, .11));
+  return mix(l * vec3(1.19, 1., .81), cloth, .30) * pow(l / .46, .9) * .80 * light + vec3(.012, .009, .007);
+}
 // one grey picture holds five: her outline on the left, on the right the muscle, the light around it, and the two directions of her breath
 vec2 at(vec2 q, vec2 tile) { return vec2(.5, 0.) + (tile + clamp(q, .003, .997) * vec2(.25, .5)); }
 float outline(vec2 q, float blur) { return textureLod(maps, clamp(q, .002, .998) * vec2(.5, 1.), blur).r; }
@@ -82,6 +97,28 @@ float near(vec2 q, vec2 k) {
     sum += w * texture(reel, vec2(0., part) + clamp(q + r * vec2(cos(a) * .085, sin(a) * .11), .004, .996) * vec2(.25, 1. - part)).r; all += w;
   }
   return mix(still, sum / all, moving);
+}
+
+// where one lies the linen is darker: right below her, softly around that, and away from the lamp. In a film one look at her outline for every place, not more: this runs for every point of the bed
+float lying(vec2 q) { return texture(reel, vec2(0., part) + clamp(q, .004, .996) * vec2(.25, 1. - part)).r; }
+float under(vec2 q, vec2 k) {
+  vec2 below = vec2(0., -.006), away = vec2(mix(-1., 1., flip > .5 ? 1. - lamp : lamp) * .030, -.022);
+  bool films = moving > 0. && part < .99;
+  float close = 0., wide = 0.;
+  if (!films || moving < 1.) {
+    close = (outline(k + below + vec2(-.007, 0.), 2.6) + outline(k + below + vec2(.007, 0.), 2.6)) * .5;
+    wide = (outline(k + away + vec2(-.034, -.012), 4.6) + outline(k + away + vec2(.034, -.012), 4.6) + outline(k + away + vec2(0., .024), 4.6)) / 3.;
+  }
+  if (films) {
+    float c = 0., w = 0., turn = 6.2832 * fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+    for (int i = 0; i < 9; i++) {
+      float r = sqrt((float(i) + .5) / 9.), a = float(i) * 2.39996 + turn; vec2 o = r * vec2(cos(a), sin(a) * .67);
+      if (i < 4) c += lying(q + below + o * .018);
+      w += lying(q + away + o * .066);
+    }
+    close = mix(close, c * .25, moving); wide = mix(wide, w / 9., moving);
+  }
+  return (1. - .62 * smoothstep(.0, .9, close)) * (1. - .60 * smoothstep(.02, .85, wide));
 }
 
 // the seconds at p: x = how much of one is here, y = how much of it is lit. One piece for every second, so close that from the mat they are one band
@@ -111,11 +148,14 @@ void main() {
   if (whole > .5) r = f;
   vec2 over = vec2(1. - r.x, r.y);
   vec3 bare = whole > .5 || lamp <= 0. ? empty(r) : lamp >= 1. ? empty(over) : mix(empty(r), empty(over), lamp);
+  // nobody lies on a bed in front of a wall she leans on
+  float soft = whole > .5 ? 0. : bed * smoothstep(-.0028, .0028, r.y - line);
+  if (soft > 0.) { bare = mix(bare, mix(bedAt(r), bedAt(over), lamp), soft); own = .3 * soft; }
   vec3 c = painted(bare), deep = painted(vec3(.0235, .0157, .0118));
   bool inside = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.;
   // the lamp lies on the floor around her, too: so black cloth stands out against it, and one sees where her hips are
   vec2 lies = (q - vec2(.5, .75)) / vec2(.46, .13);
-  float pool = 2. * exp(-dot(lies, lies)) * smoothstep(-.012, .03, r.y - line) * (1. - whole) * her;
+  float pool = mix(2., .30, bed) * exp(-dot(lies, lies)) * smoothstep(-.012, .03, r.y - line) * (1. - whole) * her;
   // the wall she leans on goes on beside her picture, softer the further away
   if (!inside && her > 0. && whole > .5) {
     vec2 e = clamp(q, vec2(.004), vec2(.996));
@@ -131,12 +171,13 @@ void main() {
       if (glow > 0.) for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; shot += dot(texture(reel, vec2(clamp(q.x + cos(a) * .008, 0., 1.), clamp(q.y + sin(a) * .0054, 0., .999) * part)).rgb, vec3(.3, .59, .11)) / 6.; }
     }
     float hers = smoothstep(.18, .78, shade(q, k, .4));
-    if ((flip > .5 || lamp > 0.) && whole < .5) she = max(she + (bare - empty(f)) * (1. - hers), 0.);
+    if (soft > 0. && hers < .99) bare *= mix(1., under(q, k), soft);
+    if ((flip > .5 || lamp > 0. || bed > 0.) && whole < .5) she = max(she + (bare - empty(f)) * (1. - hers), 0.);
     // a film knows the dark floor only in coarse steps: where nothing but the room is seen, the room is drawn
     // (a mirror image counts close to her and ends softly, in a film a shadow, too: single specks further away are none.
     // In the photograph her shadow stays whole behind her; in front of her it is the dark mirror image of her clothes, and that ends softly)
-    vec3 o = she - bare; float up = max(o.r, max(o.g, o.b)), down = -min(o.r, min(o.g, o.b)), by = whole < .5 && max(up - .006, down) > .005 && hers < .99 ? smoothstep(.0, .32, near(q, k)) : 0., dark = mix(1. - smoothstep(.742, .772, q.y) * (1. - smoothstep(.02, .13, outline(k, 5.))), by, moving);
-    if (whole < .5) she = mix(bare, she, max(hers, max(smoothstep(.005, mix(.05, .024, dark), down) * dark, smoothstep(.012, .06, up) * by)));
+    vec3 o = she - bare; float up = max(o.r, max(o.g, o.b)), down = -min(o.r, min(o.g, o.b)), by = whole < .5 && soft < 1. && max(up - .006, down) > .005 && hers < .99 ? smoothstep(.0, .32, near(q, k)) : 0., dark = mix(1. - smoothstep(.742, .772, q.y) * (1. - smoothstep(.02, .13, outline(k, 5.))), by, moving);
+    if (whole < .5) she = mix(bare, she, max(hers, (1. - soft) * max(smoothstep(.005, mix(.05, .024, dark), down) * dark, smoothstep(.012, .06, up) * by)));
     // a shadow on this floor is never a hole in it
     if (whole < .5) she = mix(max(she, bare * mix(.58, .74, toned)), she, hers);
     // against a coloured wall she needs a little more light on her, or she looks cut out
@@ -197,7 +238,7 @@ void main() {
     // a trace of it on the polished floor
     if (p.y > arc.y) {
       vec3 m = ticks(vec2(p.x, 2. * arc.y - p.y), 5.);
-      c += lit * m.x * m.y * .10 * marks.w * exp(-(p.y - arc.y) / 34.) * free;
+      c += lit * m.x * m.y * .10 * (1. - bed) * marks.w * exp(-(p.y - arc.y) / 34.) * free;
     }
     // and a breath of light around the lit ones
     float d = length(vec2(p.x - arc.x, arc.y - p.y)) - arc.z + marks.z * .5, u = (PI - atan(max(arc.y - p.y, 0.), p.x - arc.x)) / PI * marks.x;

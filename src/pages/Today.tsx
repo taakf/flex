@@ -39,7 +39,7 @@ export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
   /** so much hurts that nothing is left */
   const none = !live && !plan.items.length, plainly = !none && !live && !done
   const left = live ? Math.max(1, Math.round(toGo(live.run) / 60)) : plan.minutes, share = live ? Math.min(Math.max(1 - left / plan.minutes, 0.04), 1) : done ? 1 : 0
-  useScene({ id: none ? 'body' : pictureOf(ex.id, bed), high: true, poster: true, ring: none ? undefined : share, sun: share })
+  useScene({ id: none ? 'body' : pictureOf(ex.id, bed), high: true, poster: true, ring: none ? undefined : share, sun: share, bed: bed && !none })
   // the first two are there before one starts
   const first = plan.items.slice(0, 1).concat(plan.items.find((i) => i.ex.id !== plan.items[0]?.ex.id) ?? []).map((i) => pictureOf(i.ex.id, bed)).join(' ')
   useEffect(() => { ahead(first.split(' ')) }, [first])

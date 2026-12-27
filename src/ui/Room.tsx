@@ -10,7 +10,7 @@ import type { Size } from './size'
 
 let studio: Studio | undefined
 const scenes = new Map<object, Scene>()
-let night = false, due = false
+let night = false, bedding = false, due = false
 let plainly: ((s: Scene | undefined) => void) | undefined
 /** Once for everything that changes in the same moment: when one page follows another, she must not be gone in between. */
 function show() {
@@ -18,7 +18,7 @@ function show() {
   due = true
   queueMicrotask(() => {
     due = false
-    const s = [...scenes.values()].at(-1), now = s && { ...s, night }
+    const s = [...scenes.values()].at(-1), now = s && { ...s, night, bed: s.bed || bedding }
     studio?.show(now)
     plainly?.(now)
   })
@@ -40,12 +40,12 @@ export function Layer({ on = true, children }: { on?: boolean; children: ReactNo
 }
 
 export function useScene(scene: Scene | undefined) {
-  const key = useRef({}), here = useIsPresent(), top = useTop(), on = here && top && !!scene, { id, mirror, stay, poster, size, lit, ring, sun, run, flash, high, lift } = scene ?? {}
+  const key = useRef({}), here = useIsPresent(), top = useTop(), on = here && top && !!scene, { id, mirror, stay, poster, size, lit, ring, sun, run, flash, high, lift, bed } = scene ?? {}
   useLayoutEffect(() => {
-    if (on) scenes.set(key.current, { id, mirror, stay, poster, size, lit, ring, sun, run, flash, high, lift })
+    if (on) scenes.set(key.current, { id, mirror, stay, poster, size, lit, ring, sun, run, flash, high, lift, bed })
     else scenes.delete(key.current)
     show()
-  }, [on, id, mirror, stay, poster, size, lit, ring, sun, run, flash, high, lift])
+  }, [on, id, mirror, stay, poster, size, lit, ring, sun, run, flash, high, lift, bed])
   useLayoutEffect(() => { const k = key.current; return () => { scenes.delete(k); show() } }, [])
 }
 
@@ -109,7 +109,7 @@ export function closeInto() {
 export const pull = (x: number) => { fades?.stop(); under.set(Math.min(x * 2.5, 1)); studio?.pull(x) }
 export const letGo = () => { below(false); studio?.letGo() }
 
-export function Room({ size, dark, colour }: { size: Size; /** in bed at night */ dark: boolean; colour: Colour }) {
+export function Room({ size, dark, bed, colour }: { size: Size; /** in bed at night */ dark: boolean; /** she always lies on a bed */ bed: boolean; colour: Colour }) {
   const canvas = useRef<HTMLCanvasElement>(null), painted = useRef(false), [plain, setPlain] = useState<Scene>()
   useLayoutEffect(() => {
     painted.current = false
@@ -120,7 +120,7 @@ export function Room({ size, dark, colour }: { size: Size; /** in bed at night *
   }, [])
   useLayoutEffect(() => { studio?.colour(colour.tone, light(colour.ground), !painted.current); painted.current = true }, [colour])
   useLayoutEffect(() => { studio?.measure(size) }, [size])
-  useLayoutEffect(() => { night = dark; show() }, [dark])
+  useLayoutEffect(() => { night = dark; bedding = bed; show() }, [dark, bed])
   useEffect(() => {
     const look = () => { if (document.visibilityState === 'visible') studio?.wake() }
     document.addEventListener('visibilitychange', look)

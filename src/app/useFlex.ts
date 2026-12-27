@@ -81,6 +81,7 @@ export interface Flex {
   /** everything quiet at once, and back to how it was */
   mute: (yes: boolean) => void
   setRoom: (r: Room) => void
+  setLinen: (yes: boolean) => void
   setKit: (k: Kit, on: boolean) => void
   load: (text: string) => boolean
 }
@@ -257,6 +258,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       if (!yes) { wakeSound(); wakeVoice() }
     },
     setRoom: (room) => update((s) => ({ ...s, room })),
+    setLinen: (linen) => update((s) => ({ ...s, linen })),
     setKit: (k, on) => update((s) => ({ ...s, kit: on ? [...new Set([...s.kit, k])] : s.kit.filter((x) => x !== k), place: !on && s.kit.length === 1 && s.kit[0] === k ? 'anywhere' : s.place })),
     load: (text) => { const s = parse(text); if (s) update(() => s); return !!s },
   }
