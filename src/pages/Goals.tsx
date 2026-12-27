@@ -25,9 +25,11 @@ const topOf = (id: string) => Math.max(boxOf(id)[1] - 0.05, 0.02), lowOf = (id: 
 
 /** The half circle of the session, small: one piece for every step, lit as far as one has got. */
 function Steps({ step, all, wide }: { step: number; all: number; wide: number }) {
-  const w = wide / 11, r = (wide - w) / 2, gap = (w * 0.75) / r, one = Math.PI / all, at = (a: number) => `${wide / 2 - r * Math.cos(a)} ${wide / 2 - r * Math.sin(a)}`
-  const light = (i: number) => ({ stroke: i < step ? 'var(--acc)' : 'var(--ink)', strokeOpacity: i < step ? 1 : 0.3 })
-  return <svg aria-hidden width={wide} height={wide / 2 + 1} fill="none" strokeWidth={w} className="shrink-0 overflow-visible">{Array.from({ length: all }, (_, i) => <path key={i} d={`M${at(i * one + (i ? gap / 2 : 0))}A${r} ${r} 0 0 1 ${at((i + 1) * one - (i < all - 1 ? gap / 2 : 0))}`} {...light(i)} />)}</svg>
+  const w = wide / 11, r = (wide - w) / 2, gap = (w * 0.75) / r, one = Math.PI / all, c = w * 0.24, at = (a: number, x: number) => `${wide / 2 - x * Math.cos(a)} ${wide / 2 - x * Math.sin(a)}`
+  // each piece is drawn a little smaller, with a round line of its own colour around it: so its corners are as round as those of the large ones
+  const piece = (i: number) => { const a = i * one + (i ? gap / 2 : 0), b = (i + 1) * one - (i < all - 1 ? gap / 2 : 0), o = r + w / 2 - c, n = r - w / 2 + c; return `M${at(a + c / o, o)}A${o} ${o} 0 0 1 ${at(b - c / o, o)}L${at(b - c / n, n)}A${n} ${n} 0 0 0 ${at(a + c / n, n)}Z` }
+  const light = (i: number) => ({ stroke: i < step ? 'var(--acc)' : 'var(--ink)', fill: i < step ? 'var(--acc)' : 'var(--ink)', opacity: i < step ? 1 : 0.3 })
+  return <svg aria-hidden width={wide} height={wide / 2 + 1} strokeWidth={2 * c} strokeLinejoin="round" className="shrink-0 overflow-visible">{Array.from({ length: all }, (_, i) => <path key={i} d={piece(i)} {...light(i)} />)}</svg>
 }
 
 export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) => void }) {

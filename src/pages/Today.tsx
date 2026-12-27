@@ -58,9 +58,11 @@ export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
   const foot = lowOf(s.sb) + TABS + 8 + 60, title = none ? 'Rest day' : done ? 'Done for today' : session.title
   // pulled up, the list begins below the small title; before that it lies unseen a little lower
   const head = s.st + 72, full = Math.min(300, s.H * 0.36), down = useRef(false), rest = useRef<ReturnType<typeof setTimeout>>(undefined), last = useRef(0)
-  const pullTo = (y: number) => { if (!none) box.current!.scrollTo({ top: y, behavior: 'smooth' }) }
+  /** where a tap sent it: a phone that stutters on the way still ends there */
+  const goal = useRef<number>(undefined)
+  const pullTo = (y: number) => { if (none) return; goal.current = y; box.current!.scrollTo({ top: y, behavior: 'smooth' }) }
   /** either she or the list: nothing stays halfway */
-  const settle = () => { clearTimeout(rest.current); rest.current = setTimeout(() => { const y = box.current?.scrollTop ?? 0; if (!down.current && y > 1 && y < full - 1) pullTo(y > full * (last.current > 0 ? 0.2 : 0.8) ? full : 0) }, 90) }
+  const settle = () => { clearTimeout(rest.current); rest.current = setTimeout(() => { const y = box.current?.scrollTop ?? 0; const to = goal.current; goal.current = undefined; if (!down.current && y > 1 && y < full - 1) pullTo(to ?? (y > full * (last.current > 0 ? 0.2 : 0.8) ? full : 0)) }, 90) }
   const before = useRef(0)
   const scrolled = () => {
     const e = box.current!, y = Math.max(e.scrollTop, 0), page = e.parentElement!
@@ -75,7 +77,7 @@ export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
   return (
     <div className="group absolute inset-0 [--o:0]" data-screen="today" data-session={session.id} data-ex={ex.id} data-where={flex.place} data-state={live ? 'left' : done ? 'done' : 'ready'}>
       {/* a tap on her shows what comes, too */}
-      <div ref={box} className="scroll" onClick={(e) => { if (!(e.target as Element).closest('button') && !box.current!.scrollTop) pullTo(full) }} onScroll={scrolled} onTouchStart={() => { down.current = true }} onTouchEnd={() => { down.current = false; settle() }} onTouchCancel={() => { down.current = false; settle() }} style={{ left: s.bx, right: 'auto', width: s.bw }}>
+      <div ref={box} className="scroll" onClick={(e) => { if (!(e.target as Element).closest('button') && !box.current!.scrollTop) pullTo(full) }} onScroll={scrolled} onTouchStart={() => { down.current = true; goal.current = undefined }} onTouchEnd={() => { down.current = false; settle() }} onTouchCancel={() => { down.current = false; settle() }} style={{ left: s.bx, right: 'auto', width: s.bw }}>
         {/* it comes out of the dark when one pulls it up */}
         <ul className="pointer-events-none px-6 opacity-(--o) group-data-up:pointer-events-auto" style={{ marginTop: head + full, minHeight: none ? 0 : s.H - head, paddingBottom: foot + 40 }}>
           {rows.map((r) => (
@@ -100,7 +102,7 @@ export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
       <div className={cn('absolute flex', narrow ? 'gap-2' : 'gap-3')} style={{ left: s.bx + 24, width: s.bw - 48, bottom: foot - 60 }}>
         {none ? <Main data-do="rests" quiet onClick={onHurts}>Something is OK again</Main>
           // done: nothing asks for more, but one can
-          : done ? <Main data-do="start" quiet right={`${left} min`} onClick={() => flex.start(false)}>Do tomorrow’s</Main>
+          : done ? <Main data-do="start" quiet right={`${left} min`} onClick={() => flex.start(false)}>Next session</Main>
           : <Main data-do={live ? 'goon' : 'start'} className={!other ? undefined : narrow ? 'gap-2! px-[14px]! text-[17px]!' : tight ? 'gap-2! px-5!' : undefined} right={`${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(false) }}>{live ? 'Go on' : 'Start'}</Main>}
         {other && <Cap data-do="short" aria-label={`Short on time? ${other} minutes`} className={cn('tn flex-none! leading-[21px]', narrow ? 'px-3! text-[17px]!' : 'px-[18px]!')} onClick={() => flex.start(true)}><span className="s13 -mt-px block font-medium text-ink2">Short</span>{other} min</Cap>}
         <Round label="Change today" data-do="sheet" className="size-[60px]! bg-fill2 text-[22px]!" onClick={onSheet}><Tune /></Round>

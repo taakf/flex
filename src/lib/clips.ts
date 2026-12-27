@@ -15,7 +15,7 @@ const SAYS: Record<string, string> = {
   'is-somebody-there-to-help-you-q': '',
   ...Object.fromEntries([2, 3, 4, 5, 6].map((n) => [`round-${n}`, 'once-more'])),
   ...Object.fromEntries(Array.from({ length: HIGHEST }, (_, i) => [`${cmOf(i + 1)}-cm-under-each-leg-sink-slowly`, ''])),
-  'come-up-a-little-breathe-sink-deeper': 'up-a-little-breathe-sink-deeper', 'straighten-then-bend': 'slowly-in-and-out',
+  'come-up-a-little-breathe-sink-deeper': 'up-a-little-breathe-sink-deeper', 'straighten-your-legs-then-bend': 'slowly-in-and-out', 'hips-forward-reach-up-lean-over': 'butt-tight-hips-forward-reach-up-lean-over',
   'hold-your-ankles-chest-on-thighs-butt-up': 'hold-your-ankles-chest-on-thighs-hips-up',
   'back-kneecap-down-sink': 'dont-twist-sink',
   'hurts-under-your-butt-or-foot-tingles-q': 'hurts-high-up-under-your-butt-q',
@@ -81,13 +81,13 @@ const SAYS: Record<string, string> = {
   'knees-wide-chest-sinks': 'let-your-chest-sink',
   'feel-it-deep-in-your-hips': 'feel-it-deep-in-your-hip-not-knee',
   'low-back-aches-or-foot-tingles-q': 'low-back-or-butt-hurts-q',
-  'tortoise-hands-clasped': 'tortoise',
+  'tortoise-hands-together': 'tortoise',
   'chest-sinks-hands-hold': 'let-your-chest-sink',
   'first-with-somebody-there': 'learn-it-with-a-helper',
   'arm-foot-tingles-or-knee-hurts-q': 'knee-hurts-neck-or-arm-tingles-q',
   'arm-or-foot-tingles-knee-or-neck-hurts-q': 'knee-hurts-neck-or-arm-tingles-q',
   'half-frog': '', 'one-leg-straight-to-the-side-sink-back': '', 'lizard': '', 'low-lunge-both-hands-inside-your-front-foot': '', 'lizard-forearms-down': '',
-  'forearms-down-inside-your-foot-chest-low': '', 'lizard-shoulder-under': '', 'turn-your-arms-back-clasp-behind-your-back': '',
+  'forearms-down-inside-your-foot-chest-low': '', 'lizard-shoulder-under': '', 'turn-your-arms-back-hold-hands-behind-you': '',
   'feel-it-in-your-hips-and-shoulders': '', 'hold-a-t-shirt': '', 'arms-forward-again': '', 'free-your-hands-first-then-your-arms': '', 'other-leg-on-top-this-time': '',
   'shoulders-on-folded-towels-feet-on-the-bed': 'shoulders-on-folded-towels-shins-on-the-bed',
   'shin-behind-your-back-foot-under-other-armpit': '', 'arm-over-shin-breathe': '', 'arm-off-first-then-lift-your-leg-off': '', 'knot-with-a-towel': '',
@@ -117,7 +117,7 @@ export const wordsOf = (e: Exercise) =>
 
 /** What is said in every session, whatever is in it. */
 export const COMMON = [
-  'Switch sides', 'Round 2', 'Round 3', 'Round 4', 'Round 5', 'Round 6', 'Rock slowly in and out', 'Straighten, then bend', 'Now hold still', 'Now hold still, toes long', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
+  'Switch sides', 'Round 2', 'Round 3', 'Round 4', 'Round 5', 'Round 6', 'Rock slowly in and out', 'Straighten your legs, then bend', 'Now hold still', 'Now hold still, toes long', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
   'Come up a little, breathe, sink deeper', 'Come higher, softer', 'Is somebody there to help you?', 'One question', 'Done',
 ]
 

@@ -157,23 +157,23 @@
   .low .say[data-len='c'] { font-size: max(20px, calc(var(--u) * 32)); line-height: 1.12; letter-spacing: -0.025em; }
   .low .stack:is([data-block='get'], [data-block='lead']) {
     .head { line-height: 1.1; white-space: nowrap; }
-    .say { margin-top: 0; font-size: max(24px, calc(var(--u) * 52)); line-height: 1.06; letter-spacing: -0.03em; }
-    .say[data-len='b'] { font-size: max(22px, calc(var(--u) * 45)); }
-    .say[data-len='c'] { font-size: max(20px, calc(var(--u) * 37)); line-height: 1.1; }
-    .say[data-len='d'] { font-size: max(18px, calc(var(--u) * 29)); line-height: 1.16; }
+    .say { margin-top: 0; font-size: max(24px, calc(var(--u) * 50)); line-height: 1.06; letter-spacing: -0.03em; }
+    .say[data-len='b'] { font-size: max(22px, calc(var(--u) * 43)); }
+    .say[data-len='c'] { font-size: max(20px, calc(var(--u) * 36)); line-height: 1.1; }
+    .say[data-len='d'] { font-size: max(18px, calc(var(--u) * 30)); line-height: 1.16; }
     .head ~ div { margin-top: calc(var(--u) * 8); }
-    .head ~ div .say { font-size: max(22px, calc(var(--u) * 42)); }
-    .head ~ div .say[data-len='b'] { font-size: max(20px, calc(var(--u) * 37)); }
-    .head ~ div .say[data-len='c'] { font-size: max(19px, calc(var(--u) * 32)); }
-    .head ~ div .say[data-len='d'] { font-size: max(17px, calc(var(--u) * 27)); }
+    .head ~ div .say { font-size: max(22px, calc(var(--u) * 43)); }
+    .head ~ div .say[data-len='b'] { font-size: max(20px, calc(var(--u) * 36)); }
+    .head ~ div .say[data-len='c'] { font-size: max(19px, calc(var(--u) * 30)); }
+    .head ~ div .say[data-len='d'] { font-size: max(17px, calc(var(--u) * 26)); }
     .note { margin-top: calc(var(--u) * 14); font-size: max(17px, calc(var(--u) * 24)); }
   }
   .low .say[data-len='d'] { margin-top: calc(var(--u) * 10); font-size: max(18px, calc(var(--u) * 26)); line-height: 1.2; letter-spacing: -0.015em; }
   /* in a hold there is nothing else: it is as large as it goes, on up to three lines */
-  .low .stack[data-block='hold'] .say { margin-top: calc(var(--u) * 4); font-size: max(26px, calc(var(--u) * 55)); line-height: 1.04; }
-  .low .stack[data-block='hold'] .say[data-len='b'] { font-size: max(24px, calc(var(--u) * 47)); line-height: 1.05; }
-  .low .stack[data-block='hold'] .say[data-len='c'] { font-size: max(21px, calc(var(--u) * 39)); line-height: 1.06; }
-  .low .stack[data-block='hold'] .say[data-len='d'] { font-size: max(18px, calc(var(--u) * 32)); }
+  .low .stack[data-block='hold'] .say { margin-top: calc(var(--u) * 4); font-size: max(24px, calc(var(--u) * 50)); line-height: 1.05; }
+  .low .stack[data-block='hold'] .say[data-len='b'] { font-size: max(22px, calc(var(--u) * 43)); line-height: 1.05; }
+  .low .stack[data-block='hold'] .say[data-len='c'] { font-size: max(20px, calc(var(--u) * 36)); line-height: 1.06; }
+  .low .stack[data-block='hold'] .say[data-len='d'] { font-size: max(18px, calc(var(--u) * 30)); }
   .low .note { margin-top: calc(var(--u) * 6); font-size: max(17px, calc(var(--u) * 26)); line-height: 1.27; font-weight: 600; color: var(--ink2); }
   /* what to watch out for: it comes below what to do, and stays */
   .low .mind { margin-top: calc(var(--u) * 16); font-size: max(17px, calc(var(--u) * 24)); line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; color: var(--acc); text-wrap: balance; }

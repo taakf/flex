@@ -114,7 +114,7 @@ final class FlexOnIPhone: XCTestCase {
   /** the number of the clock */
   func number(_ app: XCUIApplication) -> String {
     let n = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES '[0-9]+(:[0-9]+)?'")).firstMatch
-    return n.exists ? n.label : begins(app, "Start now").exists ? begins(app, "Start now").label : "none"   // while getting ready the seconds stand on the button
+    return n.exists ? n.label : begins(app, "Starts in").exists ? begins(app, "Starts in").label : "none"   // while getting ready the seconds stand on the button
   }
 
   /** The app in Safari itself: the first day, one hold, a pause, the phone on its side, coming back to it, every exercise, the end, and every page. */
@@ -131,7 +131,7 @@ final class FlexOnIPhone: XCTestCase {
     let page = safari.webViews
     // the clock runs by itself, from the first moment on
     let a = number(safari); sleep(4); let b = number(safari); print("ICON clock \(a) then \(b)"); XCTAssert(a != b, "the clock runs")
-    tap([begins(safari, "Start now")], "start now", wait: 8); sleep(9); shot("hold"); tree(safari, "hold")
+    tap([begins(safari, "Starts in")], "start now", wait: 8); sleep(9); shot("hold"); tree(safari, "hold")
     XCTAssert(tap([page.buttons["Pause"]], "pause", wait: 8), "a tap on her stops the clock"); sleep(2); shot("paused"); tree(safari, "paused")
     XCTAssert(page.buttons["It hurts"].exists, "everything else is there in the pause")
     tap([page.buttons["It hurts"]], "it hurts", wait: 8); sleep(2); shot("hurts"); tap([page.buttons.matching(identifier: "Back").firstMatch], "back", wait: 8); sleep(2)

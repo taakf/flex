@@ -267,7 +267,8 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     },
     setRoom: (room) => update((s) => ({ ...s, room })),
     setLinen: (linen) => update((s) => ({ ...s, linen })),
-    setKit: (k, on) => update((s) => ({ ...s, kit: on ? [...new Set([...s.kit, k])] : s.kit.filter((x) => x !== k), place: !on && s.kit.length === 1 && s.kit[0] === k ? 'anywhere' : s.place })),
+    // what is here, today and until one says otherwise
+    setKit: (k, on) => update((s) => { const had = s.place === 'home' ? s.kit.filter((x) => x !== k) : [], kit = on ? [...had, k] : had; return { ...s, kit, place: kit.length ? 'home' : 'anywhere' } }),
     load: (text) => { const s = parse(text); if (s) update(() => s); return !!s },
   }
 }

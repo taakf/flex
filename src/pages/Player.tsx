@@ -104,7 +104,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
         <motion.div className="keys pointer-events-auto" inert={(holds && !quick) || (waits && !paused) || asks} style={{ top: u(326), pointerEvents: (holds && !quick) || (waits && !paused) || asks ? 'none' : undefined }} initial={false} animate={holds || (waits && !paused) || asks ? off(0.12) : on}>
           <Round label="Back" data-do="back" onClick={pl.back}><Prev /></Round>
           {/* the same button as on the first page: what it does on the left, the seconds on the right. A number in it always means: it goes on by itself */}
-          <Main data-do="main" className="go" right={paused || out ? undefined : view.lead ?? (get ? view.seconds : ' ')} onClick={() => { touch(); if (paused) pl.goOn(); else if (out) pl.next(); else if (!holds) pl.now() }}>{paused ? 'Go on' : out ? 'Next' : 'Start now'}</Main>
+          <Main data-do="main" className="go" right={paused || out ? undefined : view.lead ?? (get ? view.seconds : ' ')} onClick={() => { touch(); if (paused) pl.goOn(); else if (out) pl.next(); else if (!holds) pl.now() }}>{paused ? 'Go on' : out ? 'Next' : 'Starts in'}</Main>
           <Round label="Next" data-do="skip" onClick={pl.next}><Next /></Round>
         </motion.div>
         {/* the neck and the spine: nothing begins before somebody is there */}
@@ -119,7 +119,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
         <span className="grid min-w-0 flex-1 items-center *:col-start-1 *:row-start-1">
           <AnimatePresence initial={false}>{paused && !solo
             ? <motion.span key="left" className="text-center font-medium text-ink2" data-minutes={pl.minutes} {...fresh(0.1)}>{pl.minutes} min left</motion.span>
-            : <motion.span key="parts" {...fresh(0.1)}><Parts parts={pl.parts} sizes={pl.sizes} part={pl.part} inside={get ? 0 : run.t / item.seconds} n={run.items.filter((i) => i.slot === item.slot).length} /></motion.span>}</AnimatePresence>
+            : <motion.span key="parts" {...fresh(0.1)}><Parts parts={pl.parts} sizes={pl.sizes} part={pl.part} inside={get ? 0 : run.t / item.seconds} n={pl.within} /></motion.span>}</AnimatePresence>
         </span>
         <Round label="Leave" data-do="end" onClick={pl.leave}><Close /></Round>
       </motion.div>
@@ -156,10 +156,10 @@ function Ready({ view, all, turning }: { view: View; all: number; turning: boole
   return (
     <div ref={box} className="flex w-full flex-none flex-col items-center">
       <h2 className="sr-only">{view.name}</h2>
-      {view.side && <p className="head" style={{ fontSize: `min(${u(s.land ? 46 : 50)}, ${((s.bw - 48) / width).toFixed(1)}px)` }}>{view.side}</p>}
+      {view.side && <p className="head" style={{ fontSize: `min(${u(43)}, ${((s.bw - 48) / width).toFixed(1)}px)` }}>{view.side}</p>}
       {/* she comes out of the old side first: until then only that */}
       <div className="grid w-full justify-items-center *:col-start-1 *:row-start-1">
-        <AnimatePresence initial={false}>{turning && <motion.p key="turn" className="say text-ink2" data-len="b" {...fresh(0, 0.3)}>Switch sides</motion.p>}</AnimatePresence>
+        <AnimatePresence initial={false}>{turning && <motion.p key="turn" className="say text-ink2" data-len="a" {...fresh(0, 0.3)}>Switch sides</motion.p>}</AnimatePresence>
         <motion.div aria-hidden={turning} initial={false} animate={{ opacity: turning ? 0 : 1 }} transition={{ duration: 0.4, delay: turning ? 0 : 0.15, ease: SOFT }}><Say text={view.line} data-len={size} /></motion.div>
       </div>
       {round && !view.note && <p className="note">{round}</p>}
@@ -216,7 +216,7 @@ function Stopped({ pl, solo, lacks, few, onHurts }: { pl: Clock; solo?: boolean;
 /** How far the session is: one piece for every exercise, as long as it takes. */
 function Parts({ parts, sizes, part, inside, n }: { parts: number[]; sizes: number[]; part: number; inside: number; n: number }) {
   return (
-    <div aria-hidden className="flex min-w-0 flex-1 gap-1">
+    <div aria-hidden className={cn('flex min-w-0 flex-1', parts.length > 8 ? 'gap-[3px]' : 'gap-1')}>
       {parts.map((x, i) => (
         <span key={i} className={cn('relative block h-[3px] overflow-hidden rounded-full transition-colors duration-300', i === part ? 'bg-ink/45' : 'bg-ink/25')} style={{ flexGrow: sizes[i], flexBasis: 0 }}>
           <i className="absolute inset-0 origin-left rounded-full bg-ink" style={{ transform: `scaleX(${Math.min(x + (i === part ? inside / Math.max(n, 1) : 0), 1)})` }} />

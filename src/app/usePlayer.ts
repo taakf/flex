@@ -5,6 +5,7 @@ import { AWAY } from '@/engine/live'
 import { advance, FAR, go, helped, LEAD, left, skip, toGo, waiting, type Run } from '@/engine/run'
 import { pains, practice } from '@/engine/plan'
 import { asking, viewOf, type Asking, type View } from '@/engine/view'
+import { rowsOf } from './words'
 import type { Exercise, Hurt, Kit, Need, PlayItem, Spot } from '@/engine/types'
 import { play, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, news, returns, say } from '@/lib/voice'
@@ -37,6 +38,8 @@ export interface Player {
   parts: number[]
   part: number
   sizes: number[]
+  /** how many goes the stretch one is in has */
+  within: number
   /** minutes until the end */
   minutes: number
   /** the exercises that are still to come, in their order */
@@ -172,9 +175,10 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
 
   const { run } = shown.live, q = asked(shown.live)
   const item = run.items[run.n]
-  const slots = useMemo(() => [...new Set(run.items.map((i) => i.slot))], [run.items])
-  const parts = useMemo(() => slots.map((s) => { const mine = run.items.flatMap((i, n) => (i.slot === s ? [n] : [])); return mine.filter((n) => n < run.n).length / mine.length }), [slots, run.items, run.n])
-  const sizes = useMemo(() => slots.map((s) => run.items.reduce((n, i) => (i.slot === s ? n + i.seconds + i.ready : n), 0)), [slots, run.items])
+  // one piece for every stretch, the same ones the list of the day has
+  const rows = useMemo(() => { let n = 0; return rowsOf(run.items).map((r) => ({ from: n, to: (n += r.items.length), size: r.items.reduce((x, i) => x + i.seconds + i.ready, 0) })) }, [run.items]), row = Math.max(rows.findIndex((r) => run.n < r.to), 0)
+  const parts = useMemo(() => rows.map((r) => Math.min(Math.max((run.n - r.from) / (r.to - r.from), 0), 1)), [rows, run.n])
+  const sizes = useMemo(() => rows.map((r) => r.size), [rows])
   const later = useMemo(() => [...new Set(run.items.slice(run.n + 1).map((i) => i.ex.id))].filter((id) => id !== run.items[run.n].ex.id), [run.items, run.n])
   const moment = useCallback(() => { const r = at.current.live.run; return momentOf(r.items[r.n] ? r : start.live.run, bed, stands.current) }, [bed, start])
 
@@ -184,7 +188,8 @@ export function usePlayer({ start, bed, keep, onOver, onLeave }: Props): Player 
     helperHere: () => { const n = put(helped(at.current.live.run)); wakeSound(); say(news(at.current.live.run, n.live.run)); set(n); setPaused(false) },
     view: viewOf(asks ? { ...run, phase: 'ready', t: 0 } : run, sessions),
     ask: q && asking(shown.state, q),
-    part: slots.indexOf(item.slot),
+    part: row,
+    within: rows[row] ? rows[row].to - rows[row].from : 1,
     minutes: Math.max(1, Math.round(toGo(run) / 60)),
     pause,
     // the phone lay there locked for a while: nobody is in the hold any more

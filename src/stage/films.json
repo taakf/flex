@@ -11,6 +11,7 @@
   "heelsit": {"v": "c12e6105", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.379},
   "insteplift": {"v": "c6e35f8e", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.191},
   "jackknife": {"v": "bcd6f3ed", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.129},
+  "kneelpoint": {"v": "8deb96fd", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.121},
   "lizard": {"v": "9c0e668f", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.415},
   "lizardlow": {"v": "b27e2926", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.401},
   "lungereach": {"v": "649a805a", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.096},

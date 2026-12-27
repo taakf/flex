@@ -4,7 +4,7 @@ import { EX } from '@/engine/exercises'
 import { cmOf, levelOf, nextRung, question, rungOf, trains } from '@/engine/plan'
 import { GOALS, TRACKS } from '@/engine/program'
 import type { State } from '@/engine/types'
-import { NEEDS, stepName, whatFor } from '@/engine/view'
+import { asking, NEEDS, stepName, whatFor } from '@/engine/view'
 import { capital, CATALOGUE, doseOf, muscleOf, small } from '@/app/words'
 import { Cap, Main, Pic } from '@/ui/bits'
 import { List } from '@/ui/List'
@@ -28,8 +28,8 @@ const SECTIONS = GOALS.flatMap((g) => {
 /** The names of the parts in one line that stays: a tap goes there, and the light one is where one is. */
 function Parts({ at, onGo }: { at: string; onGo: (id: string) => void }) {
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => { const e = box.current, b = e?.querySelector<HTMLElement>(`[data-part='${at}']`); if (e && b) e.scrollTo({ left: e.scrollLeft + b.getBoundingClientRect().left - e.getBoundingClientRect().left - 14, behavior: 'smooth' }) }, [at])
-  return <div ref={box} className="flex overflow-x-auto px-[14px] [scrollbar-width:none]" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent)' }}>{SECTIONS.map((g) => <button key={g.id} type="button" data-part={g.id} aria-current={g.id === at || undefined} className={cn('press h-11 flex-none px-[10px] font-semibold whitespace-nowrap transition-colors duration-200', g.id === at ? 'text-ink' : 'text-ink3')} onClick={() => onGo(g.id)}>{g.title}</button>)}</div>
+  useEffect(() => { const e = box.current, b = e?.querySelector<HTMLElement>(`[data-part='${at}']`); if (e && b) e.scrollTo({ left: e.scrollLeft + b.getBoundingClientRect().left - e.getBoundingClientRect().left - 24, behavior: 'smooth' }) }, [at])
+  return <div ref={box} className="flex overflow-x-auto px-[22px] [scrollbar-width:none]" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 24px), transparent)' }}>{SECTIONS.map((g) => <button key={g.id} type="button" data-part={g.id} aria-current={g.id === at || undefined} className="press grid h-11 flex-none place-items-center px-[2px] whitespace-nowrap" onClick={() => onGo(g.id)}><span className={cn('grid h-9 place-items-center rounded-full px-[14px] font-semibold transition-colors duration-200', g.id === at ? 'bg-fill2 text-ink' : 'text-ink2')}>{g.title}</span></button>)}</div>
 }
 
 export function Stretches({ onStretch, onSteps }: { onStretch: (id: string) => void; onSteps: (goal: string) => void }) {
@@ -79,6 +79,9 @@ export function Stretches({ onStretch, onSteps }: { onStretch: (id: string) => v
 /** On the blocks a split has the name it always has. */
 const nameOf = (id: string) => (Object.values(EX).some((e) => e.home?.blocks === id && e.name === EX[id].name) ? `${EX[id].name}, on blocks` : EX[id].name)
 
+/** Where arms and legs hold each other, one has to know the way out before one goes in. Everywhere else the session says it when it is time. */
+const LOCKED = /^(free|arm off|wheel)/i
+
 const end = (x: string) => (/[.?!]$/.test(x) ? x : `${x}.`)
 
 export function Stretch({ id, state, grown, onBack, onDo, onLevel }: { id: string; state: State; grown?: boolean; onBack: () => void; onDo: () => void; onLevel: (track: string, lv: number) => void }) {
@@ -88,7 +91,7 @@ export function Stretch({ id, state, grown, onBack, onDo, onLevel }: { id: strin
   useScene({ id, run, lit: 0.85, high: true, lift })
   // large: how it is done. Below it, just as bright: what one needs, unless that was just said, what to watch out for, and how one gets out. Then where one feels it
   const said = (...xs: (string | false | undefined)[]) => xs.flatMap((x) => (x ? [end(capital(x))] : [])).join(' ')
-  const thing = ex.need && NEEDS[ex.need].split(' ').at(-1)!, care = said(thing && !ex.how.toLowerCase().includes(thing) && `You need ${NEEDS[ex.need!]}`, ex.risk), out = said(ex.out && `Getting out: ${small(ex.out)}`), more = said(ex.feel)
+  const thing = ex.need && NEEDS[ex.need].split(' ').at(-1)!, care = said(thing && !ex.how.toLowerCase().includes(thing) && `You need ${NEEDS[ex.need!]}`, ex.risk), out = said(ex.out && LOCKED.test(ex.out) && `Getting out: ${small(ex.out)}`), more = said(ex.feel)
   // eight steps share the name of a split: there the step says which one it is. Whatever has a name of its own says what it is for
   const step = home?.lv !== undefined && Object.values(EX).some((e) => e.id !== id && e.name === ex.name) ? stepName(home.track, ex) : undefined
   return (
@@ -132,7 +135,7 @@ function Place({ state, track, lv, onLevel }: { state: State; track: string; lv:
       {coming && (
         <>
           {/* the question is about the step before this one: say so */}
-          {q.kind !== 'choice' && <p className="mt-1 text-pretty"><span className="block text-ink2">In your step now, {small(stepName(track, EX[levels[now].ex]))}:</span>{q.ready}</p>}
+          {q.kind !== 'choice' && <p className="mt-1 text-pretty">{asking(state, q).text}</p>}
           <Main data-do="up" className="mt-4" onClick={() => onLevel(track, lv)}>{q.kind === 'choice' ? 'Add it' : 'Yes, make it my step'}</Main>
         </>
       )}

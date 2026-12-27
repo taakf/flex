@@ -50,11 +50,11 @@ export function Sheet({ flex, open, onOpen, onHurts }: Props) {
 /** What is different today. */
 function Now({ flex, onHurts, onSettings, onEnd }: { flex: Flex; onHurts: () => void; onSettings: () => void; onEnd: () => void }) {
   const { state, live, done, place, today } = flex, free = !live && !done, morning = isMorning(flex.now), early = morning && !state.up?.match(`always|${today}`), [sure, setSure] = useState(false)
-  const places: ['floor' | 'bed', string][] = [['floor', 'On the floor'], ['bed', 'In bed']], kits = KITS.filter(([k]) => state.kit.includes(k)), here = free && place !== 'bed' && !!flex.plan.items.length
+  const places: ['floor' | 'bed', string][] = [['floor', 'On the floor'], ['bed', 'In bed']], here = free && place !== 'bed' && !!flex.plan.items.length
   return (
     <>
       {free && !!flex.plan.items.length && <Seg name="Where" all={places} on={place === 'bed' ? 'bed' : 'floor'} onPick={(x) => flex.setPlace(x === 'bed' ? 'bed' : state.place ?? 'anywhere')} />}
-      {here && (flex.needs.length > 0 || kits.length > 0) && <div className="mt-5" data-needs><p className="text-ink2">What do you have?</p><div className="set">{kits.length > 0 && <Row name={kits.length > 1 ? 'Blocks and split machine' : kits[0][1]}><Switch size="ios" checked={place === 'home'} data-do="gear" aria-label="My gear" onCheckedChange={(on: boolean) => flex.setPlace(on ? 'home' : 'anywhere')} /></Row>}{flex.needs.map((n) => <Row key={n} name={THING[n]}><Switch size="ios" checked={!flex.missing.includes(n)} data-need={n} aria-label={THING[n]} onCheckedChange={(on: boolean) => flex.notHere(n, !on)} /></Row>)}</div></div>}
+      {here && <div className="mt-5" data-needs><p className="text-ink2">What do you have?</p><div className="set">{flex.needs.map((n) => <Row key={n} name={THING[n]}><Switch size="ios" checked={!flex.missing.includes(n)} data-need={n} aria-label={THING[n]} onCheckedChange={(on: boolean) => flex.notHere(n, !on)} /></Row>)}{KITS.map(([k, t]) => <Row key={k} name={t}><Switch size="ios" checked={place === 'home' && state.kit.includes(k)} data-switch={k} aria-label={t} onCheckedChange={(on: boolean) => flex.setKit(k, on)} /></Row>)}</div></div>}
       <div className={free ? 'set mt-3' : 'set'}>
         {/* the back is stiff and full of water in the first hour: what bends it far waits until then */}
         {free && morning && <Row name="Just got up"><Switch size="ios" checked={early} data-do="early" aria-label="Just got up" onCheckedChange={(on: boolean) => flex.early(on)} /></Row>}
@@ -72,13 +72,11 @@ function Settings({ flex }: { flex: Flex }) {
     <>
       <div className="set">
         <div role="radiogroup" aria-label="Room"><span>Room</span><span className="-mr-2 flex">{COLOURS.map((c) => <button key={c.id} type="button" role="radio" aria-checked={c === colourOf(state.room)} aria-label={c.name} data-room={c.id} className="press grid size-11 place-items-center" onClick={() => flex.setRoom(c.id)}><i className="paint" style={{ background: c.dot }} /></button>)}</span></div>
-        <Row name="Show her on a bed"><Switch size="ios" checked={!!state.linen} data-switch="linen" aria-label="Show her on a bed" onCheckedChange={flex.setLinen} /></Row>
+        <Row name="Always show a bed"><Switch size="ios" checked={!!state.linen} data-switch="linen" aria-label="Always show a bed" onCheckedChange={flex.setLinen} /></Row>
         <Row name="Voice"><Switch size="ios" checked={!!state.voice} data-switch="voice" aria-label="Voice" onCheckedChange={(on: boolean) => { flex.setVoice(on); if (on) say('Switch sides') }} /></Row>
-        <Row name="Sounds" note={!sounds || state.sound === 'music' ? undefined : 'Plays on silent too, except in bed'}><Switch size="ios" checked={sounds} data-switch="sounds" aria-label="Sounds" onCheckedChange={(on: boolean) => { flex.setSound(on ? 'on' : 'off'); if (on) play('start') }} /></Row>
+        <Row name="Sounds" note={!sounds || state.sound === 'music' ? undefined : 'Also when your iPhone is silent'}><Switch size="ios" checked={sounds} data-switch="sounds" aria-label="Sounds" onCheckedChange={(on: boolean) => { flex.setSound(on ? 'on' : 'off'); if (on) play('start') }} /></Row>
         {sounds && <Row name="Keep my music playing" note={state.sound === 'music' ? 'In silent mode you hear nothing then' : undefined}><Switch size="ios" checked={state.sound === 'music'} data-switch="music" aria-label="Keep my music playing" onCheckedChange={(on: boolean) => { flex.setSound(on ? 'music' : 'on'); play('start') }} /></Row>}
       </div>
-      <h3 className="t22 mt-7">My gear</h3>
-      <div className="set mt-1">{KITS.map(([k, t]) => <Row key={k} name={t}><Switch size="ios" checked={state.kit.includes(k)} data-switch={k} aria-label={t} onCheckedChange={(on: boolean) => flex.setKit(k, on)} /></Row>)}</div>
       <h3 className="t22 mt-7">My progress</h3>
       <div className="set mt-1">
         <Link name="Save a copy" data-do="save" onClick={() => void shareCopy().then((ok) => { if (ok) { flex.copied(); setSaid('Saved.') } })}><Upload size={20} strokeWidth={1.9} /></Link>

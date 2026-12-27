@@ -195,7 +195,8 @@ void main() {
       she = mix(she, texture(reel, vec2(q.x, min(q.y, .999) * part)).rgb, moving);
       if (glow > 0.) for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; shot += dot(texture(reel, vec2(clamp(q.x + cos(a) * .008, 0., 1.), clamp(q.y + sin(a) * .0054, 0., .999) * part)).rgb, vec3(.3, .59, .11)) / 6.; }
     }
-    float hers = smoothstep(.18, .78, shade(q, k, .4));
+    float hers = smoothstep(mix(.18, .40, toned), mix(.78, .93, toned), shade(q, k, .4));
+    if (toned > 0. && whole < .5) she *= mix(vec3(1.), vec3(.86, .99, 1.24), toned * hers * (1. - smoothstep(.10, .60, q.x)));
     // her shadow is drawn, on linen and on the floor: that of the photograph is so faint that only torn pieces of it are left
     if (whole < .5 && hers < .99 && r.y > line - .01) bare *= mix(1., under(q, k), max(soft, .62 * smoothstep(-.01, .03, r.y - line)));
     if ((flip > .5 || lamp > 0. || bed > 0.) && whole < .5) she = max(she + (bare - empty(f)) * (1. - hers), 0.);
