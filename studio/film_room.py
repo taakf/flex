@@ -18,7 +18,7 @@ def calm(f, m, k):
     w = G(cv2.dilate(w.astype(np.float32), E(1)), .9 * k)[..., None]; return f * (1 - w) + C * (np.minimum(L, Lc * 1.12) / Lc)[..., None] * w
 EDGES = {"middlemid"}
 # the film grew brighter or darker on its way: her light is kept as it is in the photograph, picture by picture
-EVEN = {"cradlelying"}
+EVEN = {"cradlelying", "tortoiseclasp"}
 def skin_of(f, m): y = cv2.cvtColor(f.astype(np.uint8), cv2.COLOR_BGR2YCrCb); return (m > .8) & (y[..., 1] > 138) & (y[..., 0] > 50)
 def even(d, M):
     """for every picture the factors (blue, green, red) that bring her skin back to the last one"""
@@ -27,13 +27,19 @@ def even(d, M):
         b = cv2.resize(a, (360, round(360 * a.shape[0] / a.shape[1])), interpolation=cv2.INTER_AREA); m = cv2.resize(M[min(i, len(M) - 1)], b.shape[1::-1], interpolation=cv2.INTER_AREA).astype(np.float32) / 255; S.append(np.log(b[skin_of(b, m)].astype(np.float64).mean(0)))
     S = np.array(S); g = S[-1] - S; n = 6; P = np.concatenate([2 * g[:1] - g[n:0:-1], g, -g[-2:-n - 2:-1]]); w = np.exp(-.5 * (np.arange(-n, n + 1) / 3) ** 2); w /= w.sum(); g = np.stack([np.convolve(P[:, c], w, "valid") for c in range(3)], 1); g[-1] = 0; print("light evened, first picture by", np.exp(g[0]).round(2).tolist(), flush=True); return np.exp(g).astype(np.float32)
 # a bed or sofa edge that stands still: its corners as shares of the photograph (the same as THING in studio7/maps.py)
-BEDS = {"chestedge": [(0, .548), (.10, .545), (.53, .545), (.59, .572), (.59, .74), (.527, .80), (0, .787)]}
-def bed(e, w, h): a = np.zeros((h, w), np.float32); cv2.fillPoly(a, [np.int32([(x * w, y * h) for x, y in BEDS[e]])], 1., cv2.LINE_AA); return a
+BEDS = {"chestedge": [(0, .573), (.118, .5468), (.5825, .5535), (.5845, .720), (.527, .7955), (0, .782)]}
+# and of these its upper side, where she throws a shadow
+UPON = {"chestedge": [(0, .573), (.118, .5468), (.5825, .5535), (.525, .586), (0, .579)]}
+def bed(e, w, h, of=None): a = np.zeros((h * 4, w * 4), np.uint8); cv2.fillPoly(a, [np.int32([(x * w * 4, y * h * 4) for x, y in (of or BEDS)[e]])], 255); return cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
 def empty(e, new, m, w, h):
-    """the photograph without her: the bed goes on where she lies on it, and behind the rest of her is the room"""
-    p = cv2.resize(cv2.imread(f"G:/Flex 3D/studio/oneroom/{e}.png"), (w, h), interpolation=cv2.INTER_AREA); k = w / 720; g = cv2.dilate((m > .12).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * round(9 * k) + 1,) * 2)); b = bed(e, w, h)
-    ys, xs = np.nonzero(b > .5); y0, y1, x0, x1 = max(ys.min() - 4, 0), ys.max() + 5, max(xs.min() - 4, 0), xs.max() + 5; q = p.copy(); q[y0:y1, x0:x1] = cv2.inpaint(p[y0:y1, x0:x1], ((g > 0) | (cv2.erode(b, np.ones((3, 3))) < .5)).astype(np.uint8)[y0:y1, x0:x1], 6 * k, cv2.INPAINT_TELEA); q = q.astype(np.float32); q = np.where(((g > 0) & (b > .5))[..., None], cv2.GaussianBlur(q, (0, 0), 1.5 * k), p.astype(np.float32))
-    a = cv2.GaussianBlur((g * (b <= .5)).astype(np.float32), (0, 0), 3 * k) * (1 - cv2.GaussianBlur(b, (0, 0), .7)); a = np.clip(a * 1.15, 0, 1)[..., None]; return q * (1 - a) + new * a
+    """the photograph without her: the empty bed (studio/plates, the same bed photographed with nobody on it, in the light of the photograph) and behind the rest of her the room.
+    Returns that, and the photograph with only herself taken out: with her shadow on the bed as it is there"""
+    p = cv2.resize(cv2.imread(f"G:/Flex 3D/studio/oneroom/{e}.png"), (w, h), interpolation=cv2.INTER_AREA).astype(np.float32); q = cv2.resize(cv2.imread(f"G:/Flex 3D/studio/plates/{e}.png"), (w, h), interpolation=cv2.INTER_AREA).astype(np.float32); k = w / 720; b = bed(e, w, h)
+    E = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * round(r * k) + 1,) * 2); G = lambda x, s: cv2.GaussianBlur(x, (0, 0), s * k)
+    ok = ((cv2.dilate((m > .06).astype(np.uint8), E(14)) == 0) & (cv2.erode(b, E(3)) > .95)).astype(np.float32); f, n = np.zeros_like(p), np.zeros((h, w), np.float32)
+    for s in (12, 30, 80, 200): u = G(ok, s); r = np.dstack([G(p[..., c] * ok, s) / (G(q[..., c] * ok, s) + 1e-3) for c in range(3)]); t = np.clip(u * 6, 0, 1) * (1 - n); f += r * t[..., None]; n += t
+    q = q * np.clip(f / np.maximum(n, 1e-3)[..., None], .6, 1.6); clean = new * (1 - b[..., None]) + q * b[..., None]
+    a = G(cv2.dilate((m > .5).astype(np.uint8), E(.6)).astype(np.float32), .6)[..., None]; s = G((m > .5).astype(np.float32), 1.8); return clean, p * (1 - a) + clean * (1 - .60 * o.step(s, .15, .70) * b)[..., None] * a
 def melt(glow, dist, k):
     """her mirror image in a film, as in the photographs (melt in oneroom.py): sharp at her, softer the further away, no grain and no stains"""
     out = (dist > 0).astype(np.float32); glow = np.clip(glow - 1.6, 0, None) * (glow / (glow + 2.5)) * out[..., None]; h, w = out.shape; S = []
@@ -52,8 +58,11 @@ def one(e, d):
         if fair is not None: c = fair[i]; sk = cv2.GaussianBlur(skin_of(a, m).astype(np.float32), (0, 0), 2.2 * k)[..., None]; s_ = s_ * (c.mean() * (1 - sk) + c * sk)
         m = o.step(m, .35, .8)[..., None]; q = (f + 2) / (old + 2); g = f - old
         if e in BEDS:
-            if n == 0: still = empty(e, new, cv2.resize(M[-1], (w, h), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255, w, h)
-            r = s_ * m + still * (1 - m); out.stdin.write(np.clip(r + .5, 0, 255).astype(np.uint8).tobytes()); n += 1; continue
+            now = cv2.resize(M[min(i, len(M) - 1)], (w, h), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
+            if n == 0: end = cv2.resize(M[-1], (w, h), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255; clean, still = empty(e, new, end, w, h); upon = bed(e, w, h, UPON)
+            # where she lies as in the photograph its own shadow stays; where she still moves a soft one goes along with her
+            c = 1 - np.clip(cv2.GaussianBlur(np.abs(now - end), (0, 0), 8 * k) * 9 - .25, 0, 1)[..., None]; low = cv2.GaussianBlur(np.roll((now > .5).astype(np.float32), round(3 * k), 0), (0, 0), 4 * k); shade_ = (1 - .36 * o.step(low, .05, .95) * upon) * (1 - .50 * o.step(cv2.GaussianBlur((now > .5).astype(np.float32), (0, 0), 1.8 * k), .15, .70) * upon)
+            r = s_ * m + (still * c + clean * shade_[..., None] * (1 - c)) * (1 - m); out.stdin.write(np.clip(r + .5, 0, 255).astype(np.uint8).tobytes()); n += 1; continue
         far = o.step(cv2.GaussianBlur(np.abs(g).max(2), (0, 0), 1.6), 3., 8.)[..., None]; dark = 1 + (np.clip(cv2.GaussianBlur(q, (0, 0), 1.), .15, 1) - 1) * far * keep; glow = np.clip(g, 0, None) * (q > 1) * far * shine; u = ground[..., None]; glow = glow * (1 - u) + melt(glow, dist, k) * u; b = new * dark + glow; r = s_ * m + b * (1 - m); out.stdin.write(np.clip(r + .5, 0, 255).astype(np.uint8).tobytes()); n += 1
     out.stdin.close(); out.wait(); s = cv2.resize(last, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32); print(e, n, "pictures; last one and the photograph differ by", round(float(np.abs(r - s).mean()), 2), flush=True)
 if __name__ == "__main__":

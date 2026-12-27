@@ -122,7 +122,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
                 return p && <g key={id} className="transition-opacity duration-200" style={{ opacity: now ? 1 : open ? 0.5 : 0 }}><path d={`M${p[0]} ${p[1]}L${left ? Math.min(x + GAP + 7, p[0] - 4) : Math.max(x - GAP - 7, p[0] + 4)} ${ys[i]}H${left ? x + GAP : x - GAP}`} stroke={now ? 'var(--pain)' : 'var(--ink)'} strokeWidth={now ? 1.6 : 1} /><circle cx={p[0]} cy={p[1]} r={now ? 5.5 : 3.5} fill={now ? 'var(--pain)' : 'var(--ink)'} /></g>
               }))}
             </svg>
-            <div role="radiogroup" aria-label="Where does it hurt?">{columns.flatMap(([ids, left, ys]) => ids.map((id, i) => label(id, left, ys[i], each(ids))))}</div>
+            <div role="radiogroup" aria-label="Where does it hurt?">{columns.flatMap(([ids, left, ys]) => ids.map((id, i) => label(id, left, ys[i], Math.min(each(ids), (ys[i + 1] ?? Infinity) - ys[i], ys[i] - (ys[i - 1] ?? -Infinity)))))}</div>
           </motion.div>
         )}
         <AnimatePresence mode="wait" initial={false}>
