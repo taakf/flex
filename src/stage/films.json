@@ -1,5 +1,5 @@
 {
-  "bridge": {"v": "fb41f549", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "top": 0.294},
+  "bridge": {"v": "bbe74b66", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.294},
   "frog": {"v": "ed267c50", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.401},
   "halffrog": {"v": "6a4f4694", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.419},
   "halfsplit": {"v": "f902cca4", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.14},
@@ -19,6 +19,6 @@
   "splitfloor": {"v": "91d78f07", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.386},
   "splitmid": {"v": "a719919d", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.393},
   "straddle": {"v": "d6284622", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.32},
-  "tortoisebent": {"v": "0db89001", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "top": 0.349},
+  "tortoisebent": {"v": "a07ac660", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.349},
   "widestand": {"v": "4c750235", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.114}
 }

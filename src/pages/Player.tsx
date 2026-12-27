@@ -132,7 +132,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
 }
 
 const small = (x: string) => x[0].toLowerCase() + x.slice(1)
-/** The one thing to do now: it is read from the mat, two metres away. A line ends where one would breathe: at a comma or a colon. Always the same size; only a long one, or one with a side above it, is a little smaller, and a warning of two sentences once more. */
+/** The one thing to do now: it is read from the mat, two metres away. A line ends where one would breathe: at a comma or a colon. Short ones are the largest; a long one, or one with a side above it, is a little smaller, and a warning of two sentences once more. */
 const Say = ({ text, below, ...p }: { text: string; below?: boolean } & HTMLAttributes<HTMLParagraphElement>) => <p aria-live="polite" className="say" data-len={text.length > 45 ? 'd' : text.length <= 40 && !below ? undefined : 'c'} {...p}>{text.split(/(?<=[,:]) /).map((x, i) => <Fragment key={i}>{i > 0 && ' '}<span>{x}</span></Fragment>)}</p>
 
 /** Into the position: what comes, on which side, and what to do. That stays. What to watch out for comes a little later below it, and stays, too. */
@@ -148,7 +148,7 @@ function Ready({ view, all, turning }: { view: View; all: number; turning: boole
     <div ref={box} className="flex w-full flex-none flex-col items-center">
       {/* quietly what comes, then which side, then what to do */}
       <h2 className="name"><motion.span key={`${turning}`} {...(view.turns ? soon : {})}>{turning ? 'Switch sides' : view.turns ? view.name : view.again ? `${view.head}, ${small(view.again)}` : view.head}</motion.span></h2>
-      {view.side && <p className="head">{view.side}</p>}
+      {view.side && <p className="head" data-long={view.side.length > 19 || undefined}>{view.side}</p>}
       <motion.div aria-hidden={turning} initial={false} animate={{ opacity: turning ? 0 : 1 }} transition={{ duration: 0.4, ease: SOFT }}><Say text={view.line} data-len={LENS[n]} /></motion.div>
       {view.note && <motion.p className="mind" data-care={view.care || undefined} data-soon={!warns || undefined} aria-hidden={!warns} initial={{ opacity: 0 }} animate={{ opacity: warns ? 1 : 0 }} transition={{ duration: 0.4, ease: SOFT }}>{view.note}</motion.p>}
     </div>

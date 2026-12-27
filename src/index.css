@@ -158,11 +158,12 @@
   .low .say[data-len='c'] { font-size: max(20px, calc(var(--u) * 32)); line-height: 1.12; letter-spacing: -0.025em; }
 /* which side comes first: from the mat it is the largest line, and what to do is a little smaller than it */
 .low .stack[data-block='get'] .head { font-size: max(24px, calc(var(--u) * 39)); line-height: 1.1; white-space: nowrap; }
+.low .stack[data-block='get'] .head[data-long] { font-size: max(22px, calc(var(--u) * 35)); }
 .low .stack[data-block='get'] .head ~ div .say:is([data-len='a'], [data-len='b']) { font-size: max(21px, calc(var(--u) * 34)); line-height: 1.1; }
   .low .say[data-len='d'] { margin-top: calc(var(--u) * 10); font-size: max(18px, calc(var(--u) * 26)); line-height: 1.2; letter-spacing: -0.015em; }
   /* in a hold there is nothing else: it is as large as it goes, on up to three lines */
-  .low .stack[data-block='hold'] .say { margin-top: calc(var(--u) * 4); font-size: max(25px, calc(var(--u) * 48)); line-height: 1.06; }
-  .low .stack[data-block='hold'] .say[data-len='b'] { font-size: max(24px, calc(var(--u) * 43)); }
+  .low .stack[data-block='hold'] .say { margin-top: calc(var(--u) * 4); font-size: max(27px, calc(var(--u) * 55)); line-height: 1.04; }
+  .low .stack[data-block='hold'] .say[data-len='b'] { font-size: max(24px, calc(var(--u) * 46)); line-height: 1.05; }
   .low .stack[data-block='hold'] .say[data-len='c'] { font-size: max(22px, calc(var(--u) * 37)); }
   .low .stack[data-block='hold'] .say[data-len='d'] { font-size: max(20px, calc(var(--u) * 32)); }
   .low .note { margin-top: calc(var(--u) * 6); font-size: max(17px, calc(var(--u) * 26)); line-height: 1.27; font-weight: 600; color: var(--ink2); }
@@ -180,6 +181,11 @@
   /* on its side the bar above is empty during a hold: she and the seconds stand at the same height */
   [data-lies='side'] .low .stack[data-block='hold'] { top: calc(var(--u) * 62); }
   [data-lies='side'] .low .num { font-size: calc(var(--u) * 176); }
+  [data-lies='side'] .low .stack[data-block='get'] .head { font-size: max(20px, calc(var(--u) * 36)); }
+  [data-lies='side'] .low .stack[data-block='get'] .head[data-long] { font-size: max(19px, calc(var(--u) * 31)); }
+  [data-lies='side'] .low .stack[data-block='hold'] .say { font-size: max(22px, calc(var(--u) * 48)); }
+  [data-lies='side'] .low .stack[data-block='hold'] .say:is([data-len='b'], [data-len='c'], [data-len='d']) { font-size: max(18px, calc(var(--u) * 37)); }
+  [data-lies='side'] .low .stack[data-block='hold'] .say[data-len='d'] { font-size: max(17px, calc(var(--u) * 30)); }
   /* in bed at night the seconds are not the brightest thing in the room */
   .night .low .stack[data-block='hold'] { color: #a3917f; }
 
