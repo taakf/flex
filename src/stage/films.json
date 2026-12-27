@@ -1,5 +1,7 @@
 {
   "bridge": {"v": "bbe74b66", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.294},
+  "chestedge": {"v": "82edb1bb", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.309},
+  "cradlelying": {"v": "7a7b22a1", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.279},
   "frog": {"v": "ed267c50", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.401},
   "halffrog": {"v": "6a4f4694", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.419},
   "halfsplit": {"v": "f902cca4", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.14},
