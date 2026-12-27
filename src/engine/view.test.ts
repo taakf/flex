@@ -158,7 +158,7 @@ describe('what the screen says', () => {
 describe('what is said out loud', () => {
   it('a few short sentences: what comes, which side, rock, hold still, press, stop, done', () => {
     const { said } = moments(begin(all[0].items))
-    expect(said[0]).toBe('Jackknife. Hold your ankles, chest on thighs, butt up.')
+    expect(said[0]).toBe('Jackknife. Squat, hold your ankles, chest on thighs.')
     expect(said).toContain('Lunge and reach. Left foot in front. Hips forward, reach up, lean over.')
     expect(said).toContain('Switch sides. Right foot in front.')
     // out of the jackknife first, then what comes next
@@ -169,7 +169,7 @@ describe('what is said out loud', () => {
     expect(said).not.toContain('Switch sides. Left foot in front.')
     expect(said).toContain('Round 2.')
     expect(said).toContain('Rock slowly in and out.')
-    expect(said).toContain('Straighten your legs, then bend.')
+    expect(said).toContain('Straighten your legs, bend, repeat.')
     expect(said).toContain('Now hold still.')
     expect(said.at(-1)).toBe('Done.')
     expect(moments(begin(all[3].items)).said.filter((x) => /^Relax, /.test(x)).length).toBeGreaterThan(0)

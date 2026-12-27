@@ -13,7 +13,7 @@ export const SPOTS: { id: Spot; name: string }[] = [
   { id: 'shoulder', name: 'Shoulder' },
   { id: 'wrist', name: 'Wrist' },
   { id: 'foot', name: 'Foot, ankle' },
-  { id: 'thigh', name: 'Back of leg' },
+  { id: 'thigh', name: 'Back of thigh' },
   { id: 'quad', name: 'Front of thigh' },
   { id: 'calf', name: 'Calf' },
 ]

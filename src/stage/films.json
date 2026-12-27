@@ -14,6 +14,7 @@
   "kneelpoint": {"v": "8deb96fd", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.121},
   "lizard": {"v": "9c0e668f", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.415},
   "lizardlow": {"v": "b27e2926", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.401},
+  "lungehead": {"v": "d8be0bda", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.121},
   "lungereach": {"v": "649a805a", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.096},
   "lyingpike": {"v": "978c17db", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.121},
   "middle": {"v": "1806d99e", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.452},

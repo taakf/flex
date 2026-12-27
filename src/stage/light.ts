@@ -103,7 +103,9 @@ float shade(vec2 q, vec2 k, float blur) {
   vec2 d = vec2(.0028, .0019) * exp2(blur);
   float film = 0.;
   for (int i = 0; i < 4; i++) film += texture(reel, vec2(0., part) + clamp(q + d * vec2(i % 2 == 0 ? -1. : 1., i < 2 ? -1. : 1.), .004, .996) * vec2(.25, 1. - part)).r;
-  return mix(still, film * .25, moving);
+  // the film knows her outline only coarsely: its edge is drawn as sharp as that of the photograph, or a dark ring lies around her
+  film *= .25; if (blur < 1.) film = smoothstep(.22, .78, film);
+  return mix(still, film, moving);
 }
 
 // how close she is, fading out softly over a wide ring: her mirror image on the floor ends without an edge
@@ -139,6 +141,17 @@ float under(vec2 q, vec2 k) {
     close = mix(close, c * .25, moving); wide = mix(wide, w / 9., moving);
   }
   return (1. - .62 * smoothstep(.0, .9, close)) * (1. - .60 * smoothstep(.02, .85, wide));
+}
+
+// on the floor there is only a shadow where she stands or lies on it: right below her, never beside a leg that stands up
+float below(vec2 q, vec2 k) {
+  float still = 0., film = 0.; bool films = moving > 0. && part < .99;
+  for (int i = 0; i < 6; i++) {
+    vec2 o = vec2((float(i % 3) - 1.) * .0045, i < 3 ? -.006 : -.013);
+    if (!films || moving < 1.) still += outline(k + o, 1.6) / 6.;
+    if (films) film += lying(q + o) / 6.;
+  }
+  return 1. - .55 * smoothstep(.10, .95, films ? mix(still, film, moving) : still);
 }
 
 // the seconds at p: x = how much of one is here, y = how much of it is lit. One piece for every second, so close that from the mat they are one band
@@ -193,12 +206,12 @@ void main() {
     float shot = 0.;
     if (moving > 0.) {
       she = mix(she, texture(reel, vec2(q.x, min(q.y, .999) * part)).rgb, moving);
-      if (glow > 0.) for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; shot += dot(texture(reel, vec2(clamp(q.x + cos(a) * .008, 0., 1.), clamp(q.y + sin(a) * .0054, 0., .999) * part)).rgb, vec3(.3, .59, .11)) / 6.; }
+      if (glow > 0.) for (int i = 0; i < 9; i++) { float a = float(i) * 2.39996, o = .016 * sqrt((float(i) + .5) / 9.); shot += dot(texture(reel, vec2(clamp(q.x + cos(a) * o, 0., 1.), clamp(q.y + sin(a) * o * .67, 0., .999) * part)).rgb, vec3(.3, .59, .11)) / 9.; }
     }
     float hers = smoothstep(mix(.18, .40, toned), mix(.78, .93, toned), shade(q, k, .4));
     if (toned > 0. && whole < .5) she *= mix(vec3(1.), vec3(.86, .99, 1.24), toned * hers * (1. - smoothstep(.10, .60, q.x)));
     // her shadow is drawn, on linen and on the floor: that of the photograph is so faint that only torn pieces of it are left
-    if (whole < .5 && hers < .99 && r.y > line - .01) bare *= mix(1., under(q, k), max(soft, .62 * smoothstep(-.01, .03, r.y - line)));
+    if (whole < .5 && hers < .99 && r.y > line - .01) bare *= soft > 0. ? mix(1., under(q, k), max(soft, .62 * smoothstep(-.01, .03, r.y - line))) : mix(1., below(q, k), smoothstep(-.01, .03, r.y - line));
     if ((flip > .5 || lamp > 0. || bed > 0.) && whole < .5) she = max(she + (bare - empty(f)) * (1. - hers), 0.);
     // a picture knows the dark floor only in coarse steps: where nothing but the room is seen, the room is drawn.
     // What is left is her mirror image, close to her and with a soft end; single specks further away are none
@@ -219,7 +232,7 @@ void main() {
     // while the camera still moves only she herself is seen; once it stands, her shadow and her mirror image on the floor, too
     vec2 e = min(q, 1. - q);
     c = mix(c, she, her * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)))));
-    c *= 1. + pool * (1. - smoothstep(.12, .62, shade(q, k, .4)));
+    c *= 1. + pool * (1. - smoothstep(.34, .70, shade(q, k, .4)));
     // the dark for a hold; the same line stands below for the wall beside her picture
     c = mix(c, deep, veil * mix(.55 - .12 * pool, .04, smoothstep(.42, .92, shade(q, k, .8))));
     // the room goes dark, she does not: what lies in the shade on her skin is lifted, so that from the mat one still sees each leg
@@ -227,7 +240,7 @@ void main() {
 
     if (glow > 0.) {
       // a warm light from inside, on skin. Through dark cloth it only comes where that is lit anyway: its folds turn warm, black stays black
-      float goes = follows * moving, still = dot(textureLod(photo, k, 2.).rgb, vec3(.3, .59, .11));
+      float goes = follows * moving, still = dot(textureLod(photo, k, 3.4).rgb, vec3(.3, .59, .11));
       float here = min(mix(outline(k, .6), 1., goes), shade(q, k, .6)), lum = mix(min(still, mix(1., shot, moving)), mix(still, shot, moving), follows), skin = smoothstep(.05, .30, lum) * here;
       float m = texture(maps, at(k, vec2(0.))).r, w = texture(maps, at(k, vec2(.25, 0.))).r;
       if (goes > 0.) { vec2 s = vec2(clamp(q.x, .004, .996) * .25, part + clamp(q.y, .004, .996) * (1. - part)); m = mix(m, texture(reel, s + vec2(.25, 0.)).r, goes); w = mix(w, texture(reel, s + vec2(.5, 0.)).r, goes); }
@@ -237,7 +250,7 @@ void main() {
       c *= 1. - .16 * glow * her * here * (1. - clamp(wide * 1.6, 0., 1.));
       c *= 1. + vec3(2.0, 1.35, .75) * pow(max(m, .8 * w), 1.1) * here * (1. - smoothstep(.07, .20, lum)) * g * max(early * .8, late);
       // and right over the muscle the cloth itself glows a little, with its folds: so the light is one, and does not break off at her shorts
-      c = screen(c, vec3(.23, .11, .042) * pow(max(m, .8 * w), 1.6) * here * (1. - smoothstep(.07, .20, lum)) * (.45 + 7. * min(lum, .10)) * clamp(g, 0., 1.3) * max(early * .8, late));
+      c = screen(c, vec3(.40, .185, .068) * pow(max(m, .85 * w), 1.25) * here * (1. - smoothstep(.07, .20, lum)) * (.55 + 7. * min(lum, .10)) * clamp(g, 0., 1.3) * max(early * .8, late));
       c = mix(c, dodge(c, vec3(.46, .29, .12)), clamp(max(core * early, wide * late) * g * (1. + flare * .5), 0., 1.));
       c = screen(c, vec3(1., .50, .21) * clamp(wide * (.09 * early + .27 * late + .20 * flare) * g, 0., 1.));
       c = screen(c, vec3(1., .70, .44) * clamp(core * (.30 * early + .21 * late + .30 * flare) * g, 0., 1.));

@@ -4,6 +4,7 @@ import type { Flex } from '@/app/useFlex'
 import { countOf, coverOf, doseOf, QUIET, restOf, rowsOf } from '@/app/words'
 import { WITH } from '@/app/things'
 import { askQuiet, exerciseOf, pains } from '@/engine/plan'
+import { SESSIONS } from '@/engine/program'
 import { toGo } from '@/engine/run'
 import { Cap, Main, Pic, Round } from '@/ui/bits'
 import { Go, Tune } from '@/ui/icons'
@@ -35,7 +36,9 @@ interface Props {
 export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
   const s = useSize(), dim = useDim(), { live, done, state, today } = flex, box = useRef<HTMLDivElement>(null)
   const plan = live?.plan ?? flex.plan, { session } = plan, bed = plan.place === 'bed'
-  const soft = plan.light || plan.sore, ex = (soft ? plan.items[0]?.ex : coverOf(session, plan.items)) ?? exerciseOf(state, session.hero), rows = rowsOf(live ? live.run.items.slice(live.run.n) : plan.items)
+  // when the day is done she stays in what was done: a lit half circle never stands around what is still to come
+  const was = done && !live ? SESSIONS.find((x) => x.id === state.log.at(-1)?.s) : undefined
+  const soft = plan.light || plan.sore, ex = was ? exerciseOf(state, was.hero) : (soft ? plan.items[0]?.ex : coverOf(session, plan.items)) ?? exerciseOf(state, session.hero), rows = rowsOf(live ? live.run.items.slice(live.run.n) : plan.items)
   /** so much hurts that nothing is left */
   const none = !live && !plan.items.length, plainly = !none && !live && !done
   const left = live ? Math.max(1, Math.round(toGo(live.run) / 60)) : plan.minutes, share = live ? Math.min(Math.max(1 - left / plan.minutes, 0.04), 1) : done ? 1 : 0
@@ -102,7 +105,7 @@ export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
       <div className={cn('absolute flex', narrow ? 'gap-2' : 'gap-3')} style={{ left: s.bx + 24, width: s.bw - 48, bottom: foot - 60 }}>
         {none ? <Main data-do="rests" quiet onClick={onHurts}>Something is OK again</Main>
           // done: nothing asks for more, but one can
-          : done ? <Main data-do="start" quiet right={`${left} min`} onClick={() => flex.start(false)}>Next session</Main>
+          : done ? <Main data-do="start" quiet right={`${left} min`} onClick={() => flex.start(false)}>One more now</Main>
           : <Main data-do={live ? 'goon' : 'start'} className={!other ? undefined : narrow ? 'gap-2! px-[14px]! text-[17px]!' : tight ? 'gap-2! px-5!' : undefined} right={`${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(false) }}>{live ? 'Go on' : 'Start'}</Main>}
         {other && <Cap data-do="short" aria-label={`Short on time? ${other} minutes`} className={cn('tn flex-none! leading-[21px]', narrow ? 'px-3! text-[17px]!' : 'px-[18px]!')} onClick={() => flex.start(true)}><span className="s13 -mt-px block font-medium text-ink2">Short</span>{other} min</Cap>}
         <Round label="Change today" data-do="sheet" className="size-[60px]! bg-fill2 text-[22px]!" onClick={onSheet}><Tune /></Round>

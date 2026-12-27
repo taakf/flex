@@ -44,7 +44,7 @@ const MUSCLES: Record<Muscle, string> = {
 export const muscleOf = (ex: Exercise) => MUSCLES[(Object.entries(ex.works) as [Muscle, number][]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'ham']
 
 /** What hurts, at the beginning of a sentence. */
-export const PLACE: Record<Spot, string> = { sitbone: 'The spot under your butt', hip: 'Your hip', groin: 'Your inner thigh', knee: 'Your knee', back: 'Your back', neck: 'Your neck', shoulder: 'Your shoulder', wrist: 'Your wrist', foot: 'Your foot', thigh: 'The back of your leg', quad: 'The front of your thigh', calf: 'Your calf' }
+export const PLACE: Record<Spot, string> = { sitbone: 'The spot under your butt', hip: 'Your hip', groin: 'Your inner thigh', knee: 'Your knee', back: 'Your back', neck: 'Your neck', shoulder: 'Your shoulder', wrist: 'Your wrist', foot: 'Your foot', thigh: 'The back of your thigh', quad: 'The front of your thigh', calf: 'Your calf' }
 /** "Your knee rests for 7 days" on the day it began, then "rests 5 more days". */
 export function restOf({ spot, from, until }: Hurt, today: string): string {
   const n = daysBetween(today, until)
@@ -54,7 +54,7 @@ export const QUIET = Object.fromEntries(Object.entries(PLACE).map(([k, x]) => [k
 
 /** "9 stretches, with a wall and a bed", "6 stretches in bed" */
 export const countOf = (rows: Row[], needs: Need[] = [], bed = false) =>
-  `${rows.length} ${rows.length > 1 ? 'stretches' : 'stretch'}${bed ? ' in bed' : ''}${needs.length ? `, with ${list(needs.map((n) => (needs.length > 1 ? NEEDS[n].replace(/^(two )?folded /, '') : NEEDS[n])))}` : ''}`
+  `${rows.length} ${rows.length > 1 ? 'stretches' : 'stretch'}${bed ? ' in bed' : ''}${needs.length ? `, with ${list(needs.map((n) => NEEDS[n].replace(/^(two )?folded |rolled /, '')))}` : ''}`
 
 /** The ladder of a goal that one is on: the last one that has begun. */
 export const trackOf = (s: State, goal: string) => { const { way } = GOALS.find((x) => x.id === goal)!; return way.findLast((k) => s.tracks[k] && (levelOf(s, k) || s.tracks[k].n)) ?? way[0] }

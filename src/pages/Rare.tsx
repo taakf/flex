@@ -33,8 +33,8 @@ export function Install({ onHere }: { onHere: () => void }) {
 /** Before the very first session: what the light means, when to stop, and whether the phone should speak. The answer starts it. */
 export function Intro({ onStart, onBack }: { onStart: (speak: boolean) => void; onBack: () => void }) {
   const s = useSize()
-  // she stays as she was on the page before, and the light goes on
-  useScene({ id: 'splitfloor', lit: 1, high: true, poster: true, ring: 0 })
+  // the first stretch there is: nothing lies in front of the light, and with it the session begins
+  useScene({ id: 'jackknife', lit: 1, high: true, poster: true, ring: 0 })
   return (
     <div className="absolute inset-0" data-screen="intro">
       <Round label="Back" data-do="close" className="absolute" style={{ left: s.bx + 24, top: s.st + 1 }} onClick={onBack}><Back /></Round>

@@ -184,10 +184,10 @@
   .keys { display: flex; gap: 12px; }
   .keys .round { background: var(--fill2); width: max(48px, calc(var(--u) * 60)); height: max(48px, calc(var(--u) * 60)); font-size: calc(var(--u) * 22); }
   .keys .main { flex: 1; width: auto; min-width: 0; height: max(48px, calc(var(--u) * 60)); padding: 0 clamp(16px, calc(var(--u) * 24), 26px); font-size: max(17px, calc(var(--u) * 19)); gap: 8px; }
-  .keys .main > .right { margin-right: 0.04em; font-size: max(26px, calc(var(--u) * 40)); font-weight: 400; letter-spacing: -0.04em; }
+  .keys .main > .right { margin-right: 0.04em; font-size: max(28px, calc(var(--u) * 46)); font-weight: 400; letter-spacing: -0.04em; }
   @media (orientation: landscape) and (max-width: 600px) { .keys .main { gap: 5px; padding: 0 9px; font-size: 14px; } .keys .main > .right { font-size: 17px; } }
   /* on its side the bar above is empty during a hold: she and the seconds stand at the same height */
-  [data-lies='side'] .low .stack[data-block='hold'] { top: calc(var(--u) * 62); }
+  [data-lies='side'] .low .stack[data-block='hold'] { top: calc(var(--u) * 62 - 10.5vh); }
   [data-lies='side'] .low .num { font-size: calc(var(--u) * 176); }
   /* in bed at night the seconds are not the brightest thing in the room */
   .night .low .stack[data-block='hold'] { color: #a3917f; }
