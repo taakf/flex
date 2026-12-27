@@ -18,7 +18,7 @@ def calm(f, m, k):
     w = G(cv2.dilate(w.astype(np.float32), E(1)), .9 * k)[..., None]; return f * (1 - w) + C * (np.minimum(L, Lc * 1.12) / Lc)[..., None] * w
 EDGES = {"middlemid"}
 # the film grew brighter or darker on its way: her light is kept as it is in the photograph, picture by picture
-EVEN = {"cradlelying", "tortoiseclasp"}
+EVEN = {"cradlelying", "tortoiseclasp", "foottoface", "lyingpike"}
 def skin_of(f, m): y = cv2.cvtColor(f.astype(np.uint8), cv2.COLOR_BGR2YCrCb); return (m > .8) & (y[..., 1] > 138) & (y[..., 0] > 50)
 def even(d, M):
     """for every picture the factors (blue, green, red) that bring her skin back to the last one"""
@@ -46,6 +46,10 @@ def melt(glow, dist, k):
     for s, z in ((2., 1), (5.2, 2), (11.5, 4)):                                       # wide ones on a smaller picture: the same, and quick
         a, n = (glow, out) if z == 1 else (cv2.resize(x, (w // z, h // z), interpolation=cv2.INTER_AREA) for x in (glow, out)); q = cv2.GaussianBlur(a, (0, 0), sigmaX=s * 1.25 * k / z, sigmaY=s * k / z) / (cv2.GaussianBlur(n, (0, 0), sigmaX=s * 1.25 * k / z, sigmaY=s * k / z) + 1e-3)[..., None]; S.append(q if z == 1 else cv2.resize(q, (w, h), interpolation=cv2.INTER_CUBIC))
     a, b = o.step(dist, 3.5, 20)[..., None], o.step(dist, 20, 75)[..., None]; return np.clip((S[0] * (1 - a) + S[1] * a) * (1 - b) + S[2] * b, 0, None)
+def even_shadow(q, dist, ground, k):
+    """her shadow in a film: sharp at her, and further away one soft shadow without single dark spots"""
+    a = np.clip(cv2.GaussianBlur(q, (0, 0), 1.), .15, 1); h, w = dist.shape; out = (dist > 0).astype(np.float32); s = cv2.resize(np.clip(q, .15, 1) * out[..., None], (w // 4, h // 4), interpolation=cv2.INTER_AREA); n = cv2.resize(out, (w // 4, h // 4), interpolation=cv2.INTER_AREA)
+    s = cv2.GaussianBlur(s, (0, 0), 3.2 * k) / (cv2.GaussianBlur(n, (0, 0), 3.2 * k) + 1e-3)[..., None]; s = cv2.resize(s, (w, h), interpolation=cv2.INTER_CUBIC); s = np.minimum(s, 1); b = (o.step(dist, 4, 18) * ground)[..., None]; return a * (1 - b) + s * b
 def one(e, d):
     M = np.load(d + "/mark.npz")["m"]; old = None; out = None; z = o.zoom_of(e); l = o.line_of(e); n = 0; last = cv2.imread(f"G:/Flex 3D/studio/oneroom/{e}.png"); fair = even(d, M) if e in EVEN else None
     for i, a in enumerate(frames(d + "/in2.mkv")):
@@ -63,7 +67,7 @@ def one(e, d):
             # where she lies as in the photograph its own shadow stays; where she still moves a soft one goes along with her
             c = 1 - np.clip(cv2.GaussianBlur(np.abs(now - end), (0, 0), 8 * k) * 9 - .25, 0, 1)[..., None]; low = cv2.GaussianBlur(np.roll((now > .5).astype(np.float32), round(3 * k), 0), (0, 0), 4 * k); shade_ = (1 - .36 * o.step(low, .05, .95) * upon) * (1 - .50 * o.step(cv2.GaussianBlur((now > .5).astype(np.float32), (0, 0), 1.8 * k), .15, .70) * upon)
             r = s_ * m + (still * c + clean * shade_[..., None] * (1 - c)) * (1 - m); out.stdin.write(np.clip(r + .5, 0, 255).astype(np.uint8).tobytes()); n += 1; continue
-        far = o.step(cv2.GaussianBlur(np.abs(g).max(2), (0, 0), 1.6), 3., 8.)[..., None]; dark = 1 + (np.clip(cv2.GaussianBlur(q, (0, 0), 1.), .15, 1) - 1) * far * keep; glow = np.clip(g, 0, None) * (q > 1) * far * shine; u = ground[..., None]; glow = glow * (1 - u) + melt(glow, dist, k) * u; b = new * dark + glow; r = s_ * m + b * (1 - m); out.stdin.write(np.clip(r + .5, 0, 255).astype(np.uint8).tobytes()); n += 1
+        far = o.step(cv2.GaussianBlur(np.abs(g).max(2), (0, 0), 1.6), 3., 8.)[..., None]; dark = 1 + (even_shadow(q, dist, ground, k) - 1) * np.maximum(far * keep, o.step(dist, 4, 14)[..., None] * ground[..., None] * keep); glow = np.clip(g, 0, None) * (q > 1) * far * shine; u = ground[..., None]; glow = glow * (1 - u) + melt(glow, dist, k) * u; b = new * dark + glow; r = s_ * m + b * (1 - m); out.stdin.write(np.clip(r + .5, 0, 255).astype(np.uint8).tobytes()); n += 1
     out.stdin.close(); out.wait(); s = cv2.resize(last, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32); print(e, n, "pictures; last one and the photograph differ by", round(float(np.abs(r - s).mean()), 2), flush=True)
 if __name__ == "__main__":
     for a in sys.argv[1:]: e, d = a.split("=", 1); one(e, d)

@@ -36,8 +36,7 @@ jobs:
           xcrun simctl boot "$(cut -d' ' -f1 phone.txt)" && xcrun simctl bootstatus "$(cut -d' ' -f1 phone.txt)" -b
           xcrun simctl ui booted appearance dark
       - name: Build the app and serve it for the test without internet
-        # the test of the films has a page of its own
-        env: { FILMTEST: "${{ startsWith(inputs.part, 'testE') && '1' || '' }}", SIZETEST: "${{ startsWith(inputs.part, 'testF') && '1' || '' }}" }
+        env: { SIZETEST: "${{ startsWith(inputs.part, 'testF') && '1' || '' }}" }
         run: |
           npm ci --no-audit --no-fund > /dev/null && npm run build | tail -3
           if [ -n "$SIZETEST" ]; then cp test/iphone/size.html dist/index.html; rm -f dist/sw.js; fi

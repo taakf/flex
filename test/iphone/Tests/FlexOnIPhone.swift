@@ -227,22 +227,41 @@ final class FlexOnIPhone: XCTestCase {
     XCTAssert(runs(web), "and its session runs"); sleep(6); shot("new-session")
   }
 
-  /** The films: a page of its own plays a drawn one in every way a session does, and writes down whether each picture came in time.
+  /** Does she move on the phone? The page of a stretch plays its film: a picture about every second, and how much of the room changed from one to the next.
       In Safari, then from the home screen, and there once more with the app in the background in between. */
   func testE_films() throws {
     part = "e"; continueAfterFailure = true
-    let address = "http://localhost:4173/flex/test/iphone/film/index.html"
-    func result(_ app: XCUIApplication, _ name: String) {
-      let r = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'RESULT'")).firstMatch
-      let there = r.waitForExistence(timeout: 120); shot("\(name)-result")
-      for t in app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'ok' OR label BEGINSWITH 'BAD' OR label BEGINSWITH 'decoder' OR label BEGINSWITH 'RESULT'")).allElementsBoundByIndex { print("ICON \(name): \(t.label)") }
-      XCTAssert(there && r.label == "RESULT good", "\(name): the film plays as it should")
+    /** how much of the part of the screen where she is looks different, in percent */
+    func changed(_ a: UIImage, _ b: UIImage) -> Double {
+      func small(_ i: UIImage) -> [UInt8] {
+        var p = [UInt8](repeating: 0, count: 60 * 130)
+        p.withUnsafeMutableBytes { m in
+          let c = CGContext(data: m.baseAddress, width: 60, height: 130, bitsPerComponent: 8, bytesPerRow: 60, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)!
+          c.interpolationQuality = .high; c.draw(i.cgImage!, in: CGRect(x: 0, y: 0, width: 60, height: 130))
+        }
+        return Array(p[(60 * 15)..<(60 * 62)])
+      }
+      let x = small(a), y = small(b); return 100 * Double(zip(x, y).filter { abs(Int($0) - Int($1)) > 14 }.count) / Double(x.count)
     }
-    open(address); sleep(8); shot("safari-in"); sleep(6); shot("safari-hold"); result(safari, "Safari")
-    addToHomeScreen()
-    XCTAssert(openIcon("film from the home screen"), "the icon opens it"); sleep(3); shot("home-in"); sleep(6); shot("home-hold")
-    XCUIDevice.shared.press(.home); sleep(6); _ = openIcon("film, back again"); sleep(3); shot("home-back")
-    result(web, "home screen")
+    func watch(_ app: XCUIApplication, _ name: String, _ track: String) {
+      let page = app.webViews
+      XCTAssert(tap([page.buttons["Stretches"]], "stretches", wait: 20), "Stretches opens"); sleep(2)
+      let tile = begins(app, name)
+      for _ in 0..<12 where !(tile.exists && tile.isHittable) { app.swipeUp(); sleep(1) }
+      XCTAssert(tap([tile], name, wait: 8), "\(name) opens")
+      var last: UIImage?, by: [Double] = []
+      for i in 1...10 { let s = XCUIScreen.main.screenshot().image; if let l = last { by.append((changed(l, s) * 10).rounded() / 10) }; last = s; shot("\(track)-\(i)"); usleep(500_000) }
+      print("ICON \(track) \(name): changed by \(by) percent"); XCTAssert(by.filter { $0 > 1.5 }.count >= 2, "\(track): she moves in \(name)")
+      tap([page.buttons.matching(identifier: "Back").firstMatch], "back", wait: 10); sleep(2)
+    }
+    open("http://localhost:4173/flex/"); sleep(5); closeTip()
+    for _ in 0..<4 where !begins(safari, "Start").exists { tap([safari.buttons["Use it here instead"]], "use it here", wait: 15); sleep(3); closeTip(wait: 1) }
+    watch(safari, "Lunge and reach", "lunge"); watch(safari, "Jackknife", "jackknife")
+    open("http://localhost:4173/flex/"); sleep(3); addToHomeScreen()
+    XCTAssert(openIcon("the icon"), "the icon opens it"); XCTAssert(begins(web, "Start").waitForExistence(timeout: 40), "Start is there")
+    watch(web, "Lunge and reach", "home-lunge")
+    XCUIDevice.shared.press(.home); sleep(6); _ = openIcon("back again"); sleep(3); shot("home-back")
+    watch(web, "Wide sit", "home-widesit")
   }
 
   /** What the phone says about its own size: from the home screen, opened again, back from the background, and turned. */
