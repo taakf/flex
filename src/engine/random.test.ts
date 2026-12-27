@@ -82,7 +82,7 @@ function live(seed: number, days: number) {
     let x = start(s, now, short)
     const place = placeOf(s, day)
     if (x.live.plan.minutes > 26) throw new Error(`${x.live.plan.minutes} minutes`)
-    if (NECK.filter((f) => x.live.plan.items.some((k) => f.includes(k.ex.id))).length > 1) throw new Error('two things on the neck in one session')
+    if (NECK.filter((f) => x.live.plan.items.some((k) => !k.prep && f.includes(k.ex.id))).length > 1) throw new Error('two things on the neck in one session')
     check(x, day, place)
     count.longest = Math.max(count.longest, x.live.plan.minutes)
     const patience = r() < 0.1 ? r() : 1
@@ -107,7 +107,7 @@ function live(seed: number, days: number) {
         else put(advance(waiting(run) ? helped(run) : run, 0.4 + r() * 1.2).run)
         if (tap < 0.0056) { count.taps++; if (!x.live.run.over) check(x, day, place) }
       }
-      if (NECK.filter((f) => x.live.run.items.some((k) => f.includes(k.ex.id))).length > 1) throw new Error('two things on the neck after a change')
+      if (NECK.filter((f) => x.live.run.items.some((k) => !k.prep && f.includes(k.ex.id))).length > 1) throw new Error('two things on the neck after a change')
       look(x, s.log.length)
       news(before, x.live.run)
       before = x.live.run

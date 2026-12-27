@@ -1,7 +1,7 @@
 import { addDays, dayKey, daysBetween, isMorning } from '@/lib/day'
 import { EX } from './exercises'
 import { HIGHER, INSTEAD, LONGREST, NOPUSH, PARTS, REST, restsFor, SAY, TWICE } from './hurt'
-import { GOALS, SESSIONS, TRACKS, growth } from './program'
+import { GIVES, GOALS, SESSIONS, TRACKS, growth } from './program'
 import { secondsOf } from './run'
 import type { Felt, Beat, Exercise, Hurt, Kit, Level, Need, Part, Place, PlayItem, Session, Slot, Spot, State, TrackState } from './types'
 
@@ -48,8 +48,7 @@ const BORDERS = [3, 10]
 const READY = { first: 30, fresh: 30, fetch: 45, care: 30, next: 20, same: 15 }
 const readyFor = (e: Exercise, fresh: boolean) =>
   fresh ? (e.care || e.kit || (e.need && e.need !== 'wall') ? READY.fetch : READY.fresh) : e.care || e.kit === 'machine' ? READY.care : READY.next
-/** Minutes. No session gets longer. What gives way, one after the other: the second set for the shoulders and for the legs behind head and back,
-    then that of the folds and the feet. The third set of the split goes last. */
+/** Minutes. No session gets longer. What gives way, one after the other, stands in GIVES; the third set of the split goes last of all. */
 const MOST = 26
 /** Without its own number a picture is asked about from the third time on, and again after two more. */
 const ASK = 3
@@ -305,14 +304,24 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
     own = false
   }
 
+  // what bends the back too waits until the shoulders are open. In its usual place only what opens it
+  if (slot.late && (!level.late || c.short)) return []
+  if (level.late && !slot.late) { level = track.levels.find((x) => x.ex === level.first) ?? { ex: level.first!, ready: '' }; level = { ...level, first: undefined, sets: 1 }; own = false }
+  else if (level.late) level = { ...level, first: undefined }
+
   const id = level.ex, hero = track.id === c.session.hero
   const base = slot.seconds?.[hero && stage === 2 && !longest(s, c.session) ? 1 : stage] ?? 60
   let seconds = level.grow ? growth(level.grow, own ? t.n : 9) : base
   let sets = level.sets ?? setsOf(slot, c)
-  if (!level.sets && ((c.plain > 0 && ['shoulders', 'hips', 'knot'].includes(track.id)) || (c.plain > 1 && ['fold', 'lying'].includes(track.id)) || (c.plain > 2 && track.id === 'instep'))) sets = 1
-  if (c.plain > 3 && !hero) sets = Math.min(sets, 2)
-  if (c.plain > 4 && hero && !level.grow) sets = Math.min(sets, 2)
-  if (track.id === 'hipflex' && extra(s, c) === 'front') sets++
+  const gives = GIVES[c.session.id], over = c.plain - gives.length
+  // the frog opens the split: it keeps both sets until that one is flat, and when the inner thighs are what stops it
+  const keeps = track.id === 'frog' ? levelOf(s, 'middle') < 4 || extra(s, c) === 'inner' : !!level.sets && track.id !== 'fold'
+  if (!keeps && gives.slice(0, c.plain).includes(track.id)) sets = 1
+  if (over > 0 && !hero) sets = Math.min(sets, 2)
+  if (over > 1 && hero && !level.grow) sets = Math.min(sets, 2)
+  // a raised split that has grown long comes twice instead of three times
+  if (hero && level.grow && seconds >= 45) sets = 2
+  if (track.id === 'hipflex' && !slot.late && extra(s, c) === 'front') sets++
   if (track.id === 'frog' && extra(s, c) === 'inner') sets++
   if (c.short) { sets = slot.short!.sets; if (slot.short!.seconds !== 'hold') seconds = slot.short!.seconds }
   else if (c.light) sets = 1
@@ -371,7 +380,7 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   if (extras && level.prep && ex.id === level.ex) { side(level.prep, 30); set = 0 }
   // what opens the exercise: one set more where a rung has its own number of sets, otherwise the first of them
   if (extras && level.first && (level.grow && level.sets ? true : sets > 1)) {
-    const usual = level.grow && level.sets ? base : 60
+    const usual = level.firstFor ?? (level.grow && level.sets ? base : 60)
     side(level.first, usual)
     if (!(level.grow && level.sets)) sets--
   }
@@ -461,7 +470,7 @@ export function plan(state: State, now = new Date(), short = false, from = 0, on
     return all.map((x, n) => (n ? x : { ...x, ready: Math.max(x.ready, READY.first) }))
   }
   let items = build()
-  while (minutesOf(items) > MOST && c.plain < 5) { c.plain++; items = build() }
+  while (minutesOf(items) > MOST && c.plain < GIVES[session.id].length + 2) { c.plain++; items = build() }
   const needs = [...new Set(items.map((i) => i.ex.need).filter((x): x is Need => !!x && x !== 'wall'))]
   return { session, items, minutes: minutesOf(items), place: c.place, short, needs, asks: asksOf(items, c), ...(c.light ? { light: true } : {}), ...(c.sore ? { sore: true, ...(s.soreAt?.length ? { soreAt: s.soreAt } : {}) } : {}), ...(c.hurt.length ? { hurt: c.hurt[0] } : {}), ...(c.swapped ? { early: true } : {}) }
 }
@@ -501,6 +510,12 @@ export const joins = (s: State, track: string) => !!s.tracks[track] || open(s, t
 export const trains = (s: State, track: string) =>
   joins(s, track) && SESSIONS.some((x) => x.slots.some((y) => y.track === track && !gone(s, y)))
 
+/** Sessions still to train before a rung may be asked about. */
+export function sessionsLeft(s: State, track: string, lv: number): number {
+  const { after = 0 } = TRACKS[track].levels[lv] ?? {}
+  return (at(s, track).best ?? 0) >= lv ? 0 : Math.max(0, after - s.log.filter((e) => !e.short && !e.part).length)
+}
+
 /** The next rung that can be reached: what somebody said no to is left out. */
 export function nextRung(s: State, track: string): number | undefined {
   const { levels } = TRACKS[track]
@@ -516,7 +531,7 @@ export function question(s: State, track: string): Question | undefined {
   const level = levels[levelOf(s, track)]
   const to = nextRung(s, track)
   const q = { track, now: level.ex, ready: level.ready }
-  if (to === undefined || !open(s, track, Math.min(to, end(track)))) return undefined
+  if (to === undefined || !open(s, track, Math.min(to, end(track))) || sessionsLeft(s, track, to)) return undefined
   if (to > end(track)) return { ...q, kind: 'higher' }
   return { ...q, kind: levels[to].choice ? 'choice' : 'next', next: levels[to].ex }
 }

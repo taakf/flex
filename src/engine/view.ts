@@ -47,6 +47,8 @@ const SOON = 10
 
 /** How strong it should pull, said once in the first hold of a session. */
 const PULL = ['Medium pull, no pain', 'Strong pull, no pain']
+/** And in the split itself, once one knows where it pulls: six to seven out of ten, in words. */
+const SMILE = 'Strong pull, you could still smile'
 /** Sessions until the second one: three of each kind. No study found that longer is needed, and a stronger pull was never worse in men. */
 const GENTLE = 6
 
@@ -104,7 +106,7 @@ export function viewOf(r: Run, sessions = 99): View {
   if (item.move && r.t < item.move + 4) return { ...base, ...count, line: item.feet ? `${STILL}, toes long` : STILL, doing }
   // early in the first hold: how strong it should pull, and from the second exercise on where
   if (item.move && r.t < item.move + 4 + SAID) {
-    const line = r.n === 0 || (r.n === 1 && item.side === 1) ? PULL[sessions < GENTLE ? 0 : 1] : item.soft ? undefined : ex.feel
+    const line = r.n === 0 || (r.n === 1 && item.side === 1) ? PULL[sessions < GENTLE ? 0 : 1] : item.soft ? undefined : sessions >= GENTLE && !item.standIn && !item.prep && ['front', 'middle'].includes(item.track) ? SMILE : ex.feel
     if (line) return { ...base, ...count, line, doing }
   }
   return { ...base, ...count, line: usual, doing }

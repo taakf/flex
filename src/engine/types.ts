@@ -72,8 +72,8 @@ export interface Exercise {
 
 /** Three stages, counted in sessions of one kind: 1-3, 4-10, from 11 on. 0: not yet, unless somebody chose that ladder by hand. */
 export type Stages = [number, number, number]
-/** Seconds per set: at first, after 3 times on the rung, after 6. */
-export type Grow = [number, number, number]
+/** Seconds per set: at first, after 3 times on the rung, after 6, and so on. */
+export type Grow = [number, number, number, ...number[]]
 
 /** One rung of a ladder. */
 export interface Level {
@@ -84,8 +84,14 @@ export interface Level {
   ready: string
   /** what the first set is, when it is not the exercise itself */
   first?: string
+  /** how long that first set is, when it is not the usual minute */
+  firstFor?: number
   /** one more set at the end: this exercise, 30 seconds */
   last?: string
+  /** it bends the back as well: what opens it stays in its place before the split, it comes itself once shoulders and chest are open */
+  late?: boolean
+  /** sessions trained in all before anybody is asked about it: neck and spine need those weeks, however easy the step before feels */
+  after?: number
   /** a short preparation right before the exercise, 30 seconds */
   prep?: string
   /** a deep picture comes only every second time, the other times this easier one with the normal dose of its ladder. What loads the neck takes turns */
@@ -126,6 +132,8 @@ export interface Slot {
   seconds?: Stages
   /** presses in the sets after the first, from the second stage on; a number: only from this rung on */
   press?: boolean | number
+  /** the second place of a ladder in one session: only for a rung that comes `late` */
+  late?: boolean
   /** leaves the session when a ladder has reached this rung */
   until?: [track: string, level: number]
   /** seconds in the 5-minute version ('hold' = as long as the normal hold), and how often; without it the slot is left out there */

@@ -13,7 +13,8 @@ const tracks: Track[] = [
   { id: 'fold', title: 'Forward fold', goal: 'the deep front fold', levels: [
     { ex: 'jackknife', ready: 'Are your knees almost straight, chest still on your thighs?' },
     { ex: 'pikefold', ready: 'Does your belly rest on your thighs?' },
-    { ex: 'foldthrough', sets: 3, grow: [20, 20, 30], rest: 'pikefold', ready: '' },
+    // never the first thing of the day: it rounds the back and pulls at the sit bones
+    { ex: 'foldthrough', first: 'pikefold', sets: 2, grow: [20, 20, 30], rest: 'pikefold', ready: '' },
   ] },
   // `shift`: foot to head and the raised split take turns, the front of the hip gets only one of them in a session
   { id: 'hipflex', title: 'Front of the hips', goal: 'the front split', cold: 0, shift: 1, levels: [
@@ -21,8 +22,8 @@ const tracks: Track[] = [
     { ex: 'lungereach', ask: 1, ready: 'Can you lean over without a pinch in your low back?' },
     // the plain lunge stays as the first set: in the split the back knee is straight
     { ex: 'heelpull', first: 'lungereach', ready: 'Can you kneel tall with your heel at your butt?' },
-    { ex: 'reachback', first: 'heelpull', rest: 'heelpull', ready: 'Do your fingers reach your foot?', needs: [['back', 2]] },
-    { ex: 'lungehead', first: 'heelpull', rest: 'heelpull', grow: [20, 30, 45], ready: '', needs: [['front', 4]] },
+    { ex: 'reachback', first: 'heelpull', rest: 'heelpull', late: true, ready: 'Do your fingers reach your foot?', needs: [['back', 2]] },
+    { ex: 'lungehead', first: 'heelpull', rest: 'heelpull', late: true, grow: [20, 30, 45], ready: '', needs: [['front', 4]] },
   ] },
   // the split itself from the first day on: hands on the floor, and lower step by step
   { id: 'front', title: 'Front split', goal: 'the front split', cold: 4, levels: [
@@ -34,7 +35,7 @@ const tracks: Track[] = [
     { ex: 'split', step: 'Full split', ask: 3, again: 2, twice: true, ready: 'Are you two fingers from the floor, without groin or butt pain?' },
     { ex: 'oversplitback', step: 'Back foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Do your hips touch the floor, without groin or butt pain?' },
     { ex: 'oversplit', step: 'Front foot up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
-    { ex: 'oversplitboth', step: 'Both feet up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30], rest: 'split', ask: 6, ready: 'Are your hips on the floor again, without groin or butt pain?',
+    { ex: 'oversplitboth', step: 'Both feet up', first: 'split', last: 'split', sets: 3, grow: [10, 20, 30, 45, 60], rest: 'split', ask: 6, ready: 'Are your hips on the floor again, without groin or butt pain?',
       higher: { ask: 'A little higher', how: '# cm under each leg, sink slowly' } },
   ] },
   { id: 'shoulders', title: 'Shoulders and chest', goal: 'backbends', levels: [
@@ -43,19 +44,20 @@ const tracks: Track[] = [
   ] },
   { id: 'back', title: 'Backbend', goal: 'backbends', levels: [
     // the arms only hang: nothing for the wrists to get ready for yet
-    { ex: 'chestedge', ask: 6, ready: 'Do your hands reach the floor without any pinching?' },
+    { ex: 'chestedge', ask: 6, ready: 'Do your arms hang past your ears without any pinching?' },
     // the hang over the edge stays as the first set. The first push-up starts from there: feet high, hands on the floor, the easy way for stiff shoulders
     { ex: 'bridgeup', prep: 'wrists', first: 'chestedge', sets: 2, ask: 6, ready: 'Are your arms straight, with your shoulders above your hands?' },
     { ex: 'bridge', prep: 'wrists', first: 'chestedge', sets: 2, ask: 6, ready: 'Can you breathe calmly on straight arms?' },
     { ex: 'bridgelong', prep: 'wrists', first: 'chestedge', sets: 2, ask: 6, ready: 'Do your arms point straight up from the floor?' },
-    { ex: 'elbowbridge', prep: 'wrists', sets: 3, grow: [10, 10, 15], rest: 'bridgelong', ask: 6, ready: 'Do both elbows rest while you breathe calmly?' },
+    // a plain bridge before every harder one
+    { ex: 'elbowbridge', prep: 'wrists', first: 'bridge', sets: 3, grow: [10, 10, 15], rest: 'bridgelong', ask: 6, ready: 'Do both elbows rest while you breathe calmly?' },
     { ex: 'bridgeclose', prep: 'wrists', sets: 2, ask: 8, again: 4, ready: 'Can you walk your hands in once more?' },
     // a stretch, so it comes before the standing ones, which are half strength. From here on a bridge comes first: it keeps what was won and warms the back
     { ex: 'scorpion', prep: 'wrists', first: 'bridgeclose', sets: 2, grow: [15, 20, 25], ask: 8, again: 4, ready: 'Do your toes come closer to your head, without low back pain?' },
     // feet to head goes on in the turns between
-    { ex: 'wallwalk', prep: 'wrists', rest: 'scorpion', ask: 6, ready: 'Can you walk down and up calmly?' },
-    { ex: 'dropback', prep: 'wrists', rest: 'scorpion', ask: 6, choice: 'This is strength and balance more than stretching.', ready: 'Can you reach the bed softly and push back up?' },
-    { ex: 'standup', prep: 'wrists', rest: 'scorpion', ask: 6, choice: 'This is strength and balance more than stretching.', ready: 'Can you land softly and stand up again?' },
+    { ex: 'wallwalk', prep: 'wrists', first: 'bridgeclose', sets: 2, rest: 'scorpion', ask: 6, ready: 'Can you walk down and up calmly?' },
+    { ex: 'dropback', prep: 'wrists', first: 'bridgeclose', sets: 2, after: 120, rest: 'scorpion', ask: 6, choice: 'This is strength and balance more than stretching.', ready: 'Can you reach the bed softly and push back up?' },
+    { ex: 'standup', prep: 'wrists', first: 'bridgeclose', sets: 2, after: 150, rest: 'scorpion', ask: 6, choice: 'This is strength and balance more than stretching.', ready: 'Can you land softly and stand up again?' },
     // the standing one needs the split too
     { ex: 'standscorpion', prep: 'wrists', first: 'bridgeclose', sets: 1, grow: [60, 60, 60], rest: 'scorpion', ask: 6, ready: 'Can you hold your foot steadily?', needs: [['hipflex', 3]] },
     { ex: 'needle', prep: 'wrists', first: 'bridgeclose', sets: 1, grow: [60, 60, 60], rest: 'scorpion', ready: '' },
@@ -63,9 +65,9 @@ const tracks: Track[] = [
   // joins after the bridge, with the forearm stand: the legs are up, but nothing is on the neck yet
   { id: 'stand', title: 'Chest stand', goal: 'the chest stand', levels: [
     { ex: 'forearmstand', grow: [15, 20, 30], ask: 8, again: 4, ready: 'In Chest to floor, do your chest and chin rest easily?', needs: [['back', 3]] },
-    { ex: 'cheststandwall', prep: 'chinlift', grow: [15, 20, 30], ask: 8, again: 4, ready: 'Can your feet leave the wall for a breath?', needs: [['shoulders', 1]] },
-    { ex: 'cheststand', prep: 'chinlift', grow: [10, 10, 15], ask: 14, again: 4, ready: 'Have you had four calm weeks up there, without neck pain?' },
-    { ex: 'cheststandfloor', prep: 'chinlift', sets: 3, grow: [10, 10, 10], rest: 'cheststandwall', ask: 6, ready: 'Do your feet rest on the floor, without neck pain?' },
+    { ex: 'cheststandwall', after: 120, prep: 'chinlift', grow: [15, 20, 30], ask: 8, again: 4, ready: 'Can your feet leave the wall for a breath?', needs: [['shoulders', 1]] },
+    { ex: 'cheststand', after: 180, prep: 'chinlift', grow: [10, 10, 15], ask: 14, again: 4, ready: 'Have you had four calm weeks up there, without neck pain?' },
+    { ex: 'cheststandfloor', after: 240, prep: 'chinlift', sets: 3, grow: [10, 10, 10], rest: 'cheststandwall', ask: 6, ready: 'Do your feet rest on the floor, without neck pain?' },
     { ex: 'forearmscorpion', grow: [10, 10, 15], ready: '' },
   ] },
 
@@ -77,14 +79,14 @@ const tracks: Track[] = [
   ] },
   { id: 'middle', title: 'Middle split', goal: 'the middle split', cold: 4, levels: [
     { ex: 'middlefloor', step: 'Hands on the floor', ask: 3, again: 2, twice: true, ready: 'Do your forearms reach the floor?' },
-    { ex: 'middlemid', step: 'On your forearms', ask: 3, again: 2, twice: true, ready: 'Can you rest on your forearms and breathe calmly?' },
+    { ex: 'middlemid', step: 'On your forearms', ask: 3, again: 2, twice: true, ready: 'Does only your forearm fit upright under your hips?' },
     { ex: 'middlehalf', step: 'Half way down', ask: 3, again: 2, twice: true, ready: 'Does only a fist fit under your hips?' },
     { ex: 'middlelow', step: 'A fist off the floor', ask: 3, again: 2, twice: true, ready: 'Does only a flat hand fit under your hips?' },
     // the legs have to be named: whoever sits upright has the hips on the floor at any width
     { ex: 'middle', step: 'Full split', ask: 3, again: 2, twice: true, ready: 'Are your legs in one line, hips two fingers off the floor?' },
     { ex: 'middleoverhalf', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, without a pinch in your groin?' },
     { ex: 'middleover1', step: 'One leg up', first: 'middle', last: 'middle', sets: 2, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor, with knee and groin feeling fine?' },
-    { ex: 'middleover', step: 'Both legs up', first: 'middle', last: 'middle', sets: 3, grow: [20, 25, 30], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor again, without a groin pinch?',
+    { ex: 'middleover', step: 'Both legs up', first: 'middle', last: 'middle', sets: 3, grow: [20, 25, 30, 45, 60], rest: 'middle', ask: 6, ready: 'Do your hips touch the floor again, without a groin pinch?',
       higher: { ask: 'A little higher', how: '# cm under each leg, sink slowly' } },
   ] },
   { id: 'straddle', title: 'Wide fold', goal: 'the middle split', levels: [
@@ -125,9 +127,10 @@ const tracks: Track[] = [
     { ex: 'tortoisebent', ready: 'Do your shoulders fit under your knees?' },
     { ex: 'tortoise', ready: 'Do your shoulders lie under your knees, chest near the floor?' },
     { ex: 'tortoiseclasp', ready: 'Do your hands hold each other, with neck and knees feeling fine?' },
-    { ex: 'lbh2', prep: 'headpress', first: 'tortoise', sets: 2, grow: [10, 20, 30], rest: 'tortoiseclasp', ask: 6, ready: 'Thirty calm seconds, and each leg alone goes behind your back?', needs: [['hips', 5]] },
-    { ex: 'knottowel', prep: 'headpress', first: 'tortoise', sets: 2, grow: [10, 10, 15], rest: 'tortoiseclasp', ask: 8, again: 4, ready: 'Do both feet come out in front, without tingling?', needs: [['hips', 6]] },
-    { ex: 'knot', prep: 'headpress', first: 'tortoise', sets: 2, grow: [10, 20, 30], rest: 'tortoiseclasp', ready: '' },
+    // each leg alone right before both
+    { ex: 'lbh2', prep: 'headpress', first: 'lbhlying', firstFor: 20, sets: 2, grow: [10, 20, 30], rest: 'tortoiseclasp', ask: 6, ready: 'Thirty calm seconds, and each leg alone goes behind your back?', needs: [['hips', 5]] },
+    { ex: 'knottowel', after: 240, prep: 'headpress', first: 'lbback', firstFor: 15, sets: 2, grow: [10, 10, 15], rest: 'tortoiseclasp', ask: 8, again: 4, ready: 'Do both feet come out in front, without tingling?', needs: [['hips', 6]] },
+    { ex: 'knot', after: 300, prep: 'headpress', first: 'lbback', firstFor: 15, sets: 2, grow: [10, 20, 30], rest: 'tortoiseclasp', ready: '' },
   ] },
 
   // ── both days ──────────────────────────────────────────────────────────────
@@ -154,12 +157,15 @@ const line = (track: string, ex: string | undefined, sets: Stages, seconds: BedS
 
 export const SESSIONS: Session[] = [
   { id: 'A', title: 'Front split', hero: 'front', slots: [
-    // the backs of the legs; once the split has its long holds, it does most of that work itself
-    { track: 'fold', sets: [1, 2, 1], press: true },
-    { track: 'hipflex', sets: twice, press: true, short: { seconds: 45, sets: 1 } },
+    // the backs of the legs: the split does most of that work itself
+    { track: 'fold', sets: once, press: true },
+    // the front of the hip is what somebody who sits a lot has least of: a third set until the split has its long holds
+    { track: 'hipflex', sets: [2, 3, 2], press: true, short: { seconds: 30, sets: 1 } },
     { track: 'front', sets: three, seconds: [45, 60, 90], press: true, short: { seconds: 'hold', sets: 1 } },
     { track: 'instep', sets: twice },
     { track: 'shoulders', sets: twice, press: true },
+    // foot to head bends the back too: after the shoulders, before the back
+    { track: 'hipflex', sets: once, late: true },
     { track: 'back', sets: [0, 1, 1] },
     { track: 'stand', sets: once },
   ], bed: [
@@ -172,8 +178,8 @@ export const SESSIONS: Session[] = [
     line('back', 'chestpillow', once, 60),
   ] },
   { id: 'B', title: 'Middle split', hero: 'middle', slots: [
-    // the time of the frog goes to the raised split later
-    { track: 'frog', sets: twice, press: true, until: ['middle', 4], short: { seconds: 60, sets: 1 } },
+    // stays to the end: nobody goes into a flat split cold
+    { track: 'frog', sets: twice, press: true, short: { seconds: 60, sets: 1 } },
     { track: 'middle', sets: three, seconds: [60, 75, 90], press: 3, short: { seconds: 'hold', sets: 2 } },
     { track: 'straddle', sets: once },
     { track: 'lying', sets: [0, 0, 2] },
@@ -205,5 +211,9 @@ export const GOALS: { id: string; title: string; way: string[]; help: string[]; 
   { id: 'back', title: 'Backbends', way: ['back', 'stand'], help: ['shoulders'], picture: 'cheststandfloor' },
 ]
 
-/** Growth of a hold where a rung has its own seconds: after three times on it, and after six. */
-export const growth = (g: Grow, n: number) => g[Math.min(Math.floor(n / 3), 2)]
+/** Growth of a hold where a rung has its own seconds: after three times on it, after six, and so on. */
+export const growth = (g: Grow, n: number) => g[Math.min(Math.floor(n / 3), g.length - 1)]
+
+/** What gives way when a session gets too long, one after the other: the second set of what matters least for the goals. The feet come on both days, so they
+    go first where the legs behind head and back are trained; those go last. The split itself never does. */
+export const GIVES: Record<string, string[]> = { A: ['shoulders', 'instep', 'fold', 'hipflex'], B: ['instep', 'frog', 'lying', 'knot', 'hips'] }

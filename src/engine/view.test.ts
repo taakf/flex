@@ -125,7 +125,10 @@ describe('what the screen says', () => {
   it('where it should pull is said early in the first hold of every exercise but the first', () => {
     const { seen } = moments(begin(all[0].items))
     const said = new Set(seen.filter((x) => x.v.line.startsWith('Feel ')).map((x) => x.v.ex.id))
-    expect([...said].sort()).toEqual(['heelsit', 'lungereach', 'puppy', 'splitfloor'])
+    expect([...said].sort()).toEqual(['heelsit', 'lungereach', 'puppy'])
+    // in the split it is known after three times: from then on it says how strong
+    const line = (n: number) => { const i = all[0].items.find((x) => x.track === 'front')!; return viewOf({ ...begin(all[0].items), n: all[0].items.indexOf(i), phase: 'work', t: i.move + 6 }, n).line }
+    expect([line(5), line(6)]).toEqual([EX.splitfloor.feel, 'Strong pull, you could still smile'])
   })
   it('the wide sit: first the feet, with a stop at the full point for two months, then hold still with loose feet', () => {
     const years = simulate({ count: 63, yes: () => false, start: setLevel(fresh(), 'straddle', 1) }).plans
