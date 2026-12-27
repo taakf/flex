@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { ROOMS } from '@/engine/store'
+import { simulate } from '@/engine/simulate'
+import { fresh, parse, ROOMS } from '@/engine/store'
+import { drawn, lies } from './photos'
 import { COLOURS, colourOf, light } from './rooms'
 
 const css = readFileSync('src/index.css', 'utf8')
@@ -11,6 +13,16 @@ const of = (room: string, name: string) => {
 }
 const bright = (hex: string) => light(hex).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0)
 const contrast = (a: string, b: string) => { const [x, y] = [bright(a), bright(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
+
+describe('the bed', () => {
+  it('everything one does in bed can be shown on one', () => {
+    const ids = new Set(simulate({ count: 60, place: 'bed' }).plans.flatMap((d) => d.plan.items.map((i) => i.ex.id)))
+    expect(ids.size).toBeGreaterThan(8)
+    for (const id of ids) expect([id, drawn(id), lies(id)]).toEqual([id, true, true])
+  })
+  it('who stands, or leans on something, stays on the floor', () => { for (const id of ['body', 'widestand', 'jackknife', 'wallwalk', 'machine', 'chestedge']) expect(lies(id), id).toBe(false) })
+  it('only a real yes is kept', () => { for (const [x, is] of [[true, true], ['yes', undefined], [false, undefined], [1, undefined]] as const) expect(parse(JSON.stringify({ ...fresh(), linen: x }))?.linen, String(x)).toBe(is) })
+})
 
 describe('the colour of the room', () => {
   it('every colour that can be stored has a room, and nothing chosen means as photographed', () => {
