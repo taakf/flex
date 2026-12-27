@@ -31,6 +31,9 @@ export interface Photo {
 const photos = all as unknown as Record<string, Photo>
 const file = (id: string, part = '') => `${import.meta.env.BASE_URL}room/${id}${part}.webp?v=${photos[id]?.v ?? 0}`
 
+/** the picture that explains the light, before the very first session */
+export const LIGHT = 'jackknife'
+
 /** Is there a picture of it? */
 export const drawn = (id: string) => id in photos
 /** Everything there is a picture of. */

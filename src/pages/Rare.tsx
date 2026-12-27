@@ -4,6 +4,7 @@ import { Main, Round, Word } from '@/ui/bits'
 import { Back } from '@/ui/icons'
 import { Awake, Low, Top } from '@/ui/Question'
 import { useScene } from '@/ui/Room'
+import { LIGHT } from '@/ui/photos'
 import { useSize } from '@/ui/size'
 
 /* The two pages that are seen only once: put it on the home screen, and before the very first session. */
@@ -34,7 +35,7 @@ export function Install({ onHere }: { onHere: () => void }) {
 export function Intro({ onStart, onBack }: { onStart: (speak: boolean) => void; onBack: () => void }) {
   const s = useSize(), tiny = !s.land && (s.W < 350 || s.H < 600), small = tiny || (s.land ? s.W < 700 : s.H < 700)
   // the first stretch there is: nothing lies in front of the light, and with it the session begins
-  useScene({ id: 'jackknife', lit: 1, high: true, poster: true, ring: 0 })
+  useScene({ id: LIGHT, lit: 1, high: true, poster: true, ring: 0 })
   return (
     <div className="absolute inset-0" data-screen="intro">
       <Round label="Back" data-do="close" className="absolute" style={{ left: s.bx + 24, top: s.st + 1 }} onClick={onBack}><Back /></Round>
