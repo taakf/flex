@@ -11,19 +11,19 @@ const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '--
 
 // every place in the two sessions, in the order they are done, with sets and seconds in the four stages
 const firstOf = (slot) => TRACKS[slot.track].levels.find((l) => !slot.late || l.late)
-const dose = (slot, stage) => {
+const dose = (slot, stage, between) => {
   if (!slot.sets[stage]) return '–'
   const first = firstOf(slot)
-  const seconds = first.grow ? first.grow[Math.min(stage, first.grow.length - 1)] : slot.seconds?.[stage] ?? 60
-  return `${first.sets ?? slot.sets[stage]} × ${seconds}`
+  const seconds = first.grow ? first.grow[Math.min(stage, first.grow.length - 1)] : (between && slot.step) || (slot.seconds?.[stage] ?? 60)
+  return `${first.sets ?? slot.sets[between && slot.keep ? 1 : stage]} × ${seconds}`
 }
 const days = SESSIONS.map((s) => {
   const rows = s.slots.map((x) => {
     const track = TRACKS[x.track], first = firstOf(x), all = x.late ? track.levels.filter((l) => l.late) : [first]
     const each = EX[first.ex].sides ? ' each side' : ''
-    return [`${all.map((l, i) => (i ? name(l.ex).toLowerCase() : name(l.ex))).join(' or ')}${each}${x.late || first.needs ? ', joins later' : ''}`, track.goal, ...[0, 1, 2].map((k) => dose(x, k))]
+    return [`${all.map((l, i) => (i ? name(l.ex).toLowerCase() : name(l.ex))).join(' or ')}${each}${x.late || first.needs ? ', joins later' : ''}`, track.goal, dose(x, 0), dose(x, 1), dose(x, 2, true), dose(x, 2)]
   })
-  return `**${s.title} day**, sets × seconds\n\n${table(['In this order', 'For', 'Sessions 1 to 3', '4 to 10', 'From 11 on'], rows)}`
+  return `**${s.title} day**, sets × seconds\n\n${table(['In this order', 'For', 'Sessions 1 to 3', '4 to 10', '11 to 14', 'From 15 on'], rows)}`
 }).join('\n\n')
 
 const mine = new Set(GOALS.flatMap((g) => [...g.way, ...g.help]))

@@ -99,7 +99,7 @@ Four of the five put the improved one first, the one who looked at the studies p
 | Taken over | Now |
 |---|---|
 | With the hands on the floor the chest leans over the front leg, and [the front of the back hip gets little of the stretch](https://www.daniwinksflexibility.com/bendy-blog/stop-leaning-forwards-in-your-front-splits). The most frequent point in both rounds | "Chest up" is what the first step says. After the first front split the app asks once for blocks or thick books, and then the hands go on them |
-| Hold time, pull and presses all grew in the first three weeks | One after the other: longer holds from the 4th session of a kind, strong pull from the 11th session, presses from the 8th of a kind, 90 seconds from the 11th |
+| Hold time, pull and presses all grew in the first three weeks | One after the other: longer holds from the 4th session of a kind, strong pull from the 11th session, presses from the 8th of a kind, 90 seconds from the 11th (since then: 75 in the front split first, see below) |
 | The frog went down to one set just when the split got its long holds | Two, unless the day gets too long |
 | "What stops you?" came after six weeks | After four, and again four weeks later |
 | The jackknife was held for a minute | Pushes of five seconds, as in the only study of it |
@@ -115,16 +115,18 @@ Not taken, though several judges wanted it:
 
 What this does not show: judges and writers are the same kind of AI and can share the same blind spots, the second round came after this program had learned from the first, and nobody has trained with any of these programs for a year. So it is the best-reasoned version found, not a proven best one.
 
+- **27 December, more lunges or more split?** The front split day has room for one of the two in the first months. Three readers looked at it separately, one at the studies, one at coaches, one at what each position loads. None was told which version was the live one. Longer split holds: two, 55 and 30 percent sure. More lunges and shorter holds: one, 62 percent sure. All of them expect a small difference, and no study compares the two. So the long holds stay. The check did find that two things jumped on the same day: the hold from 60 to 90 seconds, and with it the presses from one to two. **Now 75 seconds with one press come in between**, for four good sessions, and the third lunge set stays until the 90 are there. That is a precaution for the tendon at the sit bone, not something that makes it faster.
+
 ## The program in short
 
 | | |
 |---|---|
 | How often | One session a day, never two. Two sessions take turns. One that was not whole (short, in bed, right after waking up) comes again before the other. |
-| How long | 17 to 19 minutes in the first six days, 23 to 24 in the next two weeks, then 24 to 26. The short version takes 4 to 5. |
-| The splits | Three goes until you are flat. Front split: 45 seconds each in the first three sessions of its kind, then 60, from the 11th on 90. Middle split: 60, 75, 90. The 90 only come when the last four sessions were free of "Sore", "It hurts" and "Easier". Past flat: one long flat hold, then the raised one, three times 15 to 30 seconds. |
+| How long | 17 to 19 minutes in the first six days, 23 to 24 in the next two weeks, then 23 to 26. The short version takes 4 to 5. |
+| The splits | Three goes until you are flat. Front split: 45 seconds each in the first three sessions of its kind, then 60, from the 11th on 75, from the 15th on 90. Middle split: 60, 75, from the 11th on 90. From the 11th on every step only comes when the last four sessions were free of "Sore", "It hurts" and "Easier". Past flat: one long flat hold, then the raised one, three times 15 to 30 seconds. |
 | Everything else | 1 or 2 × 60 seconds. The deepest positions are short, mostly 10 to 30 seconds. |
 | How hard | 5 out of 10 in the first ten sessions, then 6 to 7: strong, but you could smile. Feet, neck and back stay at 4 to 5. |
-| Inside a long hold | Every first set: at 30 and 60 seconds come up a little, breathe, sink deeper. The wide sit begins with half a minute of slow point and flex. From the 8th session of each kind on the later sets have presses: push against the stretch at half strength for 10 seconds, let go, sink. |
+| Inside a long hold | Every first set: at 30 and 60 seconds come up a little, breathe, sink deeper. The wide sit begins with half a minute of slow point and flex. From the 8th session of each kind on the later sets have presses: push against the stretch at half strength for 10 seconds, let go, sink. Once in a hold of 60 or 75 seconds, twice in one of 90. |
 | The next step | In the splits the app asks after three sessions on a step, then every second time, and two yes in a row are needed. Elsewhere it asks after three sessions, about the first lunge after one, and one yes is enough. Bridges, the neck, the last step of the feet, legs behind the head or the back and everything past flat wait 6 to 14. Chest stands, dropping back and the knot also wait until 120 to 300 sessions are done. Two questions a day at most, none after a bad day. |
 | Too easy | A button in the pause menu. It asks for the same sign; a yes brings the next picture at once. It is not there where joints, neck or spine need their weeks. |
 | When a split stalls | Four weeks on the same step and two "not yet": the app asks what stops you, and for four weeks exactly that gets one more set. If it still stands still then, it asks again. On a full day something else gives way for it. |
@@ -136,30 +138,30 @@ What this does not show: judges and writers are the same kind of AI and can shar
 <!-- days -->
 **Front split day**, sets × seconds
 
-| In this order | For | Sessions 1 to 3 | 4 to 10 | From 11 on |
-|---|---|---|---|---|
-| Jackknife | the deep front fold | 2 × 60 | 2 × 60 | 2 × 60 |
-| Lunge and reach each side | the front split | 2 × 60 | 3 × 60 | 2 × 60 |
-| Front split each side | the front split | 3 × 45 | 3 × 60 | 3 × 90 |
-| Toes pointed | pointed feet | 2 × 60 | 2 × 60 | 2 × 60 |
-| Puppy | backbends | 1 × 60 | 1 × 60 | 2 × 60 |
-| Reach back or foot to head each side, joins later | the front split | 1 × 60 | 1 × 60 | 1 × 60 |
-| Back over the edge | backbends | – | 1 × 60 | 1 × 60 |
-| Chest to floor, joins later | the chest stand | 1 × 60 | 1 × 60 | 1 × 60 |
+| In this order | For | Sessions 1 to 3 | 4 to 10 | 11 to 14 | From 15 on |
+|---|---|---|---|---|---|
+| Jackknife | the deep front fold | 2 × 60 | 2 × 60 | 2 × 60 | 2 × 60 |
+| Lunge and reach each side | the front split | 2 × 60 | 3 × 60 | 3 × 60 | 2 × 60 |
+| Front split each side | the front split | 3 × 45 | 3 × 60 | 3 × 75 | 3 × 90 |
+| Toes pointed | pointed feet | 2 × 60 | 2 × 60 | 2 × 60 | 2 × 60 |
+| Puppy | backbends | 1 × 60 | 1 × 60 | 1 × 60 | 2 × 60 |
+| Reach back or foot to head each side, joins later | the front split | 1 × 60 | 1 × 60 | 1 × 60 | 1 × 60 |
+| Back over the edge | backbends | – | 1 × 60 | 1 × 60 | 1 × 60 |
+| Chest to floor, joins later | the chest stand | 1 × 60 | 1 × 60 | 1 × 60 | 1 × 60 |
 
 **Middle split day**, sets × seconds
 
-| In this order | For | Sessions 1 to 3 | 4 to 10 | From 11 on |
-|---|---|---|---|---|
-| Frog | the middle split | 2 × 60 | 2 × 60 | 2 × 60 |
-| Standing wide fold | the middle split | 1 × 60 | 1 × 60 | 1 × 60 |
-| Middle split | the middle split | 3 × 60 | 3 × 75 | 3 × 90 |
-| Lizard each side | legs behind the back | 1 × 60 | 1 × 60 | 1 × 60 |
-| Lying twist each side | backbends | – | 1 × 30 | 1 × 30 |
-| Legs over, joins later | the deep front fold | – | – | 1 × 60 |
-| Rock the baby, lying each side | a leg behind the head | 1 × 60 | 2 × 60 | 2 × 60 |
-| Tortoise, knees bent | legs behind the back | 1 × 60 | 2 × 60 | 3 × 60 |
-| Toes pointed | pointed feet | 2 × 60 | 2 × 60 | 2 × 60 |
+| In this order | For | Sessions 1 to 3 | 4 to 10 | 11 to 14 | From 15 on |
+|---|---|---|---|---|---|
+| Frog | the middle split | 2 × 60 | 2 × 60 | 2 × 60 | 2 × 60 |
+| Standing wide fold | the middle split | 1 × 60 | 1 × 60 | 1 × 60 | 1 × 60 |
+| Middle split | the middle split | 3 × 60 | 3 × 75 | 3 × 90 | 3 × 90 |
+| Lizard each side | legs behind the back | 1 × 60 | 1 × 60 | 1 × 60 | 1 × 60 |
+| Lying twist each side | backbends | – | 1 × 30 | 1 × 30 | 1 × 30 |
+| Legs over, joins later | the deep front fold | – | – | 1 × 60 | 1 × 60 |
+| Rock the baby, lying each side | a leg behind the head | 1 × 60 | 2 × 60 | 2 × 60 | 2 × 60 |
+| Tortoise, knees bent | legs behind the back | 1 × 60 | 2 × 60 | 3 × 60 | 3 × 60 |
+| Toes pointed | pointed feet | 2 × 60 | 2 × 60 | 2 × 60 | 2 × 60 |
 <!-- /days -->
 
 **Joins later:** the hang over the edge in the fourth front split session, the lying folds together with the flat fold but not before the 11th middle split session, the wrists before the first push-up, and the way to the chest stand once the closed bridge is there and chest and chin lie on the floor easily.
@@ -249,7 +251,7 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 |---|---|---|
 | About 16 minutes a week and leg in each split | The largest review of doses, 189 studies, sees no clear gain above about 10 minutes a week per muscle [1]. Another, 41 studies, found more range with more time per session and in total; the minutes per week made no clear difference [16]. An hour a day for six weeks gained 10.9 degrees at the back of the thigh against 5.6 with 9 minutes a week, but 17 men per group are too few to be sure [17]. Twenty researchers who agreed on a recommendation say 2 to 3 sets of 30 to 120 seconds, daily [18]. Everything above the ten minutes is there because the result matters more here than the time. The third go is the one that brings least. | A bet |
 | Three goes from the first day, 45 to 90 seconds | Most front split coaches give three or more. For the same total time, holds of 10 to 45 seconds gained the same in two trials [19]. Three of 30 seconds did better than one of 90 in 57 girl gymnasts and the same in 19 others [20]. No study we found says that a beginner has to start with fewer. | Fair |
-| The time grows in three steps | It protects the tendon at the sit bone. One of three students at a ballet school had hurt the back of the thigh, nearly always close to the sit bone, and mostly in slow stretching such as splits [21]. | Reasoned |
+| The time grows in small steps, 45, 60, 75, 90 seconds | It protects the tendon at the sit bone. One of three students at a ballet school had hurt the back of the thigh, nearly always close to the sit bone, and mostly in slow stretching such as splits [21]. | Reasoned |
 | Each area hard every other day | Three days a week did better than one, and five no better than three, 31 people [22]. In 77 studies the number of days did not matter [23]. Several split coaches want a rest day in between. | Fair |
 | 6 to 7 out of 10, after ten sessions at 5 | In one trial 6 to 7 out of 10 gained more than twice as much as a stretch that is barely felt [24], in another a clear pull beat a comfortable one [25]. In 77 studies together there was no difference [23], and going into pain gave nothing clear on top [26]. Ten gentle sessions at the start are our own choice. | Fair, small trials |
 | Presses, from the 8th session of each kind on | They add about 3 degrees in one review [27] and nothing clear in another [23]. They work without a helper, 19 people [28]. Ten seconds did better than five [29], and half strength did as well as full strength [30]. Not in the feet, the spine, the lizard and the tortoises, the raised splits or anything behind the head. In the middle split not before the hips are a fist from the floor: with straight legs high up they pull sideways on the knees. | Fair |

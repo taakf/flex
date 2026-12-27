@@ -124,13 +124,20 @@ const justUp = (s: State, now: Date) => isMorning(now) && s.up !== dayKey(now) &
 const full = (s: State, session: Session) => s.log.filter((e) => e.s === session.id && !e.short && !e.part)
 const stageOf = (done: number) => BORDERS.filter((x) => done >= x).length as Stage
 
-/** The longest holds of a split come when the four sessions before them went well; otherwise the same question comes four later.
-    Once they are there they stay. */
-function longest(s: State, session: Session): boolean {
+/** From the eleventh session of a kind on the split stays longer whenever the four sessions before went well; otherwise the same question comes four later.
+    How many of these steps are done? What is there stays. */
+function steps(s: State, session: Session): number {
   const mine = full(s, session)
-  for (let k = BORDERS[1]; k <= mine.length; k += 4)
-    if (mine.slice(k - 4, k).every((e) => !e.sore && !e.hurt && !e.eased?.length)) return true
-  return false
+  let n = 0
+  for (let k = BORDERS[1]; k <= mine.length; k += 4) if (mine.slice(k - 4, k).every((e) => !e.sore && !e.hurt && !e.eased?.length)) n++
+  return n
+}
+/** The time of the split of the day, and whether it is the longest one yet. */
+function heroHold(c: Context): { seconds: number; longest: boolean } {
+  const slot = c.session.slots.find((x) => x.track === c.session.hero)!, [first, second, third] = slot.seconds!
+  if (c.stage < 2) return { seconds: c.stage ? second : first, longest: false }
+  const way = slot.step ? [second, slot.step, third] : [second, third], n = Math.min(steps(c.s, c.session), way.length - 1)
+  return { seconds: way[n], longest: n === way.length - 1 }
 }
 
 // ── after a break ────────────────────────────────────────────────────────────
@@ -343,9 +350,9 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   else if (level.late) level = { ...level, first: undefined }
 
   const id = level.ex, hero = track.id === c.session.hero
-  const base = slot.seconds?.[hero && stage === 2 && !longest(s, c.session) ? 1 : stage] ?? 60
+  const base = hero ? heroHold(c).seconds : slot.seconds?.[stage] ?? 60
   let seconds = level.grow ? growth(level.grow, own ? t.n : 9) : base
-  let sets = level.sets ?? setsOf(slot, c)
+  let sets = level.sets ?? (slot.keep && stage === 2 && !heroHold(c).longest ? slot.sets[1] : setsOf(slot, c))
   const gives = GIVES[c.session.id], over = c.plain - gives.length
   // sets of its own a rung keeps; the folds do not
   if (!level.sets || track.id === 'fold') sets = Math.max(1, sets - gives.slice(0, c.plain).filter((x) => x === track.id).length)

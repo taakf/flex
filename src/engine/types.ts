@@ -142,6 +142,10 @@ export interface Slot {
   late?: boolean
   /** left out altogether when the session gets too long; everything else keeps one set */
   spare?: boolean
+  /** one more step on the way to the longest holds of a split, so that they do not grow by half on one day */
+  step?: number
+  /** keeps the sets of the second stage until the split of the day has its longest holds */
+  keep?: boolean
   /** leaves the session when a ladder has reached this rung */
   until?: [track: string, level: number]
   /** seconds in the 5-minute version ('hold' = as long as the normal hold), and how often; without it the slot is left out there */

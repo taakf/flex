@@ -122,7 +122,7 @@ describe('the order inside a session', () => {
 describe('the dose', () => {
   const A = mine(beginner.plans, 'A').map((p) => p.plan), B = mine(beginner.plans, 'B').map((p) => p.plan)
   // seventh version: the old beginning was two goes at the split and one of everything for two weeks. Three goes from the first day on, and what grows is how long they
-  // stay: 45, 60, 90 seconds in the front split, 60, 75, 90 in the middle split. The blocks are shorter, too: three sessions of a kind and seven, before seven and seven
+  // stay: 45, 60, 75, 90 seconds in the front split, 60, 75, 90 in the middle split. The blocks are shorter, too: three sessions of a kind and seven, before seven and seven
   it('sessions 1-3 of a kind: three goes at the split, two at what opens it, the rest once', () => {
     for (const p of A.slice(0, 3)) expect([sets(p, 'fold'), sets(p, 'hipflex'), sets(p, 'front'), sets(p, 'shoulders'), sets(p, 'back')]).toEqual([[60, 60], [60, 60], [45, 45, 45], [60], []])
     for (const p of B.slice(0, 3)) expect([sets(p, 'frog'), sets(p, 'middle'), sets(p, 'straddle'), sets(p, 'lizard'), sets(p, 'hips'), sets(p, 'knot')]).toEqual([[60, 60], [60, 60, 60], [60], [60], [60], [60]])
@@ -131,8 +131,13 @@ describe('the dose', () => {
     for (const p of A.slice(3, 10)) expect([sets(p, 'fold'), sets(p, 'hipflex'), sets(p, 'front'), sets(p, 'shoulders'), sets(p, 'back')]).toEqual([[60, 60], [60, 60, 60], [60, 60, 60], [60], [60]])
     for (const p of B.slice(3, 10)) expect([sets(p, 'frog'), sets(p, 'middle'), sets(p, 'straddle'), sets(p, 'lizard'), sets(p, 'hips'), sets(p, 'knot')]).toEqual([[60, 60], [75, 75, 75], [60], [60], [60, 60], [60, 60]])
   })
-  it('from 11 on every split for 90 seconds, three times', () => {
-    for (const p of A.slice(10)) expect([sets(p, 'fold'), sets(p, 'front'), sets(p, 'shoulders')]).toEqual([[60, 60], [90, 90, 90], [60, 60]])
+  it('from 11 on the middle split for 90 seconds, the front split for 75 and from 15 on for 90, three times', () => {
+    // a hold of 90 seconds has a second press. In between there is one step with more time and still one press, and what opens the hip keeps its third set until then
+    for (const p of A.slice(10, 14)) expect([sets(p, 'fold'), sets(p, 'hipflex'), sets(p, 'front'), sets(p, 'shoulders')]).toEqual([[60, 60], [60, 60, 60], [75, 75, 75], [60]])
+    for (const p of A.slice(14)) expect([sets(p, 'fold'), sets(p, 'hipflex').length, sets(p, 'front'), sets(p, 'shoulders')]).toEqual([[60, 60], 2, [90, 90, 90], [60, 60]])
+    const pushes = A.map((p) => of(p, 'front').filter((i) => i.side !== 1).map((i) => presses(i).length))
+    expect(pushes.slice(10, 14)).toEqual(pushes.slice(10, 14).map(() => [0, 1, 1]))
+    expect(pushes.slice(14)).toEqual(pushes.slice(14).map(() => [0, 2, 2]))
     // both frogs stay while there is room, and a third tortoise joins, which opens both hips and the round back at once
     for (const p of B.slice(10)) expect([sets(p, 'frog'), sets(p, 'straddle'), sets(p, 'middle'), sets(p, 'hips'), sets(p, 'knot')]).toEqual([[60, 60], [60], [90, 90, 90], [60, 60], [60, 60, 60]])
     // the twist: half a minute on each side from the fourth middle split day on, as long as the day has room for it
@@ -149,6 +154,9 @@ describe('the dose', () => {
     expect(days.slice(14)).toEqual(days.slice(14).map(() => 90))
     const eased = simulate({ count: 60, yes: never, eased: (i) => (i === 19 ? ['frog'] : []) })
     expect(mine(eased.plans, 'B').map((p) => sets(p.plan, 'middle')[0]).slice(10, 15)).toEqual([75, 75, 75, 75, 90])
+    // the front split has two steps left, and each of them waits for four good ones
+    const front = mine(simulate({ count: 60, yes: never, sore: (i) => i === 16 }).plans, 'A').map((p) => sets(p.plan, 'front')[0])
+    expect(front.slice(10, 19)).toEqual([60, 60, 60, 60, 75, 75, 75, 75, 90])
   })
   it('the feet come on every single day, up to two minutes of pointing', () => {
     // their second set gives way late now: they are the second goal, and had less than ten minutes a week for a year

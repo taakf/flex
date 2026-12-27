@@ -185,11 +185,12 @@ export const SESSIONS: Session[] = [
     // the backs of the legs: the split does most of that work itself
     { track: 'fold', sets: once, press: true },
     // the front of the hip is what somebody who sits a lot has least of: a third set until the split has its long holds
-    { track: 'hipflex', sets: [2, 3, 2], press: true, short: { seconds: 30, sets: 1 } },
-    { track: 'front', sets: three, seconds: [45, 60, 90], press: true, short: { seconds: 'hold', sets: 1 } },
+    { track: 'hipflex', sets: [2, 3, 2], keep: true, press: true, short: { seconds: 30, sets: 1 } },
+    // 75 in between: in a hold of 90 there is a second press, and time and presses should not both jump on the same day
+    { track: 'front', sets: three, seconds: [45, 60, 90], step: 75, press: true, short: { seconds: 'hold', sets: 1 } },
     { track: 'instep', sets: twice },
     // the second set when the lying fold has joined on the other day
-    { track: 'shoulders', sets: [1, 1, 2], press: true },
+    { track: 'shoulders', sets: [1, 1, 2], keep: true, press: true },
     // foot to head bends the back too: after the shoulders, before the back
     { track: 'hipflex', sets: once, late: true },
     { track: 'back', sets: [0, 1, 1] },
