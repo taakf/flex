@@ -23,7 +23,7 @@ const LINE = "press relative flex min-h-[22px] items-center gap-1 text-left befo
 /** Words with a sign right after the last one: the two never stand on different lines. */
 function Tail({ text, children }: { text: string; children: ReactNode }) {
   const n = text.lastIndexOf(' ') + 1
-  return <span className="text-balance">{text.slice(0, n)}<span className="whitespace-nowrap">{text.slice(n)}<span className="ml-1 inline-block align-[-3px] text-ink2">{children}</span></span></span>
+  return <span className="text-balance">{text.slice(0, n)}<span className="whitespace-nowrap">{text.slice(n)}<span className="ml-1 inline-flex align-[-3px] text-ink2">{children}</span></span></span>
 }
 
 interface Props {
@@ -98,7 +98,7 @@ export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
         <h1 className="t64 ml-0! origin-top-left" style={{ transform: 'translate(calc(-0.055em * (1 - var(--o) * 0.47)), calc(var(--o) * 8.5px)) scale(calc(1 - var(--o) * 0.47))' }}>{title}</h1>
         <div className="mt-3 opacity-[calc(1-var(--o)*2)] group-data-up:pointer-events-none *:pointer-events-auto group-data-up:*:pointer-events-none">
           {none ? <p>{line}</p> : <button type="button" data-do="line" className={LINE} onClick={() => pullTo(full)}><Tail text={line}><ChevronDown size={18} strokeWidth={2.2} /></Tail></button>}
-          {note && (act ? <button type="button" data-do="note" className={cn(LINE, 'text-ink2')} onClick={act}><Tail text={note}><span className="text-[15px]"><Go /></span></Tail></button> : <p className="mt-3 text-ink2">{note}</p>)}
+          {note && (act ? <button type="button" data-do="note" className={cn(LINE, 'text-ink2')} onClick={act}><Tail text={note}><span className="flex h-[18px] items-center text-[15px]"><Go /></span></Tail></button> : <p className="mt-3 text-ink2">{note}</p>)}
         </div>
         <Round label="Back to the picture" data-do="down" className="pointer-events-none absolute top-[3px] right-0 opacity-(--o) group-data-up:pointer-events-auto" onClick={() => pullTo(0)}><ChevronUp size={22} strokeWidth={2.2} /></Round>
       </div>
