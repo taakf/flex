@@ -21,9 +21,9 @@ import { useSize } from '@/ui/size'
 
 const KITS: [Kit, string][] = [['blocks', 'Two yoga blocks'], ['machine', 'Split machine']]
 
-interface Props { flex: Flex; short: boolean; onShort: (yes: boolean) => void; open: boolean; onOpen: (yes: boolean) => void; onHurts: () => void }
+interface Props { flex: Flex; open: boolean; onOpen: (yes: boolean) => void; onHurts: () => void }
 
-export function Sheet({ flex, short, onShort, open, onOpen, onHurts }: Props) {
+export function Sheet({ flex, open, onOpen, onHurts }: Props) {
   const s = useSize(), [page, setPage] = useState<'today' | 'settings'>('today'), box = useRef<HTMLDivElement>(null)
   // closed: the next time it begins with today again
   useEffect(() => { if (open) return ahead(['body']); const t = setTimeout(() => setPage('today'), 300); return () => clearTimeout(t) }, [open])
@@ -35,11 +35,11 @@ export function Sheet({ flex, short, onShort, open, onOpen, onHurts }: Props) {
       <DrawerContent data-page={page === 'today' ? 'sheet' : 'settings'} className="[--drawer-bleed-background:transparent] [--drawer-content-max-height:none]! [--drawer-inset:8px] sheet rounded-[47px]! border-0! after:hidden" style={{ maxHeight: s.H - s.st - 16, ...(high ? { height: high } : {}), ...(s.land ? { left: '50%', right: 'auto', width: 420, marginLeft: -210 } : {}) }}>
         <i aria-hidden className="mx-auto mt-[9px] block h-[5px] w-9 flex-none rounded-full bg-fill2" />
         <div className="flex flex-none items-center justify-between px-6 pt-[10px] pb-2"><DrawerTitle render={<h2 />} style={{ fontSize: 28, lineHeight: '34px', fontWeight: 700, letterSpacing: '-0.018em' }}><AnimatePresence mode="wait" initial={false}><motion.span key={page} className="flex items-center gap-3" {...fresh(0.02, 0.2)}>{page === 'settings' && <Round label="Back" data-do="sheet-back" onClick={() => setPage('today')}><Back /></Round>}{page === 'today' ? 'Today' : 'Settings'}</motion.span></AnimatePresence></DrawerTitle><Round label="Close" data-do="shut" onClick={() => onOpen(false)}><Close /></Round></div>
-        <DrawerDescription className="sr-only">How long, where, what is here, and the settings</DrawerDescription>
+        <DrawerDescription className="sr-only">Where, what is here, and the settings</DrawerDescription>
         <div ref={box} className="soft min-h-0 overflow-y-auto px-6 pt-2 pb-7 text-[17px] leading-[22px] [scrollbar-width:none]">
           {/* each page begins at its top, wherever the one before was */}
           <AnimatePresence mode="wait" initial={false} onExitComplete={() => { if (box.current) box.current.scrollTop = 0 }}>
-            <motion.div key={page} ref={setInner} {...fresh(0.02, 0.2)}>{page === 'today' ? <Now flex={flex} short={short} onShort={onShort} onHurts={onHurts} onSettings={() => setPage('settings')} onEnd={() => onOpen(false)} /> : <Settings flex={flex} />}</motion.div>
+            <motion.div key={page} ref={setInner} {...fresh(0.02, 0.2)}>{page === 'today' ? <Now flex={flex} onHurts={onHurts} onSettings={() => setPage('settings')} onEnd={() => onOpen(false)} /> : <Settings flex={flex} />}</motion.div>
           </AnimatePresence>
         </div>
       </DrawerContent>
@@ -48,14 +48,13 @@ export function Sheet({ flex, short, onShort, open, onOpen, onHurts }: Props) {
 }
 
 /** What is different today. */
-function Now({ flex, short, onShort, onHurts, onSettings, onEnd }: { flex: Flex; short: boolean; onShort: (yes: boolean) => void; onHurts: () => void; onSettings: () => void; onEnd: () => void }) {
+function Now({ flex, onHurts, onSettings, onEnd }: { flex: Flex; onHurts: () => void; onSettings: () => void; onEnd: () => void }) {
   const { state, live, done, place, today } = flex, free = !live && !done, morning = isMorning(flex.now), early = morning && !state.up?.match(`always|${today}`), [sure, setSure] = useState(false)
-  const places: ['floor' | 'bed', string][] = [['floor', 'On the floor'], ['bed', 'In bed']], kits = KITS.filter(([k]) => state.kit.includes(k)), here = free && !short && place !== 'bed' && !!flex.plan.items.length
+  const places: ['floor' | 'bed', string][] = [['floor', 'On the floor'], ['bed', 'In bed']], kits = KITS.filter(([k]) => state.kit.includes(k)), here = free && place !== 'bed' && !!flex.plan.items.length
   return (
     <>
-      {free && !!flex.plan.items.length && <Seg name="How long" all={[['full', `${flex.plan.minutes} min`], ['short', `${flex.short.minutes} min`]]} on={short ? 'short' : 'full'} onPick={(x) => onShort(x === 'short')} />}
-      {free && !!flex.plan.items.length && <Seg name="Where" className="mt-[10px]" all={places} on={place === 'bed' ? 'bed' : 'floor'} onPick={(x) => flex.setPlace(x === 'bed' ? 'bed' : state.place ?? 'anywhere')} />}
-      {here && (flex.needs.length > 0 || kits.length > 0) && <div className="mt-5" data-needs>{flex.needs.length + (kits.length ? 1 : 0) > 1 && <p className="text-ink2">What do you have?</p>}<div className="set">{kits.length > 0 && <Row name={kits.length > 1 ? 'Blocks and split machine' : kits[0][1]}><Switch size="ios" checked={place === 'home'} data-do="gear" aria-label="My gear" onCheckedChange={(on: boolean) => flex.setPlace(on ? 'home' : 'anywhere')} /></Row>}{flex.needs.map((n) => <Row key={n} name={THING[n]}><Switch size="ios" checked={!flex.missing.includes(n)} data-need={n} aria-label={THING[n]} onCheckedChange={(on: boolean) => flex.notHere(n, !on)} /></Row>)}</div></div>}
+      {free && !!flex.plan.items.length && <Seg name="Where" all={places} on={place === 'bed' ? 'bed' : 'floor'} onPick={(x) => flex.setPlace(x === 'bed' ? 'bed' : state.place ?? 'anywhere')} />}
+      {here && (flex.needs.length > 0 || kits.length > 0) && <div className="mt-5" data-needs><p className="text-ink2">What do you have?</p><div className="set">{kits.length > 0 && <Row name={kits.length > 1 ? 'Blocks and split machine' : kits[0][1]}><Switch size="ios" checked={place === 'home'} data-do="gear" aria-label="My gear" onCheckedChange={(on: boolean) => flex.setPlace(on ? 'home' : 'anywhere')} /></Row>}{flex.needs.map((n) => <Row key={n} name={THING[n]}><Switch size="ios" checked={!flex.missing.includes(n)} data-need={n} aria-label={THING[n]} onCheckedChange={(on: boolean) => flex.notHere(n, !on)} /></Row>)}</div></div>}
       <div className={free ? 'set mt-3' : 'set'}>
         {/* the back is stiff and full of water in the first hour: what bends it far waits until then */}
         {free && morning && <Row name="Just got up"><Switch size="ios" checked={early} data-do="early" aria-label="Just got up" onCheckedChange={(on: boolean) => flex.early(on)} /></Row>}

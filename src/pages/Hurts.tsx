@@ -15,15 +15,15 @@ import { useScene, useSeen } from '@/ui/Room'
 import { useSize } from '@/ui/size'
 import { cn } from 'cn'
 
-/* Where does it hurt? She stands in the middle, as large as the page allows, and the places stand left and right of her, each at its height,
-   with a line to the place itself. One can tap the word or her. Then only that one is left, and the next question takes the place of the first:
+/* Where does it hurt? She walks through the middle, seen from the side: so everything is there to point at, what lies in front on the left, what lies
+   behind on the right, each at its height, with a line to the place itself. One can tap the word or her. Then only that one is left, and the next question takes the place of the first:
    something sudden needs longer. In a session it also says what that changes: what rests, for how long, and what comes instead.
    A knee that only hurts on the hard floor needs a towel, not a week. On its side the phone has no room beside her: there the places stand in two columns. */
 
 /** Left of her and right of her, from the top down, so that no line crosses another one. */
-const LEFT: Spot[] = ['shoulder', 'wrist', 'groin', 'quad', 'knee'], RIGHT: Spot[] = ['neck', 'back', 'hip', 'sitbone', 'thigh', 'calf', 'foot'], ORDER: Spot[] = ['neck', 'shoulder', 'back', 'wrist', 'hip', 'sitbone', 'thigh', 'groin', 'quad', 'knee', 'calf', 'foot']
-/** the middle of her body, her head and her floor in the photograph, as shares */
-const MIDDLE = 0.509, HEAD = 0.119, FLOOR = 0.735
+const LEFT: Spot[] = ['neck', 'shoulder', 'wrist', 'hip', 'groin', 'quad', 'knee', 'foot'], RIGHT: Spot[] = ['back', 'sitbone', 'thigh', 'calf'], ORDER: Spot[] = ['neck', 'shoulder', 'back', 'wrist', 'hip', 'sitbone', 'thigh', 'groin', 'quad', 'knee', 'calf', 'foot']
+/** her head and her floor in the photograph, as shares */
+const HEAD = 0.12, FLOOR = 0.735
 /** the least room one label needs, and the gap between it and its line */
 const ROW = 46, GAP = 10
 
@@ -51,9 +51,11 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
 
   // as large as there is room between the question, that can have two lines, and her floor
   const top = s.st + 58 + (s.H < 600 ? 46 : 68) + 14, size = s.land ? undefined : Math.min((s.low - top) / ((FLOOR - HEAD) * 1.5 * s.fw), 1.24), k = (size ?? 1) * s.fw
-  const on = (id: Spot): [number, number] | undefined => places && [s.fx + s.fw / 2 + ((LEFT.includes(id) ? 2 * MIDDLE - places[id][0] : places[id][0]) - 0.5) * k, s.low + (places[id][1] - FLOOR) * 1.5 * k]
+  const on = (id: Spot): [number, number] | undefined => places && [s.fx + s.fw / 2 + (places[id][0] - 0.5) * k, s.low + (places[id][1] - FLOOR) * 1.5 * k]
   useScene({ id: places ? 'body' : undefined, size, high: true, poster: true })
   const seen = useSeen('body')
+  /** on the smallest phone the labels are a little smaller, too */
+  const type = s.H < 600 ? 15 : 17
   /** each label as close to the height of its place as the others allow: where they would touch they share the way evenly, so that no line crosses another */
   const each = (ids: Spot[]) => Math.min(ROW, (s.low + 6 - top) / (ids.length - 1))
   const heights = (ids: Spot[]) => {
@@ -93,7 +95,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
     const p = on(id), now = lit(id)
     return (
       <button key={id} type="button" role="radio" aria-checked={now} data-spot={id} tabIndex={open ? undefined : -1} className={cn('press absolute flex items-center leading-5 font-medium transition-[opacity,color] duration-200', left ? 'left-6 text-left' : 'right-6 justify-end text-right', now && 'text-pain')}
-        style={{ top: y - room / 2, height: room, width: p ? (left ? p[0] - 24 : s.W - 24 - p[0]) : '45%', opacity: open || now ? 1 : 0, pointerEvents: open ? undefined : 'none' }} onClick={() => pick(id)}>
+        style={{ top: y - room / 2, height: room, width: p ? (left ? p[0] - 24 : s.W - 24 - p[0]) : '45%', fontSize: type, opacity: open || now ? 1 : 0, pointerEvents: open ? undefined : 'none' }} onClick={() => pick(id)}>
         <span className="whitespace-nowrap">{name(id)}</span>
       </button>
     )
@@ -111,7 +113,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
             {/* the lines wait until she stands still, or they would point beside her */}
             <svg aria-hidden data-do="body" className="absolute inset-0 transition-opacity duration-300" style={{ opacity: seen ? 1 : 0, transitionDelay: seen ? '.2s' : '0s' }} width={s.W} height={s.H} fill="none" onClick={touched}>
               {columns.flatMap(([ids, left, ys]) => ids.map((id, i) => {
-                const p = on(id), now = lit(id), x = left ? 24 + wide(name(id)) : s.W - 24 - wide(name(id))
+                const p = on(id), now = lit(id), w = wide(name(id)) * (type / 17), x = left ? 24 + w : s.W - 24 - w
                 return p && <g key={id} className="transition-opacity duration-200" style={{ opacity: now ? 1 : open ? 0.5 : 0 }}><path d={`M${p[0]} ${p[1]}L${left ? Math.min(x + GAP + 16, p[0] - 4) : Math.max(x - GAP - 16, p[0] + 4)} ${ys[i]}H${left ? x + GAP : x - GAP}`} stroke={now ? 'var(--pain)' : 'var(--ink)'} strokeWidth={now ? 1.6 : 1} /><circle cx={p[0]} cy={p[1]} r={now ? 5.5 : 3.5} fill={now ? 'var(--pain)' : 'var(--ink)'} /></g>
               }))}
             </svg>
@@ -124,7 +126,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
               rest.next ? two(<Cap data-do="rest-on" onClick={() => onRested!('on')}>Go on</Cap>, <Cap data-do="rest-stop" onClick={() => onRested!('stop')}>Stop here</Cap>) : <Main data-do="rest-stop" onClick={() => onRested!('stop')}>Stop here</Main>)
               : kneel === 'ask' ? page('Only when you kneel on it?', undefined, two(<Cap data-do="floor-yes" onClick={() => setFloor('yes')}>Yes</Cap>, <Cap data-do="floor-no" onClick={() => setFloor('no')}>No</Cap>), name('knee'))
                 : kneel === 'yes' ? page('Put something soft under it', 'A folded towel or T-shirt. Still hurts then? Tap “It hurts” again.', <Main data-do="floor-on" onClick={onKneel}>Go on</Main>)
-                  : spot ? page('How did it start?', undefined, <div className="flex gap-2 [&>*]:px-0 [&>*]:text-[17px]"><Cap data-do="slow" onClick={() => settle(false)}>Slowly</Cap><Cap data-do="sudden" onClick={() => settle(true)}>Suddenly</Cap><Cap data-do="tingles" onClick={() => settle(false, true)}>It tingles</Cap></div>, name(spot))
+                  : spot ? page('What kind of pain?', undefined, <div className="flex gap-2 [&>*]:px-0 [&>*]:text-[17px]"><Cap data-do="slow" onClick={() => settle(false)}>Slow ache</Cap><Cap data-do="sudden" onClick={() => settle(true)}>Sudden</Cap><Cap data-do="tingles" onClick={() => settle(false, true)}>Tingling</Cap></div>, name(spot))
                     : says.startsWith('quiet') && known ? page(QUIET[known.spot], undefined, <>{two(<Cap data-do="gone" onClick={() => { onGone!(known.spot, true); setAt(undefined) }}>Yes</Cap>, <Cap data-do="stays" onClick={() => { onGone!(known.spot, false); setAt(undefined) }}>Not yet</Cap>)}{s.land && <div className="text-center">{other}</div>}</>)
                     : says.startsWith('rests') && known ? page(restOf(known, dayKey()), undefined, <><div className="flex"><Cap data-do="gone" onClick={() => { onGone!(known.spot, true); setAt(undefined) }}>It’s OK again</Cap></div>{s.land && <div className="text-center">{other}</div>}</>)
                       : says === 'sore' ? page('Sore where?', 'It gets softer there today.', <><div className="grid grid-cols-2 gap-2">{PARTS.map((p) => <Cap key={p.id} on={soreAt.includes(p.id)} aria-pressed={soreAt.includes(p.id)} data-do={`sore-${p.id}`} className={`${s.H < 350 ? 'h-[40px]!' : 'h-[52px]!'} px-0! text-[17px]!`} onClick={() => onSore!(true, soreAt.includes(p.id) ? soreAt.filter((x) => x !== p.id) : [...soreAt, p.id])}>{p.name}</Cap>)}</div><div className="mt-1 flex justify-around"><Word data-do="unsore" className="text-ink2" onClick={() => onSore!(false)}>Not sore</Word><Word data-do="other" className="text-ink2" onClick={() => setAsks(true)}>Something hurts</Word></div></>)

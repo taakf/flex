@@ -114,8 +114,8 @@ void main() {
   vec3 c = painted(bare), deep = painted(vec3(.0235, .0157, .0118));
   bool inside = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.;
   // the lamp lies on the floor around her, too: so black cloth stands out against it, and one sees where her hips are
-  vec2 lies = (q - vec2(.5, .775)) / vec2(.46, .115);
-  float pool = 1.5 * exp(-dot(lies, lies)) * smoothstep(-.012, .03, r.y - line) * (1. - whole) * her;
+  vec2 lies = (q - vec2(.5, .75)) / vec2(.46, .13);
+  float pool = 2. * exp(-dot(lies, lies)) * smoothstep(-.012, .03, r.y - line) * (1. - whole) * her;
   // the wall she leans on goes on beside her picture, softer the further away
   if (!inside && her > 0. && whole > .5) {
     vec2 e = clamp(q, vec2(.004), vec2(.996));
@@ -126,7 +126,10 @@ void main() {
     vec2 k = q - b * 2. * reach * breathing / vec2(1248., 1872.);
     vec3 she = texture(photo, k).rgb;
     float shot = 0.;
-    if (moving > 0.) { vec3 now = texture(reel, vec2(q.x, min(q.y, .999) * part)).rgb; shot = dot(now, vec3(.3, .59, .11)); she = mix(she, now, moving); }
+    if (moving > 0.) {
+      she = mix(she, texture(reel, vec2(q.x, min(q.y, .999) * part)).rgb, moving);
+      if (glow > 0.) for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; shot += dot(texture(reel, vec2(clamp(q.x + cos(a) * .008, 0., 1.), clamp(q.y + sin(a) * .0054, 0., .999) * part)).rgb, vec3(.3, .59, .11)) / 6.; }
+    }
     float hers = smoothstep(.18, .78, shade(q, k, .4));
     if ((flip > .5 || lamp > 0.) && whole < .5) she = max(she + (bare - empty(f)) * (1. - hers), 0.);
     // a film knows the dark floor only in coarse steps: where nothing but the room is seen, the room is drawn
@@ -135,7 +138,7 @@ void main() {
     vec3 o = she - bare; float up = max(o.r, max(o.g, o.b)), down = -min(o.r, min(o.g, o.b)), by = whole < .5 && max(up - .006, down) > .005 && hers < .99 ? smoothstep(.0, .32, near(q, k)) : 0., dark = mix(1. - smoothstep(.742, .772, q.y) * (1. - smoothstep(.02, .13, outline(k, 5.))), by, moving);
     if (whole < .5) she = mix(bare, she, max(hers, max(smoothstep(.005, mix(.05, .024, dark), down) * dark, smoothstep(.012, .06, up) * by)));
     // a shadow on this floor is never a hole in it
-    if (whole < .5) she = mix(max(she, bare * .58), she, hers);
+    if (whole < .5) she = mix(max(she, bare * mix(.58, .74, toned)), she, hers);
     // against a coloured wall she needs a little more light on her, or she looks cut out
     if (toned > 0.) she = mix(she, screen(she * 1.30, vec3(.026, .016, .009)), toned * hers);
     if (toned > 0.) she = mix(painted(she), she, max(hers * mix(.80, 1., smoothstep(.10, .45, dot(she, vec3(.3, .59, .11)))), smoothstep(mix(.05, .13, moving), mix(.16, .24, moving), dot(she - bare, vec3(.3, .59, .11))) * by));
@@ -152,25 +155,27 @@ void main() {
     c = mix(c, she, her * max(whole, max(same * smoothstep(0., .13, min(e.x, e.y)), smoothstep(.1, .6, shade(q, k, .4)))));
     c *= 1. + pool * (1. - smoothstep(.12, .62, shade(q, k, .4)));
     // the dark for a hold; the same line stands below for the wall beside her picture
-    c = mix(c, deep, veil * mix(.55, .08, shade(q, k, .8)));
+    c = mix(c, deep, veil * mix(.55 - .12 * pool, .04, shade(q, k, .8)));
+    // the room goes dark, she does not: what lies in the shade on her skin is lifted, so that from the mat one still sees each leg
+    if (veil > 0.) { float l = dot(c, vec3(.3, .59, .11)); c *= mix(1., pow(max(l, .02), -.27), .85 * veil * smoothstep(.72, .99, shade(q, k, .8)) * smoothstep(.05, .14, l)); }
 
     if (glow > 0.) {
       // a warm light from inside, on skin. Through dark cloth it only comes where that is lit anyway: its folds turn warm, black stays black
       float goes = follows * moving, still = dot(textureLod(photo, k, 2.).rgb, vec3(.3, .59, .11));
-      float here = min(mix(outline(k, .6), 1., goes), shade(q, k, .6)), lum = mix(min(still, mix(1., shot, moving)), mix(still, shot, moving), follows), skin = clamp((lum - .10) / .16, 0., 1.) * here;
+      float here = min(mix(outline(k, .6), 1., goes), shade(q, k, .6)), lum = mix(min(still, mix(1., shot, moving)), mix(still, shot, moving), follows), skin = smoothstep(.05, .30, lum) * here;
       float m = texture(maps, at(k, vec2(0.))).r, w = texture(maps, at(k, vec2(.25, 0.))).r;
       if (goes > 0.) { vec2 s = vec2(clamp(q.x, .004, .996) * .25, part + clamp(q.y, .004, .996) * (1. - part)); m = mix(m, texture(reel, s + vec2(.25, 0.)).r, goes); w = mix(w, texture(reel, s + vec2(.5, 0.)).r, goes); }
       float wide = pow(max(m, .8 * w) * skin, 1.1), core = pow(max(m, .55 * w) * skin, 2.2);
       float g = glow * her * (1. + .5 * dusk) * (1. + .45 * veil);
       // everything else on her steps back a little
       c *= 1. - .16 * glow * her * here * (1. - clamp(wide * 1.6, 0., 1.));
-      c *= 1. + vec3(2.7, 1.5, .5) * pow(max(m, .8 * w), 1.1) * here * (1. - smoothstep(.07, .15, lum)) * g * max(early * .8, late);
+      c *= 1. + vec3(2.0, 1.35, .75) * pow(max(m, .8 * w), 1.1) * here * (1. - smoothstep(.07, .20, lum)) * g * max(early * .8, late);
       c = mix(c, dodge(c, vec3(.46, .29, .12)), clamp(max(core * early, wide * late) * g * (1. + flare * .5), 0., 1.));
       c = screen(c, vec3(1., .50, .21) * clamp(wide * (.09 * early + .27 * late + .20 * flare) * g, 0., 1.));
       c = screen(c, vec3(1., .70, .44) * clamp(core * (.30 * early + .21 * late + .30 * flare) * g, 0., 1.));
     }
   }
-  else c = mix(c * (1. + pool), deep, veil * .55);
+  else c = mix(c * (1. + pool), deep, veil * (.55 - .12 * pool));
   // the sun comes up where the wall meets the floor, behind her, and the floor mirrors it
   if (sun > 0.) {
     vec2 d = vec2(p.x - arc.x, room.y + line * room.w - p.y) / arc.z;

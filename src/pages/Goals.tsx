@@ -23,17 +23,12 @@ export const pictureFor = (g: (typeof GOALS)[number]) => [g.picture, ...g.way.fl
 /** How much of the photograph is seen: from a little above her head to a little below her, where the floor is empty and dark. There stands the title: nothing ever lies on her. */
 const topOf = (id: string) => Math.max(boxOf(id)[1] - 0.05, 0.02), lowOf = (id: string) => Math.min(Math.max(boxOf(id)[3], 0.735) + 0.095, 0.925)
 
-/** The half circle of the session, small: one piece for every step, lit as far as one has got. With a full split it is full,
-    and past that it goes on below the floor on both sides, like the legs. */
-const DOWN = 0.24
-function Steps({ step, all, flat = all, wide }: { step: number; all: number; flat?: number; wide: number }) {
-  const w = wide / 11, r = (wide - w) / 2, gap = (w * 0.75) / r, one = Math.PI / flat, at = (a: number) => `${wide / 2 - r * Math.cos(a)} ${wide / 2 - r * Math.sin(a)}`
+/** The half circle of the session, small: one piece for every step, lit as far as one has got. */
+function Steps({ step, all, wide }: { step: number; all: number; wide: number }) {
+  const w = wide / 11, r = (wide - w) / 2, gap = (w * 0.75) / r, one = Math.PI / all, at = (a: number) => `${wide / 2 - r * Math.cos(a)} ${wide / 2 - r * Math.sin(a)}`
   const light = (i: number) => ({ stroke: i < step ? 'var(--acc)' : 'var(--ink)', strokeOpacity: i < step ? 1 : 0.3 })
-  return <svg aria-hidden width={wide} height={wide / 2 + 1} fill="none" strokeWidth={w} className="shrink-0 overflow-visible">{Array.from({ length: flat }, (_, i) => <path key={i} d={`M${at(i * one + (i ? gap / 2 : 0))}A${r} ${r} 0 0 1 ${at((i + 1) * one - (i < flat - 1 ? gap / 2 : 0))}`} {...light(i)} />)}{Array.from({ length: all - flat }, (_, i) => <path key={`d${i}`} d={[[-(i + 1) * DOWN, -i * DOWN - gap], [Math.PI + i * DOWN + gap, Math.PI + (i + 1) * DOWN]].map(([a, z]) => `M${at(a)}A${r} ${r} 0 0 1 ${at(z)}`).join('')} {...light(flat + i)} />)}</svg>
+  return <svg aria-hidden width={wide} height={wide / 2 + 1} fill="none" strokeWidth={w} className="shrink-0 overflow-visible">{Array.from({ length: all }, (_, i) => <path key={i} d={`M${at(i * one + (i ? gap / 2 : 0))}A${r} ${r} 0 0 1 ${at((i + 1) * one - (i < all - 1 ? gap / 2 : 0))}`} {...light(i)} />)}</svg>
 }
-
-/** How many steps it is to the full split; other goals have no floor to go through. */
-const flatOf = (track: string) => { const i = TRACKS[track].levels.findIndex((l) => l.step === 'Full split'); return i < 0 ? undefined : i + 1 }
 
 export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) => void }) {
   const s = useSize(), W = s.land ? (s.W - s.sl - s.sr - 72) / 3 : s.W
@@ -44,14 +39,14 @@ export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) =>
       <h1 className="t34 px-6 pb-3" style={{ paddingTop: s.st + 4, ...(s.land ? { paddingLeft: s.sl + 24 } : {}) }}>Goals</h1>
       <div className={s.land ? 'grid grid-cols-3 gap-x-3 gap-y-4' : ''} style={s.land ? { paddingLeft: s.sl + 24, paddingRight: s.sr + 24 } : undefined}>
         {GOALS.map((g, i) => {
-          const [reached, all] = wayOf(state, g.id), id = pictureFor(g), low = lowOf(id) - (s.land ? 0.06 : 0), top = s.land ? low - share : topOf(id), high = (low - top) * 1.5 * W
+          const [reached, all] = wayOf(state, g.id), id = pictureFor(g), low = s.land ? lowOf(id) - 0.06 : Math.min(lowOf(id) + 0.03, 0.94), top = s.land ? low - share : topOf(id), high = (low - top) * 1.5 * W
           return (
             <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, step ${Math.max(reached, 1)} of ${all}`} className={cn('relative block w-full text-left', i && !s.land && 'mt-1')} style={{ height: high + (s.land ? 36 : 0) }}
               onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.tall'), id, true); onGoal(g.id) }}>
               <span className="tall absolute inset-x-0 top-0 overflow-hidden" style={{ height: high }} data-top={top}><Painted id={id} rows={[top, low]} alt="" draggable={false} loading={i > 2 ? 'lazy' : undefined} decoding="async" className="absolute left-0 w-full" style={{ top: -top * 1.5 * W }} /></span>
               {/* out of the dark and into it again: no edges */}
               <i className="absolute inset-x-0 -top-px h-[22%] bg-linear-to-b from-bg from-[2px] to-transparent" /><i className="absolute inset-x-0 h-[24%] bg-linear-to-t from-bg from-[2px] to-transparent" style={{ bottom: s.land ? 35 : -1 }} />
-              <span className={cn('absolute inset-x-0 bottom-0 flex items-end justify-between', s.land ? 'gap-2 pb-1' : 'gap-4 px-6 pb-4')}><span className={s.land ? cn('font-semibold whitespace-nowrap', W < 200 && (W < 165 ? 'text-[13px] tracking-tight' : 'text-[15px]')) : 't28'}>{g.title}</span><span className={s.land ? 'pb-1' : 'pb-[7px]'}><Steps step={Math.max(reached, 1)} all={all} flat={flatOf(g.way[0])} wide={s.land ? 34 : 54} /></span></span>
+              <span className={cn('absolute inset-x-0 bottom-0 flex items-end justify-between', s.land ? 'gap-2 pb-1' : 'gap-4 px-6 pb-4')}><span className={s.land ? cn('font-semibold whitespace-nowrap', W < 200 && (W < 165 ? 'text-[13px] tracking-tight' : 'text-[15px]')) : 't28'}>{g.title}{!s.land && <span className="tn block text-[17px] leading-[22px] font-normal tracking-normal text-ink2">Step {Math.max(reached, 1)} of {all}</span>}</span><span className={s.land ? 'pb-1' : 'pb-[7px]'}><Steps step={Math.max(reached, 1)} all={all} wide={s.land ? 34 : 54} /></span></span>
             </button>
           )
         })}

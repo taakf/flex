@@ -27,15 +27,14 @@ function Tail({ text, children }: { text: string; children: ReactNode }) {
 
 interface Props {
   flex: Flex
-  short: boolean
   onStretch: (id: string) => void
   onSheet: () => void
   onHurts: () => void
 }
 
-export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
+export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
   const s = useSize(), dim = useDim(), { live, done, state, today } = flex, box = useRef<HTMLDivElement>(null)
-  const plan = live?.plan ?? (short && !done ? flex.short : flex.plan), { session } = plan, bed = plan.place === 'bed'
+  const plan = live?.plan ?? flex.plan, { session } = plan, bed = plan.place === 'bed'
   const soft = plan.light || plan.sore, ex = (soft ? plan.items[0]?.ex : coverOf(session, plan.items)) ?? exerciseOf(state, session.hero), rows = rowsOf(live ? live.run.items.slice(live.run.n) : plan.items)
   /** so much hurts that nothing is left */
   const none = !live && !plan.items.length, plainly = !none && !live && !done
@@ -45,7 +44,7 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
   const first = plan.items.slice(0, 1).concat(plan.items.find((i) => i.ex.id !== plan.items[0]?.ex.id) ?? []).map((i) => pictureOf(i.ex.id, bed)).join(' ')
   useEffect(() => { ahead(first.split(' ')) }, [first])
 
-  const needs = live || done || short ? [] : flex.needs.filter((x) => !flex.missing.includes(x))
+  const needs = live || done ? [] : flex.needs.filter((x) => !flex.missing.includes(x))
   const over = askQuiet(state, today), hurt = pains(state)[0]
   /** always what the list is, and the way to it */
   const line = none ? 'Too much hurts to stretch today.' : live ? `${Math.max(plan.minutes - left, 0)} of ${plan.minutes} min done` : done ? `Tomorrow: ${session.title.toLowerCase()}` : countOf(rows, needs, bed)
@@ -54,7 +53,7 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
     : plan.light ? ['One easy round of everything'] as const : plan.sore ? ['Soft where you are sore', onHurts] as const : plan.early ? ['Easy on your back this early', onSheet] as const : []
 
   /** a bad day has a short way: it stands beside the whole one, and one tap begins it. On the narrowest pages the three stand closer */
-  const other = plainly ? (short ? flex.plan.minutes : flex.short.minutes) : undefined, narrow = s.bw < 350
+  const other = plainly ? flex.short.minutes : undefined, narrow = s.bw < 350, tight = s.bw < 386
 
   const foot = lowOf(s.sb) + TABS + 8 + 60, title = none ? 'Rest day' : done ? 'Done for today' : session.title
   // pulled up, the list begins below the small title; before that it lies unseen a little lower
@@ -102,8 +101,8 @@ export function Today({ flex, short, onStretch, onSheet, onHurts }: Props) {
         {none ? <Main data-do="rests" quiet onClick={onHurts}>Something is OK again</Main>
           // done: nothing asks for more, but one can
           : done ? <Main data-do="start" quiet right={`${left} min`} onClick={() => flex.start(false)}>Do tomorrow’s</Main>
-          : <Main data-do={live ? 'goon' : 'start'} className={narrow && other ? 'gap-2! px-[14px]! text-[17px]!' : undefined} right={`${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(short) }}>{live ? 'Go on' : 'Start'}</Main>}
-        {other && <Cap data-do="short" aria-label={short ? `All of it, ${other} minutes` : `Short on time? ${other} minutes`} className={cn('tn flex-none!', narrow ? 'px-3! text-[17px]!' : 'px-[18px]!')} onClick={() => flex.start(!short)}>{other} min</Cap>}
+          : <Main data-do={live ? 'goon' : 'start'} className={!other ? undefined : narrow ? 'gap-2! px-[14px]! text-[17px]!' : tight ? 'gap-2! px-5!' : undefined} right={`${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(false) }}>{live ? 'Go on' : 'Start'}</Main>}
+        {other && <Cap data-do="short" aria-label={`Short on time? ${other} minutes`} className={cn('tn flex-none! leading-[21px]', narrow ? 'px-3! text-[17px]!' : 'px-[18px]!')} onClick={() => flex.start(true)}><span className="s13 -mt-px block font-medium text-ink2">Short</span>{other} min</Cap>}
         <Round label="Change today" data-do="sheet" className="size-[60px]! bg-fill2 text-[22px]!" onClick={onSheet}><Tune /></Round>
       </div>
     </div>

@@ -33,7 +33,6 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('today')
   const [open, setOpen] = useState<Open[]>([])
   const [sheet, setSheet] = useState(false)
-  const [short, setShort] = useState(false)
   /** one stretch on its own was done to its end */
   const [just, setJust] = useState(false)
   const flex = useFlex(here, tab === 'today' && !open.length && !sheet)
@@ -82,7 +81,7 @@ export default function App() {
         <Room size={size} dark={night} colour={colour} />
         {size.bar && <i aria-hidden className="bar-fade" data-off={(home && home !== 'today' && !open.length) || undefined} />}
         <AnimatePresence initial={false}>
-          {home === 'today' && <Layer key="today" on={!open.length}><Today flex={flex} short={short} onStretch={stretch} onSheet={() => setSheet(true)} onHurts={() => push({ page: 'hurts', id: '' })} /></Layer>}
+          {home === 'today' && <Layer key="today" on={!open.length}><Today flex={flex} onStretch={stretch} onSheet={() => setSheet(true)} onHurts={() => push({ page: 'hurts', id: '' })} /></Layer>}
           {home && open.map((o, i) => (
             <Layer key={`${i}${o.page}${o.id}`} on={i === open.length - 1}>
               {o.page === 'goal' ? <Goal state={state} goal={o.id} grown={o.grown} onBack={back} onStretch={stretch} />
@@ -93,7 +92,7 @@ export default function App() {
           {full && <Layer key={full.key}>{full}</Layer>}
         </AnimatePresence>
         <Tabs at={tab} off={!home || open.length > 0} onGo={setTab} />
-        <Sheet flex={flex} short={short} onShort={setShort} open={sheet && !!home} onOpen={setSheet} onHurts={() => { setSheet(false); push({ page: 'hurts', id: '' }) }} />
+        <Sheet flex={flex} open={sheet && !!home} onOpen={setSheet} onHurts={() => { setSheet(false); push({ page: 'hurts', id: '' }) }} />
       </main>
     </Paint></MotionConfig>
   )

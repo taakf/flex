@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { shareCopy, type Flex } from '@/app/useFlex'
 import { capital, QUIET } from '@/app/words'
 import type { Felt, State } from '@/engine/types'
-import { exerciseOf, rungOf, type Question as Q } from '@/engine/plan'
+import { exerciseOf, rungOf, trains, wayOf, type Question as Q } from '@/engine/plan'
 import { unsaved } from '@/engine/store'
 import { mayStep, onceLine, type Small } from '@/engine/session'
 import { answerText, asking, stepName } from '@/engine/view'
@@ -57,7 +57,7 @@ export function Done({ flex, onClose }: { flex: Flex; onClose: (read?: string) =
   }, [])
 
   // the picture of what was done: the split of the day as it stood on its ladder
-  const last = ended.before.log.at(-1), bed = !!last?.bed, was = exerciseOf(ended.before, last?.s === 'B' ? 'middle' : 'front')
+  const last = ended.before.log.at(-1), bed = !!last?.bed, main = last?.s === 'B' ? 'middle' : 'front', [step, steps] = wayOf(ended.before, main), was = exerciseOf(ended.before, main)
   const about = c.kind === 'ask' ? c.q.track : c.kind === 'stops' ? c.track : c.kind === 'small' && c.small.kind === 'stall' ? c.small.track : undefined
   const moved = !!about && c.kind === 'ask' && rungOf(state, about) > rungOf(ended.before, about)
   const her = c.kind === 'ask' && !moved ? asking(ended.before, c.q).ex : about ? exerciseOf(state, about) : was
@@ -75,7 +75,7 @@ export function Done({ flex, onClose }: { flex: Flex; onClose: (read?: string) =
             <>
               <Top>
                 <h1 className="t64">Done</h1>
-                {unsaved() ? <p className="t22 mt-3">Not saved. Is the storage of your phone full?</p> : <><p className="t22 mt-3">{all} {all > 1 ? 'minutes' : 'minute'}</p><p className="t22 text-ink2">Tomorrow: {ended.next.title.toLowerCase()}</p></>}
+                {unsaved() ? <p className="t22 mt-3">Not saved. Is the storage of your phone full?</p> : <><p className="t22 mt-3">{all} {all > 1 ? 'minutes' : 'minute'}</p><p className="t22 text-ink2">{trains(ended.before, main) ? `${capital(SPLIT[main])}, step ${Math.max(step, 1)} of ${steps}` : `Tomorrow: ${ended.next.title.toLowerCase()}`}</p></>}
               </Top>
               <Low>
                 <Late>

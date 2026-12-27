@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type HTMLAttributes } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes } from 'react'
 import { cn } from 'cn'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Now } from '@/engine/session'
@@ -95,7 +95,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
                 : paused ? <Stopped pl={pl} solo={solo} lacks={lacks} few={few} onHurts={() => setHurting(true)} />
                   : out ? <><h2 className="head">{view.head}</h2><Say text={view.line} /></>
                     : view.lead !== undefined ? <><h2 className="name">{view.name}</h2>{view.side && <p className="head">{view.side}</p>}<Say text={ex.how} below={!!view.side} /></>
-                      : turning ? <h2 className="say">Switch sides</h2>
+                      : turning ? <><h2 className="name">{view.side ? 'Switch sides' : view.name}</h2><p className={view.side ? 'head' : 'say'}>{view.side ?? 'Switch sides'}</p></>
                         : get ? <Ready view={view} all={item.ready} />
                           : <Hold view={view} />}
             </motion.div>
@@ -138,17 +138,25 @@ const Say = ({ text, below, ...p }: { text: string; below?: boolean } & HTMLAttr
 
 /** Into the position: what comes, on which side, and what to do. That stays. What to watch out for comes a little later below it, and stays, too. */
 function Ready({ view, all }: { view: View; all: number }) {
+  // as large as it fits, on three lines at most, with the warning that comes later already counted
+  const box = useRef<HTMLDivElement>(null), s = useSize(), [size, setSize] = useState({ s, n: 0 }), n = size.s === s ? size.n : 0
+  useLayoutEffect(() => {
+    const e = box.current!, say = e.querySelector('.say')!, lines = say.getBoundingClientRect().height / parseFloat(getComputedStyle(say).lineHeight)
+    if (n < LENS.length - 1 && (e.offsetHeight > e.parentElement!.clientHeight || lines > 3.4)) setSize({ s, n: n + 1 })
+  }, [n, s, view.line])
   const warns = !!view.note && all - view.seconds >= Math.min(SAYS, all * 0.4)
   return (
-    <>
+    <div ref={box} className="flex w-full flex-none flex-col items-center">
       {/* quietly what comes, then which side, then what to do */}
       <h2 className="name">{view.turns ? view.name : view.again ? `${view.head}, ${small(view.again)}` : view.head}</h2>
       {view.side && <p className="head">{view.side}</p>}
-      <Say text={view.line} below={!!view.side} />
-      <AnimatePresence initial={false}>{warns && <motion.p key="note" className="mind" data-care={view.care || undefined} {...fresh(0.05, 0.4)}>{view.note}</motion.p>}</AnimatePresence>
-    </>
+      <Say text={view.line} data-len={LENS[n]} />
+      {view.note && <motion.p className="mind" data-care={view.care || undefined} data-soon={!warns || undefined} aria-hidden={!warns} initial={{ opacity: 0 }} animate={{ opacity: warns ? 1 : 0 }} transition={{ duration: 0.4, ease: SOFT }}>{view.note}</motion.p>}
+    </div>
   )
 }
+/** the sizes of what to do, from the largest down */
+const LENS = ['a', 'b', 'c', 'd']
 /** seconds until the warning comes */
 const SAYS = 5
 /** seconds "Switch sides" stands alone where there is no film of it */

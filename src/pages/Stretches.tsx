@@ -113,7 +113,7 @@ function Place({ state, track, lv, onLevel }: { state: State; track: string; lv:
   const [sure, setSure] = useState(false), [went, setWent] = useState(false)
   const q = on ? question(state, track) : undefined, top = lv === levels.length - 1 && !!levels[lv].higher
   const missing = (levels[lv].needs ?? []).find(([t, min]) => levelOf(state, t) < min)
-  const mine = lv === now, coming = lv === next && !mine && !!q && q.next === levels[lv].ex, title = mine ? 'Your step now' : coming ? (q.kind === 'choice' ? levels[lv].choice : q.ready) : lv < now ? 'You are past this step' : undefined
+  const mine = lv === now, coming = lv === next && !mine && !!q && q.next === levels[lv].ex, title = mine ? 'Your step now' : coming ? (q.kind === 'choice' ? levels[lv].choice : 'Ready for this step?') : lv < now ? 'You are past this step' : undefined
   // just now one went a step back from here: that can be taken back
   if (went && lv > now) return <div className="mt-9" data-place="went"><h2 className="t22">One step back</h2><p className="mt-1 text-ink2">Next time: {small(stepName(track, EX[levels[now].ex]))}</p><div className="mt-4 flex"><Cap data-do="undo" onClick={() => { setWent(false); onLevel(track, lv) }}>Undo</Cap></div></div>
   if (!title && !missing) return null
@@ -131,6 +131,7 @@ function Place({ state, track, lv, onLevel }: { state: State; track: string; lv:
       {mine && lv > 0 && !more && <div className="mt-4 flex"><Cap data-do="easier" onClick={() => { setWent(true); onLevel(track, lv - 1) }}>Too hard? One step back</Cap></div>}
       {coming && (
         <>
+          {q.kind !== 'choice' && <p className="mt-1 text-balance">{q.ready}</p>}
           <Main data-do="up" className="mt-4" onClick={() => onLevel(track, lv)}>{q.kind === 'choice' ? 'Add it' : 'Yes, make it my step'}</Main>
         </>
       )}
