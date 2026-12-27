@@ -117,6 +117,8 @@ What this does not show: judges and writers are the same kind of AI and can shar
 
 - **27 December, more lunges or more split?** The front split day has room for one of the two in the first months. Three readers looked at it separately, one at the studies, one at coaches, one at what each position loads. None was told which version was the live one. Longer split holds: two, 55 and 30 percent sure. More lunges and shorter holds: one, 62 percent sure. All of them expect a small difference, and no study compares the two. So the long holds stay. The check did find that two things jumped on the same day: the hold from 60 to 90 seconds, and with it the presses from one to two. **Now 75 seconds with one press come in between**, for four good sessions, and the third lunge set stays until the 90 are there. That is a precaution for the tendon at the sit bone, not something that makes it faster.
 
+- **27 December, does anything else jump?** The same question for every ladder, over two years of sessions and four ways of answering: on which day do two things grow at once? Three did. **Middle split, a fist off the floor:** no press on one day, four on the next. Now one in each hold for four sessions, then two. **Middle split day in the fourth week:** the lying folds joined on the same day as the third tortoise, and the time for the round back doubled. Now the third tortoise comes four good sessions later. **Closed bridge:** twice as many push-ups on the day the harder picture came. Now one go for the first three times. All of it is caution, not something a study measured.
+
 ## The program in short
 
 | | |
@@ -126,7 +128,7 @@ What this does not show: judges and writers are the same kind of AI and can shar
 | The splits | Three goes until you are flat. Front split: 45 seconds each in the first three sessions of its kind, then 60, from the 11th on 75, from the 15th on 90. Middle split: 60, 75, from the 11th on 90. From the 11th on every step only comes when the last four sessions were free of "Sore", "It hurts" and "Easier". Past flat: one long flat hold, then the raised one, three times 15 to 30 seconds. |
 | Everything else | 1 or 2 × 60 seconds. The deepest positions are short, mostly 10 to 30 seconds. |
 | How hard | 5 out of 10 in the first ten sessions, then 6 to 7: strong, but you could smile. Feet, neck and back stay at 4 to 5. |
-| Inside a long hold | Every first set: at 30 and 60 seconds come up a little, breathe, sink deeper. The wide sit begins with half a minute of slow point and flex. From the 8th session of each kind on the later sets have presses: push against the stretch at half strength for 10 seconds, let go, sink. Once in a hold of 60 or 75 seconds, twice in one of 90. |
+| Inside a long hold | Every first set: at 30 and 60 seconds come up a little, breathe, sink deeper. The wide sit begins with half a minute of slow point and flex. From the 8th session of each kind on the later sets have presses: push against the stretch at half strength for 10 seconds, let go, sink. Once in a hold of 60 or 75 seconds, twice in one of 90. Where they start in the middle split, only once for four sessions. |
 | The next step | In the splits the app asks after three sessions on a step, then every second time, and two yes in a row are needed. Elsewhere it asks after three sessions, about the first lunge after one, and one yes is enough. Bridges, the neck, the last step of the feet, legs behind the head or the back and everything past flat wait 6 to 14. Chest stands, dropping back and the knot also wait until 120 to 300 sessions are done. Two questions a day at most, none after a bad day. |
 | Too easy | A button in the pause menu. It asks for the same sign; a yes brings the next picture at once. It is not there where joints, neck or spine need their weeks. |
 | When a split stalls | Four weeks on the same step and two "not yet": the app asks what stops you, and for four weeks exactly that gets one more set. If it still stands still then, it asks again. On a full day something else gives way for it. |
@@ -160,7 +162,7 @@ What this does not show: judges and writers are the same kind of AI and can shar
 | Lying twist each side | backbends | – | 1 × 30 | 1 × 30 | 1 × 30 |
 | Legs over, joins later | the deep front fold | – | – | 1 × 60 | 1 × 60 |
 | Rock the baby, lying each side | a leg behind the head | 1 × 60 | 2 × 60 | 2 × 60 | 2 × 60 |
-| Tortoise, knees bent | legs behind the back | 1 × 60 | 2 × 60 | 3 × 60 | 3 × 60 |
+| Tortoise, knees bent | legs behind the back | 1 × 60 | 2 × 60 | 2 × 60 | 3 × 60 |
 | Toes pointed | pointed feet | 2 × 60 | 2 × 60 | 2 × 60 | 2 × 60 |
 <!-- /days -->
 

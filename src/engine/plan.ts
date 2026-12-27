@@ -132,12 +132,12 @@ function steps(s: State, session: Session): number {
   for (let k = BORDERS[1]; k <= mine.length; k += 4) if (mine.slice(k - 4, k).every((e) => !e.sore && !e.hurt && !e.eased?.length)) n++
   return n
 }
-/** The time of the split of the day, and whether it is the longest one yet. */
-function heroHold(c: Context): { seconds: number; longest: boolean } {
+/** The time of the split of the day. */
+function heroHold(c: Context): number {
   const slot = c.session.slots.find((x) => x.track === c.session.hero)!, [first, second, third] = slot.seconds!
-  if (c.stage < 2) return { seconds: c.stage ? second : first, longest: false }
-  const way = slot.step ? [second, slot.step, third] : [second, third], n = Math.min(steps(c.s, c.session), way.length - 1)
-  return { seconds: way[n], longest: n === way.length - 1 }
+  if (c.stage < 2) return c.stage ? second : first
+  const way = slot.step ? [second, slot.step, third] : [second, third]
+  return way[Math.min(steps(c.s, c.session), way.length - 1)]
 }
 
 // ── after a break ────────────────────────────────────────────────────────────
@@ -298,11 +298,12 @@ export function reps(ex: Exercise, seconds: number): Beat[] {
   return Array.from({ length: n }, (_, k): Beat[] => [{ at: k * ex.tempo!, text: ex.hold, sound: 'press' }, { at: k * ex.tempo! + down, text: ex.back!, sound: 'release' }]).flat()
 }
 
-/** Twenty seconds to settle, ten to press at half strength, then let go and sink; in a long hold a second time. */
-function presses(ex: Exercise, seconds: number): Beat[] {
+/** Twenty seconds to settle, ten to press at half strength, then let go and sink; in a long hold a second time.
+    `once`: where the presses only start low down, a long hold has one in the first four sessions with them, not four a day at once. */
+function presses(ex: Exercise, seconds: number, once = false): Beat[] {
   if (!ex.press || ex.tempo || seconds < 60) return deeper(ex, seconds)
   const [press, release] = ex.press
-  return (seconds >= 90 ? [20, 50] : [20]).flatMap((t): Beat[] => [{ at: t, text: press, sound: 'press' }, { at: t + 10, text: release, sound: 'release' }])
+  return (seconds >= 90 && !once ? [20, 50] : [20]).flatMap((t): Beat[] => [{ at: t, text: press, sound: 'press' }, { at: t + 10, text: release, sound: 'release' }])
 }
 
 /** The ladders that load the neck at their deep end. Never two of them on one day: they take turns.
@@ -350,9 +351,11 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   else if (level.late) level = { ...level, first: undefined }
 
   const id = level.ex, hero = track.id === c.session.hero
-  const base = hero ? heroHold(c).seconds : slot.seconds?.[stage] ?? 60
+  const base = hero ? heroHold(c) : slot.seconds?.[stage] ?? 60
   let seconds = level.grow ? growth(level.grow, own ? t.n : 9) : base
-  let sets = level.sets ?? (slot.keep && stage === 2 && !heroHold(c).longest ? slot.sets[1] : setsOf(slot, c))
+  let sets = level.sets ?? (slot.keep && stage === 2 && steps(s, c.session) < 2 ? slot.sets[1] : setsOf(slot, c))
+  // a harder picture that also has more goes than the one before: the first three times with one less
+  if (level.sets && level.sets > 2 && !level.grow && own && t.n < 3) sets--
   const gives = GIVES[c.session.id], over = c.plain - gives.length
   // sets of its own a rung keeps; the folds do not
   if (!level.sets || track.id === 'fold') sets = Math.max(1, sets - gives.slice(0, c.plain).filter((x) => x === track.id).length)
@@ -385,6 +388,8 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   const from = typeof slot.press === 'number' ? slot.press : slot.press ? 0 : 99
   const push = c.used >= PRESS && lv >= from && !c.short && !gentle && !calmed(s, track.id, c.today) && (t.n > 0 || t.lv === 0) && !c.hurt.some((x) => NOPUSH[x]?.includes(ex.id))
 
+  const once = typeof slot.press === 'number' && lv === from && t.n < 5
+
   const items: PlayItem[] = []
   let set = 0
   const add = (e: Exercise, time: number, o: { prep?: boolean; standIn?: boolean } = {}) => {
@@ -398,7 +403,7 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
       items.push({
         ex: e, track: track.id, slot: index, side, set, seconds: time, move,
         ready: same ? READY.same : readyFor(e, fresh),
-        beats: e.back ? reps(e, time) : push && set > 0 ? presses(e, time) : deeper(e, time, !!feet),
+        beats: e.back ? reps(e, time) : push && set > 0 ? presses(e, time, once) : deeper(e, time, !!feet),
         ...(feet ? { feet } : {}),
         ...(fresh ? { fresh } : {}),
         ...(o.prep ? { prep: true } : {}),

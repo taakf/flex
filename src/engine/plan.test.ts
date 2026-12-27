@@ -138,8 +138,10 @@ describe('the dose', () => {
     const pushes = A.map((p) => of(p, 'front').filter((i) => i.side !== 1).map((i) => presses(i).length))
     expect(pushes.slice(10, 14)).toEqual(pushes.slice(10, 14).map(() => [0, 1, 1]))
     expect(pushes.slice(14)).toEqual(pushes.slice(14).map(() => [0, 2, 2]))
-    // both frogs stay while there is room, and a third tortoise joins, which opens both hips and the round back at once
-    for (const p of B.slice(10)) expect([sets(p, 'frog'), sets(p, 'straddle'), sets(p, 'middle'), sets(p, 'hips'), sets(p, 'knot')]).toEqual([[60, 60], [60], [90, 90, 90], [60, 60], [60, 60, 60]])
+    // both frogs stay while there is room. The third tortoise, which opens both hips and the round back at once, waits for the 15th: on the 11th the legs over the head can join
+    for (const p of B.slice(10)) expect([sets(p, 'frog'), sets(p, 'straddle'), sets(p, 'middle'), sets(p, 'hips')]).toEqual([[60, 60], [60], [90, 90, 90], [60, 60]])
+    for (const p of B.slice(10, 14)) expect(sets(p, 'knot')).toEqual([60, 60])
+    for (const p of B.slice(14)) expect(sets(p, 'knot')).toEqual([60, 60, 60])
     // the twist: half a minute on each side from the fourth middle split day on, as long as the day has room for it
     const turns = B.map((p) => p.items.filter((i) => i.track === 'twist').map((i) => [i.side, i.seconds]))
     expect(turns.slice(0, 3)).toEqual([[], [], []])
@@ -272,12 +274,24 @@ describe('inside a hold', () => {
     for (const { plan: p } of [...beginner.plans, ...climber.plans]) for (const i of p.items) if (presses(i).length) {
       met++
       const times = i.beats.map((b) => [b.sound, b.at])
-      expect(times).toEqual(i.seconds >= 90 ? [['press', 20], ['release', 30], ['press', 50], ['release', 60]] : [['press', 20], ['release', 30]])
+      // a fist off the floor is where the middle split gets its presses: at first one in a hold
+      expect(times).toEqual(i.seconds >= 90 && !(i.ex.id === 'middlelow' && times.length === 2) ? [['press', 20], ['release', 30], ['press', 50], ['release', 60]] : [['press', 20], ['release', 30]])
       expect(i.seconds - i.beats.at(-1)!.at).toBeGreaterThanOrEqual(30)
       expect(i.beats[0].text).toBe(i.ex.press![0])
       expect(i.beats[1].text).toBe(i.ex.press![1])
     }
     expect(met).toBeGreaterThan(300)
+  })
+  it('low down in the middle split the presses come one by one: none on the first day, one in a hold for four sessions, then two', () => {
+    const low = simulate({ count: 90, yes: (q) => q.track === 'middle' && q.now !== 'middlelow' })
+    const days = mine(low.plans, 'B').map((p) => of(p.plan, 'middle')).filter((x) => x[0].ex.id === 'middlelow').map((x) => x.map((i) => presses(i).length))
+    expect(days.length).toBeGreaterThan(8)
+    expect(days.slice(0, 5)).toEqual([[0, 0, 0], [0, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 1]])
+    expect(days.slice(5)).toEqual(days.slice(5).map(() => [0, 2, 2]))
+  })
+  it('the closed bridge begins with one go, and gets its second one after three times', () => {
+    const days = mine(climber.plans, 'A').map((p) => of(p.plan, 'back').filter((i) => i.ex.id === 'bridgeclose' && !i.prep).length).filter(Boolean)
+    expect(days.slice(0, 4)).toEqual([1, 1, 1, 2])
   })
   it('a plain hold goes a little deeper every half minute, but never where one has to be still', () => {
     for (const { plan: p } of [...beginner.plans, ...climber.plans]) for (const i of p.items) if (!presses(i).length) {

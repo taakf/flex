@@ -219,7 +219,7 @@ export const SESSIONS: Session[] = [
     { track: 'lying', sets: [0, 0, 1] },
     { track: 'hips', sets: later, press: true },
     // both legs at once and three places in one: no other minute brings as much for the legs
-    { track: 'knot', sets: more },
+    { track: 'knot', sets: more, keep: true },
     { track: 'instep', sets: twice },
   ], bed: [
     line('frog', 'frog', [2, 3, 3], hold, { seconds: 90, sets: 2 }),

@@ -144,7 +144,7 @@ export interface Slot {
   spare?: boolean
   /** one more step on the way to the longest holds of a split, so that they do not grow by half on one day */
   step?: number
-  /** keeps the sets of the second stage until the split of the day has its longest holds */
+  /** keeps the sets of the second stage for four good sessions more: the split of the day grows first */
   keep?: boolean
   /** leaves the session when a ladder has reached this rung */
   until?: [track: string, level: number]
