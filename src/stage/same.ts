@@ -1,5 +1,5 @@
 /** Two steps of one stretch that look the same share a photograph and a film. */
-export const SAME: Record<string, string> = { instephigh: 'insteplift' }
+export const SAME: Record<string, string> = {}
 
 /** Puts the second step next to the first in such a list. */
 export function shared<T>(list: Record<string, T>): Record<string, T> {
