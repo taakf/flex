@@ -31,7 +31,7 @@ const NONE: Photo[] = []
 const listeners = new Set<() => void>()
 const tell = (next: Photo[]) => { all = next.toSorted((a, b) => a.t - b.t); listeners.forEach((l) => l()) }
 let reading: Promise<void> | undefined
-export const readAlbum = () => (reading ??= shelf<Photo[]>('readonly', (a) => a.getAll() as IDBRequest<Photo[]>).then((x) => tell(x ?? []), () => tell([])))
+export const readAlbum = () => (reading ??= shelf<Photo[]>('readonly', (a) => a.getAll() as IDBRequest<Photo[]>).then((x) => tell(x ?? []), () => { /* once more the next time, or all of them would seem gone */ reading = undefined; tell(all ?? []) }))
 
 /** All photos, the oldest first; nothing before they are read. */
 export function useAlbum(): Photo[] | undefined {

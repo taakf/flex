@@ -57,7 +57,7 @@ export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
     : plan.light ? ['One easy round of everything'] as const : plan.sore ? ['Soft where you are sore', onHurts] as const : plan.early ? ['Easy on your back this early', onSheet] as const : []
 
   /** a bad day has a short way: it stands beside the whole one, and one tap begins it. On the narrowest pages the three stand closer */
-  const other = plainly && flex.short.items.length ? flex.short.minutes : undefined, narrow = s.bw < 350, tight = s.bw < 386
+  const other = plainly && flex.short.items.length ? flex.short.minutes : undefined, narrow = s.bw < 350, tight = s.bw < 386, tiny = s.bw < 300
 
   const foot = lowOf(s.sb) + TABS + 8 + 60, title = none ? 'Rest day' : done ? 'Done for today' : session.title
   // pulled up, the list begins below the small title; before that it lies unseen a little lower
@@ -107,7 +107,7 @@ export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
         {none ? <Main data-do="rests" quiet onClick={onHurts}>Something is OK again</Main>
           // done: nothing asks for more, but one can
           : done ? <Main data-do="start" quiet right={`${left} min`} onClick={() => flex.start(false)}>{s.W < 350 ? 'Do it now' : `${session.title} now`}</Main>
-          : <Main data-do={live ? 'goon' : 'start'} className={!other ? undefined : narrow ? 'gap-2! px-[14px]! text-[17px]!' : tight ? 'gap-2! px-5!' : undefined} right={`${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(false) }}>{live ? 'Go on' : 'Start'}</Main>}
+          : <Main data-do={live ? 'goon' : 'start'} className={!other ? undefined : narrow ? 'gap-2! px-[14px]! text-[17px]!' : tight ? 'gap-2! px-5!' : undefined} right={tiny && other ? undefined : `${left} min`} onClick={(e) => { morph(e.currentTarget); if (live) flex.goOn(); else flex.start(false) }}>{live ? 'Go on' : 'Start'}</Main>}
         {other && <Cap data-do="short" aria-label={`Short on time? ${other} minutes`} className={cn('tn flex-none! leading-[21px]', narrow ? 'px-3! text-[17px]!' : 'px-[18px]!')} onClick={() => flex.start(true)}><span className="s13 -mt-px block font-medium text-ink2">Short</span>{other} min</Cap>}
         <Round label="Change today" data-do="sheet" className="size-[60px]! bg-fill2 text-[22px]!" onClick={onSheet}><Tune /></Round>
       </div>

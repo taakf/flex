@@ -49,9 +49,10 @@ export function Frame({ hidden, size, facing, ghost, foot, eye, onTrouble, onRea
   const video = useRef<HTMLVideoElement>(null), [seen, setSeen] = useState(false), mirror = facing === 'user' ? { transform: 'scaleX(-1)' } : undefined, last = usePicture(ghost)
   const calls = useRef({ onTrouble, onReady })
   useEffect(() => { calls.current = { onTrouble, onReady } })
-  useImperativeHandle(eye, () => ({ shot: () => grab(video.current) }))
+  // a camera that was taken away for a moment still shows its last picture, or a black one
+  useImperativeHandle(eye, () => ({ shot: () => ((video.current?.srcObject as MediaStream | null)?.getVideoTracks()[0]?.muted ? undefined : grab(video.current)) }))
   useEffect(() => {
-    let stream: MediaStream | undefined, here = true
+    let stream: MediaStream | undefined, here = true, wait: ReturnType<typeof setTimeout> | undefined
     const go = () => openCamera(facing).then((s) => {
       if (!here) { closeCamera(s); return }
       stream = s
@@ -60,9 +61,11 @@ export function Frame({ hidden, size, facing, ghost, foot, eye, onTrouble, onRea
       // another app, or the phone itself, takes the camera away: then it is not there any more
       s.getVideoTracks()[0]?.addEventListener('ended', () => { if (here) calls.current.onTrouble('none') })
       void v.play().catch(() => {})
+      // allowed, but no picture comes: something else has it
+      wait = setTimeout(() => { if (here && (!v.videoWidth || v.paused)) calls.current.onTrouble('none') }, 8000)
     }, (e: Error) => { if (here) calls.current.onTrouble(e.message as Trouble) })
     void go()
-    return () => { here = false; closeCamera(stream) }
+    return () => { here = false; clearTimeout(wait); closeCamera(stream) }
   }, [facing])
   return (
     <motion.div className="frame" data-camera={seen ? 'on' : 'opens'} style={frameOf(size)} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: hidden ? 0 : 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.2 } }} transition={{ duration: 0.45, ease: SOFT }}>

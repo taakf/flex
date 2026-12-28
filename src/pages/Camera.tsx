@@ -22,32 +22,36 @@ import { touch } from '@/ui/touch'
 /** Seconds until the first picture, and until the next one of the same go. */
 const FIRST = 10, THEN = 7
 
-type Taken = { pose: Pose; canvas: HTMLCanvasElement; url: string }
+type Taken = { pose: Pose; canvas: HTMLCanvasElement; url: string; /** out of the library: when it was taken */ t?: number }
 type Step = { is: 'set' } | { is: 'count'; at: number; left: number } | { is: 'look' }
+
+/** The foot that has no photo yet; the right one when both or none have. */
+const turnOf = (): Foot => (lastOf('point-left') || !lastOf('point-right') ? 'right' : 'left')
 
 export function Camera({ goal, onClose }: { goal: Goal; /** `kept`: there are new ones */ onClose: (kept: boolean) => void }) {
   const s = useSize(), parts = SERIES[goal], feet = goal === 'feet'
   const [part, setPart] = useState(0), [step, setStep] = useState<Step>({ is: 'set' }), [taken, setTaken] = useState<Taken[]>([]), [seen, setSeen] = useState<Pose>()
   const [facing, setFacing] = useState<Facing>('user'), [ready, setReady] = useState(false), [trouble, setTrouble] = useState<Trouble>(), [full, setFull] = useState(false), [busy, setBusy] = useState(false)
-  const [foot, setFoot] = useState<Foot>(() => (lastOf('point-left') && !lastOf('point-right') ? 'left' : 'right')), kept = useRef(false), eye = useRef<Eye>(null), file = useRef<HTMLInputElement>(null)
+  const [foot, setFoot] = useState<Foot>(turnOf), picked = useRef(false), kept = useRef(false), eye = useRef<Eye>(null), file = useRef<HTMLInputElement>(null)
   const poses = parts[part], pose = step.is === 'count' ? poses[step.at] : step.is === 'look' ? (seen ?? poses[0]) : poses[0], info = POSES[pose]
   const [ghosts, setGhosts] = useState<Record<string, Photo | undefined>>({}), ghost = ghosts[feet ? `${pose}-${foot}` : pose]
   // the room is empty: whoever is seen now stands in front of the phone
   useScene({ high: true })
-  useEffect(() => { void readAlbum().then(() => setGhosts(Object.fromEntries(parts.flat().flatMap((p) => (isFoot(p) ? [`${p}-left`, `${p}-right`] : [p])).map((k) => [k, lastOf(k)])))) }, [parts])
+  useEffect(() => { void readAlbum().then(() => { if (!picked.current) setFoot(turnOf()); setGhosts(Object.fromEntries(parts.flat().flatMap((p) => (isFoot(p) ? [`${p}-left`, `${p}-right`] : [p])).map((k) => [k, lastOf(k)]))) }) }, [parts])
   useEffect(() => { keepAwake(true); return () => { keepAwake(false); sleepSound(800) } }, [])
   // the phone was put away: from the beginning. Without a camera the library may lie over the page for a while
   useEffect(() => { if (trouble) return; const hide = () => { if (document.visibilityState === 'hidden') onClose(kept.current) }; document.addEventListener('visibilitychange', hide); return () => document.removeEventListener('visibilitychange', hide) }, [onClose, trouble])
   const drop = useRef<string[]>([])
   useEffect(() => () => drop.current.forEach((u) => URL.revokeObjectURL(u)), [])
 
-  const add = useCallback((p: Pose, canvas: HTMLCanvasElement) => new Promise<void>((yes) => { canvas.toBlob((b) => { if (b) { const url = URL.createObjectURL(b); drop.current.push(url); setTaken((x) => [...x.filter((t) => t.pose !== p), { pose: p, canvas, url }]) } yes() }, 'image/jpeg', 0.9) }), [])
+  const add = useCallback((p: Pose, canvas: HTMLCanvasElement, at?: number) => new Promise<void>((yes) => { canvas.toBlob((b) => { if (b) { const url = URL.createObjectURL(b); drop.current.push(url); setTaken((x) => [...x.filter((t) => t.pose !== p), { pose: p, canvas, url, t: at }]) } yes() }, 'image/jpeg', 0.9) }), [])
   const count = step.is === 'count' ? step : undefined
   useEffect(() => {
     if (!count) return
     if (count.left > 0) { if (count.left <= 3) play('tick'); const t = setTimeout(() => setStep({ ...count, left: count.left - 1 }), 1000); return () => clearTimeout(t) }
     const c = eye.current?.shot()
-    if (!c) return
+    // no picture in this very moment: said, instead of a count that stays at nothing
+    if (!c) { const t = setTimeout(() => { setStep({ is: 'set' }); setTrouble('none') }, 700); return () => clearTimeout(t) }
     play('shot')
     touch()
     void add(poses[count.at], c)
@@ -59,7 +63,7 @@ export function Camera({ goal, onClose }: { goal: Goal; /** `kept`: there are ne
   const keep = async () => {
     setBusy(true)
     try {
-      for (const t of taken) { const { data, thumb } = await packed(t.canvas); await keepPhoto({ pose: t.pose, ...(isFoot(t.pose) ? { foot } : {}), d: dayKey(), t: Date.now(), thumb }, data) }
+      for (const t of taken) { const { data, thumb } = await packed(t.canvas); await keepPhoto({ pose: t.pose, ...(isFoot(t.pose) ? { foot } : {}), d: dayKey(new Date(t.t ?? Date.now())), t: t.t ?? Date.now(), thumb }, data) }
       kept.current = true
       update((x) => photoDone(x, goal, dayKey()))
       if (part + 1 < parts.length) { setTaken([]); setPart(part + 1); setStep({ is: 'set' }); setReady(false) } else onClose(true)
@@ -67,7 +71,7 @@ export function Camera({ goal, onClose }: { goal: Goal; /** `kept`: there are ne
     setBusy(false)
   }
   // from outside one sees the right foot with its toes to the right, from inside to the left; and the front camera shows everything the other way round
-  const left = pose === 'arch' ? foot === 'right' : foot === 'left', turn = facing === 'user' ? !left : left, picture = taken.find((t) => t.pose === pose), place = frameOf(s), word = wordsOf(s)
+  const left = pose === 'arch' ? foot === 'right' : foot === 'left', turn = facing === 'user' ? !left : left, picture = taken.find((t) => t.pose === pose), there = poses.filter((p) => taken.some((t) => t.pose === p)), place = frameOf(s), word = wordsOf(s)
   return (
     <div className="absolute inset-0" data-screen="camera" data-goal={goal} data-pose={pose} data-step={trouble ? 'trouble' : step.is} data-foot={feet ? foot : undefined}>
       {step.is !== 'look' && !trouble && <Frame key={`${facing}${part}`} size={s} facing={facing} ghost={ghost} foot={feet ? { pose: pose as 'point' | 'flex' | 'arch', turn } : undefined} eye={eye} onTrouble={setTrouble} onReady={() => setReady(true)} />}
@@ -76,7 +80,7 @@ export function Camera({ goal, onClose }: { goal: Goal; /** `kept`: there are ne
       <AnimatePresence mode="wait" initial={false}>
         {trouble || (step.is === 'set' && !full) ? <SetUp key={`set${part}${trouble}`} pose={pose} trouble={trouble} first={part === 0 && !ghost}>{trouble && 'You can also pick a photo you already have.'}</SetUp> : <motion.div key={`${part}${step.is}${full}`} className="absolute" style={word} {...fresh(0.1)}>
           {full ? <><h1 className="t28">Not saved</h1><p className="mt-2 text-ink2">Is the storage of your phone full?</p></>
-            : step.is === 'look' ? <><h1 className="t28">{poses.length > 1 ? 'Are they good?' : 'Is it good?'}</h1>{poses.length > 1 && <Seg name="Photo" className="mt-4" all={poses.map((p): [Pose, string] => [p, POSES[p].name])} on={pose} onPick={setSeen} />}</>
+            : step.is === 'look' ? <><h1 className="t28">{there.length > 1 ? 'Are they good?' : 'Is it good?'}</h1>{there.length > 1 && <Seg name="Photo" className="mt-4" all={there.map((p): [Pose, string] => [p, POSES[p].name])} on={pose} onPick={setSeen} />}</>
             : <div className="text-center"><p className="num shoot" role="timer">{step.is === 'count' && step.left > 0 ? step.left : ''}</p></div>}
         </motion.div>}
       </AnimatePresence>
@@ -86,10 +90,10 @@ export function Camera({ goal, onClose }: { goal: Goal; /** `kept`: there are ne
       <div className="absolute grid gap-2" style={{ left: s.bx + 24, width: s.bw - 48, bottom: Math.max(s.sb, 20) }}>
         {trouble ? <Main data-do="pick" onClick={() => file.current?.click()}>Pick a photo</Main>
           : full ? <Main data-do="full" onClick={() => onClose(kept.current)}>Close</Main>
-          : step.is === 'set' ? <>{feet && part === 0 && <Seg name="Foot" className="mb-2" all={[['left', 'Left foot'], ['right', 'Right foot']]} on={foot} onPick={setFoot} />}<Main data-do="shoot" disabled={!ready} right={FIRST} onClick={() => { wakeSound(); touch(); setTaken([]); setStep({ is: 'count', at: 0, left: FIRST }) }}>Start</Main></>
+          : step.is === 'set' ? <>{feet && part === 0 && <Seg name="Foot" className="mb-2" all={[['left', 'Left foot'], ['right', 'Right foot']]} on={foot} onPick={(f) => { picked.current = true; setFoot(f) }} />}<Main data-do="shoot" disabled={!ready} right={FIRST} onClick={() => { wakeSound(); touch(); setTaken([]); setStep({ is: 'count', at: 0, left: FIRST }) }}>Start</Main></>
           : step.is === 'look' ? <><Main data-do="keep" disabled={busy} onClick={() => void keep()}>Keep</Main><Main data-do="again" quiet disabled={busy} onClick={() => { setTaken([]); setReady(false); setTrouble(undefined); setStep({ is: 'set' }) }}>Once more</Main></> : null}
       </div>
-      <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void fromFile(f).then(async (c) => { await add(poses[0], c); setTrouble(undefined); setSeen(poses[0]); setStep({ is: 'look' }) }, () => {}) }} />
+      <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void fromFile(f).then(async (c) => { await add(poses[0], c, f.lastModified > 0 && f.lastModified < Date.now() ? f.lastModified : undefined); setTrouble(undefined); setSeen(poses[0]); setStep({ is: 'look' }) }, () => {}) }} />
       <div className="absolute flex items-center justify-between" style={{ left: s.bx + 24, right: s.W - s.bx - s.bw + 24, top: s.st + 1 }}>
         <Round label="Close" data-do="camera-shut" onClick={() => onClose(kept.current)}><Close /></Round>
         {step.is === 'set' && !trouble && <Round label="Other camera" data-do="turn" onClick={() => { setReady(false); setFacing(facing === 'user' ? 'environment' : 'user') }}><Turn /></Round>}

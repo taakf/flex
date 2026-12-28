@@ -180,6 +180,9 @@ function useShots(pl: Clock, cam: 'off' | 'set' | 'on', setCam: (x: 'off' | 'set
   // the phone was put away: the camera is off, and is not switched on again by itself
   useEffect(() => { if (cam === 'off') return; const hide = () => { if (document.visibilityState === 'hidden') setCam('off') }; document.addEventListener('visibilitychange', hide); return () => document.removeEventListener('visibilitychange', hide) }, [cam, setCam])
 
+  // the last photo is taken: the camera is not left on for the rest of the session
+  useEffect(() => { if (cam === 'on' && !pose) setCam('off') }, [cam, pose, setCam])
+
   const n = run.n, sees = cam === 'on' && holds && view.seconds <= FROM && view.seconds >= TO ? view.seconds : 0
   useEffect(() => {
     const c = sees && pose ? eye.current?.shot() : undefined
@@ -191,7 +194,7 @@ function useShots(pl: Clock, cam: 'off' | 'set' | 'on', setCam: (x: 'off' | 'set
     if (!b || (b.n === n && !get)) return
     best.current = undefined
     const tell = (x: string) => { setSaid(x); setTimeout(() => setSaid(undefined), 3500) }
-    void packed(b.c).then(({ data, thumb }) => keepPhoto({ pose: b.pose, d: day, t: Date.now(), thumb }, data)).then(() => { notes.current((x) => photoDone(x, POSES[b.pose].goal, day)); tell('Photo saved') }, () => tell('Photo not saved. Storage full?'))
+    void packed(b.c).then(({ data, thumb }) => keepPhoto({ pose: b.pose, d: day, t: Date.now(), thumb }, data)).then(() => { /* one leg is half of it: whoever stops there is asked again */ if (b.pose !== 'frontleft') notes.current((x) => photoDone(x, POSES[b.pose].goal, day)); tell('Photo saved') }, () => tell('Photo not saved. Storage full?'))
   }, [n, get, day])
 
   const ghost = pose && cam !== 'off' ? lastOf(pose) : undefined

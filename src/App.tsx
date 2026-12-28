@@ -55,13 +55,13 @@ export default function App() {
   }, [night, colour])
 
   // the second half of a double tap would land on whatever the first half brought up
-  const last = useRef({ t: 0, x: -100, y: 0 }), shown = useRef(0)
+  const last = useRef({ t: 0, x: -100, y: 0, keys: false }), shown = useRef(0)
   useLayoutEffect(() => { shown.current = performance.now() }, [screen, open.length, flex.intro, here, solo])
   const oneTap = (e: MouseEvent) => {
-    const l = last.current
-    // detail 0: a key, not a finger. The keys of a session may be tapped as fast as one likes
-    if (e.detail > 0 && !(e.target as Element).closest('.keys') && Math.abs(e.timeStamp - Math.max(l.t, shown.current)) < 350 && Math.hypot(e.clientX - l.x, e.clientY - l.y) < 40) e.stopPropagation()
-    else last.current = { t: e.timeStamp, x: e.clientX, y: e.clientY }
+    const l = last.current, keys = !!(e.target as Element).closest('.keys')
+    // detail 0: a key, not a finger. The keys of a session may be tapped as fast as one likes, one after the other
+    if (e.detail > 0 && !(keys && l.keys) && Math.abs(e.timeStamp - Math.max(l.t, shown.current)) < 350 && Math.hypot(e.clientX - l.x, e.clientY - l.y) < 40) e.stopPropagation()
+    else last.current = { t: e.timeStamp, x: e.clientX, y: e.clientY, keys }
   }
 
   const covered = open.length > 0

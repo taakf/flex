@@ -66,7 +66,7 @@ export function Look({ of, today, onBack }: { of: string; today: string; onBack:
         <h1 className="t28">{name}</h1>
         {grew && <p className="mt-0.5 font-semibold text-acc" data-change>{grew}</p>}
         {(two ? [a, b] : [b]).map((p) => <figure key={p === a ? 'then' : 'now'} className="mt-4"><Shot p={p} /><figcaption className="tn mt-1.5 flex justify-between text-ink2"><span>{two && p === a ? `First, ${dateName(p.d, today)}` : dateName(p.d, today)}</span>{numberOf(p) && <b className="text-[19px] font-semibold text-ink">{numberOf(p)}</b>}</figcaption></figure>)}
-        {row.length > 2 && <div className="strip -mx-6 mt-4 flex gap-2 overflow-x-auto px-6 py-1" role="radiogroup" aria-label="All photos">{row.map((p) => <button key={p.id} type="button" role="radio" aria-checked={p === b} aria-label={dateName(p.d, today)} data-shot={p.d} className="press flex-none rounded-[12px]" onClick={() => pick(p.id)}><img src={p.thumb} alt="" draggable={false} className={cn('pic h-[54px] w-[72px] rounded-[12px]!', p === b && 'outline-2 outline-offset-2 outline-ink')} /></button>)}</div>}
+        {row.length > 1 && <div className="strip -mx-6 mt-4 flex gap-2 overflow-x-auto px-6 py-1" role="radiogroup" aria-label="All photos">{row.map((p) => <button key={p.id} type="button" role="radio" aria-checked={p === b} aria-label={dateName(p.d, today)} data-shot={p.d} className="press flex-none rounded-[12px]" onClick={() => pick(p.id)}><img src={p.thumb} alt="" draggable={false} className={cn('pic h-[54px] w-[72px] rounded-[12px]!', p === b && 'outline-2 outline-offset-2 outline-ink')} /></button>)}</div>}
         <div className="mt-6 flex gap-2">{POSES[a.pose].dots && <Cap data-do="measure" onClick={() => setDots(true)}>{numberOf(b) ? 'Measure again' : 'Measure'}</Cap>}<Cap data-do="share" onClick={() => void share(two ? [a, b] : [b], today).then((ok) => { if (!ok) setNote('That did not work.') })}>Share</Cap></div>
         {note && <p className="mt-3 text-ink2" role="status">{note}</p>}
         <p className="mt-6 text-pretty text-ink2">Your photos are only on this phone. Removing Flex from it deletes them.</p>
@@ -81,9 +81,11 @@ function Measure({ photos, today, onDone }: { photos: Photo[]; today: string; on
   const s = useSize(), [n, setN] = useState(0), p = photos[n], info = POSES[p.pose], [set, setSet] = useState<Record<string, Marks>>({})
   // the second one begins where the dots of the first one lie: both were taken alike
   const now = set[p.id] ?? p.marks ?? set[photos[0].id] ?? photos[0].marks ?? marksOf(p)!, last = n === photos.length - 1
+  // dots that nobody has put anywhere say nothing about this photo
+  const sure = !!(set[p.id] ?? p.marks)
   const back = () => (n ? setN(n - 1) : onDone()), title = <h1 className={s.land ? 't22' : 't28'}>{info.dots}</h1>, picture = <AnimatePresence mode="wait" initial={false}><motion.div key={p.id} {...fresh(0.04)}><Dots p={p} marks={now} onMarks={(m) => setSet({ ...set, [p.id]: m })} /></motion.div></AnimatePresence>
-  const number = <><div className="flex items-baseline justify-between gap-4"><span className="text-ink2">{dateName(p.d, today)}</span><b className="t44 tn" data-number>{measureOf(p.pose, now)}{unitOf(p.pose)}</b></div><p className="mt-1 text-pretty text-ink2">{info.means}</p></>
-  const go = <Main data-do="measured" onClick={() => { markPhoto(p.id, now); if (last) onDone(); else setN(n + 1) }}>{last ? 'Done' : 'Next photo'}</Main>
+  const number = <><div className="flex items-baseline justify-between gap-4"><span className="text-ink2">{dateName(p.d, today)}</span><b className="t44 tn" data-number>{sure ? `${measureOf(p.pose, now)}${unitOf(p.pose)}` : '–'}</b></div><p className="mt-1 text-pretty text-ink2">{info.means}</p></>
+  const go = <Main data-do="measured" disabled={!sure} onClick={() => { markPhoto(p.id, now); if (last) onDone(); else setN(n + 1) }}>{last ? 'Done' : 'Next photo'}</Main>
   // on its side all of it is seen at once: the words on the left, the picture where she stands otherwise
   if (s.land) return (
     <section aria-label="Measure" data-measure={p.id} className="absolute inset-0">
@@ -115,7 +117,8 @@ function Dots({ p, marks, onMarks }: { p: Photo; marks: Marks; onMarks: (m: Mark
     const b = size(), to = (v: number) => Math.min(Math.max(v, 0), 1)
     onMarks(marks.map((m, k) => (k === h.i ? [to(h.at[0] + (e.clientX - h.x) / b.width), to(h.at[1] + (e.clientY - h.y) / b.height)] : m)) as Marks)
   }
-  const up = () => { held.current = undefined; setI(undefined) }
+  // touched and left where it is: that is an answer, too
+  const up = () => { if (held.current) onMarks(marks); held.current = undefined; setI(undefined) }
   const [a, m, c] = marks.map(([x, y]) => `${x * 400} ${y * 300}`), arch = p.pose === 'arch', high = wide * 0.75
   return (
     <div ref={box} className="relative aspect-[4/3] w-full touch-none" data-dots onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
