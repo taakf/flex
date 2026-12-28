@@ -26,7 +26,7 @@ const SAYS: Record<string, string> = {
   'only-one-side-q': '', 'stop-today': '',
   'hard-on-the-hip-joint': 'can-wear-the-hip-joint', 'deep-splits-are-hard-on-the-hip': 'deep-splits-can-wear-the-hip-joint',
   // easier, in the words of the exercise
-  ...Object.fromEntries(['bend-your-knees-more-chest-stays-on', 'come-higher-both-hands-on-your-knee', 'come-up-more-weight-on-your-hands', 'hands-wider-chest-higher', 'slide-back-less-over-the-edge', 'one-foot-down-push-the-floor-away', 'knees-closer-hips-a-little-forward', 'feet-closer-more-weight-on-your-hands', 'hands-on-your-thighs-back-flat', 'bend-your-knees-pull-less', 'come-higher-chest-up-a-little', 'lean-forward-less-weight-on-your-feet'].map((x) => [x, ''])),
+  ...Object.fromEntries(['bend-your-knees-more-chest-stays-on', 'come-higher-both-hands-on-your-knee', 'come-up-more-weight-on-your-hands', 'hands-wider-chest-higher', 'slide-back-less-over-the-edge', 'one-foot-down-push-the-floor-away', 'knees-closer-hips-a-little-forward', 'feet-closer-more-weight-on-your-hands', 'hands-on-your-thighs-back-flat', 'come-higher-chest-up-a-little', 'lean-forward-less-weight-on-your-feet'].map((x) => [x, ''])),
   'ankle-hurts-q': 'ankle-hurts-front-or-back-q',
   'lift-your-hips': 'lift-your-hips-a-little',
   'still-pinches-q': '', 'skip-it': '',
@@ -43,8 +43,7 @@ const SAYS: Record<string, string> = {
   'relax-sink-lower': 'let-go-sink-lower',
   'relax-pull-closer': 'let-go-pull-closer',
   'hurts-under-butt-or-groin-q': 'groin-pinch-q',
-  'butt-hurts-or-foot-tingles-q': 'hurts-high-up-under-your-butt-q',
-  'groin-pinches-q': '', 'legs-apart': '',
+  'groin-pinches-q': '', 
   'tip-your-hips-belly-on-thighs-then-chest': 'belly-on-your-thighs-then-chest',
   'numb-tingling-knee-pulls-or-hip-pinches-q': 'knee-pulls-inside-or-hip-pinches-q',
   'turn-it-back-now': 'turn-it-back',
@@ -62,6 +61,8 @@ const SAYS: Record<string, string> = {
   'pigeon': '', 'front-shin-across-back-leg-long-chest-down': '', 'stay-up-on-your-hands': 'come-higher', 'chest-heavy-hips-level': 'let-your-chest-sink', 'feel-it-deep-in-your-butt-not-knee': 'feel-it-deep-in-your-hip-not-knee',
   'left-leg-in-front': 'left-foot-in-front', 'right-leg-in-front': 'right-foot-in-front', 'press-your-shin-down': 'press-your-legs-down', 'let-go-chest-lower': 'let-go-sink-lower', 'front-foot-closer-to-your-hip': '',
   'points-in-the-air': '', 'sit-legs-long-feet-free': '', 'point-hard-toes-long': 'toes-pointed', 'let-go-slowly': '', 'foot-or-calf-cramps-q': '', 'pull-your-toes-up': '', 'holds-the-point-without-weight': '',
+  // the deep squat, and the front of the thigh lying on the back
+  'foot-under-your-butt-lie-back-slowly': '', 'stay-up-on-your-elbows': '', 'tailbone-down-knee-heavy': '', 'roll-to-the-other-side-free-your-foot': '', 'left-foot-under-your-butt': '', 'right-foot-under-your-butt': '', 'shoulders-on-firm-towels-feet-on-the-bed': '', 'shoulders-on-firm-towels-knees-sink-down': 'shoulders-on-folded-towels-knees-sink-down', 'deep-squat': '', 'squat-knees-wide-chest-sinks-between-them': '', 'hold-on-to-something-come-higher': '', 'head-heavy-back-round': '', 'hands-behind-you-sit-down': '', 'long-breath-out-let-your-chest-sink': 'let-your-chest-sink',
   // up and down in one's own rhythm
   'slowly-down': 'chin-to-your-chest-lower-slowly', 'push-up-legs-straight': 'push-up-and-stay', 'push-up-hands-closer': 'push-up-and-stay', 'walk-down-slowly': 'slowly-down-and-up',
   'walk-back-up': '', 'hips-forward-reach-back': '', 'push-back-up': '', 'stand-up': '', 'a-little-lower': '', 'bend-it-again': '', 
@@ -76,12 +77,10 @@ const SAYS: Record<string, string> = {
   'low-back-aches-or-foot-tingles-q': 'low-back-or-butt-hurts-q',
   'tortoise-hands-together': 'tortoise',
   'arm-foot-tingles-or-knee-hurts-q': 'knee-hurts-neck-or-arm-tingles-q',
-  
   'point-your-toes': 'toes-pointed', 'flex-your-feet': '', 'now-hold-still-toes-pointed': 'now-stay-toes-long', 'now-hold-still-feet-flexed': 'now-stay',
   'half-frog': '', 'one-leg-straight-to-the-side-sink-back': '', 
   'turn-your-arms-back-hold-hands-behind-you': '',
   'hold-a-t-shirt': '', 'arms-forward-again': '', 'free-your-hands-first-then-your-arms': '', 'other-leg-on-top-this-time': '',
-  'shoulders-on-folded-towels-feet-on-the-bed': 'shoulders-on-folded-towels-shins-on-the-bed',
   'shin-behind-your-back-foot-under-other-armpit': '', 'arm-over-shin-breathe': '', 'arm-off-first-then-lift-your-leg-off': '',
   'free-your-arms-first-then-each-foot': '', 'legs-crossed-behind-back': '',
 }

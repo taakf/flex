@@ -10,18 +10,17 @@ describe('pictures fetched ahead of time', () => {
   afterAll(() => { vi.useRealTimers() })
   it('today first, everything of both sessions, and the mattress for the bed', () => {
     const ids = needed(fresh(), () => true)
-    expect(ids.slice(0, 3)).toEqual(['jackknife', 'lungelong', 'splitfloor'])
-    for (const id of ['middlefloor', 'frog', 'widestand', 'straddle', 'heelsit', 'splitmid', 'roundsit', 'lyingcurl', 'pigeon', 'tortoisebent', 'machine', 'halfsplit', 'figure4']) expect(ids, id).toContain(id)
+    expect(ids.slice(0, 3)).toEqual(['jackknife', 'lungelong', 'halfsplit'])
+    for (const id of ['middlefloor', 'frog', 'widestand', 'straddle', 'heelsit', 'splitmid', 'roundsit', 'lyingcurl', 'garland', 'pigeon', 'tortoisebent', 'machine', 'halfsplit', 'figure4']) expect(ids, id).toContain(id)
     expect(new Set(ids).size).toBe(ids.length)
     // not the whole app: the far end of the ladders comes when it is near
     for (const id of ['needle', 'cheststandfloor', 'puppy', 'kneesears', 'knot']) expect(ids).not.toContain(id)
   })
   it('the same position with moving feet comes along, where it is drawn', () => {
-    const some = new Set(['straddle', 'straddle_bed', 'straddlefeet', 'straddleblocksfeet', 'machinefeet', 'frog'])
+    const some = new Set(['straddle', 'straddle_bed', 'straddlefeet', 'machinefeet', 'frog'])
     expect(needed(fresh(), (id) => some.has(id)).sort()).toEqual(['frog', 'machinefeet', 'straddle', 'straddle_bed', 'straddlefeet'])
-    // and the blocks for somebody who has them
-    const all = needed({ ...fresh(), kit: ['blocks', 'machine'] }, () => true)
-    for (const id of ['straddlefeet', 'straddlefeet_bed', 'straddleblocksfeet', 'machinefeet']) expect(all, id).toContain(id)
+    const all = needed(fresh(), () => true)
+    for (const id of ['straddlefeet', 'straddlefeet_bed', 'machinefeet']) expect(all, id).toContain(id)
   })
   it('only what is drawn is asked for', () => {
     for (const id of needed(fresh())) expect(drawn(id), id).toBe(true)

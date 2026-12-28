@@ -49,7 +49,7 @@ interface Props {
   onHurts?: (spot: Spot, sudden: boolean) => void
 }
 
-const KITS: Record<Kit | 'none', string> = { blocks: 'Blocks', machine: 'Machine', none: 'Without' }
+const KITS: Record<Kit | 'none', string> = { machine: 'Machine', none: 'Without' }
 const nothing = () => {}
 const u = (n: number) => `calc(var(--u) * ${n})`
 /** From a minute on in minutes, below that plain seconds. */
@@ -300,7 +300,7 @@ function Parts({ parts, sizes, part, inside, n }: { parts: number[]; sizes: numb
   )
 }
 
-/** At home some exercises can be done with the blocks or on the machine. */
+/** At home some exercises can be done on the machine. */
 function waysOf(state: State, base: Exercise, now: string) {
   const mine = state.kit.filter((k) => base.home?.[k])
   if (!mine.length) return undefined

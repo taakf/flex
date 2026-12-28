@@ -52,7 +52,7 @@ export function restOf({ spot, from, until }: Hurt, today: string): string {
 }
 export const QUIET = Object.fromEntries(Object.entries(PLACE).map(([k, x]) => [k, `Is ${small(x)} OK again?`])) as Record<Spot, string>
 
-const OWN = { machine: 'your split machine', blocks: 'your blocks' }
+const OWN = { machine: 'your split machine' }
 /** "9 stretches, with a bed and towels", "8 stretches, with your split machine", "6 stretches in bed": what has to be fetched before one begins, each thing once */
 export const countOf = (rows: Row[], needs: Need[] = [], bed = false) => {
   const things = [...new Set([...needs.map((n) => NEEDS[n].replace(/^(two )?folded |rolled /, '')), ...(bed ? [] : rows.flatMap((r) => (r.ex.kit ? [OWN[r.ex.kit]] : [])))])].filter((x, _, all) => !(x.startsWith('a towel') && all.includes('towels')))
@@ -67,7 +67,7 @@ const EVERY = [...GOALS, ALSO]
 export const CATALOGUE: { goal: string; ids: string[] }[] = (() => {
   const had = new Set<string>()
   return EVERY.map((g) => {
-    const ids = [...g.way, ...g.help].flatMap((t) => [...TRACKS[t].levels.flatMap((l) => [l.ex, l.first, l.also?.ex, l.rest, l.open, l.quiet?.ex, l.prep]), TRACKS[t].more]).filter((x): x is string => !!x && !!EX[x])
+    const ids = [...g.way, ...g.help].flatMap((t) => [...TRACKS[t].levels.flatMap((l) => [l.ex, l.first, l.also?.ex, l.easy, l.rest, l.open, l.quiet?.ex, l.prep]), TRACKS[t].more]).filter((x): x is string => !!x && !!EX[x])
     return { goal: g.id, ids: ids.filter((x) => { if (had.has(x)) return false; had.add(x); return true }) }
   }).map((c, _, all) => {
     // and what only stands in for one of them: on the blocks, on the machine, without the wall

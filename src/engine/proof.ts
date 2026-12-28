@@ -46,12 +46,10 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   thapa: ['Thapa 2026', 'https://pubmed.ncbi.nlm.nih.gov/40864604/', true],
   decoster: ['Decoster 2004', 'https://pubmed.ncbi.nlm.nih.gov/15592605/', true],
   coulter: ['David Coulter', 'https://doctorlib.org/anatomy/anatomy-hatha-yoga/10.html'],
-  handbook: ['The Contortionist’s Handbook', 'http://wandererstraining.com/tchb/Frontbends.htm'],
   rosen: ['Richard Rosen', 'https://www.yogajournal.com/practice/yoga-sequences/heels-over-head/'],
   yj1993: ['Yoga Journal 1993', 'https://www.yogajournal.com/practice/inversion-yoga-pose-karnapidasana/'],
   cole: ['Roger Cole', 'https://www.yogajournal.com/poses/protect-the-neck-in-shoulderstand/'],
   priddy: ['Brad Priddy', 'http://www.bradpriddy.com/yoga/sequen.htm'],
-  griffin: ['Practicing Ashtanga', 'https://practicingashtanga.com/halasana/'],
   iyengar: ['Iyengar Yoga UK', 'https://iyengaryoga.org.uk/wp-content/uploads/2022/09/I8-Teaching-syllabi.pdf'],
   // ── legs behind the head ──
   itsuda: ['Itsuda 2024', 'https://pubmed.ncbi.nlm.nih.gov/38593993/', true],
@@ -69,6 +67,9 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   // ── the round back ──
   sandoval: ['Sandoval 2004', 'https://pubmed.ncbi.nlm.nih.gov/15290485/', true],
   clarkbutterfly: ['Bernie Clark', 'https://yinyoga.com/yinsights/butterfly'],
+  // the squat rounds the low back and bends the hips past 90 degrees; in the way to the tortoise it comes first, so that the arms get under the legs
+  clarksquat: ['Bernie Clark', 'https://yinyoga.com/creating-yin-yoga-flows/'],
+  yjtortoise: ['Yoga Journal, the way to the tortoise', 'https://www.yogajournal.com/practice/drawn-inside/'],
   clarkbaby: ['Bernie Clark', 'https://yinyoga.com/yinsights/happy-baby/'],
   // ── feet ──
   koo: ['Koo 2014', 'https://pubmed.ncbi.nlm.nih.gov/24295566/', true],
@@ -109,13 +110,10 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   polephysio: ['The Pole Physio', 'https://www.thepolephysio.com/post/anatomy-of-a-backbend-part-1'],
   lyt: ['LYT Yoga', 'https://lytyoga.com/pre-yoga-wrist-warm-up'],
   prehab: ['The Prehab Guys', 'https://library.theprehabguys.com/vimeo-video/quadruped-wrist-flexion-extension-prom/'],
-  // ── the steps on the way down, standing split ──
+  // ── the steps on the way down ──
   gymnasticshq: ['Jessica, GymnasticsHQ', 'https://gymnasticshq.com/how-to-do-a-split/'],
   brueckner: ['Corey Brueckner', 'https://www.healthline.com/health/how-to-do-the-splits'],
   mavifront: ['Flash Mavi', 'https://www.flashmavi.com/learn/front-splits-in-3-months'],
-  winkswallsplit: ['Dani Winks', 'https://www.daniwinksflexibility.com/flexopedia/wall-standing-split'],
-  ferretti: ['Andrea Ferretti', 'https://jasonyoga.com/2016/04/05/yoga-props-for-hanumanasana/'],
-  budigstand: ['Yoga Journal, with Kathryn Budig', 'https://www.yogajournal.com/poses/standing-split/'],
   kononov: ['Oleksiy Kononov', 'https://torokhtiy.com/blogs/guides/how-to-do-the-middle-splits'],
   davis: ['Matthew Blair Davis', 'https://icoachskating.com/middle-split-mobility-and-flexibility-progression-matthew-blair-davis/'],
   // ── split machine ──
@@ -188,7 +186,6 @@ export const PROOF: Record<string, Proof> = {
 
   jackknife: { by: 'trial', from: ['sairyo', 'ishihara'] },
   pikefold: { by: 'trial', from: ['rosenfeldt', 'thapa'] },
-  lyingpike: { by: 'near', from: ['decoster', 'handbook', 'iyengar', 'griffin'] },
   ploughbed: { by: 'coaches', from: ['rosen', 'yj1993', 'coulter', 'keleher', 'cole'] },
   kneesears: { by: 'coaches', from: ['iyengar', 'yj1993', 'priddy', 'coulter'] },
 
@@ -201,6 +198,7 @@ export const PROOF: Record<string, Proof> = {
   // toward both legs behind the back: the round back first
   roundsit: { by: 'measured', from: ['sandoval', 'clarkbutterfly'], note: 'Measured was how far the bones of the low back come apart when sitting curled up, in 16 people; not how hard it pulls, and not what weeks of it bring.' },
   lyingcurl: { by: 'measured', from: ['sandoval', 'clarkbaby'], note: 'The same measurement, only curled up on the side and not on the back; sitting opened the low back more.' },
+  garland: { by: 'coaches', from: ['clarksquat', 'yjtortoise'] },
   tortoisebent: { by: 'coaches', from: ['keil', 'dano', 'brightyoga', 'sell'] },
   tortoiseclasp: { by: 'coaches', from: ['iyengartortoise', 'griffinsupta', 'brightyoga'] },
   knot: { by: 'coaches', from: ['spacedemarlo', 'hyper', 'chistyakova', 'christine', 'wikiknot'], note: 'Both legs behind the back: nobody has written down how it is learned, and no stiff adult is documented who got there.' },
@@ -234,12 +232,9 @@ export const PROOF: Record<string, Proof> = {
   splitfloor: { by: 'coaches', from: ['gymnasticshq', 'brueckner', 'mavifront'] },
   splitmid: { by: 'coaches', from: ['gymnasticshq', 'brueckner', 'mavifront'] },
   splithalf: { by: 'coaches', from: ['gymnasticshq', 'brueckner', 'mavifront'] },
-  splitblocks: { by: 'coaches', from: ['winksfront', 'kassandra', 'jeraci', 'indi'] },
-  standsplit: { by: 'coaches', from: ['winkswallsplit', 'ferretti', 'budigstand'] },
   middlefloor: { by: 'coaches', from: ['winksmiddle', 'thurin', 'taekwondo', 'kononov'] },
   middlemid: { by: 'coaches', from: ['winksmiddle', 'davis'] },
   middlehalf: { by: 'coaches', from: ['winksmiddle', 'davis'] },
-  straddleblocks: { by: 'coaches', from: ['rizopoulos', 'winksmiddle', 'lasater'] },
   machine: { by: 'own', from: ['fjerstad', 'appletonmachine', 'fitbook'], note: 'Not proven: one study of a machine that opens the legs found no real difference, two trainers advise beginners against it. It is only more comfortable.' },
   lbback: { by: 'coaches', from: ['steiner', 'iyengarback', 'spacelbback', 'handbooklegs'] },
   wallwalk: { by: 'coaches', from: ['liuwall', 'heagberg'] },

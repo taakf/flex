@@ -49,8 +49,8 @@ export const GUIDE: Record<string, Guide> = {
     toes: 'The back foot lies long, its top on the floor.', feel: 'At the front of your hip, on the side you kneel on.', wrong: 'Your low back gets hollow. Feel it with one hand.', fix: 'Come up a little and squeeze your butt again.', square: true,
   },
   sidequad: {
-    steps: ['Lie on your side, the bottom leg bent and a little forward.', 'Hold the foot of the top leg behind you.', 'Pull that heel to your butt.', 'Squeeze your butt and move the top knee back.'],
-    toes: HANDS, feel: 'Down the front of your top thigh.', wrong: 'Your top knee floats up.', fix: 'Lower it, until it is as high as your hip.',
+    steps: ['Sit down. Fold one leg back, that foot under your butt.', 'Lean back on your hands, then on your elbows.', 'Lie down, if your knee feels fine.', 'Hold your other knee and pull it to your chest.', 'Let the folded knee get heavy.'],
+    toes: 'The top of the folded foot lies on the bed, toes straight back.', feel: 'Down the front of your thigh.', wrong: 'Your low back gets hollow and your knee floats up.', fix: 'Pull the other knee closer, or stay up on your elbows.',
   },
 
   // ── front split ──
@@ -58,8 +58,7 @@ export const GUIDE: Record<string, Guide> = {
     steps: ['Kneel, then put one leg out straight in front.', 'Hands on the floor, beside your front leg.', 'Slide your hips back, until they are above your back knee.', 'Keep your back flat like a table.', 'Move your chest toward your front foot, your head last.'],
     toes: 'Long and loose. Do not pull them toward you.', feel: 'Behind your front thigh, in the middle. Not behind your knee.', wrong: 'Your back rounds and your head drops.', fix: 'Come up, make your back flat, go less deep.', square: true,
   },
-  splitfloor: split(['Kneel, one hand on the floor on each side.', 'Put one heel out in front. Your back knee stays.', BUTTON, 'Slide your front heel away slowly. Your hips sink.', STOP], HEEL, HAM),
-  splitblocks: split(['Kneel, one block on each side of you.', 'Hands on the blocks, one heel out in front.', BUTTON, 'Chest tall. Slide your front heel away slowly.', STOP], HEEL, BOTH),
+  splitfloor: split(['Kneel, one hand on each side: floor, blocks or thick books.', 'Put one heel out in front. Your back knee stays.', BUTTON, 'Slide your front heel away slowly. Your hips sink.', STOP], HEEL, HAM),
   splitmid: split([KNEEL, BUTTON, 'Slide your front heel away, until it pulls.', 'Lift your chest. Your hands carry less now.', 'Breathe out, and sink a little more.'], HEEL, BOTH),
   splithalf: split([KNEEL, BUTTON, 'Slide your front heel away, until it pulls.', 'Chest up, only your fingertips on the floor.', 'Push the hip of your back leg forward while you sink.'], LONGFEET, BOTH),
   splitlow: split([KNEEL, BUTTON, 'Slide your front heel away, until both legs are straight.', 'Sit tall, only a little weight on your hands.', 'Breathe out and let your hips sink.'], LONGFEET, BOTH),
@@ -67,10 +66,6 @@ export const GUIDE: Record<string, Guide> = {
   oversplitback: split(['Lay your back shin on a firm pile of folded towels.', BUTTON, 'Slide only your front heel away. The back shin stays there.', 'Squeeze both thighs, hands on the floor.', 'Let your hips sink slowly.'], 'Point both feet softly. The raised one hangs free behind the towels.', 'High on the front of your back leg, not in your knee.', undefined, 'Come up, turn the button forward, back kneecap down.'),
   oversplit: split(['Go into your split, hands on the floor.', 'Push folded towels under your front calf, your heel past them.', BUTTON, 'Squeeze both thighs. Your hands carry you.', 'Let your hips sink slowly.'], LONGFEET, HAM, 'Only your heel is on the towels. That bends your knee backward.', 'Put your calf on them.'),
   oversplitboth: split(['Make two equal piles of towels. Back shin on one.', 'Go into your split, front calf on the other, heel past it.', BUTTON, 'Squeeze both thighs. Your hands carry you.', 'Let your hips sink slowly.'], 'Point both feet softly. Both hang free, past the towels.', BOTH),
-  standsplit: {
-    steps: ['Stand with your back to a wall, hands on the floor.', 'Walk one foot up the wall.', 'Standing leg almost straight, chest toward it.', 'Walk your hands closer to your standing foot.'],
-    toes: 'Standing foot flat. The other one rests on the wall.', feel: 'Behind the thigh of your standing leg, in the middle.', wrong: 'Your upper hip turns out to the side.', fix: 'Turn it down to the floor, even if the foot sinks.',
-  },
 
   // ── middle split ──
   frog: {
@@ -91,7 +86,7 @@ export const GUIDE: Record<string, Guide> = {
   },
   middleover: {
     steps: ['Sit with wide legs, equal piles of towels under both calves.', 'Towels close to your knees, kneecaps up.', 'Hands in front of you. Lean forward and lift your butt.', 'Legs and hips in one line, squeeze your thighs.', 'Lean on your hands and sink slowly.'],
-    toes: 'Point them. They hang free, past the towels.', feel: INNER, wrong: 'The towels are under your feet, and it pulls in your knees.', fix: 'Come up and move them closer to your knees.',
+    toes: 'Flex them while you lean in. Point them once you hold still.', feel: INNER, wrong: 'The towels are under your feet, and it pulls in your knees.', fix: 'Come up and move them closer to your knees.',
   },
   machine: {
     steps: ['Sit at the very back of the seat, chest up.', 'Legs on the pads, kneecaps up.', 'Turn the wheel until you feel your inner thighs. Stop.', 'Breathe out, and turn it a little more.'],
@@ -105,11 +100,7 @@ export const GUIDE: Record<string, Guide> = {
   },
   straddle: {
     steps: ['Sit with your legs wide, kneecaps up.', 'Sit tall, so your low back is not round.', 'Move your belly forward and down.', 'Walk your hands away from you.'],
-    toes: WHEEL, feel: 'Both inner thighs, and your back stays long.', wrong: 'Your low back is round and you lean back.', fix: 'Sit on a pillow and start again.',
-  },
-  straddleblocks: {
-    steps: ['Put one block on the other. Sit on them, legs wide.', 'Kneecaps up, back long.', 'Move your belly forward and down.', 'Walk your hands away from you.'],
-    toes: WHEEL, feel: 'Both inner thighs, and your back stays long.', wrong: 'Your back rounds.', fix: 'Go less deep, belly first.',
+    toes: WHEEL, feel: 'Both inner thighs, and your back stays long.', wrong: 'Your low back is round and you lean back.', fix: 'Sit on a pillow or a block and start again.',
   },
   pancake: {
     steps: ['Sit with your legs wide, kneecaps up.', 'Your belly goes toward the floor first.', 'Then your elbows go down.', 'Your head comes last.'],
@@ -129,10 +120,6 @@ export const GUIDE: Record<string, Guide> = {
     steps: ['Sit with your legs out in front of you.', 'Bend your knees, until your belly lies on your thighs.', 'Slide your heels away. Your belly stays on your thighs.', 'Then your chest goes down, your head last.', 'Hold your shins or ankles and pull softly.'],
     toes: 'Point them softly. Do not pull them toward you.', cue: POINT, feel: MID, wrong: 'Only your back rounds.', fix: 'Bend your knees and put your belly down first.',
   },
-  lyingpike: {
-    steps: ['Lie on your back, head down.', 'Lift both legs, knees almost straight.', 'Hold your calves.', 'Pull your legs over you.'],
-    toes: 'Loose or softly pointed.', feel: MID, wrong: 'Your head and shoulders come up.', fix: 'Put them down and pull less.',
-  },
 
   // ── the round back ──
   roundsit: {
@@ -143,12 +130,16 @@ export const GUIDE: Record<string, Guide> = {
     steps: ['Lie on your back, knees bent and open.', 'Hold your feet.', 'Pull them over you, until your butt lifts a little.', 'Bring your face toward your pelvis. Neck tired? Head down.'],
     toes: HANDS, feel: 'Your whole back gets long, and your tailbone is off the floor.', wrong: 'You roll far back onto your neck.', fix: 'Come down, until your shoulder blades carry you.',
   },
+  garland: {
+    steps: ['Squat down, feet a bit wider than your hips.', 'Knees wide, toes out a little.', 'Hands on the floor in front of you.', 'Walk them forward. Your chest sinks between your thighs.', 'Let your head hang and your back round.'],
+    toes: 'Feet flat, toes out like your knees.', feel: 'Your whole back and the back of your hips.', wrong: 'Your heels come up and you tip forward.', fix: 'Put a rolled towel under your heels.',
+  },
   ploughbed: {
-    steps: ['Folded towels on the floor, an arm’s length from the bed.', 'Lie down, shoulders on them, head on the floor toward the bed.', 'Press your arms down. Lift your legs slowly over your head.', 'Hands on your back, hips above your shoulders.', 'Feet on the bed. Bend your knees: your back rounds more.'],
-    toes: 'Loose. They rest on the bed.', feel: 'The weight is on your shoulders, and you breathe calmly.', wrong: 'The weight is on your neck.', fix: 'Come down slowly and use thicker towels.',
+    steps: ['Fold towels flat and firm, a hand wide high, near the bed.', 'Lie down, shoulders and elbows on them, head on the floor.', 'Press your arms down. Lift your legs slowly over your head.', 'Hands on your back, hips above your shoulders.', 'Feet on the bed. Bend your knees: your back rounds more.'],
+    toes: 'Loose. They rest on the bed.', feel: 'The weight is on your shoulders, and you breathe calmly.', wrong: 'The weight is on your neck.', fix: 'Come down slowly and fold the towels higher.',
   },
   kneesears: {
-    steps: ['Lie down, shoulders on folded towels, head on the floor.', 'Press your arms down. Lift your legs slowly over your head.', 'Hands on your back, hips above your shoulders.', 'Bend your knees. They sink beside your ears.', 'Later, lay your arms on the floor, away from your head.'],
+    steps: ['Lie down, shoulders and elbows on folded towels, head on the floor.', 'Press your arms down. Lift your legs slowly over your head.', 'Hands on your back, hips above your shoulders.', 'Bend your knees. They sink beside your ears.', 'Later, lay your arms on the floor, away from your head.'],
     toes: 'Long, their tops on the floor.', feel: 'Your whole back is round, and your throat feels free.', wrong: 'You push your knees down.', fix: 'Let them hang and breathe out.',
   },
   tortoisebent: {
@@ -162,8 +153,8 @@ export const GUIDE: Record<string, Guide> = {
 
   // ── legs behind the head and the back ──
   figure4: {
-    steps: ['Lie on your back, knees bent, feet on the floor.', 'Put one ankle on the other knee.', 'Hold the crossed leg at its knee and its shin.', 'Pull its knee toward your other shoulder.'],
-    toes: 'Flex the crossed foot. That keeps the ankle firm.', feel: 'The side of your butt, not your knee.', wrong: 'You pull on the foot.', fix: 'Pull at the knee and the shin instead.',
+    steps: ['Lie on your back, knees bent, feet on the floor.', 'Put one ankle just above the other knee, foot past it.', 'Hold the crossed leg at its knee and its shin.', 'Pull its knee toward your other shoulder.'],
+    toes: 'Long and loose, not flexed: flexing can twist your knee.', feel: 'The side of your butt, not your knee.', wrong: 'You pull on the foot.', fix: 'Pull at the knee and the shin instead.',
   },
   pigeon: {
     steps: ['Start on your hands and knees.', 'Bring one knee forward, behind the hand on that side.', 'Lay its foot across, in front of your other hip.', 'Slide your back leg straight behind you.', 'Hips face forward. Walk your hands out, chest down on your leg.'],

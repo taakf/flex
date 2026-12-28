@@ -5,7 +5,7 @@ import { OUT, SPOTS } from './hurt'
 import { nextSession, plan, setLevel } from './plan'
 import { TRACKS } from './program'
 import { advance, go, helped, LEAD, share, skip, type Run } from './run'
-import { answer, asked, canHarder, goBack, chooseWay, copied, end, harder, hasBlocks, itHurts, makeEasier, notHere, onceLine, say, sits, smallQuestion, start, takeBack, tell, type Ended, type Now } from './session'
+import { answer, asked, canHarder, goBack, chooseWay, copied, end, harder, itHurts, makeEasier, notHere, onceLine, say, sits, smallQuestion, start, takeBack, tell, type Ended, type Now } from './session'
 import { simulate } from './simulate'
 import { fresh } from './store'
 import type { State } from './types'
@@ -211,10 +211,10 @@ describe('too easy', () => {
 
 describe('changes on the way', () => {
   it('not here: something else comes, today only', () => {
-    // nothing to put under the foot: the wall takes it
+    // nothing to put under the foot: the split on the floor
     const x = until(on(setLevel(trained.plans[5].state, 'front', 5), 6), (r) => r.items[r.n].ex.need === 'lift')
     const y = notHere(x, 'lift')
-    expect(y.live.run.items[y.live.run.n].ex.id).toBe('standsplit')
+    expect(y.live.run.items[y.live.run.n].ex.id).toMatch(/^split/)
     expect(y.live.run.items.slice(y.live.run.n).some((i) => i.ex.need === 'lift')).toBe(false)
     const e = end(over(y))
     // what stood in does not move the ladder
@@ -223,20 +223,16 @@ describe('changes on the way', () => {
     expect(on(e.state, 7).state.missing?.needs ?? []).toEqual(['lift'])
     expect(on(e.state, 8).live.plan.needs).toEqual([])
   })
-  it('at home: blocks, machine or nothing, and it is remembered', () => {
-    const s: State = { ...setLevel(trained.plans[20].state, 'straddle', 1), kit: ['blocks', 'machine'], place: 'home' }, here = (x: Now) => x.live.run.items[x.live.run.n]
-    let x = until(on(s, 21), (r) => r.items[r.n].track === 'straddle')
-    expect(here(x).ex.id).toBe('straddleblocks')
-    x = chooseWay(x, 'straddle', 'none')
-    expect(here(x).ex.id).toBe('straddle')
-    x = until(x, (r) => r.items[r.n].ex.id === 'machine')
+  it('at home: the machine or nothing, and it is remembered', () => {
+    const s: State = { ...setLevel(trained.plans[20].state, 'straddle', 1), kit: ['machine'], place: 'home' }, here = (x: Now) => x.live.run.items[x.live.run.n]
+    let x = until(on(s, 21), (r) => r.items[r.n].ex.id === 'machine')
     expect(here(x)).toMatchObject({ track: 'middle', seconds: 120 })
     // put away: the floor takes its place
     x = chooseWay(x, 'machine', 'none')
     expect(here(x)).toMatchObject({ track: 'middle', ex: { id: 'middlefloor' }, seconds: 90 })
     const e = end(over(x)).state
     expect(e.log.at(-1)!.d).toBe(addDays(START, 21))
-    expect(e.way).toEqual({ straddleblocks: 'none', machine: 'none' })
+    expect(e.way).toEqual({ machine: 'none' })
     const next = on({ ...e, log: [...e.log, { d: addDays(START, 22), s: 'A', m: 25 }] }, 23)
     expect(next.live.plan.session.id).toBe('B')
     expect(next.live.plan.items.some((i) => i.ex.id === 'machine')).toBe(false)
@@ -302,7 +298,7 @@ describe('changes on the way', () => {
 describe('small questions on the first screen', () => {
   const today = addDays(START, 60)
   it('one at a time: what hurts comes first', () => {
-    const s: State = { ...tell(sits(trained.state), 'blocks'), photo: { feet: today, knot: today } }
+    const s: State = { ...sits(trained.state), photo: { feet: today, knot: today } }
     expect(smallQuestion(trained.state, today)).toEqual({ kind: 'sit' })
     expect(smallQuestion(fresh(), START)).toBeUndefined()
     const sore: State = { ...s, hurt: { spot: 'knee', from: addDays(START, 50), until: addDays(START, 57) } }
@@ -313,20 +309,6 @@ describe('small questions on the first screen', () => {
     expect(both).toEqual([{ kind: 'stall', track: 'middle' }, { kind: 'stall', track: 'front' }])
     const one = setLevel(s, 'middle', 1, addDays(START, 59))
     expect((['A', 'B'] as const).map((last) => smallQuestion({ ...one, log: [...s.log, { d: today, s: last, m: 20 }] }, today)?.kind)).toEqual(['copy', 'stall'])
-  })
-  it('after the first front split: are there blocks for the hands? Asked once, and with a yes they are in the next front split', () => {
-    const one: State = { ...fresh(), log: [{ d: START, s: 'A', m: 19 }] }, day = addDays(START, 2)
-    expect(smallQuestion(one, START)).toEqual({ kind: 'blocks' })
-    for (const e of [{ s: 'B' as const }, { bed: true as const }, { short: true as const }]) expect(smallQuestion({ ...one, log: [{ ...one.log[0], ...e }] }, START)).toBeUndefined()
-    const yes = hasBlocks(one, true), no = hasBlocks(one, false), next = (s: State) => plan({ ...s, log: [...s.log, { d: addDays(START, 1), s: 'B', m: 18 }] }, new Date(`${day}T19:00`)).items.map((i) => i.ex.id)
-    for (const s of [yes, no, { ...one, kit: ['blocks' as const] }, setLevel(one, 'front', 2, START)]) expect(smallQuestion(s, START)?.kind).not.toBe('blocks')
-    expect(yes).toMatchObject({ kit: ['blocks', 'machine'], place: 'home' })
-    expect(no).toMatchObject({ kit: ['machine'], place: 'home' })
-    expect(hasBlocks({ ...one, place: 'anywhere' }, true)).toMatchObject({ kit: ['blocks'], place: 'home' })
-    expect(next(yes)).toContain('splitblocks')
-    expect(next(no)).toContain('splitfloor')
-    // the machine is kept, and nothing is there twice
-    expect(hasBlocks({ ...one, place: 'home', kit: ['machine'] }, true).kit).toEqual(['blocks', 'machine'])
   })
   it('a copy of the progress once a month, not before', () => {
     const s: State = { ...setLevel(setLevel(sits(trained.state), 'front', 1, addDays(START, 59)), 'middle', 1, addDays(START, 59)), photo: { feet: addDays(today, 10), knot: addDays(today, 10) } }

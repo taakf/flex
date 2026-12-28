@@ -270,10 +270,6 @@ function pick(id: string, c: Context): { ex: Exercise; same: boolean } | null {
   }
   // what comes instead for one place may pull at another one, or need what is not here
   if (restsFor(c.pains, ex.id) || (ex.need && missing.includes(ex.need))) return null
-  if (c.place === 'home') {
-    const way = kitOf(c.s, ex.id)
-    if (way && way !== 'none' && way !== 'machine' && !restsFor(c.pains, ex.home![way]!)) ex = EX[ex.home![way]!]
-  }
   return { ex, same }
 }
 
@@ -384,6 +380,9 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   if (!it) return []
   // nothing to lay the legs on: then the floor, and as low as one is, not flat yet
   if (start && first && it.ex.id !== id && track.levels.some((x) => x.grow && x.first === it.ex.id)) it.ex = EX[first]
+  // nothing to lay a leg on: a raised hold is short, the one on the floor in its place is as long as ever
+  const floor = hero && !!level.grow && !c.short && !calm && it.ex.id !== id
+  if (floor) { seconds = base; sets = Math.min(sets, 2) }
   let { ex } = it
   own &&= it.same
   if (own && !c.short && ex.id === level.ex) ex = { ...ex, how: exerciseOf(s, track.id).id === ex.id ? exerciseOf(s, track.id).how : ex.how }
@@ -452,7 +451,7 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   // the other raised one, unless nothing is here to put under the foot
   for (let k = 0; extras && !gentle && pick(level.also?.ex ?? id, c)?.ex.id === level.also?.ex && k < (level.also?.sets ?? 0); k++) side(level.also!.ex, seconds)
   // what stands in for the exercise was just there for longer, to get ready for it: that was it already
-  if (!own && items.some((i) => i.prep && i.ex.id === ex.id && i.seconds > seconds)) return items
+  if (!own && !floor && items.some((i) => i.prep && i.ex.id === ex.id && i.seconds > seconds)) return items
   const last = wheel && !level.grow
   for (let k = 0; k < (last ? sets - 1 : sets); k++) add(ex, seconds, { standIn: !own })
   if (last) for (let k = 0; k < wheelsOf(c); k++) add(EX.machine, WHEEL, { standIn: true })
@@ -535,10 +534,11 @@ export function plan(state: State, now = new Date(), short = false, from = 0, on
     if (c.place === 'bed') return bedItems(c)
     return warmed(session.slots.flatMap((slot, index) => {
       if (!joins(s, slot.track) || (short ? !slot.short : gone(s, slot))) return []
+      if (slot.track === 'half' && GIVES[session.id].slice(0, c.plain).includes('half') && extra(s, c) !== 'back') return []
       const items = itemsFor(slot, index, c)
       // the back of the front leg is what stops the split: one more set for it, right before the hips
       // and when the inner thighs are what stops the other one, the half frog right after the frog
-      const what = extra(s, c), more = (slot.track === 'fold' && what === 'back') || (slot.track === 'frog' && what === 'inner') ? TRACKS[slot.track].more : undefined
+      const what = extra(s, c), more = (slot.track === 'half' && what === 'back') || (slot.track === 'frog' && what === 'inner') ? TRACKS[slot.track].more : undefined
       if (more) {
         const it = pick(more, c)
         if (it) items.push(...([0, 1] as const).map((side): PlayItem => ({ ex: it.ex, track: slot.track, slot: index, side, set: 9, seconds: 60, move: side ? 0 : 15, ready: readyFor(it.ex, side ? 'same' : 'next', s.pace), beats: deeper(it.ex, 60), prep: true })))

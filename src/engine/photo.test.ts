@@ -32,7 +32,7 @@ describe('when a photo is due', () => {
     expect(photoDue(photoNow(fresh(), 'middle'), 'middle', START)).toBe(true)
   })
   it('feet and round back are asked about after a session, one on a day, and not before a few of them', () => {
-    const quiet = (s: State): State => ({ ...s, told: ['blocks', 'up'], kit: ['machine', 'blocks'] })
+    const quiet = (s: State): State => ({ ...s, told: ['up'], kit: ['machine'] })
     expect(smallQuestion(quiet(log('A', 'B')), day(1))).toBeUndefined()
     const s = quiet(log('A', 'B', 'A', 'B'))
     expect(smallQuestion(s, day(3))).toEqual({ kind: 'photo', goal: 'feet' })

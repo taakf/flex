@@ -34,7 +34,7 @@ describe('the words', () => {
   })
   it('the same picture has one name, and two different names never mean the same', () => {
     // the split keeps its name on the way down: its steps have their own words
-    const steps = new Set(['front', 'middle'].flatMap((t) => TRACKS[t].levels.filter((l) => l.step).map((l) => l.ex)).concat('splitblocks'))
+    const steps = new Set(['front', 'middle'].flatMap((t) => TRACKS[t].levels.filter((l) => l.step).map((l) => l.ex)))
     const others = ALL.filter((e) => !steps.has(e.id)).map((e) => e.name)
     expect(new Set(others).size).toBe(others.length)
     for (const t of ['front', 'middle']) {
@@ -112,8 +112,8 @@ describe('the program holds together', () => {
       expect(SESSIONS.some((x) => x.slots.some((y) => y.track === t.id)), t.id).toBe(true)
     }
   })
-  it('blocks and the machine are only ever a second way: no step, no bed line and no stand-in needs them', () => {
-    const own = ['splitblocks', 'straddleblocks', 'machine']
+  it('the machine is only ever a second way: no step, no bed line and no stand-in needs it', () => {
+    const own = ['machine']
     for (const t of Object.values(TRACKS)) for (const l of t.levels) for (const x of [l.ex, l.first, l.open, l.quiet?.ex, l.rest, l.prep]) expect(own).not.toContain(x)
     for (const e of ALL) for (const x of [e.without, e.am]) expect(own).not.toContain(x)
   })

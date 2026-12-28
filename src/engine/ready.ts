@@ -9,7 +9,7 @@ const READY = { first: 30, fresh: 30, fetch: 45, care: 30, next: 20, same: 15 }
 const WHEEL = 45
 /** What takes longer: a split is left slowly, turned round, and slid into again; with something under the feet, or with a leg behind the back, longer still. Seconds for the other side or once more. */
 const INTO: Record<string, number> = {
-  splitfloor: 20, splitblocks: 20, splitmid: 20, splithalf: 20, splitlow: 20, split: 20, standsplit: 20, oversplitback: 25, oversplit: 25, oversplitboth: 25,
+  splitfloor: 20, splitmid: 20, splithalf: 20, splitlow: 20, split: 20, oversplitback: 25, oversplit: 25, oversplitboth: 25,
   middlefloor: 20, middlemid: 20, middlehalf: 20, middlelow: 20, middle: 20, middleover: 25,
   ploughbed: 20, kneesears: 20, tortoiseclasp: 20, pigeon: 20, foottoface: 20, legtoshoulder: 20, lbhlying: 25, lbback: 25, lbh2: 30, knot: 30,
 }

@@ -198,8 +198,8 @@ export function rescue() {
 // ── small questions after a session, one on a day ────────────────────────────
 
 /** quiet: does it still hurt there? sit: the one injury that can cost a year begins with pain while sitting. stall: what stops the split? copy: keep a copy of the progress, once a month.
-    photo: feet and round back have no hold they could be photographed in. blocks: hands higher up in the first steps of the front split. up: somebody who always trains right after getting up would never get to the deep ones */
-export type Small = { kind: 'quiet'; spot: Spot } | { kind: 'sit' } | { kind: 'stall'; track: string } | { kind: 'copy' } | { kind: 'up' } | { kind: 'blocks' } | { kind: 'photo'; goal: Goal }
+    photo: feet and round back have no hold they could be photographed in. up: somebody who always trains right after getting up would never get to the deep ones */
+export type Small = { kind: 'quiet'; spot: Spot } | { kind: 'sit' } | { kind: 'stall'; track: string } | { kind: 'copy' } | { kind: 'up' } | { kind: 'photo'; goal: Goal }
 
 const COPY = 30
 /** So many mornings in a row. */
@@ -214,9 +214,7 @@ export function smallQuestion(s: State, day: string): Small | undefined {
   const n = Math.floor(fronts(s) / SIT)
   if (n > 0 && !pains(s).some((x) => x.spot === 'sitbone') && !s.told.includes(`sit:${n}`)) return { kind: 'sit' }
   if (s.hurt) return undefined
-  // with the hands low the chest leans over the front leg, and the front of the back hip gets little of it. Asked right after the first front split
   const last = s.log.at(-1)
-  if (last?.s === 'A' && !last.bed && !last.short && !last.part && (s.tracks.front?.lv ?? 0) < 2 && !s.kit.includes('blocks') && !s.told.includes('blocks')) return { kind: 'blocks' }
   const whole = s.log.filter((e) => !e.short)
   if (!s.up && !s.told.includes('up') && whole.length >= MORNINGS && whole.slice(-MORNINGS).every((e) => e.am)) return { kind: 'up' }
   const track = stalls(s, day)
@@ -231,9 +229,6 @@ export function smallQuestion(s: State, day: string): Small | undefined {
 
 /** Sitting does not hurt: asked again after the next eight front split days. */
 export const sits = (s: State): State => ({ ...s, told: [...s.told.filter((x) => !x.startsWith('sit:')), `sit:${Math.floor(fronts(s) / SIT)}`] })
-
-/** Blocks or thick books are there: from now on the session is one at home, and the hands go on them. Asked only once. */
-export const hasBlocks = (s: State, yes: boolean): State => ({ ...tell(s, 'blocks'), ...(yes ? { kit: ['blocks' as const, ...(s.place === 'home' ? s.kit.filter((k) => k !== 'blocks') : [])], place: 'home' as const } : {}) })
 
 /** The copy was made, or not wanted this time: it comes again in a month. */
 export const copied = (s: State, day: string): State => ({ ...s, told: [...s.told.filter((x) => !x.startsWith('copy:')), `copy:${day}`] })

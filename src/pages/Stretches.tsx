@@ -81,7 +81,7 @@ export function Stretches({ state, onStretch, onSteps }: { state: State; onStret
 }
 
 /** On the blocks a split has the name it always has. */
-const nameOf = (id: string) => (Object.values(EX).some((e) => e.home?.blocks === id && e.name === EX[id].name) ? `${EX[id].name}, on blocks` : EX[id].name)
+const nameOf = (id: string) => EX[id].name
 
 /** Where arms and legs hold each other, one has to know the way out before one goes in. Everywhere else the session says it when it is time. */
 const LOCKED = /^(free|arm off|wheel)/i

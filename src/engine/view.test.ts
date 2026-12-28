@@ -127,7 +127,7 @@ describe('what the screen says', () => {
   it('where it should pull is said early in the first hold, and in the very first one how strong', () => {
     const { seen } = moments(begin(all[0].items))
     const said = new Set(seen.filter((x) => x.v.line.startsWith('Feel ')).map((x) => x.v.ex.id))
-    expect([...said].sort()).toEqual(['heelsit', 'lungelong', 'lyingcurl', 'pigeon', 'roundsit'])
+    expect([...said].sort()).toEqual(['halfsplit', 'heelsit', 'lungelong', 'lyingcurl', 'pigeon', 'roundsit'])
     // in the split it is known after three times: from then on it says how strong
     const line = (n: number) => { const i = all[0].items.find((x) => x.track === 'front')!; return viewOf({ ...begin(all[0].items), n: all[0].items.indexOf(i), phase: 'work', t: i.move + 6 }, n).line }
     expect([line(9), line(10)]).toEqual([EX.splitfloor.feel, 'Strong pull, you could still smile'])
@@ -176,7 +176,6 @@ describe('what is said out loud', () => {
     // the second round of a split begins on the first side again: a new round, not the third "Switch sides"
     expect(said).toContain('Round 2. Left foot in front.')
     expect(said).not.toContain('Switch sides. Left foot in front.')
-    expect(said).toContain('Round 2.')
     expect(said).toContain('Rock slowly in and out.')
     expect(said).toContain('Now hold still.')
     expect(said.at(-1)).toBe('Done.')

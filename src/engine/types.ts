@@ -7,7 +7,7 @@ export type Muscle =
 /** Something that has to be there. Most exercises need nothing. */
 export type Need = 'roll' | 'towel' | 'towels' | 'wall' | 'bed' | 'lift'
 /** What the person has at home. Only ever a second way of doing something. */
-export type Kit = 'blocks' | 'machine'
+export type Kit = 'machine'
 
 /** One exercise with its moving picture. The texts are all the user reads or hears. */
 export interface Exercise {

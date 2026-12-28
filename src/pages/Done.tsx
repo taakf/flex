@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { shareCopy, type Flex } from '@/app/useFlex'
 import { capital, QUIET } from '@/app/words'
-import { EX } from '@/engine/exercises'
 import type { Felt, Goal, State } from '@/engine/types'
 import { exerciseOf, rungOf, trains, wayOf, type Question as Q } from '@/engine/plan'
 import { unsaved } from '@/engine/store'
@@ -61,7 +60,7 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
   const last = ended.before.log.at(-1), bed = !!last?.bed, main = last?.s === 'B' ? 'middle' : 'front', [step, steps] = wayOf(ended.before, main), was = exerciseOf(ended.before, main)
   const about = c.kind === 'ask' ? c.q.track : c.kind === 'stops' ? c.track : c.kind === 'small' && c.small.kind === 'stall' ? c.small.track : undefined
   const moved = !!about && c.kind === 'ask' && rungOf(state, about) > rungOf(ended.before, about)
-  const her = c.kind === 'small' && c.small.kind === 'blocks' ? EX.splitblocks : c.kind === 'ask' && !moved ? asking(ended.before, c.q).ex : about ? exerciseOf(state, about) : was
+  const her = c.kind === 'ask' && !moved ? asking(ended.before, c.q).ex : about ? exerciseOf(state, about) : was
   // most of it was left out: the half circle is lit as far as it went, and the page does not say that it is done
   const lit = ended.share ?? 1, part = ended.share !== undefined
   useScene(flare ? { stay: true, flash: true, high: true, poster: true, ring: lit, sun: lit, bed } : { id: pictureOf(her.id, bed), high: true, poster: true, ring: lit, sun: lit, bed })
@@ -95,7 +94,7 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
               </Low>
             </>
           ) : c.kind === 'ask' ? <Step flex={flex} before={ended.before} q={c.q} moved={moved} then={last1 ? 'Close' : 'Continue'} onNext={() => setAt(n + 1)} onSay={(yes) => { flex.say(c.q, yes); next(yes ? 2.6 : 1.5) }} onUndo={() => { flex.takeBack(c.q.track); next(0.9) }} />
-            : c.kind === 'small' ? <Little flex={flex} small={c.small} onPhoto={onPhoto} onSaid={(track, read) => { if (track) more({ kind: 'stops', track }); next(track ? 0.4 : read ? 3 : 1) }} />
+            : c.kind === 'small' ? <Little flex={flex} small={c.small} onPhoto={onPhoto} onSaid={(track) => { if (track) more({ kind: 'stops', track }); next(track ? 0.4 : 1) }} />
               : <Stops track={c.track} onPick={(w) => { flex.stalled(w); next(3) }} />}
         </Awake></motion.div>
       </AnimatePresence>
@@ -138,16 +137,15 @@ function Step({ flex, before, q, moved, then, onNext, onSay, onUndo }: { flex: F
 }
 
 /** Something small, once a day at most. */
-function Little({ flex, small: q, onPhoto, onSaid }: { flex: Flex; small: Small; onPhoto: (g: Goal) => void; onSaid: (stops?: string, read?: boolean) => void }) {
+function Little({ flex, small: q, onPhoto, onSaid }: { flex: Flex; small: Small; onPhoto: (g: Goal) => void; onSaid: (stops?: string) => void }) {
   const [said, setSaid] = useState<boolean>()
   const [text, yes, no] = q.kind === 'quiet' ? [QUIET[q.spot], ['Yes', () => flex.quiet(true)], ['Not yet', () => flex.quiet(false)]] as const
     : q.kind === 'sit' ? ['Does it hurt right under your butt when you sit?', ['Yes', () => flex.hurts('sitbone', false)], ['No', flex.sits]] as const
       : q.kind === 'up' ? ['Do you train right after waking up?', ['Yes', () => flex.early(true, true)], ['No', () => flex.early(false, true)]] as const
-        : q.kind === 'blocks' ? ['Two yoga blocks or thick books at home?', ['Yes', () => flex.hasBlocks(true)], ['No', () => flex.hasBlocks(false)]] as const
         : q.kind === 'photo' ? [q.goal === 'feet' ? 'A photo of your feet, to see later what changed?' : 'A photo of your round back, to see later what changed?', ['Take it', () => onPhoto(q.goal)], ['Not now', () => flex.photo(q.goal, 'later')]] as const
         : q.kind === 'copy' ? ['Save a copy of your progress?', ['Save', () => void shareCopy().then((ok) => { if (ok) flex.copied() })], ['Not now', flex.copied]] as const
           : ['Four weeks on this step is normal. More help?', ['Yes', () => {}], ['No', () => flex.stalled('unsure')]] as const
-  return <div data-small={q.kind}><Question bar text={text} reply={said && q.kind === 'blocks' ? 'Put your hands on them in the front split. Your chest stays up.' : undefined} yes={yes[0]} no={no[0]} said={said} onAnswer={(x) => { setSaid(x); (x ? yes : no)[1](); if (q.kind === 'photo' && x) return; onSaid(q.kind === 'stall' && x ? q.track : undefined, q.kind === 'blocks' && x) }} /></div>
+  return <div data-small={q.kind}><Question bar text={text} yes={yes[0]} no={no[0]} said={said} onAnswer={(x) => { setSaid(x); (x ? yes : no)[1](); if (q.kind === 'photo' && x) return; onSaid(q.kind === 'stall' && x ? q.track : undefined) }} /></div>
 }
 
 function Stops({ track, onPick }: { track: string; onPick: (w: What) => void }) {

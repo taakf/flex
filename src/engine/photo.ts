@@ -66,7 +66,7 @@ export const photoDone = (s: State, g: Goal, day: string): State => ({ ...s, pho
 export const photoSoon = (s: State, g: Goal, day: string): State => photoDone(s, g, addDays(day, 7 - EVERY))
 export const photoNow = (s: State, g: Goal): State => ({ ...s, photo: { ...s.photo, [g]: 'now' } })
 
-const floor = (g: 'front' | 'middle') => new Set([...TRACKS[g].levels.map((l) => l.ex), ...(g === 'front' ? ['splitblocks'] : [])])
+const floor = (g: 'front' | 'middle') => new Set(TRACKS[g].levels.map((l) => l.ex))
 const FLOOR = { front: floor('front'), middle: floor('middle') }
 
 /** Is this the hold a photo is taken in? The last one of the split on the floor, on each side: then one is as low as one gets on that day. */

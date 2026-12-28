@@ -17,9 +17,13 @@ const RAISED: Grow = [30, 45, 45]
 
 const tracks: Track[] = [
   // ── front split day ────────────────────────────────────────────────────────
-  { id: 'fold', title: 'Forward fold', goal: 'the front split', more: 'halfsplit', levels: [
+  { id: 'fold', title: 'Forward fold', goal: 'the front split', levels: [
     { ex: 'jackknife', ready: 'Are your knees almost straight, chest still on your thighs?' },
     { ex: 'pikefold', ready: '' },
+  ] },
+  // the front leg of the split by itself, right before it: one learns square hips here, with little weight on them
+  { id: 'half', title: 'Half split', goal: 'the front split', cold: 0, more: 'halfsplit', levels: [
+    { ex: 'halfsplit', ready: '' },
   ] },
   { id: 'hipflex', title: 'Front of the hips', goal: 'the front split', cold: 0, levels: [
     // the hip itself, far back and with a long leg, as the split needs it, every set of it: that is the last thing before the split.
@@ -30,7 +34,7 @@ const tracks: Track[] = [
   { id: 'front', title: 'Front split', goal: 'the front split', cold: 3, levels: [
     // a step counts only with square hips: turned out one gets lower without a hip that opens
     { ex: 'splitfloor', step: 'Hands on the floor', ready: 'Hips square, chest up, little weight on your hands?' },
-    { ex: 'splitmid', step: 'Chest rising', ready: 'Hips square, chest up, only your fingertips on the floor?' },
+    { ex: 'splitmid', step: 'Fingertips on the floor', ready: 'Hips square, chest up, only your fingertips on the floor?' },
     { ex: 'splithalf', step: 'Half way down', ready: 'Hips square, and only a fist fits under your front thigh?' },
     // not only when it is flat: from about five centimetres on a leg goes up. Higher than that it would lift the hips with it, and nothing gets deeper
     { ex: 'splitlow', step: 'A fist off the floor', ready: 'Hips square, three fingers from the floor, no groin or butt pain?' },
@@ -74,7 +78,8 @@ const tracks: Track[] = [
   ] },
   // lying. The weight of the legs does it, and the towels keep it off the neck
   { id: 'lying', title: 'Round back, lying', goal: 'a rounder back', levels: [
-    { ex: 'lyingcurl', ready: 'Can you roll slowly onto your shoulders, with a relaxed neck?' },
+    // lying on the day of the front split, hanging in the squat on the other one: both round the back without a neck in it
+    { ex: 'lyingcurl', easy: 'garland', ready: 'Can you roll slowly onto your shoulders, with a relaxed neck?' },
     { ex: 'ploughbed', grow: [30, 60, 90], rest: 'lyingcurl', ready: 'Does it feel light, without any neck pain?' },
     { ex: 'kneesears', grow: [30, 60, 90], rest: 'lyingcurl', ready: '' },
   ] },
@@ -158,13 +163,15 @@ const line = (track: string, ex: string | undefined, sets: Stages, seconds: BedS
 
 export const SESSIONS: Session[] = [
   { id: 'A', title: 'Front split', hero: 'front', slots: [
-    // the backs of the legs: one minute is enough once the split has its long holds. It stays past flat, too: the front leg should not go
+    // the backs of the legs: one minute here, and one for each leg right before the split. It stays past flat, too: the front leg should not go
     // up cold, and the same muscles hold back the mouth on its way to the pelvis
     // In the short version, too: nobody slides into a front split with cold hamstrings
-    { track: 'fold', sets: [2, 2, 1], keep: true, press: true, short: { seconds: 30, sets: 1 } },
+    { track: 'fold', sets: once, press: true, short: { seconds: 30, sets: 1 } },
     // the front of the hip is what somebody who sits a lot has least of: a third set until the split has its long holds.
     // Past flat it is this side that stops, so two stay for good
     { track: 'hipflex', sets: [2, 3, 2], keep: true, press: true, short: { seconds: 30, sets: 1 } },
+    // the way into the split: the same leg in front, the hips still high. Past flat the split on the floor leads into the raised one by itself
+    { track: 'half', sets: once, seconds: [45, 60, 60], press: true, until: ['front', 4] },
     // 75 in between: in a hold of 90 there is a second press, and time and presses should not both jump on the same day
     { track: 'front', sets: three, seconds: [45, 60, 90], step: 75, press: true, short: { seconds: 'hold', sets: 1 } },
     // then the back rounds, sitting first, and lying down for the rest. Always with the soles together: the backs of the legs are slack, and it is one of the places to arrive at
@@ -195,7 +202,8 @@ export const SESSIONS: Session[] = [
     { track: 'middle', sets: three, seconds: [60, 75, 90], press: 3, short: { seconds: 'hold', sets: 1 } },
     // the round back right before the legs: every bit it rounds, the hip has to bend less. Twice, because this is the shorter day
     { track: 'round', sets: twice, less: ['knot', 1], seconds: slow, short: { seconds: 60, sets: 1 } },
-    { track: 'lying', sets: once },
+    // with bent knees and the trunk hanging between them, until the hips go over the head (`easy`): right before the legs go behind
+    { track: 'lying', sets: once, most: 2 },
     { track: 'twist', sets: once, seconds: [30, 30, 30] },
     // one leg, until both go behind the back: from then on it is the first set of that
     { track: 'hips', sets: later, until: ['knot', 1], press: true },
@@ -213,7 +221,7 @@ export const SESSIONS: Session[] = [
 
 /** The four goals, most important first: the ladders whose pictures lead to it, and what helps on the way. */
 export const GOALS: { id: string; title: string; way: string[]; help: string[]; picture: string }[] = [
-  { id: 'front', title: 'Front oversplit', way: ['front'], help: ['hipflex', 'fold'], picture: 'oversplitboth' },
+  { id: 'front', title: 'Front oversplit', way: ['front'], help: ['hipflex', 'half', 'fold'], picture: 'oversplitboth' },
   { id: 'middle', title: 'Middle oversplit', way: ['middle'], help: ['frog', 'straddle'], picture: 'middleover' },
   { id: 'knot', title: 'Knot and reach', way: ['round', 'lying', 'hips', 'knot'], help: [], picture: 'knot' },
   { id: 'feet', title: 'Point and arch', way: ['instep'], help: [], picture: 'insteplift' },
@@ -226,5 +234,5 @@ export const ALSO: (typeof GOALS)[number] = { id: 'back', title: 'Backbends', wa
 export const growth = (g: Grow, n: number) => g[Math.min(Math.floor(n / 3), g.length - 1)]
 
 /** What gives way when a session gets too long, one set after the other: first what serves none of the goals, then what helps, then one leg, then the knot.
-    The split itself, its raised holds and the feet never do. */
-export const GIVES: Record<string, string[]> = { A: ['shoulders', 'open', 'back', 'stand', 'fold', 'lying', 'knot', 'hips', 'hipflex'], B: ['twist', 'frog', 'round', 'hips', 'knot'] }
+    The split itself, its raised holds and the feet never do. The half split goes first and all of it: the split says the same. */
+export const GIVES: Record<string, string[]> = { A: ['shoulders', 'open', 'back', 'stand', 'half', 'fold', 'lying', 'knot', 'hips', 'hipflex'], B: ['twist', 'frog', 'round', 'hips', 'knot'] }

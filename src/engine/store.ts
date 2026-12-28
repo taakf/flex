@@ -13,7 +13,7 @@ export const fresh = (): State => ({ v: 1, program: PROGRAM, log: [], tracks: {}
 
 const DAY = /^\d{4}-\d\d-\d\d$/
 export const ROOMS: Room[] = ['blue', 'brown', 'burgundy', 'grey']
-const KITS: Kit[] = ['blocks', 'machine']
+const KITS: Kit[] = ['machine']
 const GOALS = new Set<Goal>(['front', 'middle', 'knot', 'feet'])
 
 /** The name of a rung; past the last picture with the number of layers more. */

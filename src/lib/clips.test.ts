@@ -38,7 +38,7 @@ describe('the recorded voice', () => {
       const { state } = plans[n], key = addDays(START, n + 1), s = add ? { ...state, log: state.log.slice(0, -1) } : state
       hear(s, key); hear(s, key, 6); hear(s, key, 20, true)
       hear({ ...s, bed: key }, key)
-      hear({ ...s, kit: ['blocks', 'machine'], place: 'home' }, key)
+      hear({ ...s, kit: ['machine'], place: 'home' }, key)
       for (const { id } of SPOTS) if ((n + add) % 3 === 0) hear(hurts(s, id, key), key)
       let x = start(s, at(key), false)
       for (let k = 0; k < 6; k++) x = makeEasier(x)

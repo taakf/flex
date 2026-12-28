@@ -6,7 +6,7 @@ import { OUT, SPOTS } from './hurt'
 import { levelOf, MOST, notHurt, placeOf, pains, plan, quiet, rungOf, setLevel, stalled, trains } from './plan'
 import { SESSIONS, TRACKS } from './program'
 import { advance, go, helped, skip, waiting } from './run'
-import { answer, asked, canHarder, chooseWay, copied, end, goBack, harder, hasBlocks, itHurts, makeEasier, mayStep, notHere, rate, say, smallQuestion, start, takeBack, type Now } from './session'
+import { answer, asked, canHarder, chooseWay, copied, end, goBack, harder, itHurts, makeEasier, mayStep, notHere, rate, say, smallQuestion, start, takeBack, type Now } from './session'
 import { fresh, parse } from './store'
 import type { Kit, Need, State } from './types'
 import { asking, viewOf } from './view'
@@ -59,7 +59,7 @@ function live(seed: number, days: number) {
   const one = <T>(xs: T[]) => xs[Math.floor(r() * xs.length)]
   const steady = 0.6 + r() * 0.39
   const agree = r()
-  let s: State = { ...fresh(), kit: one<Kit[]>([[], ['blocks'], ['machine'], ['blocks', 'machine']]) }
+  let s: State = { ...fresh(), kit: one<Kit[]>([[], ['machine']]) }
   const count = { sessions: 0, taps: 0, asked: 0, longest: 0, top: 0, easy: 0 }
   for (let i = 0; i < days; i++) {
     const day = addDays('2027-01-04', i)
@@ -76,7 +76,6 @@ function live(seed: number, days: number) {
     if (small?.kind === 'quiet') s = r() < 0.1 ? notHurt(s) : quiet(s, r() < 0.7, day)
     if (small?.kind === 'stall') s = stalled(s, small.track, one(['front', 'back', 'inner', 'pinch', 'unsure'] as const), day)
     if (small?.kind === 'copy') s = copied(s, day)
-    if (small?.kind === 'blocks') s = hasBlocks(s, r() < 0.5)
     if (r() < 0.08) s = { ...s, missing: { d: day, needs: [one(NEEDS)] } }
 
     const short = r() < 0.12
@@ -103,7 +102,7 @@ function live(seed: number, days: number) {
         else if (tap < 0.0044) x = makeEasier(x)
         else if (tap < 0.0048) x = notHere(x, one(NEEDS))
         else if (tap < 0.0050) x = itHurts(x, one(SPOTS).id, r() < 0.2)
-        else if (tap < 0.0056 && place === 'home') x = chooseWay(x, run.items[run.n].ex.id, one<Kit | 'none'>(['blocks', 'machine', 'none']))
+        else if (tap < 0.0056 && place === 'home') x = chooseWay(x, run.items[run.n].ex.id, one<Kit | 'none'>(['machine', 'none']))
         else if (tap < 0.0064 && canHarder(x)) { count.easy++; x = harder(x) }
         else put(advance(waiting(run) ? helped(run) : run, 0.4 + r() * 1.2).run)
         if (tap < 0.0056) { count.taps++; if (!x.live.run.over) check(x, day, place) }
