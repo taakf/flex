@@ -8,7 +8,7 @@ import { daysBetween } from '@/lib/day'
 
 /* The words of the pages, apart from the sentences of the exercises themselves. */
 
-export const capital = (x: string) => x.replace(/^./, (c) => c.toUpperCase()), small = (x: string) => x.replace(/^./, (c) => c.toLowerCase())
+export const capital = (x: string) => x.replace(/^./, (c) => c.toUpperCase()), small = (x: string) => (x.startsWith('DeMarlo') ? x : x.replace(/^./, (c) => c.toLowerCase()))
 
 export interface Row { key: string; slot: number; ex: Exercise; track: string; items: PlayItem[] }
 /** One row for each exercise of the day, in its order. */

@@ -64,7 +64,7 @@ export const SOMEBODY = 'Is somebody there to help you?'
 /** What the feet do at the start of a wide sit: first with a stop at the full point, later without one. */
 const pointing = (f: NonNullable<PlayItem['feet']>) => (f.stay ? 'Point, hold three seconds, flex' : 'Point and flex, keep moving')
 
-const capital = (x: string) => x.replace(/^./, (c) => c.toUpperCase()), small = (x: string) => x.replace(/^./, (c) => c.toLowerCase())
+const capital = (x: string) => x.replace(/^./, (c) => c.toUpperCase()), small = (x: string) => (x.startsWith('DeMarlo') ? x : x.replace(/^./, (c) => c.toLowerCase()))
 
 /** What it is for, in a few words: "For the front split". What is not a stretch says why it is there. */
 export const whatFor = (ex: Exercise, track: string) => (ex.why ? capital(ex.why) : `For ${TRACKS[track].goal}`)

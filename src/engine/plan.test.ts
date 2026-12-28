@@ -643,7 +643,7 @@ describe('the deep end', () => {
     }
   })
   it('once the knot closes it comes on both days, with the round back right before it', () => {
-    const late = all.filter((p) => levelOf(p.state, 'knot') === 1).slice(2)
+    const late = all.filter((p) => levelOf(p.state, 'knot') === 2).slice(2)
     expect(late.length).toBeGreaterThan(100)
     for (const { plan: p } of late) {
       expect(sets(p, 'knot').length, ids(p).join(' ')).toBeGreaterThanOrEqual(3)
@@ -653,9 +653,20 @@ describe('the deep end', () => {
       expect(ids(p)).toContain(p.session.id === 'A' ? 'tortoisebent' : 'tortoiseclasp')
     }
   })
+  it('before the knot half of it, both ways round, in the place of two holds behind the head: no more seconds behind the head than before', () => {
+    const sec = (p: Did, ex: string) => p.plan.items.filter((i) => i.ex.id === ex && !i.prep).reduce((s, i) => s + i.seconds, 0)
+    const on = (lv: number) => mine(all, 'B').filter((p, k, x) => k && levelOf(x[k - 1].state, 'knot') === lv && sec(p, lv ? 'halfknot' : 'lbh2'))
+    const half = on(1); expect(half.length).toBeGreaterThanOrEqual(3)
+    for (const p of half) {
+      const x = p.plan.items.filter((i) => i.track === 'knot'); expect(x.map((i) => [i.ex.id, i.side]), `day ${p.day}`).toEqual([['lbh2', undefined], ['halfknot', 0], ['halfknot', 1], ['halfknot', 0], ['halfknot', 1]])
+      for (const i of x.slice(1)) expect(i.seconds).toBeLessThanOrEqual(20)
+      expect(sec(p, 'lbh2') + sec(p, 'halfknot')).toBeLessThanOrEqual(110)
+      expect(p.plan.session.id).toBe('B')
+    }
+  })
   it('the legs go up before the split is quite flat, and from then on every time: first on top of two long flat holds, then in their place', () => {
     const A = mine(all, 'A'), B = mine(all, 'B'), step = (k: number, x: Did[], id: string) => (k ? rungOf(x[k - 1].state, id) : 0)
-    for (const id of ['front', 'middle'] as const) { const n = picture(id, id === 'front' ? 'splitlow' : 'middlelow'); expect(TRACKS[id].levels[n].ready).toMatch(/three fingers/); expect(TRACKS[id].levels[n + 1].grow).toBeTruthy() }
+    for (const id of ['front', 'middle'] as const) { const n = picture(id, id === 'front' ? 'splitlow' : 'middlelow'); expect(TRACKS[id].levels[n].ready).toMatch(/pelvis three fingers off the floor/); expect(TRACKS[id].levels[n + 1].grow).toBeTruthy() }
     // one side: what is flat, what is up
     const seen = new Set<string>()
     A.forEach((p, k) => {
@@ -705,6 +716,17 @@ describe('the deep end', () => {
   })
   it('whoever adds backbends keeps a bridge to the end', () => {
     for (const p of mine(bender.plans, 'A').filter((x) => x.day > 250)) expect(ids(p.plan).some((x) => ['bridgelong', 'bridgeclose', 'bridge', 'wallwalk'].includes(x)), `day ${p.day}`).toBe(true)
+  })
+  it('the tortoise goes on, too: the heels come closer, one hand width at a time, down to three', () => {
+    const end = TRACKS.round.levels.length - 1
+    let s = setLevel(beginner.state, 'round', end)
+    expect(exerciseOf(s, 'round')).toBe(EX.tortoiseclasp)
+    const said: string[] = []
+    for (let q = question(s, 'round'); q; q = question(s, 'round')) { expect(q).toMatchObject({ kind: 'higher', ready: 'Does your head touch the floor between your heels?' }); s = reply(s, q, true, day(130)); said.push(exerciseOf(s, 'round').how) }
+    expect(said).toEqual([7, 6, 5, 4, 3].map((n) => `Heels ${n} hand widths away, head between them`))
+    expect(levelOf(s, 'round')).toBe(end)
+    // and nothing that waits for a ladder is led astray by it
+    expect(nextRung(s, 'round')).toBeUndefined()
   })
   it('past the last picture both raised splits go on, a little higher each time, and end at 40 cm', () => {
     for (const id of ['front', 'middle'] as const) {
@@ -1076,7 +1098,7 @@ describe('easier, in the middle of a session', () => {
     expect(plan(s, now)).toEqual(p)
   })
   it('a deep position goes back to the one of the other days, with its usual time', () => {
-    for (const [id, to] of [['knot', 'tortoiseclasp'], ['lbback', 'legtoshoulder'], ['oversplitboth', 'split'], ['kneesears', 'lyingcurl']] as const) {
+    for (const [id, to] of [['knot', 'tortoiseclasp'], ['lbback', 'pigeon'], ['oversplitboth', 'split'], ['kneesears', 'lyingcurl']] as const) {
       const { state, day: d } = climber.plans[climber.plans.findIndex((p) => p.plan.items.some((i) => !i.prep && i.ex.id === id)) - 1], now = at(day(d + 1)), p = plan(state, now)
       const n = p.items.findIndex((i) => !i.prep && i.ex.id === id), x = easier(state, p, n, now)[n]
       expect([x.ex.id, x.seconds >= 45], id).toEqual([to, true])
@@ -1163,10 +1185,10 @@ describe('too easy', () => {
 })
 
 describe('a split that does not move', () => {
-  it('asks what stops it after four weeks of "not yet", and gives that part one more set for four weeks', () => {
+  it('asks what stops it after eight weeks of "not yet", and gives that part one more set for four weeks', () => {
     const when = beginner.plans.findIndex((p) => stalls(p.state, day(p.day)))
-    expect(when).toBeGreaterThanOrEqual(27)
-    expect(when).toBeLessThan(36)
+    expect(when).toBeGreaterThanOrEqual(55)
+    expect(when).toBeLessThan(64)
     const { state } = beginner.plans[when]
     const id = stalls(state, day(when))!
     expect(['front', 'middle']).toContain(id)

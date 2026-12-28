@@ -79,35 +79,35 @@ export const GUIDE: Record<string, Guide> = {
   middlefloor: wide(['Stand with your legs very wide, hands on the floor.', 'Toes and knees look forward.', TABLE, 'Slide your feet apart slowly. Your hands carry you.', STOP]),
   middlemid: wide(['Stand with your legs very wide, toes and knees forward.', 'Go down onto your forearms.', TABLE, 'Slide your feet a little wider with every breath out.']),
   middlehalf: wide(['Stand with your legs very wide, toes and knees forward.', 'Go down onto your forearms.', TABLE, 'Slide your feet a little wider with every breath out.', 'Your butt stays back, your hips sink lower.']),
-  middlelow: wide(['Go down on your forearms, feet very wide.', 'Move your hips forward, until legs and hips are one line.', 'Let your belly and your hips sink.', 'Slide your feet a little wider with every breath out.'], 'Your butt is behind your legs. That is a wide sit.', 'Come up a little and move your hips forward.'),
+  middlelow: wide(['Go down on your forearms, feet very wide.', 'Move your hips forward, until both legs make one straight line.', 'Let your belly and your pelvis sink.', 'Slide your feet a little wider with every breath out.'], 'Your butt is behind your legs. That is a straddle.', 'Come up a little and move your hips forward.'),
   middle: {
-    steps: ['Go down on your hands, legs and hips in one line.', 'Stop just above the floor.', 'Turn your legs out, until your kneecaps look up.', 'Walk your hands in and sit up slowly.', 'Breathe out and let your weight sink.'],
-    toes: 'Flex them on the way down. Point them once your kneecaps look up.', feel: INNER, wrong: 'Your legs come forward when you sit up.', fix: 'Lean forward again and come up more slowly.',
+    steps: ['Go down on your hands, both legs in one straight line.', 'Stop just above the floor.', 'Turn your legs out, until your kneecaps face the ceiling.', 'Walk your hands in and sit up slowly.', 'Breathe out and let your weight sink.'],
+    toes: 'Flex them on the way down. Point them once your kneecaps face the ceiling.', feel: 'Both inner thighs. Flat means: pelvis on the floor, legs in one line.', wrong: 'Your legs come forward when you sit up.', fix: 'Lean forward again and come up more slowly.',
   },
   middleover: {
-    steps: ['Sit with wide legs, equal piles of towels under both calves.', 'Towels close to your knees, kneecaps up.', 'Hands in front of you. Lean forward and lift your butt.', 'Legs and hips in one line, squeeze your thighs.', 'Lean on your hands and sink slowly.'],
+    steps: ['Sit with wide legs, equal piles of towels under both calves.', 'Towels close to your knees, kneecaps up.', 'Hands in front of you. Lean forward and lift your butt.', 'Both legs in one straight line, squeeze your thighs.', 'Lean on your hands. Your pelvis sinks slowly to the floor.'],
     toes: 'Flex them while you lean in. Point them once you hold still.', feel: INNER, wrong: 'The towels are under your feet, and it pulls in your knees.', fix: 'Come up and move them closer to your knees.',
   },
   machine: {
-    steps: ['Sit at the very back of the seat, chest up.', 'Legs on the pads, kneecaps up.', 'Turn the wheel until you feel your inner thighs. Stop.', 'Breathe out, and turn it a little more.'],
+    steps: ['Sit at the very back of the seat, chest up.', 'Legs on the pads, kneecaps facing the ceiling.', 'Turn the wheel until you feel your inner thighs. Stop.', 'Breathe out, and turn it a little more.'],
     toes: WHEEL, feel: 'Both inner thighs the same, and you breathe calmly.', wrong: 'Your back rounds.', fix: 'Turn the wheel back a little and sit tall again.',
   },
 
-  // ── wide fold ──
+  // ── straddle and pancake ──
   widestand: {
     steps: ['Stand with your legs wide, toes forward.', 'Push your butt behind you.', 'Lean forward, back flat like a table.', 'Hands on your shins or on the floor.'],
     toes: FLAT, feel: 'Behind and inside your thighs.', wrong: 'Your back rounds.', fix: 'Come higher and push your butt back more.',
   },
   straddle: {
-    steps: ['Sit with your legs wide, kneecaps up.', 'Sit tall, so your low back is not round.', 'Move your belly forward and down.', 'Walk your hands away from you.'],
+    steps: ['Sit with your legs wide, kneecaps facing the ceiling.', 'Sit tall, so your low back is not round.', 'Move your belly forward and down.', 'Walk your hands away from you.'],
     toes: WHEEL, feel: 'Both inner thighs, and your back stays long.', wrong: 'Your low back is round and you lean back.', fix: 'Sit on a pillow or a block and start again.',
   },
   pancake: {
-    steps: ['Sit with your legs wide, kneecaps up.', 'Your belly goes toward the floor first.', 'Then your elbows go down.', 'Your head comes last.'],
+    steps: ['Sit with your legs wide, kneecaps facing the ceiling.', 'Your belly goes toward the floor first.', 'Then your elbows go down.', 'Your head comes last.'],
     toes: 'Point them softly, kneecaps still up.', cue: POINT, feel: 'Both inner thighs. Your belly gets closer to the floor.', wrong: 'Your head goes first and your back rounds.', fix: 'Look ahead and start with your belly.',
   },
   pancakeflat: {
-    steps: ['Sit with your legs wide, kneecaps up.', 'Belly down, then chest, then chin.', 'Arms long in front of you.', 'Breathe out and let your weight sink.'],
+    steps: ['Sit with your legs wide, kneecaps facing the ceiling.', 'Belly down, then chest, then chin.', 'Arms long in front of you.', 'Breathe out and let your weight sink.'],
     toes: 'Point them softly, kneecaps still up.', cue: POINT, feel: 'Both inner thighs, and your belly lies on the floor.', wrong: 'Your knees roll forward.', fix: 'Come up a little and turn your kneecaps up.',
   },
 
@@ -147,8 +147,8 @@ export const GUIDE: Record<string, Guide> = {
     toes: 'Feet flat and loose.', feel: 'Your whole back and the back of your hips.', wrong: 'You push your chest flat to the floor.', fix: 'Make your back round instead.',
   },
   tortoiseclasp: {
-    steps: ['Sit, knees bent and wide, arms under them from the inside.', 'Turn your arms and reach around to your low back.', 'Hold your hands there, or a T-shirt between them.', FACE],
-    toes: 'Loose, heels on the floor.', feel: 'Your whole back and your shoulders.', wrong: 'You pull hard and your shoulder pinches.', fix: 'Arms forward again. Next time use a T-shirt.',
+    steps: ['Sit, knees bent and wide, heels eight hand widths from your butt.', 'Arms under your knees, from the inside.', 'Turn your arms and reach around to your low back.', 'Hold your hands there, or a T-shirt between them.', FACE],
+    toes: 'Loose, heels on the floor.', feel: 'Your whole back and your shoulders. One hand width is your palm.', wrong: 'You pull hard and your shoulder pinches.', fix: 'Arms forward again. Next time use a T-shirt.',
   },
 
   // ── legs behind the head and the back ──
@@ -179,6 +179,10 @@ export const GUIDE: Record<string, Guide> = {
   lbh2: {
     steps: ['Lie on your back.', 'Put the first leg behind your head and hold it.', 'Bring the second leg over the first.', 'Cross your ankles, so they hold each other.', 'Push your head back softly.'],
     toes: 'Flex both feet, so they hook.', feel: 'Deep in both hips, and you breathe calmly.', wrong: 'The shins bend your neck forward.', fix: 'Bring them lower, onto your shoulders.',
+  },
+  halfknot: {
+    steps: ['Lie on your back. Put one leg behind your upper back.', 'Its foot comes out under your other armpit. Arm over that shin.', 'Bring the other shin over your head, onto your shoulders.', 'Push your head back softly.', 'Out: this leg off your head first, then the other.'],
+    toes: 'Under your armpit: ankle firm, toes long. Behind your head: flexed, so it hooks.', feel: 'Deep in both hips, and your head is free.', wrong: 'The upper shin bends your neck forward.', fix: 'Push it lower, onto your shoulders, or take it off.',
   },
   knot: {
     steps: ['Lie on your back. Put one leg behind your upper back.', 'Its foot comes out under your other armpit.', 'Pull the second shin behind you, over the first.', 'That foot comes out under the other arm.', 'Arms over both shins. Round your back, face toward your pelvis.'],

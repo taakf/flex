@@ -69,18 +69,19 @@ const BREAK = 7
 const LONG = 14
 /** After four weeks away the dose climbs again, like for a beginner: so many sessions until everything is as before. */
 const BACK = 10
-/** A split that has not moved for four weeks. What the answer changes lasts four weeks, then it is asked again; after an answer that changes nothing in eight. */
-const STALL = { after: 28, lasts: 28, again: 56 }
+/** A split that has not moved for eight weeks: a step takes six to fifteen of them, so after four nearly everybody would be asked who is doing fine. Whoever is faster is past the step before the question comes.
+    What the answer changes lasts four weeks, then it is asked again; after an answer that changes nothing in eight. */
+const STALL = { after: 56, lasts: 28, again: 56 }
 /** Presses join from the eighth session of a kind on. One thing grows at a time: first longer holds and more sets, then a stronger pull (GENTLE in view.ts), then the presses, then the full time. */
 const PRESS = 7
 
 const at = (s: State, track: string): TrackState => s.tracks[track] ?? { lv: 0, n: 0 }
 const end = (track: string) => TRACKS[track].levels.length - 1
-/** Past the last picture it is the height under the legs that grows, by the thickness of a folded towel each time. Said in centimetres: that also works with books and blocks. */
-export const cmOf = (more: number) => Math.round((more + 1) * 2.5)
-/** 40 cm under each leg: past that nobody measured what a hip takes */
-export const HIGHEST = 15
-/** The rung on a ladder. Past the last picture there are more of them, a few centimetres each. */
+/** Past the last picture something else grows, one small step at a time: the height under the legs, or the way the heels come closer. In the words of the ladder: under each leg, away. */
+export const whereOf = (track: string, more: number, say: 'how' | 'where' = 'where') => { const h = TRACKS[track].levels[end(track)].higher!; return h[say].replace('#', h.marks[more]) }
+/** So many steps there are past the last picture. */
+const past = (track: string) => (TRACKS[track].levels[end(track)].higher?.marks.length ?? 1) - 1
+/** The rung on a ladder. Past the last picture there are more of them. */
 export const rungOf = (s: State, track: string) => (TRACKS[track].levels[end(track)].higher ? at(s, track).lv : Math.min(at(s, track).lv, end(track)))
 export const levelOf = (s: State, track: string) => Math.min(at(s, track).lv, end(track))
 export const isTop = (s: State, track: string) => levelOf(s, track) === end(track) && !TRACKS[track].levels[end(track)].higher
@@ -88,7 +89,7 @@ export const isTop = (s: State, track: string) => levelOf(s, track) === end(trac
 export function exerciseOf(s: State, track: string): Exercise {
   const { ex, higher } = TRACKS[track].levels[levelOf(s, track)]
   const more = rungOf(s, track) - levelOf(s, track)
-  return higher && more ? { ...EX[ex], how: higher.how.replace('#', String(cmOf(more))) } : EX[ex]
+  return higher && more ? { ...EX[ex], how: whereOf(track, more, 'how') } : EX[ex]
 }
 
 /** Was everything there that this day is for? The short version has little more than the split, the bed no split, and right after waking up the legs behind head and back stay out. */
@@ -600,7 +601,7 @@ export const trains = (s: State, track: string) =>
 /** The next rung that can be reached: what somebody said no to is left out. */
 export function nextRung(s: State, track: string): number | undefined {
   const { levels } = TRACKS[track]
-  if (levelOf(s, track) === end(track)) return levels[end(track)].higher && rungOf(s, track) < end(track) + HIGHEST ? rungOf(s, track) + 1 : undefined
+  if (levelOf(s, track) === end(track)) return rungOf(s, track) < end(track) + past(track) ? rungOf(s, track) + 1 : undefined
   let lv = levelOf(s, track) + 1
   while (levels[lv]?.choice && s.told.includes(`no:${track}`)) lv++
   return levels[lv] ? lv : undefined
@@ -658,8 +659,7 @@ export function reply(s: State, q: Question, yes: boolean, today: string): State
 
 /** Move to another picture. */
 export function setLevel(s: State, track: string, lv: number, today = dayKey()): State {
-  const { higher } = TRACKS[track].levels[end(track)]
-  const to = Math.max(Math.min(lv, end(track) + (higher ? HIGHEST : 0)), 0)
+  const to = Math.max(Math.min(lv, end(track) + past(track)), 0)
   const now = rungOf(s, track)
   // choosing the first picture of a ladder that has not joined yet brings it in
   if (to === now && s.tracks[track]) return s
@@ -820,7 +820,7 @@ export const notHurt = (s: State): State => withPains(s, pains(s).slice(1))
 
 // ── a split that does not move ───────────────────────────────────────────────
 
-/** The split to ask about: no new picture for four weeks and the last two answers were "not yet". Only the one that comes next, because that one is on the page. */
+/** The split to ask about: no new picture for eight weeks and the last two answers were "not yet". Only the one that comes next, because that one is on the page. */
 export function stalls(s: State, today: string): string | undefined {
   if (s.stall && daysBetween(s.stall.from, today) < (['front', 'back', 'inner'].includes(s.stall.what ?? '') ? STALL.lasts : STALL.again)) return undefined
   const id = nextSession(s).hero, t = s.tracks[id]

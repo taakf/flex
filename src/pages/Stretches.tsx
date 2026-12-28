@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { homeOf, mayDo, single } from '@/engine/single'
 import { EX } from '@/engine/exercises'
-import { cmOf, levelOf, nextRung, question, rungOf, trains } from '@/engine/plan'
+import { levelOf, nextRung, question, rungOf, trains, whereOf } from '@/engine/plan'
 import { ALSO, GOALS, TRACKS } from '@/engine/program'
 import type { State } from '@/engine/types'
 import { asking, NEEDS, stepName, whatFor } from '@/engine/view'
@@ -138,11 +138,11 @@ function Place({ state, track, lv, onLevel, onOut }: { state: State; track: stri
     <div className="mt-12" data-place={mine ? 'now' : lv < now ? 'ok' : lv === next ? 'next' : 'far'}>
       {title && <h2 className="t22">{title}</h2>}
       {missing && <p className="mt-1 text-ink2">First: {small(stepName(missing[0], EX[TRACKS[missing[0]].levels[missing[1]].ex]))}</p>}
-      {mine && top && more > 0 && <p className="mt-1 text-ink2">{cmOf(more)} cm under each leg</p>}
+      {mine && top && more > 0 && <p className="mt-1 text-ink2">{whereOf(track, more)}</p>}
       {mine && top && (more > 0 || q?.kind === 'higher') && (
         <div className="mt-4 flex gap-[10px]">
-          {more > 0 && <Cap data-do="lower" onClick={() => onLevel(track, rungOf(state, track) - 1)}>One lower</Cap>}
-          {q?.kind === 'higher' && <Cap data-do="higher" onClick={() => onLevel(track, rungOf(state, track) + 1)}>One higher</Cap>}
+          {more > 0 && <Cap data-do="lower" onClick={() => onLevel(track, rungOf(state, track) - 1)}>{levels[lv].higher!.less}</Cap>}
+          {q?.kind === 'higher' && <Cap data-do="higher" onClick={() => onLevel(track, rungOf(state, track) + 1)}>{levels[lv].higher!.more}</Cap>}
         </div>
       )}
       {mine && lv > 0 && !more && <div className="mt-4 flex"><Cap data-do="easier" onClick={() => { setWent(true); onLevel(track, lv - 1) }}>Too hard? One step back</Cap></div>}

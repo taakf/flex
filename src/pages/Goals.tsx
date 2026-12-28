@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown } from 'lucide-react'
 import { EX } from '@/engine/exercises'
-import { cmOf, exerciseOf, levelOf, nextRung, rungOf, trains, wayOf } from '@/engine/plan'
+import { exerciseOf, levelOf, nextRung, rungOf, trains, wayOf } from '@/engine/plan'
 import { GOALS, TRACKS } from '@/engine/program'
 import type { Goal as Aim, State } from '@/engine/types'
 import { stepName } from '@/engine/view'
@@ -94,8 +94,8 @@ function Row({ id, name, sub, is, onClick }: { id: string; name: string; sub?: s
 /** One ladder: the step one is on, what comes after it, and, folded, what is behind one. */
 function Ladder({ state, track, title, onStretch }: { state: State; track: string; title?: string; onStretch: (id: string) => void }) {
   const { levels } = TRACKS[track], on = trains(state, track), now = on ? levelOf(state, track) : -1, next = on ? nextRung(state, track) : 0, [open, setOpen] = useState(false)
-  // on the last step of a split it is the height that grows
-  const more = on ? rungOf(state, track) - now : 0, stands = levels[now]?.higher ? `Now, ${cmOf(more)} cm` : 'Now'
+  // on the last step it is the height that grows, or the heels come closer
+  const more = on ? rungOf(state, track) - now : 0, stands = levels[now]?.higher ? `Now, ${levels[now].higher!.marks[more]}` : 'Now'
   const row = (i: number) => <li key={levels[i].ex}><Row id={levels[i].ex} is={i === now ? 'now' : i < now ? 'ok' : 'far'} name={capital(stepName(track, EX[levels[i].ex]))} sub={i === now ? stands : i === next ? 'Next' : undefined} onClick={() => onStretch(levels[i].ex)} /></li>
   return (
     <div className="mt-5">

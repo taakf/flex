@@ -42,7 +42,7 @@ const step = Object.fromEntries(Object.values(TRACKS).flatMap((t) => t.levels.fi
 const called = (e) => (step[e.id] && ALL.filter((x) => x.name === e.name).length > 1 ? `${e.name}: ${step[e.id][0].toLowerCase()}${step[e.id].slice(1)}` : e.name)
 const count = (by) => ALL.filter((e) => PROOF[e.id].by === by).length
 const proof = [
-  `${ALL.length} exercises: ${count('trial')} were tested in a study of weeks, ${count('near')} in a study of almost the same exercise, for ${count('measured')} somebody measured what the position does to the body, and ${count('coaches')} rest on at least two coaches who work independently of each other. A study does not make an exercise the fastest one: none of them went as far as a full split. The one exception is offered only to somebody who has it at home anyway: ${ALL.filter((e) => PROOF[e.id].by === 'own').map((e) => `${e.name.toLowerCase()}. ${PROOF[e.id].note}`).join(' ')}`,
+  `${ALL.length} exercises: ${count('trial')} were tested in a study of weeks, ${count('near')} in a study of almost the same exercise, for ${count('measured')} somebody measured what the position does to the body, and ${count('coaches')} rest on at least two coaches who work independently of each other. A study does not make an exercise the fastest one: none of them went as far as a full split. Two have neither: ${ALL.filter((e) => PROOF[e.id].by === 'own').map((e) => `**${e.name}.** ${PROOF[e.id].note}`).join(' ')}`,
   '',
   ALL.filter((e) => PROOF[e.id].note && PROOF[e.id].by !== 'own').map((e) => `**${e.name}.** ${PROOF[e.id].note}`).join(' '),
   '',

@@ -92,7 +92,7 @@ describe('what the screen says', () => {
       if (v.more) continue
       const i = r.items[r.n], b = r.items[r.n + 1], soon = left(r) <= Math.min(10, i.seconds / 3)
       expect(/^(Next: |Almost done$)/.test(v.line), `${i.ex.id} ${r.t} ${v.line}`).toBe(soon)
-      if (soon) expect(v.line).toBe(!b ? 'Almost done' : b.ex.id !== i.ex.id ? `Next: ${b.ex.name.replace(/^./, (c) => c.toLowerCase())}` : b.side !== i.side ? 'Next: the other side' : 'Next: once more')
+      if (soon) expect(v.line).toBe(!b ? 'Almost done' : b.ex.id !== i.ex.id ? `Next: ${b.ex.name.startsWith('DeMarlo') ? b.ex.name : b.ex.name.replace(/^./, (c) => c.toLowerCase())}` : b.side !== i.side ? 'Next: the other side' : 'Next: once more')
     }
   })
   it('a warning comes the first time, and every time before what is risky', () => {
@@ -168,11 +168,11 @@ describe('what is said out loud', () => {
     const { said } = moments(begin(all[0].items))
     // the warning comes with the first time of a stretch, after what to do: nobody can read it from the mat
     expect(said[0]).toBe('Jackknife. Squat, hold your ankles, chest on thighs. Hurts under your butt, or foot tingles? Bend your knees.')
-    expect(said.some((x) => x.startsWith('Long lunge. Left foot in front. Butt tight first, then hips sink forward. Kneel on something soft'))).toBe(true)
+    expect(said.some((x) => x.startsWith('Low lunge. Left foot in front. Butt tight first, then hips sink forward. Kneel on something soft'))).toBe(true)
     expect(said).toContain('Switch sides. Right foot in front.')
     // out of the jackknife first, then what comes next
     expect(said).toContain('Hands on your thighs, come up slowly.')
-    expect(said.indexOf('Hands on your thighs, come up slowly.')).toBeLessThan(said.findIndex((x) => x.startsWith('Long lunge')))
+    expect(said.indexOf('Hands on your thighs, come up slowly.')).toBeLessThan(said.findIndex((x) => x.startsWith('Low lunge')))
     // the second round of a split begins on the first side again: a new round, not the third "Switch sides"
     expect(said).toContain('Round 2. Left foot in front.')
     expect(said).not.toContain('Switch sides. Left foot in front.')

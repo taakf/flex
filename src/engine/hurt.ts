@@ -24,7 +24,7 @@ const WIDE = ['widestand', 'straddle', 'machine', 'pancake', 'pancakeflat']
 const FOLDS = ['jackknife', 'pikefold', 'ploughbed', 'kneesears']
 /** The back rounds with bent knees: nothing for the backs of the legs to do. */
 const ROUND = ['roundsit', 'lyingcurl', 'garland']
-const BEHIND = ['lbhlying', 'lbh2', 'lbback', 'knot']
+const BEHIND = ['lbhlying', 'lbh2', 'lbback', 'halfknot', 'knot']
 const TORTOISES = ['tortoisebent', 'tortoiseclasp']
 const BRIDGES = ['bridgeup', 'bridge', 'bridgelong', 'bridgeclose', 'wallwalk', 'dropback', 'standup']
 const DEEPBACK = ['scorpion', 'standscorpion', 'needle', 'forearmscorpion']
@@ -67,9 +67,9 @@ export const INSTEAD: Partial<Record<Spot, Record<string, string>>> = {
   knee: {
     jackknife: 'pikefold', ...Object.fromEntries(SPLITS.map((x) => [x, 'pikefold'])), ...Object.fromEntries(MIDDLES.map((x) => [x, 'straddle'])), puppy: 'chestpillow', puppychin: 'chestpillow', chesthang: 'chestpillow',
     ...Object.fromEntries([...BRIDGES, 'scorpion', 'standscorpion'].map((x) => [x, 'chestedge'])), ...ONLEG, roundsit: 'lyingcurl', garland: 'lyingcurl',
-    tortoiseclasp: 'tortoisebent', lbh2: 'tortoisebent', knot: 'tortoisebent',
+    tortoiseclasp: 'tortoisebent', lbh2: 'tortoisebent', halfknot: 'tortoisebent', knot: 'tortoisebent',
   },
-  neck: { puppychin: 'puppy', roundsit: 'lyingcurl', ploughbed: 'lyingcurl', kneesears: 'lyingcurl', lbhlying: 'legtoshoulder', lbback: 'legtoshoulder', lbh2: 'tortoisebent', knot: 'tortoisebent' },
+  neck: { puppychin: 'puppy', roundsit: 'lyingcurl', ploughbed: 'lyingcurl', kneesears: 'lyingcurl', lbhlying: 'legtoshoulder', lbback: 'legtoshoulder', lbh2: 'tortoisebent', halfknot: 'tortoisebent', knot: 'tortoisebent' },
   shoulder: { legtoshoulder: 'foottoface', lbhlying: 'foottoface', lbback: 'foottoface', tortoisebent: 'roundsit', tortoiseclasp: 'roundsit' },
   wrist: { insteplift: 'heelsit', instephigh: 'heelsit' },
   calf: { widestand: 'straddle', garland: 'lyingcurl' },

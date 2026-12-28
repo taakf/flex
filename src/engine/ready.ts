@@ -11,7 +11,7 @@ const WHEEL = 45
 const INTO: Record<string, number> = {
   splitfloor: 20, splitmid: 20, splithalf: 20, splitlow: 20, split: 20, oversplitback: 25, oversplit: 25, oversplitboth: 25,
   middlefloor: 20, middlemid: 20, middlehalf: 20, middlelow: 20, middle: 20, middleover: 25,
-  ploughbed: 20, kneesears: 20, tortoiseclasp: 20, pigeon: 20, foottoface: 20, legtoshoulder: 20, lbhlying: 25, lbback: 25, lbh2: 30, knot: 30,
+  ploughbed: 20, kneesears: 20, tortoiseclasp: 20, pigeon: 20, foottoface: 20, legtoshoulder: 20, lbhlying: 25, lbback: 25, lbh2: 30, halfknot: 30, knot: 30,
 }
 /** And so much more when something else was there before. */
 const MORE = 10

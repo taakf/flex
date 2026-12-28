@@ -23,7 +23,7 @@ const THEN: Record<Felt, string> = { easy: 'Then go a little deeper next time.',
 const SPLIT: Record<string, string> = { front: 'front split', middle: 'middle split' }
 
 type What = NonNullable<NonNullable<State['stall']>['what']>
-/** What stops a split that has stood still for four weeks. */
+/** What stops a split that has stood still for eight weeks. */
 const STOPS: Record<string, [What, string][]> = {
   front: [['front', 'The hip of my back leg'], ['back', 'The thigh of my front leg'], ['pinch', 'A pinch in the hip'], ['unsure', 'I can’t tell']],
   // bone on bone stops hard; turned a little, the leg gets past it
@@ -144,7 +144,7 @@ function Little({ flex, small: q, onPhoto, onSaid }: { flex: Flex; small: Small;
       : q.kind === 'up' ? ['Do you train right after waking up?', ['Yes', () => flex.early(true, true)], ['No', () => flex.early(false, true)]] as const
         : q.kind === 'photo' ? [q.goal === 'feet' ? 'A photo of your feet, to see later what changed?' : 'A photo of your round back, to see later what changed?', ['Take it', () => onPhoto(q.goal)], ['Not now', () => flex.photo(q.goal, 'later')]] as const
         : q.kind === 'copy' ? ['Save a copy of your progress?', ['Save', () => void shareCopy().then((ok) => { if (ok) flex.copied() })], ['Not now', flex.copied]] as const
-          : ['Four weeks on this step is normal. More help?', ['Yes', () => {}], ['No', () => flex.stalled('unsure')]] as const
+          : ['Eight weeks on this step is still normal. More help?', ['Yes', () => {}], ['No', () => flex.stalled('unsure')]] as const
   return <div data-small={q.kind}><Question bar text={text} yes={yes[0]} no={no[0]} said={said} onAnswer={(x) => { setSaid(x); (x ? yes : no)[1](); if (q.kind === 'photo' && x) return; onSaid(q.kind === 'stall' && x ? q.track : undefined) }} /></div>
 }
 

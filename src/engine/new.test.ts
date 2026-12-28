@@ -94,7 +94,7 @@ describe('the deep ones', () => {
   /** the last day on which this one is what its ladder shows */
   const last = (ex: string) => { const d = top.plans.findLast((p) => p.plan.items.some((i) => i.ex.id === ex && !i.standIn && !i.prep))!; expect(d, ex).toBeDefined(); return { s: top.plans[top.plans.indexOf(d) - 1].state, now: at(d.day), n: d.plan.items.findIndex((i) => i.ex.id === ex && !i.prep) } }
   it('"Too hard" leads down to the floor, off the neck, or to the round fold', () => {
-    for (const [ex, flat] of [['oversplitback', 'splitlow'], ['oversplit', 'split'], ['oversplitboth', 'split'], ['middleover', 'middle'], ['ploughbed', 'lyingcurl'], ['kneesears', 'lyingcurl'], ['lbh2', 'tortoiseclasp'], ['knot', 'tortoiseclasp']]) {
+    for (const [ex, flat] of [['oversplitback', 'splitlow'], ['oversplit', 'split'], ['oversplitboth', 'split'], ['middleover', 'middle'], ['ploughbed', 'lyingcurl'], ['kneesears', 'lyingcurl'], ['lbh2', 'tortoiseclasp'], ['halfknot', 'tortoiseclasp'], ['knot', 'tortoiseclasp']]) {
       const { s, now, n } = last(ex), p = plan(s, now)
       expect(p.items[n].ex.id).toBe(ex)
       expect(easier(s, p, n, now)[n].ex.id, ex).toBe(flat)
@@ -108,7 +108,7 @@ describe('the deep ones', () => {
   })
   it('both legs behind the head or the back only right after each leg alone', () => {
     for (const { plan: p } of top.plans) {
-      const x = p.items.map((i) => i.ex.id), k = x.findIndex((i) => ['lbh2', 'knot'].includes(i))
+      const x = p.items.map((i) => i.ex.id), k = x.findIndex((i) => ['lbh2', 'halfknot', 'knot'].includes(i))
       if (k < 0) continue
       expect(x[k - 1]).toBe('lbback')
     }

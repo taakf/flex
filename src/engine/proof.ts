@@ -3,7 +3,7 @@
    work independently of each other fails the tests. */
 
 /** trial: this very exercise in a study of weeks. near: almost the same one. measured: what the position does to the body, in one sitting. coaches: at least two.
- *  own: nothing speaks for it; it is only offered to somebody who has it at home anyway, and `note` says so.
+ *  own: hardly anything speaks for it, and `note` says so: a machine somebody has at home anyway, or a step between two pictures that both have coaches.
  *  `note` also stands where people show that it can be done and nobody has written down how it is learned. */
 export type By = 'trial' | 'near' | 'measured' | 'coaches' | 'own'
 export interface Proof { by: By; from: string[]; note?: string }
@@ -144,6 +144,7 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   handbooklegs: ['The Contortionist’s Handbook', 'http://wandererstraining.com/tchb/Legs%20behind%20the%20back.htm'],
   christine: ['Yenny Christine', 'https://www.youtube.com/watch?v=rwK31vgWjc0'],
   wikiknot: ['Contortion Wiki', 'https://contortionwiki.org/poses/demarlo_knot'],
+  contorsionart: ['Contorsionart Madrid', 'https://www.youtube.com/watch?v=c3ucI13Zzi4'],
   spacedemarlo: ['Contortion Space', 'https://www.contortion.space/contortion-poses/human-knot-with-ankles-under-opposite-arms'],
   hyper: ['Hyper149', 'https://www.youtube.com/watch?v=0IrrwHS3zzg'],
   chistyakova: ['Natalia Chistyakova', 'https://www.youtube.com/watch?v=qmevQ5nl-ec'],
@@ -201,6 +202,7 @@ export const PROOF: Record<string, Proof> = {
   garland: { by: 'coaches', from: ['clarksquat', 'yjtortoise'] },
   tortoisebent: { by: 'coaches', from: ['keil', 'dano', 'brightyoga', 'sell'] },
   tortoiseclasp: { by: 'coaches', from: ['iyengartortoise', 'griffinsupta', 'brightyoga'] },
+  halfknot: { by: 'own', from: ['contorsionart', 'spacelbback', 'iyengarnidra'], note: 'Our own step: one school shows it with a helper, and both halves are taught alone. That it leads to the knot faster is a guess.' },
   knot: { by: 'coaches', from: ['spacedemarlo', 'hyper', 'chistyakova', 'christine', 'wikiknot'], note: 'Both legs behind the back: nobody has written down how it is learned, and no stiff adult is documented who got there.' },
 
   heelsit: { by: 'measured', from: ['koo', 'clarkankle', 'wilson'] },
@@ -235,7 +237,7 @@ export const PROOF: Record<string, Proof> = {
   middlefloor: { by: 'coaches', from: ['winksmiddle', 'thurin', 'taekwondo', 'kononov'] },
   middlemid: { by: 'coaches', from: ['winksmiddle', 'davis'] },
   middlehalf: { by: 'coaches', from: ['winksmiddle', 'davis'] },
-  machine: { by: 'own', from: ['fjerstad', 'appletonmachine', 'fitbook'], note: 'Not proven: one study of a machine that opens the legs found no real difference, two trainers advise beginners against it. It is only more comfortable.' },
+  machine: { by: 'own', from: ['fjerstad', 'appletonmachine', 'fitbook'], note: 'Only for somebody who has one at home anyway. Not proven: one study of a machine that opens the legs found no real difference, two trainers advise beginners against it. It is only more comfortable.' },
   lbback: { by: 'coaches', from: ['steiner', 'iyengarback', 'spacelbback', 'handbooklegs'] },
   wallwalk: { by: 'coaches', from: ['liuwall', 'heagberg'] },
   dropback: { by: 'coaches', from: ['liustand', 'slaterdrop'] },

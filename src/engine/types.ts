@@ -77,6 +77,21 @@ export type Stages = [number, number, number]
 /** Seconds per set: at first, after 3 times on the rung, after 6, and so on. */
 export type Grow = [number, number, number, ...number[]]
 
+/** What grows once the last picture is there. # stands for the mark one is on. */
+export interface Higher {
+  /** what the question is for */
+  ask: string
+  /** said during the hold */
+  how: string
+  /** where one is, for reading */
+  where: string
+  /** the two buttons: one step back, one step on */
+  less: string
+  more: string
+  /** the first one is the last picture itself */
+  marks: string[]
+}
+
 /** One rung of a ladder. */
 export interface Level {
   ex: string
@@ -116,8 +131,8 @@ export interface Level {
   /** times on the rung before the question, and before it comes again */
   ask?: number
   again?: number
-  /** only on the last picture: it goes on past it, a few centimetres at a time, without an end */
-  higher?: { ask: string; how: string }
+  /** only on the last picture: it goes on past it, one small step at a time */
+  higher?: Higher
   /** strength and balance more than stretching: comes only when the person says so. The question for it */
   choice?: string
 }
@@ -228,7 +243,7 @@ export type Spot = 'sitbone' | 'hip' | 'groin' | 'knee' | 'back' | 'neck' | 'sho
 
 /** Where the user is on one ladder. */
 export interface TrackState {
-  /** may stand past the last picture: every rung there is a few centimetres higher */
+  /** may stand past the last picture: every rung there is one small step more */
   lv: number
   /** full sessions done on this rung with its real picture */
   n: number

@@ -163,7 +163,7 @@ final class FlexOnIPhone: XCTestCase {
     XCTAssert(tap([begins(safari, "Front oversplit")], "a goal", wait: 12), "a goal opens"); sleep(2); shot("goal")
     XCTAssert(tap([page.buttons.matching(identifier: "Back").firstMatch], "back", wait: 12), "and closes"); sleep(2)
     XCTAssert(tap([page.buttons["Stretches"]], "stretches", wait: 12), "Stretches opens"); sleep(2); shot("stretches"); tree(safari, "stretches")
-    XCTAssert(tap([begins(safari, "Long lunge")], "a stretch", wait: 12), "a stretch opens"); usleep(250_000); shot("stretch-grows"); sleep(2); shot("stretch"); tree(safari, "stretch")
+    XCTAssert(tap([begins(safari, "Low lunge")], "a stretch", wait: 12), "a stretch opens"); usleep(250_000); shot("stretch-grows"); sleep(2); shot("stretch"); tree(safari, "stretch")
     // back the way the phone does it: from the left edge
     safari.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.4)).press(forDuration: 0.05, thenDragTo: safari.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.4))); sleep(2); shot("swiped-back")
     if page.buttons.matching(identifier: "Back").firstMatch.exists { tap([page.buttons.matching(identifier: "Back").firstMatch], "back", wait: 5); sleep(2) }
@@ -256,12 +256,12 @@ final class FlexOnIPhone: XCTestCase {
     }
     open("http://localhost:4173/flex/"); sleep(5); closeTip()
     for _ in 0..<4 where !begins(safari, "Start").exists { tap([safari.buttons["Use it here instead"]], "use it here", wait: 15); sleep(3); closeTip(wait: 1) }
-    watch(safari, "Long lunge", "lunge"); watch(safari, "Jackknife", "jackknife")
+    watch(safari, "Low lunge", "lunge"); watch(safari, "Jackknife", "jackknife")
     open("http://localhost:4173/flex/"); sleep(3); addToHomeScreen()
     XCTAssert(openIcon("the icon"), "the icon opens it"); XCTAssert(begins(web, "Start").waitForExistence(timeout: 40), "Start is there")
-    watch(web, "Long lunge", "home-lunge")
+    watch(web, "Low lunge", "home-lunge")
     XCUIDevice.shared.press(.home); sleep(6); _ = openIcon("back again"); sleep(3); shot("home-back")
-    watch(web, "Wide sit", "home-widesit")
+    watch(web, "Seated straddle", "home-straddle")
   }
 
   /** Photos of oneself: the feet, one after the other, kept on the phone, compared, measured, and still there afterwards. The camera is a drawn picture (camera.mjs). */
