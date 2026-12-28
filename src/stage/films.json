@@ -16,7 +16,7 @@
   "frog": {"v": "716aab41", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.397},
   "garland": {"v": "8ac983c3", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.14},
   "halffrog": {"v": "c4386b1e", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.419},
-  "halfknot": {"v": "475f7fcb", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.107},
+  "halfknot": {"v": "94fd5549", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.107},
   "halfsplit": {"v": "f16842f1", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.14},
   "heelsit": {"v": "c803138b", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.379},
   "instephigh": {"v": "5f0851e8", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.162},
