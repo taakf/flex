@@ -10,6 +10,7 @@ import type { Felt, Goal, Kit, Need, Pace, Part, Place, Room, SoundMode, Spot, S
 import { dayKey } from '@/lib/day'
 import { setSound, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, setVoice, wakeVoice } from '@/lib/voice'
+import { albumEmpty } from '@/lib/album'
 import { fetchFilms } from '@/lib/films'
 import { warmUp } from '@/lib/offline'
 import { mayUpdate } from '@/lib/update'
@@ -79,7 +80,9 @@ export interface Flex {
   close: (read?: string) => void
   choose: (track: string, lv: number) => void
   takeOut: (track: string) => void
-  setSound: (m: SoundMode) => void
+  setSound: (on: boolean) => void
+  /** own music goes on under it */
+  setMusic: (yes: boolean) => void
   setVoice: (on: boolean) => void
   /** everything quiet at once, and back to how it was */
   mute: (yes: boolean) => void
@@ -113,7 +116,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
   const place = placeOf(state, today)
 
   // in bed the sounds follow the silent switch of the phone
-  useEffect(() => { setSound(state.sound, place === 'bed') }, [state.sound, place])
+  useEffect(() => { setSound(state.sound, place === 'bed', !!state.music) }, [state.sound, state.music, place])
   useEffect(() => { setVoice(!!state.voice) }, [state.voice])
   useEffect(() => { mayUpdate(screen === 'today' && calm && !intro && !solo) }, [screen, calm, intro, solo])
   useEffect(() => { if (ready && screen === 'today') { warmUp(state); fetchFilms(state) } }, [ready, screen, state, now])
@@ -260,13 +263,14 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     close: (read) => { if (read) update((s) => tell(s, read)); setNow(new Date()); setScreen('today') },
     choose: (track, lv) => update((s) => setLevel(settle(s, today), track, lv, today)),
     takeOut: (track) => update((s) => takeOut(s, track)),
-    setSound: (m) => { update((s) => ({ ...s, sound: m, was: undefined })); setSound(m, place === 'bed'); if (m !== 'off') wakeSound() },
+    setSound: (on) => { const m: SoundMode = !on ? 'off' : state.music ? 'music' : 'on'; update((s) => ({ ...s, sound: m, was: undefined })); setSound(m, place === 'bed', !!state.music); if (on) wakeSound() },
+    setMusic: (yes) => { const m: SoundMode = state.sound === 'off' ? 'off' : yes ? 'music' : 'on'; update((s) => ({ ...s, sound: m, music: yes || undefined })); setSound(m, place === 'bed', yes); wakeSound() },
     setVoice: (on) => { update((s) => ({ ...s, voice: on, was: undefined })); setVoice(on); if (on) wakeVoice() },
     mute: (yes) => {
       // what was on before is kept with the progress: it comes back after the app was closed, too
-      const was = state.was, sound: SoundMode = yes ? 'off' : was && was.sound !== 'off' ? was.sound : 'on', voice = !yes && !!was?.voice
+      const was = state.was, sound: SoundMode = yes ? 'off' : was && (was.voice || was.sound !== 'off') ? was.sound : state.music ? 'music' : 'on', voice = !yes && !!was?.voice
       update((s) => ({ ...s, sound, voice, was: yes ? { sound: s.sound, voice: !!s.voice } : undefined }))
-      setSound(sound, place === 'bed')
+      setSound(sound, place === 'bed', !!state.music)
       setVoice(voice)
       if (!yes) { wakeSound(); wakeVoice() }
     },
@@ -275,7 +279,14 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     setPace: (pace) => update((s) => ({ ...s, pace })),
     // what is here, today and until one says otherwise
     setKit: (k, on) => update((s) => { const had = s.place === 'home' ? s.kit.filter((x) => x !== k) : [], kit = on ? [...had, k] : had; return { ...s, kit, way: on ? {} : s.way, place: kit.length ? 'home' : 'anywhere' } }),
-    load: (text) => { const s = parse(text); if (s) update(() => s); return !!s },
+    load: (text) => {
+      const s = parse(text)
+      if (!s) return false
+      update(() => s)
+      // the photos are not in the file: on a new phone the first ones are offered again
+      if (s.photo) void albumEmpty().then((none) => { if (none) update((x) => ({ ...x, photo: undefined })) })
+      return true
+    },
   }
 }
 

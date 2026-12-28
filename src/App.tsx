@@ -26,6 +26,9 @@ import { Tabs, type Tab } from '@/ui/Tabs'
 type Nav = Navigator & { standalone?: boolean }
 /** Safari on the iPhone, not opened from the home screen. */
 const inTab = (navigator as Nav).standalone === false && /iPhone|iPod/.test(navigator.userAgent)
+/** Said once, and not asked again: it stays in Safari. In the settings the way to the home screen is still there. */
+const STAYS = 'flex.here'
+const stays = (() => { try { return !!localStorage.getItem(STAYS) } catch { return false } })()
 
 /** Pages that were opened from others; the last one is seen. `grown`: it came out of a picture in a list. */
 interface Open { page: 'goal' | 'stretch' | 'hurts' | 'camera' | 'look'; id: string; grown?: boolean }
@@ -35,7 +38,7 @@ const nothing = () => {}
 
 export default function App() {
   const size = useSize()
-  const [here, setHere] = useState(!inTab)
+  const [here, setHere] = useState(!inTab || stays)
   const [tab, setTab] = useState<Tab>('today')
   const [open, setOpen] = useState<Open[]>([])
   const [sheet, setSheet] = useState(false)
@@ -71,7 +74,7 @@ export default function App() {
   const stretch = (id: string, grown?: boolean) => push({ page: 'stretch', id, grown })
   const home = !here || screen !== 'today' || flex.intro || solo || just ? undefined : tab
   // one stretch on its own began on its page: there one is again afterwards
-  const full = !here ? <Install key="install" onHere={() => setHere(true)} />
+  const full = !here ? <Install key="install" onHere={() => { try { localStorage.setItem(STAYS, '1') } catch { /* full, or private */ } setHere(true) }} />
     : solo ? <Player key={`solo${solo.start}`} start={{ state, live: solo }} place="anywhere" solo quiet={quiet} onQuiet={flex.mute} keep={nothing} onOver={(x) => { setJust(true); flex.leaveAlone(x) }} onLeave={flex.leaveAlone} onHurts={(spot, sudden) => { flex.hurts(spot, sudden); flex.leaveAlone({ state, live: solo }); setTab('today'); setOpen([{ page: 'hurts', id: '' }]) }} />
       : just ? <Just key="just" onClose={() => setJust(false)} />
       : screen === 'play' && live ? <Player key={`play${live.start}`} start={{ state, live }} place={live.plan.place} first={!daysTrained(state)} quiet={quiet} onQuiet={flex.mute} keep={flex.keep} onOver={flex.finish} onLeave={flex.leave} />
@@ -90,7 +93,7 @@ export default function App() {
           {home === 'today' && <Layer key="today" on={!open.length}><Today flex={flex} onStretch={stretch} onSheet={() => setSheet(true)} onHurts={() => push({ page: 'hurts', id: '' })} /></Layer>}
           {home && open.map((o, i) => (
             <Layer key={`${i}${o.page}${o.id}`} on={i === open.length - 1}>
-              {o.page === 'goal' ? <Goal state={state} goal={o.id} today={today} grown={o.grown} onBack={back} onStretch={stretch} onLook={(id) => push({ page: 'look', id })} onPhoto={(id) => (id === 'front' || id === 'middle' ? flex.photo(id, 'now') : push({ page: 'camera', id }))} />
+              {o.page === 'goal' ? <Goal state={state} goal={o.id} today={today} grown={o.grown} onBack={back} onStretch={stretch} onLook={(id) => push({ page: 'look', id })} onPhoto={(id, off) => (id === 'front' || id === 'middle' ? flex.photo(id, off ? 'later' : 'now') : push({ page: 'camera', id }))} />
                 : o.page === 'camera' ? <Camera goal={o.id as Aim} onClose={back} />
                 : o.page === 'look' ? <Look of={o.id} today={today} onBack={back} />
                 : o.page === 'stretch' ? <Stretch id={o.id} state={state} grown={o.grown} onBack={back} onDo={() => flex.alone(o.id)} onLevel={flex.choose} onOut={flex.takeOut} />
@@ -100,7 +103,7 @@ export default function App() {
           {full && <Layer key={full.key}>{full}</Layer>}
         </AnimatePresence>
         <Tabs at={tab} off={!home || open.length > 0} onGo={setTab} />
-        <Sheet flex={flex} open={sheet && !!home} onOpen={setSheet} onHurts={() => { setSheet(false); push({ page: 'hurts', id: '' }) }} />
+        <Sheet flex={flex} open={sheet && !!home} onOpen={setSheet} onHurts={() => { setSheet(false); push({ page: 'hurts', id: '' }) }} onInstall={inTab ? () => { setSheet(false); setHere(false) } : undefined} />
       </main>
     </Paint></MotionConfig>
   )

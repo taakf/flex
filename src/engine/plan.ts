@@ -66,7 +66,7 @@ const wheelsOf = (c: Context) => (c.stage === 2 && steps(c.s, c.session, late(c,
 const FLAT = TRACKS.front.levels.findIndex((l) => l.grow) - 1
 /** Longer without training: a light day. Longer still: every ladder starts lower. */
 const BREAK = 7
-const LONG = 14
+export const LONG = 14
 /** After four weeks away the dose climbs again, like for a beginner: so many sessions until everything is as before. */
 const BACK = 10
 /** A split that has not moved for eight weeks: a step takes six to fifteen of them, so after four nearly everybody would be asked who is doing fine. Whoever is faster is past the step before the question comes.

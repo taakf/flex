@@ -1,13 +1,15 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import type { Flex } from '@/app/useFlex'
-import { countOf, coverOf, doseOf, QUIET, restOf, rowsOf } from '@/app/words'
+import { backOf, countOf, coverOf, doseOf, QUIET, restOf, rowsOf } from '@/app/words'
 import { WITH } from '@/app/things'
 import { askQuiet, exerciseOf, pains } from '@/engine/plan'
 import { SESSIONS } from '@/engine/program'
 import { toGo } from '@/engine/run'
 import { tomorrow } from '@/engine/session'
+import { unread } from '@/engine/store'
 import { Cap, Main, Pic, Round } from '@/ui/bits'
+import { glide } from '@/ui/ease'
 import { Go, Tune } from '@/ui/icons'
 import { LIGHT, pictureOf } from '@/ui/photos'
 import { ahead, useDim, useScene } from '@/ui/Room'
@@ -53,8 +55,8 @@ export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
   /** always what the list is, and the way to it */
   const line = none ? 'Too much hurts to stretch today.' : live ? `${Math.max(plan.minutes - left, 0)} of ${plan.minutes} min done` : done ? `Tomorrow: ${tomorrow(state, today, flex.now.getHours()).title.toLowerCase()}` : countOf(rows, needs, bed)
   /** and only when something is different today */
-  const [note, act] = !plainly ? [] : over ? [QUIET[over.spot], onHurts] as const : hurt ? [restOf(hurt, today), onHurts] as const
-    : plan.light ? ['One easy round of everything'] as const : plan.sore ? ['Soft where you are sore', onHurts] as const : plan.early ? ['Easy on your back this early', onSheet] as const : []
+  const [note, act] = !plainly ? [] : unread && !state.log.length ? ['Your progress could not be read', onSheet] as const : over ? [QUIET[over.spot], onHurts] as const : hurt ? [restOf(hurt, today), onHurts] as const
+    : plan.light ? [backOf(state, today) ?? 'One easy round of everything'] as const : plan.sore ? ['Soft where you are sore', onHurts] as const : plan.early ? ['Easy on your back this early', onSheet] as const : []
 
   /** a bad day has a short way: it stands beside the whole one, and one tap begins it. On the narrowest pages the three stand closer */
   const other = plainly && flex.short.items.length ? flex.short.minutes : undefined, narrow = s.bw < 350, tight = s.bw < 386, tiny = s.bw < 300
@@ -64,7 +66,7 @@ export function Today({ flex, onStretch, onSheet, onHurts }: Props) {
   const head = s.st + 72, full = Math.min(300, s.H * 0.36), down = useRef(false), rest = useRef<ReturnType<typeof setTimeout>>(undefined), last = useRef(0)
   /** where a tap sent it: a phone that stutters on the way still ends there */
   const goal = useRef<number>(undefined)
-  const pullTo = (y: number) => { if (none) return; goal.current = y; box.current!.scrollTo({ top: y, behavior: 'smooth' }) }
+  const pullTo = (y: number) => { if (none) return; goal.current = y; box.current!.scrollTo({ top: y, behavior: glide() }) }
   /** either she or the list: nothing stays halfway */
   const settle = () => { clearTimeout(rest.current); rest.current = setTimeout(() => { const y = box.current?.scrollTop ?? 0; const to = goal.current; goal.current = undefined; if (!down.current && y > 1 && y < full - 1) pullTo(to ?? (y > full * (last.current > 0 ? 0.2 : 0.8) ? full : 0)) }, 90) }
   const before = useRef(0)

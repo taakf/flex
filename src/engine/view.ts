@@ -52,8 +52,9 @@ const SOON = 10
 const PULL = ['Medium pull, no pain', 'Strong pull, no pain']
 /** And in the split itself, once one knows where it pulls: six to seven out of ten, in words. */
 const SMILE = 'Strong pull, you could still smile'
+export const PULLS = [...PULL, SMILE]
 /** Sessions until the second one: five of each kind, so that it does not come on the day when the holds get longer. */
-const GENTLE = 10
+export const GENTLE = 10
 
 export const ROCK = 'Rock slowly in and out'
 export const STILL = 'Now hold still'
@@ -88,6 +89,8 @@ export function viewOf(r: Run, sessions = 99): View {
   const base = { ex, mirror: mirrored(item), name: ex.name, side, again, turns, seconds: left(r), head: turns ? side! : ex.name, sub: again ?? side ?? (tells(item, prior) ? whatFor(ex, item.track) : '') }
 
   if (r.phase !== 'work') {
+    // where the legs cross, the other one lies on top the next time: that has to be known before one is in it
+    const line = before && ex.still && ex.mind ? ex.mind : ex.how
     if (leaving(r)) return { ...base, ex: prior.ex, mirror: mirrored(prior), name: prior.ex.name, side: undefined, again: undefined, turns: false, head: 'Come out', sub: '', line: prior.ex.out!, doing: 'out' }
     const warning = ex.risk ?? (ex.why && `${capital(ex.why)}.`)
     // the very first time what has to be ready, and the warning with the second go
@@ -95,10 +98,10 @@ export function viewOf(r: Run, sessions = 99): View {
     // read already, while it stood still for a helper
     const note = item.soft && !ex.care ? undefined : ex.care ? (before || (item.helper && !r.waits) ? undefined : warning) : !before && item.fresh ? ex.first ?? warning : second && ex.first ? warning : undefined
     if (waiting(r)) return { ...base, line: SOMEBODY, note, care: true, waits: true, doing: 'get' }
-    return { ...base, line: ex.how, feet: cueOf(ex.id), note, ...(note && ex.care ? { care: true } : {}), doing: 'get' }
+    return { ...base, line, feet: cueOf(ex.id), note, ...(note && ex.care ? { care: true } : {}), doing: 'get' }
   }
 
-  const count = r.lead > 0 ? { lead: Math.ceil(r.lead) } : {}, usual = item.set > 0 && ex.mind ? ex.mind : ex.hold
+  const count = r.lead > 0 ? { lead: Math.ceil(r.lead) } : {}, usual = item.set > 0 && ex.mind && !ex.still ? ex.mind : ex.hold
   const beat = beatNow(r), press = pressLeft(r)
   if (beat && press !== undefined) return { ...base, ...count, press, line: beat.text, doing: 'press' }
   const doing = ex.tempo ? 'reps' as const : r.t < item.move ? (item.feet ? 'feet' as const : 'rock' as const) : 'hold' as const

@@ -49,7 +49,7 @@ interface Props {
   onHurts?: (spot: Spot, sudden: boolean) => void
 }
 
-const KITS: Record<Kit | 'none', string> = { machine: 'Machine', none: 'Without' }
+const KITS: Record<Kit | 'none', string> = { machine: 'Machine', none: 'Floor' }
 const nothing = () => {}
 const u = (n: number) => `calc(var(--u) * ${n})`
 /** From a minute on in minutes, below that plain seconds. */
@@ -100,7 +100,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
       {shot.frame && <Frame {...shot.frame} hidden={hurting || asks} size={s} />}
       <motion.div className="absolute inset-0" inert={aside} initial={false} animate={{ opacity: aside ? 0 : 1 }} transition={{ duration: aside ? 0.12 : 0.28, delay: aside ? 0 : 0.12, ease: SOFT }}>
       {/* the whole page is the largest button */}
-      <button type="button" data-do="her" aria-label={paused ? 'Go on, large' : 'Pause'} className="absolute inset-0" inert={asks || (waits && !paused)} style={{ touchAction: 'pan-x pinch-zoom' }}
+      <button type="button" data-do="her" aria-label="Pause" aria-hidden={paused || undefined} tabIndex={paused ? -1 : undefined} className="absolute inset-0" inert={asks || (waits && !paused)} style={{ touchAction: 'pan-x pinch-zoom' }}
         onPointerDown={(e) => { from.current = { x: e.clientX, y: e.clientY }; went.current = false }} onPointerUp={(e) => { const f = from.current; from.current = undefined; if (f && f.y - e.clientY > 60 && Math.abs(e.clientX - f.x) < 70) { went.current = true; read() } }} onPointerCancel={() => { from.current = undefined }}
         onClick={() => { if (went.current) { went.current = false; return } if (paused) pl.goOn(); else pl.pause() }} />
 

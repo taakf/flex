@@ -19,7 +19,7 @@ One rule decides what is in it: **the most range toward these four for the time.
 | Everything else | 1 to 3 × 60 seconds, the round back up to 90. One leg or both behind the head: 15 to 30 seconds. |
 | How hard | 5 out of 10 in the first ten sessions, then 6 to 7: strong, but you could smile. Feet, neck and back stay at 4 to 5. |
 | Inside a long hold | Every first set: at 30 and 60 seconds come up a little, breathe, sink deeper. The seated straddle begins with half a minute of slow point and flex. From the 8th session of each kind on the later sets, or the only one, have presses: push against the stretch at half strength for 10 seconds, let go, sink. Once in a hold of 60 or 75 seconds, twice in one of 90. Where they start in the middle split, only once for four sessions. |
-| The next step | In the splits the app asks after three sessions on a step, then every second time, and two yes in a row are needed. Elsewhere it asks after three sessions, and one yes is enough. The knot needs each leg behind the back first. Two questions a day at most, none after a bad day. The first day on a new step keeps the time and the number of goes from the session before: never something new and more of it at once. |
+| The next step | The app asks after three sessions on a step, then every second time, and one yes is enough. The knot needs each leg behind the back first. Two questions a day at most, none after a bad day. The first day on a new step keeps the time and the number of goes from the session before: never something new and more of it at once. |
 | Too easy | A button in the pause menu. It asks for the same sign; a yes brings the next picture at once. |
 | When a split stalls | Eight weeks on the same step and two "not yet": the app asks what stops you, and for four weeks exactly that gets one more set. If it still stands still then, it asks again. On a full day something else gives way for it. |
 | Sore | Tap where. Only what pulls there gets half the sets and no presses; everything else stays. |
@@ -101,13 +101,13 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 <!-- ladders -->
 | Goal | Pictures |
 |---|---|
-| Front oversplit | Hands on the floor → Fingertips on the floor → Half way down → A fist off the floor → Back foot up → Front foot up → Both feet up |
-| Middle oversplit | Hands on the floor → On your forearms → Half way down → A fist off the floor → Both legs up |
+| Front oversplit | Hands on the floor → Fingertips on the floor → Halfway down → A fist off the floor → Back foot up → Front foot up → Both feet up |
+| Middle oversplit | Hands on the floor → On your forearms → Halfway down → A fist off the floor → Both legs up |
 | Knot and reach: round back, sitting | Butterfly fold → Tortoise, knees bent → Tortoise, hands together |
 | Knot and reach: round back, lying | Lying curl → Plow, feet on bed → Knees to ears |
 | Knot and reach: one leg behind | Pigeon → Foot to face → Knee over shoulder → Leg behind head → Leg behind back |
 | Knot and reach: both legs behind | Both legs behind head → Half DeMarlo knot → DeMarlo knot |
-| Point and arch | Toe point stretch → Toe point, knees up → Knees higher, lighter hands |
+| Point and arch | Toe point stretch → Toe point, knees up → Toe point, knees higher |
 
 | Helps with | Pictures |
 |---|---|
@@ -269,7 +269,7 @@ If you say yes every time, the app could take you through the steps much faster 
 | Half split | Study of almost the same exercise | [Decoster 2004](https://pubmed.ncbi.nlm.nih.gov/15592605/), [Sullivan 1992](https://pubmed.ncbi.nlm.nih.gov/1470022/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-front-splits-routine), [Yoga With Kassandra](https://www.yogajournal.com/practice/stretching-exercises-for-splits) |
 | Front split: hands on the floor | Coaches | [Jessica, GymnasticsHQ](https://gymnasticshq.com/how-to-do-a-split/), [Corey Brueckner](https://www.healthline.com/health/how-to-do-the-splits), [Flash Mavi](https://www.flashmavi.com/learn/front-splits-in-3-months) |
 | Front split: fingertips on the floor | Coaches | [Jessica, GymnasticsHQ](https://gymnasticshq.com/how-to-do-a-split/), [Corey Brueckner](https://www.healthline.com/health/how-to-do-the-splits), [Flash Mavi](https://www.flashmavi.com/learn/front-splits-in-3-months) |
-| Front split: half way down | Coaches | [Jessica, GymnasticsHQ](https://gymnasticshq.com/how-to-do-a-split/), [Corey Brueckner](https://www.healthline.com/health/how-to-do-the-splits), [Flash Mavi](https://www.flashmavi.com/learn/front-splits-in-3-months) |
+| Front split: halfway down | Coaches | [Jessica, GymnasticsHQ](https://gymnasticshq.com/how-to-do-a-split/), [Corey Brueckner](https://www.healthline.com/health/how-to-do-the-splits), [Flash Mavi](https://www.flashmavi.com/learn/front-splits-in-3-months) |
 | Front split: a fist off the floor | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-front-splits-routine), [Yoga With Kassandra](https://www.yogajournal.com/practice/stretching-exercises-for-splits), [Allison Ray Jeraci](https://yogainternational.com/article/view/think-youre-not-flexible-enough-for-hanumanasana-try-these-tips-and-variati/) |
 | Front split | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-front-splits-routine), [Antranik](https://antranik.org/splits/), [Flash Mavi](https://www.flashmavi.com/learn/front-split-workout-plan) |
 | Oversplit, back foot up | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/when-and-how-to-start-working-on-oversplits), [Rochelle Berwick](https://www.functionalflexibility.net/post/oversplits), [Ashleigh Flanagan](https://www.airspaceperth.com.au/blog/am-i-ready-to-oversplit), [Indi Pole Dance](https://indipoledance.com/2019/07/29/tips-for-pole-dance-flexibility-tips-to-help-you-get-your-splits/), [Zohar](https://www.zoharyogaflex.com/post/front-splits-training-and-progress-injury-free-approach) |
@@ -279,7 +279,7 @@ If you say yes every time, the app could take you through the steps much faster 
 | Half frog | Coaches | [Dani Winks](https://daniwinks.squarespace.com/flexopedia/half-middle-split), [Lattice Training](https://latticetraining.com/blog/flexibility-for-climbers-how-to-improve-your-side-split), [Neil Keleher](https://sensational-yoga-poses.com/adductor-stretches.html) |
 | Middle split: hands on the floor | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [David Thurin](https://ganbarumethod.com/blogs/flexibility-mobility/how-to-get-your-middle-splits-a-complete-guide-by-movementbydavid), [Taekwondo Techniques](https://tkdtech.wordpress.com/2015/02/11/middle-split-tips/), [Oleksiy Kononov](https://torokhtiy.com/blogs/guides/how-to-do-the-middle-splits) |
 | Middle split: on your forearms | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [Matthew Blair Davis](https://icoachskating.com/middle-split-mobility-and-flexibility-progression-matthew-blair-davis/) |
-| Middle split: half way down | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [Matthew Blair Davis](https://icoachskating.com/middle-split-mobility-and-flexibility-progression-matthew-blair-davis/) |
+| Middle split: halfway down | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [Matthew Blair Davis](https://icoachskating.com/middle-split-mobility-and-flexibility-progression-matthew-blair-davis/) |
 | Middle split: a fist off the floor | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [David Thurin](https://ganbarumethod.com/blogs/flexibility-mobility/how-to-get-your-middle-splits-a-complete-guide-by-movementbydavid), [Antranik](https://antranik.org/splits/) |
 | Middle split | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [David Thurin](https://ganbarumethod.com/blogs/flexibility-mobility/how-to-get-your-middle-splits-a-complete-guide-by-movementbydavid), [StretchingPro](https://www.stretchingpro.com/guide-etirements-apprendre-grand-ecarts/), [Antranik](https://antranik.org/splits/) |
 | Middle oversplit | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/middle-split-oversplits-a-primer-on-technique), [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Splits.htm), [Ashleigh Flanagan](https://www.airspaceperth.com.au/blog/am-i-ready-to-oversplit) |

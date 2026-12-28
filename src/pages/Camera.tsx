@@ -7,6 +7,7 @@ import { keepPhoto, lastOf, readAlbum, type Photo } from '@/lib/album'
 import { fromFile, packed, type Facing, type Trouble } from '@/lib/camera'
 import { dayKey } from '@/lib/day'
 import { play, sleepSound, wakeSound } from '@/lib/sound'
+import { hush, say } from '@/lib/voice'
 import { keepAwake } from '@/lib/wake'
 import { Main, Round, Seg } from '@/ui/bits'
 import { fresh } from '@/ui/ease'
@@ -38,7 +39,7 @@ export function Camera({ goal, onClose }: { goal: Goal; /** `kept`: there are ne
   // the room is empty: whoever is seen now stands in front of the phone
   useScene({ high: true })
   useEffect(() => { void readAlbum().then(() => { if (!picked.current) setFoot(turnOf()); setGhosts(Object.fromEntries(parts.flat().flatMap((p) => (isFoot(p) ? [`${p}-left`, `${p}-right`] : [p])).map((k) => [k, lastOf(k)]))) }) }, [parts])
-  useEffect(() => { keepAwake(true); return () => { keepAwake(false); sleepSound(800) } }, [])
+  useEffect(() => { keepAwake(true); return () => { keepAwake(false); hush(); sleepSound(800) } }, [])
   // the phone was put away: from the beginning. Without a camera the library may lie over the page for a while
   useEffect(() => { if (trouble) return; const hide = () => { if (document.visibilityState === 'hidden') onClose(kept.current) }; document.addEventListener('visibilitychange', hide); return () => document.removeEventListener('visibilitychange', hide) }, [onClose, trouble])
   const drop = useRef<string[]>([])
@@ -56,7 +57,7 @@ export function Camera({ goal, onClose }: { goal: Goal; /** `kept`: there are ne
     touch()
     void add(poses[count.at], c)
     const next = count.at + 1
-    const t = setTimeout(() => { if (next < poses.length) setStep({ is: 'count', at: next, left: THEN }); else { setSeen(undefined); setStep({ is: 'look' }) } }, 700)
+    const t = setTimeout(() => { if (next < poses.length) { say(POSES[poses[next]].act); setStep({ is: 'count', at: next, left: THEN }) } else { setSeen(undefined); setStep({ is: 'look' }) } }, 700)
     return () => clearTimeout(t)
   }, [count, poses, add])
 
@@ -90,7 +91,7 @@ export function Camera({ goal, onClose }: { goal: Goal; /** `kept`: there are ne
       <div className="absolute grid gap-2" style={{ left: s.bx + 24, width: s.bw - 48, bottom: Math.max(s.sb, 20) }}>
         {trouble ? <Main data-do="pick" onClick={() => file.current?.click()}>Pick a photo</Main>
           : full ? <Main data-do="full" onClick={() => onClose(kept.current)}>Close</Main>
-          : step.is === 'set' ? <>{feet && part === 0 && <Seg name="Foot" className="mb-2" all={[['left', 'Left foot'], ['right', 'Right foot']]} on={foot} onPick={(f) => { picked.current = true; setFoot(f) }} />}<Main data-do="shoot" disabled={!ready} right={FIRST} onClick={() => { wakeSound(); touch(); setTaken([]); setStep({ is: 'count', at: 0, left: FIRST }) }}>Start</Main></>
+          : step.is === 'set' ? <>{feet && part === 0 && <Seg name="Foot" className="mb-2" all={[['left', 'Left foot'], ['right', 'Right foot']]} on={foot} onPick={(f) => { picked.current = true; setFoot(f) }} />}<Main data-do="shoot" disabled={!ready} right={FIRST} onClick={() => { wakeSound(); touch(); say(POSES[poses[0]].act); setTaken([]); setStep({ is: 'count', at: 0, left: FIRST }) }}>Start</Main></>
           : step.is === 'look' ? <><Main data-do="keep" disabled={busy} onClick={() => void keep()}>Keep</Main><Main data-do="again" quiet disabled={busy} onClick={() => { setTaken([]); setReady(false); setTrouble(undefined); setStep({ is: 'set' }) }}>Once more</Main></> : null}
       </div>
       <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void fromFile(f).then(async (c) => { await add(poses[0], c, f.lastModified > 0 && f.lastModified < Date.now() ? f.lastModified : undefined); setTrouble(undefined); setSeen(poses[0]); setStep({ is: 'look' }) }, () => {}) }} />

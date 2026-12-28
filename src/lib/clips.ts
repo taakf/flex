@@ -1,5 +1,7 @@
+import { POSES } from '@/engine/photo'
 import { TRACKS } from '@/engine/program'
 import type { Exercise } from '@/engine/types'
+import { PULLS } from '@/engine/view'
 import list from './clips.json'
 
 /* The recorded voice: one small file for each sentence, made once with one and the same voice, Eve (scripts/voice.py).
@@ -36,8 +38,11 @@ export const wordsOf = (e: Exercise) =>
 /** What is said in every session, whatever is in it. */
 export const COMMON = [
   'Switch sides', 'Round 2', 'Round 3', 'Round 4', 'Round 5', 'Round 6', 'Rock slowly in and out', 'Now hold still', 'Now hold still, toes long', 'Now hold still, toes pointed', 'Now hold still, feet flexed', 'Point your toes', 'Flex your feet', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
-  'Come up a little, breathe, sink deeper', 'Come higher, softer', 'Is somebody there to help you?', 'One question', 'Done',
+  'Come up a little, breathe, sink deeper', 'Come higher, softer', 'Higher and softer', 'Is somebody there to help you?', 'One question', 'Done', ...PULLS,
 ]
+
+/** Before a photo that is taken on its own: how to stand or sit for it. */
+export const ACTS = [...new Set(Object.values(POSES).map((p) => p.act))]
 
 /** Past the last picture: how high the legs lie, how far away the heels are. */
 export const LAYERS = [...new Set(Object.values(TRACKS).flatMap((t) => t.levels.at(-1)!.higher ?? []).flatMap((h) => h.marks.slice(1).map((m) => h.how.replace('#', m))))]
@@ -45,5 +50,5 @@ export const LAYERS = [...new Set(Object.values(TRACKS).flatMap((t) => t.levels.
 const filesOf = (texts: string[]) => [...new Set(texts.flatMap(sentences).flatMap((x) => recorded(x) ?? []))]
 
 /** The files to fetch ahead of time for these exercises. */
-export const clipsFor = (exercises: Exercise[]) => filesOf([...COMMON, ...exercises.flatMap(wordsOf)])
+export const clipsFor = (exercises: Exercise[]) => filesOf([...COMMON, ...ACTS, ...exercises.flatMap(wordsOf)])
 export const everyClip = () => have.map(urlOf)

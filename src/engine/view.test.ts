@@ -7,7 +7,7 @@ import { TRACKS } from './program'
 import { advance, begin, comesOut, go, helped, left, OUT, waiting, type Run } from './run'
 import { simulate } from './simulate'
 import { fresh } from './store'
-import { SOMEBODY, answerText, asking, NEEDS, ROCK, STILL, viewOf, type View } from './view'
+import { SOMEBODY, answerText, asking, NEEDS, PULLS, ROCK, STILL, viewOf, type View } from './view'
 
 const START = '2027-01-04'
 const evening = (key: string) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, 20) }
@@ -18,11 +18,11 @@ const long = simulate({ count: 700 })
 const added = simulate({ count: 400, start: Object.values(TRACKS).filter((t) => t.extra).reduce((s, t) => setLevel(s, t.id, 0, START), fresh()) })
 
 /** Every moment of a session: what is on the screen, and what is said. */
-function moments(r: Run, dt = 0.25) {
-  const seen: { r: Run; v: View }[] = [], said: string[] = [news(null, r)]
+function moments(r: Run, dt = 0.25, sessions = 99) {
+  const seen: { r: Run; v: View }[] = [], said: string[] = [news(null, r, sessions)]
   for (let k = 0; !r.over && k < 1e5; k++) {
     seen.push({ r, v: viewOf(r) })
-    const next = advance(waiting(r) ? helped(r) : r, dt).run, x = news(r, next)
+    const next = advance(waiting(r) ? helped(r) : r, dt).run, x = news(r, next, sessions)
     if (x) said.push(x)
     r = next
   }
@@ -181,6 +181,30 @@ describe('what is said out loud', () => {
     expect(said.at(-1)).toBe('Done.')
     expect(moments(begin(all[3].items)).said.filter((x) => /^Relax, /.test(x)).length).toBeGreaterThan(0)
     for (const x of said) expect(words(x), x).toBeLessThanOrEqual(x.includes('?') ? 34 : 24)
+  })
+  it('every hold begins with a word: nobody looks at the phone then', () => {
+    for (const p of all) for (let n = 0; n < p.items.length; n++) {
+      const r = { ...begin(p.items), n, phase: 'ready' as const, t: 9 }
+      expect(news(r, go(r)), p.items[n].ex.id).not.toBe('')
+    }
+  })
+  it('how strong it should pull is said once in a session, and where it pulls in the first ten', () => {
+    const early = moments(begin(all[0].items), 0.25, 0).said, later = moments(begin(all[0].items.map((i) => ({ ...i, fresh: undefined }))), 0.25, 60).said
+    expect(early.filter((x) => x === `${PULLS[0]}.`)).toHaveLength(1)
+    expect(early).not.toContain(`${PULLS[1]}.`)
+    expect(later.filter((x) => x === `${PULLS[1]}.`)).toHaveLength(1)
+    // never on both sides: one knows it by then
+    const where = early.filter((x) => x.startsWith('Feel '))
+    expect(where.length).toBeGreaterThan(3)
+    for (const x of where) expect(where.filter((y) => y === x).length, x).toBeLessThanOrEqual(new Set(all[0].items.filter((i) => `${i.ex.feel}.` === x).map((i) => i.ex.id)).size)
+    expect(later.filter((x) => x.startsWith('Feel '))).toEqual([])
+  })
+  it('the other leg on top is said while one can still choose', () => {
+    const i = { ex: EX.knot, track: 'knot', slot: 0, side: undefined, seconds: 30, move: 0, ready: 30, beats: [] }, r = begin([{ ...i, set: 0 }, { ...i, set: 1 }]), second = { ...r, n: 1, phase: 'ready' as const, t: 0 }
+    expect(viewOf(r).line).toBe(EX.knot.how)
+    expect(viewOf(second).line).toBe('Other leg on top this time')
+    expect(news({ ...r, phase: 'work', t: 30 }, second)).toBe('Round 2. Other leg on top this time.')
+    expect(viewOf({ ...second, phase: 'work', t: 5 }).line).toBe(EX.knot.hold)
   })
   it('the warning of a risky one is said every time', () => {
     for (const p of all) {

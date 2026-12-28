@@ -21,7 +21,7 @@ export interface Guide {
 /** Square hips. It is the same everywhere, so it stands here once: one thing to look at, no free hand needed. */
 export const SQUARE = {
   title: 'Square hips',
-  what: 'Think of the button on your jeans. It looks straight ahead, like your front foot.',
+  what: 'Both hips face forward. Think of the button on your jeans: it looks straight ahead, like your front foot.',
   check: 'Look down at the button. Does it look ahead, or to the side of your back leg?',
   fix: 'To the side? Come up a little. Push the hip of your back leg forward, until the button looks ahead.',
 }
@@ -135,7 +135,7 @@ export const GUIDE: Record<string, Guide> = {
     toes: 'Feet flat, toes out like your knees.', feel: 'Your whole back and the back of your hips.', wrong: 'Your heels come up and you tip forward.', fix: 'Put a rolled towel under your heels.',
   },
   ploughbed: {
-    steps: ['Fold towels flat and firm, a hand wide high, near the bed.', 'Lie down, shoulders and elbows on them, head on the floor.', 'Press your arms down. Lift your legs slowly over your head.', 'Hands on your back, hips above your shoulders.', 'Feet on the bed. Bend your knees: your back rounds more.'],
+    steps: ['Fold towels flat and firm, one hand width high, near the bed.', 'Lie down, shoulders and elbows on them, head on the floor.', 'Press your arms down. Lift your legs slowly over your head.', 'Hands on your back, hips above your shoulders.', 'Feet on the bed. Bend your knees: your back rounds more.'],
     toes: 'Loose. They rest on the bed.', feel: 'The weight is on your shoulders, and you breathe calmly.', wrong: 'The weight is on your neck.', fix: 'Come down slowly and fold the towels higher.',
   },
   kneesears: {

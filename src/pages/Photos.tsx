@@ -21,11 +21,12 @@ const change = (a: Photo, b: Photo) => { const x = a.marks && measureOf(a.pose, 
 function Shot({ p, className }: { p: Photo; className?: string }) { return <img src={usePicture(p)} alt={titleOf(p)} draggable={false} className={cn('pic aspect-[4/3] w-full', className)} /> }
 
 /** On the page of a goal: at the top when there is something to see, at the end when there is nothing yet. */
-export function Album({ at, goal, today, asked, onLook, onPhoto }: { at: 'top' | 'end'; goal: string; today: string; /** the next one is waiting for its hold */ asked: boolean; onLook: (of: string) => void; onPhoto: (g: Goal) => void }) {
+export function Album({ at, goal, today, asked, onLook, onPhoto }: { at: 'top' | 'end'; goal: string; today: string; /** the next one is waiting for its hold */ asked: boolean; onLook: (of: string) => void; onPhoto: (g: Goal, /** not next time after all */ off?: boolean) => void }) {
   const all = useAlbum(), poses = posesOf(goal), mine = (all ?? []).filter((p) => poses.includes(p.pose)), there = poses.filter((x) => mine.some((p) => p.pose === x)), [on, setOn] = useState<Pose>()
   if (!all || !poses.length || (at === 'top') !== !!mine.length) return null
   const g = goal as Goal, split = g === 'front' || g === 'middle', pose = on && there.includes(on) ? on : there[0], keys = [...new Set(mine.filter((p) => p.pose === pose).map(keyOf))].toSorted()
-  const button = <Main quiet data-do="new-photo" disabled={asked} onClick={() => onPhoto(g)}>{asked ? `At your next ${g} split` : mine.length ? 'New photo' : split ? 'Take one next time' : 'Take the first ones'}</Main>
+  const button = asked ? <div data-asked className="flex items-center justify-between gap-3"><p>Comes at your next {g} split</p><Word data-do="photo-off" className="min-w-12 text-ink2" onClick={() => onPhoto(g, true)}>Cancel</Word></div>
+    : <Main quiet data-do="new-photo" onClick={() => onPhoto(g)}>{mine.length ? 'New photo' : split ? 'Take one next time' : 'Take the first ones'}</Main>
   return (
     <section data-album={goal} className={at === 'top' ? 'mt-6' : 'mt-10'}>
       <h2 className="t22">Your photos</h2>

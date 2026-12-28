@@ -8,6 +8,7 @@ let hum: AudioBufferSourceNode | null = null
 let mode: SoundMode = 'on'
 let bed = false
 let talks = false
+let own = false
 let toned = 0
 
 type AudioSessionNav = Navigator & { audioSession?: { type: string } }
@@ -16,11 +17,13 @@ type AudioSessionNav = Navigator & { audioSession?: { type: string } }
     In bed somebody may be asleep next to you: there the silent switch counts. */
 function kind() {
   const nav = navigator as AudioSessionNav
-  try { if (nav.audioSession) nav.audioSession.type = mode === 'music' || bed ? 'ambient' : 'playback' } catch { /* older iPhones */ }
+  try { if (nav.audioSession) nav.audioSession.type = own || bed ? 'ambient' : 'playback' } catch { /* older iPhones */ }
 }
 
-export function setSound(m: SoundMode, inBed = false) {
+/** `music`: the user's own music goes on under it, also when only the voice is on. */
+export function setSound(m: SoundMode, inBed = false, music = m === 'music') {
   mode = m
+  own = music || m === 'music'
   bed = inBed
   if (ctx) kind()
   if (m === 'off' && !talks) sleepSound()
@@ -101,7 +104,8 @@ function tone(freq: number, at: number, length: number, level: number) {
 /** start: hold it now. still: enough of in and out. side: other side, or once more. change: look, a new exercise.
     press, release, deeper: inside a hold. done: finished. */
 export function play(cue: Sound | 'tick' | 'shot') {
-  if (mode === 'off' || !ctx) return
+  // before a photo nobody looks at the phone: with the voice alone the knocks are heard, too
+  if (!ctx || (mode === 'off' && !(talks && (cue === 'tick' || cue === 'shot')))) return
   if (ctx.state !== 'running') void ctx.resume().catch(() => {})
   toned = ctx.currentTime
   switch (cue) {

@@ -6,6 +6,7 @@ import { THING } from '@/app/things'
 import { pains } from '@/engine/plan'
 import type { Kit, Pace } from '@/engine/types'
 import { isMorning } from '@/lib/day'
+import { useAlbum } from '@/lib/album'
 import { play } from '@/lib/sound'
 import { say } from '@/lib/voice'
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer'
@@ -22,9 +23,9 @@ import { useSize } from '@/ui/size'
 const PACES: [Pace | 'usual', string][] = [['short', 'Short'], ['usual', 'Normal'], ['long', 'Long']]
 const KITS: [Kit, string][] = [['machine', 'Split machine']]
 
-interface Props { flex: Flex; open: boolean; onOpen: (yes: boolean) => void; onHurts: () => void }
+interface Props { flex: Flex; open: boolean; onOpen: (yes: boolean) => void; onHurts: () => void; /** in Safari: how it gets onto the home screen */ onInstall?: () => void }
 
-export function Sheet({ flex, open, onOpen, onHurts }: Props) {
+export function Sheet({ flex, open, onOpen, onHurts, onInstall }: Props) {
   const s = useSize(), [page, setPage] = useState<'today' | 'settings'>('today'), box = useRef<HTMLDivElement>(null)
   // closed: the next time it begins with today again
   useEffect(() => { if (open) return ahead(['body']); const t = setTimeout(() => setPage('today'), 300); return () => clearTimeout(t) }, [open])
@@ -40,7 +41,7 @@ export function Sheet({ flex, open, onOpen, onHurts }: Props) {
         <div ref={box} className="soft min-h-0 overflow-y-auto px-6 pt-2 pb-7 text-[17px] leading-[22px] [scrollbar-width:none]">
           {/* each page begins at its top, wherever the one before was */}
           <AnimatePresence mode="wait" initial={false} onExitComplete={() => { if (box.current) box.current.scrollTop = 0 }}>
-            <motion.div key={page} ref={setInner} {...fresh(0.02, 0.2)}>{page === 'today' ? <Now flex={flex} onHurts={onHurts} onSettings={() => setPage('settings')} onEnd={() => onOpen(false)} /> : <Settings flex={flex} />}</motion.div>
+            <motion.div key={page} ref={setInner} {...fresh(0.02, 0.2)}>{page === 'today' ? <Now flex={flex} onHurts={onHurts} onSettings={() => setPage('settings')} onEnd={() => onOpen(false)} /> : <Settings flex={flex} onInstall={onInstall} />}</motion.div>
           </AnimatePresence>
         </div>
       </DrawerContent>
@@ -68,25 +69,26 @@ function Now({ flex, onHurts, onSettings, onEnd }: { flex: Flex; onHurts: () => 
   )
 }
 
-function Settings({ flex }: { flex: Flex }) {
-  const { state } = flex, input = useRef<HTMLInputElement>(null), [said, setSaid] = useState(''), [file, setFile] = useState<string>(), sounds = state.sound !== 'off'
+function Settings({ flex, onInstall }: { flex: Flex; onInstall?: () => void }) {
+  const { state } = flex, album = useAlbum(), input = useRef<HTMLInputElement>(null), [said, setSaid] = useState(''), [file, setFile] = useState<string>(), sounds = state.sound !== 'off'
   return (
     <>
       <div className="set">
         <div role="radiogroup" aria-label="Room"><span>Room</span><span className="-mr-2 flex">{COLOURS.map((c) => <button key={c.id} type="button" role="radio" aria-checked={c === colourOf(state.room)} aria-label={c.name} data-room={c.id} className="press grid size-11 place-items-center" onClick={() => flex.setRoom(c.id)}><i className="paint" style={{ background: c.dot }} /></button>)}</span></div>
         <Row name="Show her on a bed"><Switch size="ios" checked={!!state.linen} data-switch="linen" aria-label="Show her on a bed" onCheckedChange={flex.setLinen} /></Row>
         <Row name="Voice"><Switch size="ios" checked={!!state.voice} data-switch="voice" aria-label="Voice" onCheckedChange={(on: boolean) => { flex.setVoice(on); if (on) say('Switch sides') }} /></Row>
-        <Row name="Sounds" note={!sounds || state.sound === 'music' ? undefined : 'Also when your iPhone is silent'}><Switch size="ios" checked={sounds} data-switch="sounds" aria-label="Sounds" onCheckedChange={(on: boolean) => { flex.setSound(on ? 'on' : 'off'); if (on) play('start') }} /></Row>
-        {sounds && <Row name="Keep my music playing" note={state.sound === 'music' ? 'In silent mode you hear nothing then' : undefined}><Switch size="ios" checked={state.sound === 'music'} data-switch="music" aria-label="Keep my music playing" onCheckedChange={(on: boolean) => { flex.setSound(on ? 'music' : 'on'); play('start') }} /></Row>}
+        <Row name="Sounds" note={!sounds || state.music ? undefined : 'Also when your iPhone is silent'}><Switch size="ios" checked={sounds} data-switch="sounds" aria-label="Sounds" onCheckedChange={(on: boolean) => { flex.setSound(on); if (on) play('start') }} /></Row>
+        {(sounds || state.voice) && <Row name="Keep my music playing" note={state.music ? 'In silent mode you hear nothing then' : undefined}><Switch size="ios" checked={!!state.music} data-switch="music" aria-label="Keep my music playing" onCheckedChange={(on: boolean) => { flex.setMusic(on); play('start') }} /></Row>}
       </div>
       <div className="mt-5" data-pace={state.pace ?? 'usual'}><p className="mb-2 text-ink2">Time to get into position</p><Seg name="Time to get into position" all={PACES} on={state.pace ?? 'usual'} onPick={(x) => flex.setPace(x === 'usual' ? undefined : x)} /></div>
       <h3 className="t22 mt-7">My progress</h3>
       <div className="set mt-1">
-        <Link name="Save a copy" data-do="save" onClick={() => void shareCopy().then((ok) => { if (ok) { flex.copied(); setSaid('Saved.') } })}><Upload size={20} strokeWidth={1.9} /></Link>
+        <Link name="Save a copy" data-do="save" onClick={() => void shareCopy().then((ok) => { if (ok) flex.copied(); setSaid(ok ? 'Saved.' : 'Not saved.') })}><Upload size={20} strokeWidth={1.9} /></Link>
         {file === undefined ? <Link name="Load a copy" data-do="load" onClick={() => input.current?.click()}><Download size={20} strokeWidth={1.9} /></Link> : <Link name="Replace my progress with this copy" data-do="load-sure" onClick={() => { setSaid(flex.load(file) ? 'Your progress is back.' : 'This file is not from Flex.'); setFile(undefined) }} />}
       </div>
-      <p aria-live="polite" className="s13 mt-1 min-h-[18px] text-ink2">{file !== undefined ? 'What is on this phone now is lost then.' : said}</p>
+      <p aria-live="polite" className="s13 mt-1 min-h-[18px] text-ink2">{file !== undefined ? 'What is on this phone now is lost then.' : said || (album?.length ? 'Without your photos: they stay on this phone.' : '')}</p>
       <input ref={input} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void f.text().then((t) => { setSaid(''); setFile(t) }) }} />
+      {onInstall && <div className="set mt-3"><Link name="Put Flex on your home screen" go data-do="install" onClick={onInstall} /></div>}
     </>
   )
 }

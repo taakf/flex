@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { shareCopy, type Flex } from '@/app/useFlex'
-import { capital, QUIET } from '@/app/words'
+import { capital, QUIET, restOf } from '@/app/words'
 import type { Felt, Goal, State } from '@/engine/types'
-import { exerciseOf, rungOf, trains, wayOf, type Question as Q } from '@/engine/plan'
+import { exerciseOf, pains, rungOf, trains, wayOf, type Question as Q } from '@/engine/plan'
 import { unsaved } from '@/engine/store'
 import { mayStep, onceLine, type Small } from '@/engine/session'
 import { answerText, asking, stepName } from '@/engine/view'
@@ -94,7 +94,7 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
               </Low>
             </>
           ) : c.kind === 'ask' ? <Step flex={flex} before={ended.before} q={c.q} moved={moved} then={last1 ? 'Close' : 'Continue'} onNext={() => setAt(n + 1)} onSay={(yes) => { flex.say(c.q, yes); next(yes ? 2.6 : 1.5) }} onUndo={() => { flex.takeBack(c.q.track); next(0.9) }} />
-            : c.kind === 'small' ? <Little flex={flex} small={c.small} onPhoto={onPhoto} onSaid={(track) => { if (track) more({ kind: 'stops', track }); next(track ? 0.4 : 1) }} />
+            : c.kind === 'small' ? <Little flex={flex} small={c.small} onPhoto={onPhoto} onSaid={(track, seconds = 1) => { if (track) more({ kind: 'stops', track }); next(track ? 0.4 : seconds) }} />
               : <Stops track={c.track} onPick={(w) => { flex.stalled(w); next(3) }} />}
         </Awake></motion.div>
       </AnimatePresence>
@@ -137,15 +137,17 @@ function Step({ flex, before, q, moved, then, onNext, onSay, onUndo }: { flex: F
 }
 
 /** Something small, once a day at most. */
-function Little({ flex, small: q, onPhoto, onSaid }: { flex: Flex; small: Small; onPhoto: (g: Goal) => void; onSaid: (stops?: string) => void }) {
+function Little({ flex, small: q, onPhoto, onSaid }: { flex: Flex; small: Small; onPhoto: (g: Goal) => void; onSaid: (stops?: string, seconds?: number) => void }) {
   const [said, setSaid] = useState<boolean>()
+  // a yes takes something out of the next days: that is said right there
+  const rest = q.kind === 'sit' && said ? pains(flex.state).find((x) => x.spot === 'sitbone') : undefined
   const [text, yes, no] = q.kind === 'quiet' ? [QUIET[q.spot], ['Yes', () => flex.quiet(true)], ['Not yet', () => flex.quiet(false)]] as const
     : q.kind === 'sit' ? ['Does it hurt right under your butt when you sit?', ['Yes', () => flex.hurts('sitbone', false)], ['No', flex.sits]] as const
       : q.kind === 'up' ? ['Do you train right after waking up?', ['Yes', () => flex.early(true, true)], ['No', () => flex.early(false, true)]] as const
         : q.kind === 'photo' ? [q.goal === 'feet' ? 'A photo of your feet, to see later what changed?' : 'A photo of your round back, to see later what changed?', ['Take it', () => onPhoto(q.goal)], ['Not now', () => flex.photo(q.goal, 'later')]] as const
         : q.kind === 'copy' ? ['Save a copy of your progress?', ['Save', () => void shareCopy().then((ok) => { if (ok) flex.copied() })], ['Not now', flex.copied]] as const
           : ['Eight weeks on this step is still normal. More help?', ['Yes', () => {}], ['No', () => flex.stalled('unsure')]] as const
-  return <div data-small={q.kind}><Question bar text={text} yes={yes[0]} no={no[0]} said={said} onAnswer={(x) => { setSaid(x); (x ? yes : no)[1](); if (q.kind === 'photo' && x) return; onSaid(q.kind === 'stall' && x ? q.track : undefined) }} /></div>
+  return <div data-small={q.kind}><Question bar text={text} yes={yes[0]} no={no[0]} said={said} reply={rest && `${restOf(rest, flex.today)}.`} onAnswer={(x) => { setSaid(x); (x ? yes : no)[1](); if (q.kind === 'photo' && x) return; onSaid(q.kind === 'stall' && x ? q.track : undefined, q.kind === 'sit' && x ? 3 : undefined) }} /></div>
 }
 
 function Stops({ track, onPick }: { track: string; onPick: (w: What) => void }) {

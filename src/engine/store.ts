@@ -52,6 +52,8 @@ export function parse(text: string | null): State | null {
       sound: x.sound === 'off' || x.sound === 'music' ? x.sound : 'on',
     }
     if (s.hurt && (!OUT[s.hurt.spot] || !DAY.test(s.hurt.until))) delete s.hurt
+    if (s.sound === 'music') s.music = true
+    if (s.music !== true) delete s.music
     if (s.room && !ROOMS.includes(s.room)) delete s.room
     if (s.linen !== true) delete s.linen
     if (s.pace !== 'short' && s.pace !== 'long') delete s.pace
@@ -71,8 +73,10 @@ export function parse(text: string | null): State | null {
 
 const stored = (() => { try { return localStorage.getItem(KEY) } catch { return null } })()
 const read = parse(stored)
+/** There was something, and it could not be read. */
+export const unread = !!stored && !read
 // never write over something that could not be read
-if (stored && !read) try { localStorage.setItem(`${KEY}.unread`, stored) } catch { /* full */ }
+if (stored && unread) try { localStorage.setItem(`${KEY}.unread`, stored) } catch { /* full */ }
 let state: State = read ?? fresh()
 const listeners = new Set<() => void>()
 

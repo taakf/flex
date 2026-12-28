@@ -8,7 +8,7 @@ import { makeEasier, start } from '@/engine/session'
 import { simulate } from '@/engine/simulate'
 import type { State } from '@/engine/types'
 import { addDays } from './day'
-import { clipOf, clipsFor, COMMON, LAYERS, recorded, sentences, silent, standsIn, wordsOf } from './clips'
+import { ACTS, clipOf, clipsFor, COMMON, LAYERS, recorded, sentences, silent, standsIn, wordsOf } from './clips'
 import list from './clips.json'
 import { news } from './voice'
 
@@ -16,7 +16,7 @@ const START = '2027-01-04'
 const at = (key: string, hour = 20) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, hour) }
 
 /** Every sentence of every exercise, and of every session. */
-const known = new Set([...COMMON, ...LAYERS, ...ALL.flatMap(wordsOf), ...Object.values(SAY).flatMap((x) => Object.values(x!).flatMap((y) => [y.how, y.hold]))].flatMap(sentences).map((x) => x.replace(/[.!]+$/, '')))
+const known = new Set([...COMMON, ...LAYERS, ...ACTS, ...ALL.flatMap(wordsOf), ...Object.values(SAY).flatMap((x) => Object.values(x!).flatMap((y) => [y.how, y.hold]))].flatMap(sentences).map((x) => x.replace(/[.!]+$/, '')))
 
 /** All that is said in a session. */
 function heard(r: Run) {

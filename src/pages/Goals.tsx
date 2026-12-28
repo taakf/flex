@@ -63,7 +63,7 @@ export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) =>
   )
 }
 
-export function Goal({ state, goal, today, grown, onBack, onStretch, onLook, onPhoto }: { state: State; goal: string; today: string; grown?: boolean; onBack: () => void; onStretch: (id: string) => void; /** the photos of one position */ onLook: (of: string) => void; onPhoto: (goal: Aim) => void }) {
+export function Goal({ state, goal, today, grown, onBack, onStretch, onLook, onPhoto }: { state: State; goal: string; today: string; grown?: boolean; onBack: () => void; onStretch: (id: string) => void; /** the photos of one position */ onLook: (of: string) => void; onPhoto: (goal: Aim, off?: boolean) => void }) {
   const album = (at: 'top' | 'end') => <Album at={at} goal={goal} today={today} asked={state.photo?.[goal as Aim] === 'now'} onLook={onLook} onPhoto={onPhoto} />
   const g = GOALS.find((x) => x.id === goal)!, [reached, all] = wayOf(state, goal)
   const id = pictureFor(g), lift = liftOf(id, useSize())
@@ -73,6 +73,7 @@ export function Goal({ state, goal, today, grown, onBack, onStretch, onLook, onP
       <div data-goal={goal}>
         <h1 className="t34">{g.title}</h1>
         <p className="tn mt-1 text-ink2">You are on step {Math.max(reached, 1)} of {all}</p>
+        {g.is && <p className="mt-4 text-pretty">{g.is}</p>}
         {album('top')}
         {g.way.map((t) => <Ladder key={t} state={state} track={t} title={g.way.length > 1 ? TRACKS[t].title : undefined} onStretch={onStretch} />)}
         {g.help.length > 0 && <h2 className="t22 mt-10 mb-2">Also helps</h2>}

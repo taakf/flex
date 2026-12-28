@@ -26,6 +26,7 @@ export function Install({ onHere }: { onHere: () => void }) {
           ))}
         </ol>
         <Word data-do="here" className="mt-2 text-ink2" onClick={onHere}>Use it here instead</Word>
+        <p className="s13 text-ink2">What you train in Safari stays in Safari.</p>
       </Low>
     </div>
   )

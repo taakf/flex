@@ -1,7 +1,7 @@
 /* Says what to do out loud, if that is turned on: recorded sentences, one after the other, always the same woman. A sentence that has no
    recording, or cannot be fetched, is only read: the voice of the phone never steps in for her. */
 import { beatNow, type Run } from '@/engine/run'
-import { STILL, viewOf } from '@/engine/view'
+import { GENTLE, PULLS, STILL, viewOf } from '@/engine/view'
 import { recorded, sentences, silent } from './clips'
 import { setTalk, speaker, wakeSound } from './sound'
 
@@ -77,22 +77,26 @@ const sentence = (...parts: (string | undefined)[]) => parts.filter(Boolean).map
 /** Back into the position after a pause: which side, and what to do. */
 export const returns = (r: Run) => sentence(viewOf(r).side, r.items[r.n].ex.how)
 
-/** What there is to say when the clock went from `before` to `now`. */
-export function news(before: Run | null, now: Run): string {
+/** What there is to say when the clock went from `before` to `now`. `sessions`: trained so far, the first ones are gentler and hear a little more. */
+export function news(before: Run | null, now: Run, sessions = 99): string {
   if (now.over) return 'Done.'
   if (now.phase === 'ask') return before?.phase === 'ask' ? '' : 'One question.'
-  const v = viewOf(now)
-  const was = before && now.n === before.n && before.phase !== 'ask' ? viewOf(before) : undefined
+  const v = viewOf(now, sessions), item = now.items[now.n]
+  const was = before && now.n === before.n && before.phase !== 'ask' ? viewOf(before, sessions) : undefined
   if (v.doing === 'out') return was ? '' : sentence(v.line)
   if (!was || was.doing === 'out') {
     // first what to do, then the warning wherever one stands there: it comes once for each stretch, and from the mat the small line cannot be read
-    return v.again ? sentence(v.again, v.side, v.note) : sentence(v.name, v.side, v.line, v.feet, v.note)
+    return v.again ? sentence(v.again, v.side, v.line === item.ex.how ? undefined : v.line, v.note) : sentence(v.name, v.side, v.line, v.feet, v.note)
   }
   // somebody is there now: the warning was said, what to do was not
   if (now.phase !== 'work') return was.waits && !v.waits ? sentence(v.line) : ''
   // nobody looks at the phone when the hold begins
-  if (before!.phase !== 'work') return v.doing === 'feet' || v.doing === 'rock' || v.doing === 'press' ? sentence(v.line) : ''
+  if (before!.phase !== 'work') return sentence(v.line)
   const beat = beatNow(now)
   if (beat && beat !== beatNow(before!)) return sentence(beat.text)
-  return v.line !== was.line && v.line.startsWith(STILL) ? sentence(v.line) : ''
+  if (v.line === was.line) return ''
+  if (v.line.startsWith(STILL)) return sentence(v.line)
+  // how strong and where: once for each stretch, where it pulls only while it is new, and never when the next word would cut it off
+  const feel = v.line === item.ex.feel && (sessions < GENTLE || item.fresh)
+  return !v.again && (feel || PULLS.includes(v.line)) && !item.beats.some((b) => b.at > now.t && b.at < now.t + 4) ? sentence(v.line) : ''
 }

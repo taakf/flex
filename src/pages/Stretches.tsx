@@ -7,6 +7,7 @@ import type { State } from '@/engine/types'
 import { asking, NEEDS, stepName, whatFor } from '@/engine/view'
 import { capital, CATALOGUE, doseOf, muscleOf, small } from '@/app/words'
 import { Cap, Main, Pic } from '@/ui/bits'
+import { glide } from '@/ui/ease'
 import { How } from '@/ui/How'
 import { List } from '@/ui/List'
 import { Over } from '@/ui/Over'
@@ -31,7 +32,7 @@ const last = SECTIONS.find((g) => g.id === ALSO.id)
 /** The names of the parts in one line that stays: a tap goes there, and the light one is where one is. */
 function Parts({ at, onGo }: { at: string; onGo: (id: string) => void }) {
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => { const e = box.current, b = e?.querySelector<HTMLElement>(`[data-part='${at}']`); if (e && b) e.scrollTo({ left: e.scrollLeft + b.getBoundingClientRect().left - e.getBoundingClientRect().left - 24, behavior: 'smooth' }) }, [at])
+  useEffect(() => { const e = box.current, b = e?.querySelector<HTMLElement>(`[data-part='${at}']`); if (e && b) e.scrollTo({ left: e.scrollLeft + b.getBoundingClientRect().left - e.getBoundingClientRect().left - 24, behavior: glide() }) }, [at])
   return <div ref={box} className="flex overflow-x-auto px-[22px] [scrollbar-width:none]" style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 24px), transparent)' }}>{SECTIONS.map((g) => <button key={g.id} type="button" data-part={g.id} aria-current={g.id === at || undefined} className="press grid h-11 flex-none place-items-center px-[2px] whitespace-nowrap" onClick={() => onGo(g.id)}><span className={cn('grid h-9 place-items-center rounded-full px-[14px] font-semibold transition-colors duration-200', g.id === at ? 'bg-fill2 text-ink' : 'text-ink2')}>{g.title}</span></button>)}</div>
 }
 
@@ -45,7 +46,7 @@ export function Stretches({ state, onStretch, onSteps }: { state: State; onStret
     p.addEventListener('scroll', look, { passive: true })
     return () => p.removeEventListener('scroll', look)
   }, [head])
-  const go = (id: string) => { const x = parts().find((e) => e.dataset.goal === id)!; page().scrollTo({ top: page().scrollTop + x.getBoundingClientRect().top - head + 6, behavior: 'smooth' }) }
+  const go = (id: string) => { const x = parts().find((e) => e.dataset.goal === id)!; page().scrollTo({ top: page().scrollTop + x.getBoundingClientRect().top - head + 6, behavior: glide() }) }
   return (
     <List name="stretches" cover>
       <h1 className="t34 px-6" style={{ paddingTop: s.st + 4, ...(s.land ? { paddingLeft: s.sl + 24 } : {}) }}>Stretches</h1>
@@ -86,12 +87,24 @@ const nameOf = (id: string) => EX[id].name
 /** Where arms and legs hold each other, one has to know the way out before one goes in. Everywhere else the session says it when it is time. */
 const LOCKED = /^(free|arm off|wheel)/i
 
+/** What is not there yet says when it comes, unless the part about its place on the ladder does. */
+function laterOf(s: State, id: string): string | undefined {
+  const home = homeOf(id)
+  if (!home) return undefined
+  const { track, lv } = home, { levels, extra } = TRACKS[track], on = trains(s, track), lacks = (t: string, min: number) => levelOf(s, t) < min
+  if (extra && !on) return lv === undefined ? 'It comes along by itself once you add a backbend.' : undefined
+  if (mayDo(s, id) || (lv !== undefined && (levels[lv].needs?.some(([t, min]) => lacks(t, min)) || (on && question(s, track)?.next === id)))) return undefined
+  if (on) return `Comes later. Your step now: ${small(stepName(track, EX[levels[levelOf(s, track)].ex]))}.`
+  const first = levels[0].needs?.find(([t, min]) => lacks(t, min))
+  return first ? `Comes later, after: ${small(stepName(first[0], EX[TRACKS[first[0]].levels[first[1]].ex]))}.` : 'Comes later.'
+}
+
 const end = (x: string) => (/[.?!]$/.test(x) ? x : `${x}.`)
 
 export function Stretch({ id, state, grown, onBack, onDo, onLevel, onOut }: { id: string; state: State; grown?: boolean; onBack: () => void; onDo: () => void; onLevel: (track: string, lv: number) => void; onOut: (track: string) => void }) {
   const ex = EX[id], may = mayDo(state, id), home = homeOf(id)
   const run = useMemo(() => tourOf(id), [id])
-  const lift = liftOf(id, useSize(), true), [reads, setReads] = useState(false)
+  const later = laterOf(state, id), lift = liftOf(id, useSize(), true), [reads, setReads] = useState(false)
   useScene({ id, run, lit: 0.85, high: true, lift })
   // large: how it is done. Below it, just as bright: what one needs, unless that was just said, what to watch out for, and how one gets out. Then where one feels it
   const said = (...xs: (string | false | undefined)[]) => xs.flatMap((x) => (x ? [end(capital(x))] : [])).join(' ')
@@ -102,13 +115,13 @@ export function Stretch({ id, state, grown, onBack, onDo, onLevel, onOut }: { id
     <Over name={ex.name} place={`stretch ${id}`} grown={grown} lift={lift} onBack={onBack} foot={may ? <Main data-do="alone" right={doseOf({ items: single(id, state.pace), ex })} onClick={onDo}>Start</Main> : undefined}>
       <div data-ex={id}>
         <h1 className="t34">{ex.name}</h1>
-        <p className="mt-1 text-ink2">{step && step !== ex.name ? capital(step) : home?.lv !== undefined && !ex.why && ex.name.toLowerCase().includes(TRACKS[home.track].goal.replace(/^(the|a) /, '')) ? `Step ${home.lv + 1} of ${TRACKS[home.track].levels.length}` : home ? whatFor(ex, home.track) : muscleOf(ex)}</p>
+        <p className="mt-1 text-ink2">{step && step !== ex.name ? capital(step) : home && !ex.why && ex.name.toLowerCase().includes(TRACKS[home.track].goal.replace(/^(the|a) /, '')) ? (home.lv === undefined ? 'All the way down' : `Step ${home.lv + 1} of ${TRACKS[home.track].levels.length}`) : home ? whatFor(ex, home.track) : muscleOf(ex)}</p>
         <p className="t22 mt-6">{end(capital(ex.how))}</p>
         <div className="mt-4 mb-6 flex"><Cap data-do="how" onClick={() => setReads(true)}>How to do it</Cap></div>
         {care && <p className="mt-3 text-pretty" data-risk={ex.risk ? '' : undefined}>{care}</p>}
         {out && <p className={cn(care ? 'mt-2' : 'mt-3', 'text-pretty')}>{out}</p>}
         {more && <p className={cn(care || out ? 'mt-2' : 'mt-3', 'text-pretty text-ink2')}>{more}</p>}
-        {!may && home?.lv !== undefined && trains(state, home.track) && levelOf(state, home.track) < home.lv && nextRung(state, home.track) !== home.lv && <p className="mt-3 text-ink2" data-later>Comes later. Your step now: {small(stepName(home.track, EX[TRACKS[home.track].levels[levelOf(state, home.track)].ex]))}.</p>}
+        {later && <p className="mt-3 text-pretty text-ink2" data-later>{later}</p>}
         {home?.lv !== undefined && <Place state={state} track={home.track} lv={home.lv} onLevel={onLevel} onOut={onOut} />}
       </div>
       <How ex={ex} open={reads} onOpen={setReads} />

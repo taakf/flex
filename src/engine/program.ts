@@ -39,7 +39,7 @@ const tracks: Track[] = [
     // a step counts only with square hips: turned out one gets lower without a hip that opens
     { ex: 'splitfloor', step: 'Hands on the floor', ready: 'Hips square, chest up, little weight on your hands?' },
     { ex: 'splitmid', step: 'Fingertips on the floor', ready: 'Hips square, chest up, only your fingertips on the floor?' },
-    { ex: 'splithalf', step: 'Half way down', ready: 'Hips square, and only a fist fits under your front thigh?' },
+    { ex: 'splithalf', step: 'Halfway down', ready: 'Hips square, and only a fist fits under your front thigh?' },
     // not only when it is flat: from about five centimetres on a leg goes up. Higher than that it would lift the hips with it, and nothing gets deeper
     { ex: 'splitlow', step: 'A fist off the floor', ready: 'Hips square, pelvis three fingers off the floor, no sharp pain?' },
     // the back foot first: it opens the back hip, and that is what is missing. The two holds on the floor stay as long as they were,
@@ -58,7 +58,7 @@ const tracks: Track[] = [
   { id: 'middle', title: 'Middle split', goal: 'the middle split', cold: 3, levels: [
     { ex: 'middlefloor', step: 'Hands on the floor', ready: 'Do your forearms reach the floor?' },
     { ex: 'middlemid', step: 'On your forearms', ready: 'Does only your forearm fit upright under your pelvis?' },
-    { ex: 'middlehalf', step: 'Half way down', ready: 'Does only a fist fit under your pelvis?' },
+    { ex: 'middlehalf', step: 'Halfway down', ready: 'Does only a fist fit under your pelvis?' },
     // the legs have to be named: whoever sits upright has the pelvis on the floor at any width. The words are the ones of the coaches: a split is flat when the pelvis
     // is on the floor and both legs make one straight line. "Hips on the floor" could be the butt, and that is a straddle
     { ex: 'middlelow', step: 'A fist off the floor', ready: 'Legs in one line, pelvis three fingers off the floor?' },
@@ -114,7 +114,7 @@ const tracks: Track[] = [
     { ex: 'insteplift', ready: 'Do your knees lift easily?' },
     // both feet at once to the end: one at a time would halve the minutes of each. The ankle ends at bone one day, the middle of the foot goes on:
     // the higher the knees and the lighter the hands, the more it bends
-    { ex: 'instephigh', step: 'Knees higher, lighter hands', first: 'insteplift', grow: [45, 60, 60], ready: '' },
+    { ex: 'instephigh', first: 'insteplift', grow: [45, 60, 60], ready: '' },
   ] },
 
   // ── only for somebody who adds them ────────────────────────────────────────
@@ -228,10 +228,10 @@ export const SESSIONS: Session[] = [
 ]
 
 /** The four goals, most important first: the ladders whose pictures lead to it, and what helps on the way. */
-export const GOALS: { id: string; title: string; way: string[]; help: string[]; picture: string }[] = [
+export const GOALS: { id: string; title: string; way: string[]; help: string[]; picture: string; /** what it is, where the title does not say it */ is?: string }[] = [
   { id: 'front', title: 'Front oversplit', way: ['front'], help: ['hipflex', 'half', 'fold'], picture: 'oversplitboth' },
   { id: 'middle', title: 'Middle oversplit', way: ['middle'], help: ['frog', 'straddle'], picture: 'middleover' },
-  { id: 'knot', title: 'Knot and reach', way: ['round', 'lying', 'hips', 'knot'], help: [], picture: 'knot' },
+  { id: 'knot', title: 'Knot and reach', way: ['round', 'lying', 'hips', 'knot'], help: [], picture: 'knot', is: 'The knot: both legs crossed behind your back. The reach: your face all the way to your pelvis.' },
   { id: 'feet', title: 'Point and arch', way: ['instep'], help: [], picture: 'insteplift' },
 ]
 

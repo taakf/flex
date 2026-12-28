@@ -1,7 +1,7 @@
 import { EX } from '@/engine/exercises'
 import { ALSO, GOALS, TRACKS } from '@/engine/program'
 import type { Exercise, Hurt, Muscle, Need, PlayItem, Session, Spot, State } from '@/engine/types'
-import { levelOf } from '@/engine/plan'
+import { levelOf, LONG, settle } from '@/engine/plan'
 import { homeOf } from '@/engine/single'
 import { NEEDS } from '@/engine/view'
 import { daysBetween } from '@/lib/day'
@@ -51,6 +51,15 @@ export function restOf({ spot, from, until }: Hurt, today: string): string {
   return `${PLACE[spot]} rests ${n <= 1 ? 'until tomorrow' : from === today ? `for ${n} days` : `${n} more days`}`
 }
 export const QUIET = Object.fromEntries(Object.entries(PLACE).map(([k, x]) => [k, `Is ${small(x)} OK again?`])) as Record<Spot, string>
+
+/** The first day after a longer break: what has changed by itself. */
+export function backOf(then: State, today: string): string | undefined {
+  // it is lowered when a session begins: this is how it will be then
+  const s = settle(then, today), last = s.log.at(-1)
+  if (!s.back || !last || s.back <= last.d) return undefined
+  const lower = Object.values(s.tracks).some((t) => t.since === s.back && (t.best ?? 0) > t.lv), two = daysBetween(last.d, s.back) > 2 * LONG
+  return `Welcome back: one easy round${lower ? `, ${two ? 'two steps' : 'one step'} lower` : ''}`
+}
 
 const OWN = { machine: 'your split machine' }
 /** "9 stretches, with a bed and towels", "8 stretches, with your split machine", "6 stretches in bed": what has to be fetched before one begins, each thing once */

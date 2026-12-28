@@ -131,7 +131,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
       if (r !== before) {
         at.current = put(r)
         if (sound) { play(sound); if (sound !== 'deeper') setBeat((b) => b + 1) }
-        say(news(before, r))
+        say(news(before, r, sessions))
         if (r.over) { calls.current.onOver(at.current); return }
         if (r.n !== before.n || r.phase !== before.phase || left(r) !== left(before) || r.t < 0 !== before.t < 0 || Math.ceil(r.lead) !== Math.ceil(before.lead)) setShown(at.current)
         if (r.n !== before.n || now - kept > 5000) { kept = now; calls.current.keep(at.current) }
@@ -159,8 +159,8 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
   const on = (n: Now, far?: boolean) => {
     wakeSound()
     const r = n.live.run, was = at.current.live.run
-    if (!r.over && r !== was) say(news(r.n === was.n && r.phase === 'work' && was.phase === 'ready' ? was : null, r))
-    else if (!r.over && r.phase === 'ready') say(news(null, r))
+    if (!r.over && r !== was) say(news(r.n === was.n && r.phase === 'work' && was.phase === 'ready' ? was : null, r, sessions))
+    else if (!r.over && r.phase === 'ready') say(news(null, r, sessions))
     else if (!r.over && r.phase === 'work' && paused) say(returns(r))
     set(r.phase === 'work' && !r.over && paused ? { ...n, live: { ...n.live, run: { ...r, lead: far ? FAR : LEAD } } } : r.phase === 'ready' && !r.over && paused ? { ...n, live: { ...n.live, run: roomy(r, far) } } : n)
     setPaused(false)
@@ -172,7 +172,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
     const later = asks || waits || awake ? setTimeout(() => keepAwake(false), PATIENCE * 60_000) : undefined
     return () => { clearTimeout(later); keepAwake(false) }
   }, [paused, asks, waits, awake])
-  useEffect(() => { const r = at.current.live.run; if (r.phase === 'ready') say(news(null, r)); else if (r.lead > 0) say(returns(r)) }, [])
+  useEffect(() => { const r = at.current.live.run; if (r.phase === 'ready') say(news(null, r, sessions)); else if (r.lead > 0) say(returns(r)) }, [])
   useEffect(() => {
     // leaving or locking the phone pauses. The sound is let go: iPhones can leave an interrupted one silent for good; going on starts a new one.
     const hide = () => { if (document.visibilityState === 'hidden') { pause(); sleepSound() } }
@@ -193,7 +193,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
   const change = (f: (n: Now) => Now) => () => on(f(at.current))
   return {
     run, item, paused, waits, beat, parts, sizes, later, moment,
-    helperHere: () => { const n = put(helped(at.current.live.run)); wakeSound(); say(news(at.current.live.run, n.live.run)); set(n); setPaused(false) },
+    helperHere: () => { const n = put(helped(at.current.live.run)); wakeSound(); say(news(at.current.live.run, n.live.run, sessions)); set(n); setPaused(false) },
     view: viewOf(asks ? { ...run, phase: 'ready', t: 0 } : run, sessions),
     ask: q && asking(shown.state, q),
     part: row,

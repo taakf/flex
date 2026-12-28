@@ -334,6 +334,8 @@ export interface State {
   /** a split that has not moved for four weeks: what stops it, and since when */
   stall?: { track: string; what?: 'front' | 'back' | 'inner' | 'pinch' | 'unsure'; from: string }
   sound: SoundMode
+  /** the user's own music goes on, whatever of Flex is heard */
+  music?: true
   voice?: boolean
   /** what was on before everything was made quiet */
   was?: { sound: SoundMode; voice: boolean }
