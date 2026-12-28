@@ -48,6 +48,7 @@
   "straddle": {"v": "acc8840b", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.32},
   "tortoisebent": {"v": "00836671", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.349},
   "tortoiseclasp": {"v": "10779ce2", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.438},
+  "twist": {"v": "ca7d7cf1", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.419},
   "widestand": {"v": "272072c7", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.114},
   "wrists": {"v": "0c5d809c", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.456}
 }

@@ -26,6 +26,7 @@ export class Reel {
   private fed = -1
   private low = Infinity
   private tries = 0
+  private soon?: ReturnType<typeof setTimeout>
 
   constructor(tape: Tape) {
     this.tape = tape
@@ -49,7 +50,8 @@ export class Reel {
       error: () => { if (this.decoder === decoder) this.again() },
     })
     this.decoder = decoder
-    decoder.configure({ codec: this.tape.codec, description: this.tape.description, optimizeForLatency: true })
+    // the video part of the phone can be taken or refuse: after two tries the phone may do it without
+    decoder.configure({ codec: this.tape.codec, description: this.tape.description, optimizeForLatency: true, hardwareAcceleration: this.tries > 2 ? 'prefer-software' : 'no-preference' })
   }
 
   private again() {
@@ -57,7 +59,9 @@ export class Reel {
     const d = this.decoder
     this.decoder = undefined
     if (d && d.state !== 'closed') try { d.close() } catch { /* already gone */ }
-    if (++this.tries <= 6) this.open()
+    // twice at once, then with more and more time in between; meanwhile the photograph guides
+    if (++this.tries < 3) this.open()
+    else if (this.tries <= 6) this.soon = setTimeout(() => this.open(), 200 * 2 ** (this.tries - 3))
   }
 
   private empty() {
@@ -100,6 +104,7 @@ export class Reel {
   }
 
   close() {
+    clearTimeout(this.soon)
     this.empty()
     const d = this.decoder
     this.decoder = undefined
