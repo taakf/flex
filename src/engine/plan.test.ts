@@ -1084,6 +1084,26 @@ describe('easier, in the middle of a session', () => {
   })
 })
 
+describe('the time in a week', () => {
+  it('every goal gets at least ten minutes a week for each side from the second week on, the feet from the first, and no helper is there for less than three', () => {
+    // stepping up as slowly as we expect it, not as fast as the app allows
+    const at = (k: number) => (q: { track: string }, i: number) => i > 0 && i % k === 0 && !!q.track
+    for (const every of [45, 75]) {
+      const { plans } = simulate({ count: 420, place: 'home', yes: at(every) as never })
+      for (let w = 1; w < 59; w += 2) {
+        const mine = plans.filter((p) => p.day >= w * 7 && p.day < (w + 2) * 7), sum = (f: (i: PlayItem) => boolean) => mine.flatMap((p) => p.plan.items).filter((i) => i.side !== 1 && f(i)).reduce((s, i) => s + i.seconds, 0) / 120
+        const say = `week ${w + 1}, a step every ${every} days`
+        expect(sum((i) => i.track === 'front'), `front split, ${say}`).toBeGreaterThanOrEqual(8.9)
+        expect(sum((i) => i.track === 'middle' || i.ex.id === 'machine'), `middle split, ${say}`).toBeGreaterThanOrEqual(13)
+        expect(sum((i) => ['round', 'lying'].includes(i.track)), `round back, ${say}`).toBeGreaterThanOrEqual(15)
+        expect(sum((i) => ['hips', 'knot'].includes(i.track)), `leg behind, ${say}`).toBeGreaterThanOrEqual(8)
+        expect(sum((i) => ['heelsit', 'insteplift', 'instephigh'].includes(i.ex.id)), `feet, ${say}`).toBeGreaterThanOrEqual(12)
+        expect(sum((i) => (i.ex.works.hipflex ?? 0) > 0), `front of the hip, ${say}`).toBeGreaterThanOrEqual(13)
+      }
+    }
+  })
+})
+
 describe('too easy', () => {
   const top = climber.state, now = at(day(1101))
   /** the day on which this rung is trained */

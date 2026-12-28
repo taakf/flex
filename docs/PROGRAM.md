@@ -34,8 +34,9 @@ One rule decides what is in it: **the most range toward these four for the time.
 
 | In this order | For | Sessions 1 to 3 | 4 to 10 | 11 to 14 | From 15 on |
 |---|---|---|---|---|---|
-| Jackknife | the front split | 2 × 60 | 2 × 60 | 2 × 60 | 1 × 60 |
+| Jackknife | the front split | 1 × 60 | 1 × 60 | 1 × 60 | 1 × 60 |
 | Long lunge each side | the front split | 2 × 60 | 3 × 60 | 3 × 60 | 2 × 60 |
+| Half split each side | the front split | 1 × 45 | 1 × 60 | 1 × 60 | 1 × 60 |
 | Front split each side | the front split | 3 × 45 | 3 × 60 | 3 × 75 | 3 × 90 |
 | Round fold, soles together | a rounder back | 1 × 60 | 1 × 60 | 1 × 90 | 1 × 90 |
 | Tortoise, knees bent, joins later | a rounder back | 1 × 60 | 1 × 60 | 1 × 90 | 1 × 90 |
@@ -52,7 +53,7 @@ One rule decides what is in it: **the most range toward these four for the time.
 | Standing wide fold | the middle split | 1 × 60 | 1 × 60 | 1 × 60 | 1 × 60 |
 | Middle split | the middle split | 3 × 60 | 3 × 75 | 3 × 90 | 3 × 90 |
 | Round fold, soles together | a rounder back | 2 × 60 | 2 × 60 | 2 × 90 | 2 × 90 |
-| Lying curl | a rounder back | 1 × 60 | 1 × 60 | 1 × 60 | 1 × 60 |
+| Deep squat | a rounder back | 1 × 60 | 1 × 60 | 1 × 60 | 1 × 60 |
 | Pigeon each side | the knot | 1 × 60 | 2 × 60 | 2 × 60 | 2 × 60 |
 | Both legs behind head, joins later | the knot | 3 × 15 | 3 × 20 | 3 × 30 | 3 × 30 |
 | Toes pointed | pointed feet | 2 × 60 | 2 × 60 | 2 × 60 | 2 × 60 |
@@ -60,13 +61,13 @@ One rule decides what is in it: **the most range toward these four for the time.
 
 **Joins later:** both legs behind, once each leg alone lies behind the back. On front split days the knot comes when it closes.
 
-**When it gets too long:** no session is longer than 32 minutes, and 5 to 10 of them are for getting into position. One set after the other gives way: on front split days the fold, the lying fold, one round of the knot, the single leg, the lunges; on middle split days the frog, a round fold, the single leg, one round of the knot. The splits keep their goes, the feet their two minutes.
+**When it gets too long:** no session is longer than 32 minutes, and 5 to 10 of them are for getting into position. One set after the other gives way: on front split days the half split, the fold, the lying fold, one round of the knot, the single leg, the lunges; on middle split days the frog, a round fold, the single leg, one round of the knot. The splits keep their goes, the feet their two minutes.
 
 **What grows.** Two things, one after the other, as with repetitions and weight in lifting. First the seconds: every hold that counts starts short and gets longer. Then the depth: when the sign is there the next picture comes, and past flat two to three centimetres more under the feet, up to fifteen times. Only one of the two grows on one day. The seconds stop at 90 on purpose, two minutes on the machine; the depth goes on.
 
 **Leaves again:** the frog, once the legs go up in the middle split. The single leg, once both go behind.
 
-**What is on the neck.** In the lying folds and with a leg behind the head some weight is on the shoulders and the neck. They can come on the same day: folded towels go under the shoulders, the head never turns, and with any neck pain they rest.
+**What is on the neck.** In the lying folds and with a leg behind the head some weight is on the shoulders and the neck. They can come on the same day: firm folded towels, a hand high, go under the shoulders and elbows so that the neck stays free, the head never turns, and with any neck pain they rest.
 
 ## The knot and the reach
 
@@ -77,6 +78,7 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 | Round fold, soles together, on both days | The knees go out, the backs of the legs let go, and the face goes straight toward the pelvis. |
 | Tortoise with bent knees, then hands clasped behind the back | Both arms under both knees, the whole back round. |
 | Lying curl, hips over the head, knees to the ears | The same shape on the back: the weight of the legs does the work. |
+| Deep squat, in the first months on middle split days | Feet flat, knees wide, the chest sinks between them. It rounds the low back like the lying curl and opens the hips at the same time, and the weight of the body does it. |
 | Pigeon | The front foot stays long, not flexed. If it pulls in the knee, that foot goes closer to the hip; if it still does, the figure four comes instead. |
 | Foot to face, knee over shoulder | One leg at a time, moved by the shin and never by the foot. |
 | One leg behind the head, lying, then behind the back | Lying carries the weight that would sit on the neck. The foot goes under the opposite armpit, that arm goes over the shin. |
@@ -98,7 +100,7 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 <!-- ladders -->
 | Goal | Pictures |
 |---|---|
-| Front oversplit | Hands on the floor → Chest rising → Half way down → A fist off the floor → Back foot up → Front foot up → Both feet up |
+| Front oversplit | Hands on the floor → Fingertips on the floor → Half way down → A fist off the floor → Back foot up → Front foot up → Both feet up |
 | Middle oversplit | Hands on the floor → On your forearms → Half way down → A fist off the floor → Both legs up |
 | Knot and reach: round back, sitting | Round fold, soles together → Tortoise, knees bent → Tortoise, hands together |
 | Knot and reach: round back, lying | Lying curl → Hips over head → Knees to ears |
@@ -109,6 +111,7 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 | Helps with | Pictures |
 |---|---|
 | The front split: front of the hips | Long lunge |
+| The front split: half split | Half split |
 | The front split: forward fold | Jackknife → Flat fold |
 | The middle split: frog | Frog |
 | The middle split: wide fold | Standing wide fold → Wide sit → Wide fold → Flat wide fold |
@@ -140,17 +143,19 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 | A separate warm-up | No clear gain in range from one, neither a day later [6] nor after six weeks [7]. The first hold of each exercise starts with 10 to 20 seconds of slow in-and-out instead. |
 | An easy week | No test of it for stretching was found. 24 weeks of daily stretching without one worked [8]. "Sore" makes a light day whenever one is needed. |
 | Half frog | One leg at a time, so it takes twice the time of the wide fold for the same muscle. It comes for four weeks when the middle split stands still and you say it is the inner thighs. |
-| Half split, happy baby | Something simpler or better supported does the same job. The half split stands in when a hip or the back hurts. |
+| Happy baby | Something simpler or better supported does the same job. |
+| Yoga blocks as exercises of their own | A split or a wide sit on blocks is the same stretch, only with something to hold on to. The explanation of the exercise says where a block, a pillow or a thick book helps. |
+| Standing split, legs over | In both the body has to be held up or the legs pulled by hand. Sitting or lying on the floor the weight does it. Where nothing is there to raise a leg on, the normal split comes. |
 | Pressing the feet with the hands or a stretching device | The weight of the body presses harder and steadier. |
 | Rollers and vibration plates | Rolling did no better than stretching [9]. Vibration helped in small trials [10], but only two studies tested it on top of weeks of stretching, without a clear extra [11]. |
 | Ankle stretches | They work [12], but no goal here needs them. |
 | Nerve glides | Did 3 to 4 degrees better than plain hamstring stretching in a review of 30 trials, but presses beat them by about 3 [13]. Presses are already in. |
 | Lunge with the foot in the hand | With a bent back knee the hip went back about 9 degrees less than with a straight one, 35 healthy adults [33]. In the split the back knee is straight, so the long muscle down the thigh is probably not what stops it. It is right for somebody whose back knee hardly bends in a deep lunge. |
-| Raising the legs in the middle split only once it lies flat | One reader would wait: by geometry a raised leg adds depth only where the floor is in the way. Nobody has tested it, and other coaches start before the floor. Here the legs go up two fingers before it. |
+| Raising the legs in the middle split only once it lies flat | One reader would wait: by geometry a raised leg adds depth only where the floor is in the way. Nobody has tested it, and other coaches start before the floor. Here the legs go up three fingers before it. |
 | All rounds of the front split on one leg first | It would save up to a minute and a half, but short rests between the rounds did better than none in 57 girl gymnasts [19]. |
 | Shorter holds and more lunges on the front split day | Three readers looked at it separately, two would keep the long holds, one would not. No study compares the two, and all of them expect a small difference. |
 
-**What has to be there:** a floor. Later folded towels under the shoulders in the lying folds and under the calves once a split is nearly flat, and the edge of a bed for hips over the head. If something is not there, the app shows something else for that day.
+**What has to be there:** a floor. Later firm folded towels under the shoulders and elbows in the lying folds and under the calves once a split is nearly flat, and the edge of a bed for hips over the head. If something is not there, the app shows something else for that day.
 
 ## The reasons
 
@@ -182,8 +187,12 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 | Pointed feet in every session, 12 minutes a week, pressed with the weight of the body | Ballet dancers pointed to 77 degrees with muscle alone and to 83 standing on their toes [41]: the weight reaches what the muscle does not. The closest study is a student’s work, not reviewed: 10 gym members knelt and sank back toward their heels, and after eight weeks their feet pointed 8 degrees further, without a comparison group [42]. | Low |
 | Three steps for the feet, always both at once: sit on them, lift the knees, lift them higher with lighter hands | In seven dancers about 70 percent of the way came from the ankle and 30 from the joints in front of it [43]. The ankle ends at bone one day. With the knees high the weight moves toward the toes and bends the middle of the foot, and that is the curve on top. One foot alone would carry more weight, but both at once give each foot twice the minutes. One coach teaches it; the order is ours. | Coaches, own order |
 | The arch lifts twice for ten seconds while a foot stands on the floor anyway | It costs no time. A standing arch hardly changes in adults: the best trial with normal feet found 5 percent, about 2 mm, after twelve weeks of heel raises, arch lifts and learning to run on the front of the foot, all together [44]. We found no longer study that measured the height of the arch. | Low |
+| The half split once, right before the front split, until the legs go up | The lunge has opened the back hip by then, but the back of the front leg would go into the split nearly cold. It takes the place of the second jackknife, so the back of the leg gets the same time, only one side after the other and closer to the split. Six weeks of a similar stretch on one straight leg gained range [Decoster 2004](https://pubmed.ncbi.nlm.nih.gov/15592605/). | Fair for the stretch, own choice for the place |
+| The deep squat on middle split days, the lying curl on front split days | Both round the low back; the squat also opens the hips right before the pigeon and needs no hands to pull. A yin yoga table counts it as low back bent forward and hips bent past 90 degrees ([Bernie Clark](https://yinyoga.com/creating-yin-yoga-flows/)), and one sequence begins with it because the tortoise needs that opening ([Yoga Journal](https://www.yogajournal.com/practice/drawn-inside/)). Nobody has compared the two. | Coaches, own choice for the days |
+| Firm base for hips over the head | A hand of firm towels under shoulders and elbows, the head on the floor, keeps the neck from being bent under the weight. Two outside reviewers wanted these folds out because of the neck. They stay because lying is one of the positions the reach is wanted in, and nothing else trains it with the weight of the body. | Coaches |
+| Figure four: foot long and loose, ankle just above the other knee | The same reason as in the pigeon: a flexed foot can pull ankle and knee out of line. | Coaches differ |
 | Softly pointed feet in the splits and folds, from the first day | It is the shape dancers and gymnasts train, and it costs nothing: 13 people got as far with pointed feet as with relaxed ones [45]. Softly, because a calf that is short and works hard cramps easily [45]. Not while a foot carries weight sideways, and not where a firm foot protects the knee. | Coaches, one small study |
-| Flexed feet in the frog and in the middle split until it is flat, then pointed | While the hips are still high, a pointed foot in a wide split hangs its weight on the side of the ankle. Flexed, with the weight on the inner edge, the ankle is closed and the knee is held. Once the kneecaps look up nothing hangs on the ankle any more. [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/point-or-flex-protecting-your-ankles-in-middle-splits) teaches it like this. | Coaches |
+| Flexed feet in the frog and in the middle split until it is flat, then pointed | While the hips are still high, a pointed foot in a wide split hangs its weight on the side of the ankle. Flexed, with the weight on the inner edge, the ankle is closed and the knee is held. Once the kneecaps look up nothing hangs on the ankle any more. With both legs up: flexed on the way in, pointed once one holds still. [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/point-or-flex-protecting-your-ankles-in-middle-splits) teaches it like this. | Coaches |
 | Square hips in the front split, with one thing to look at: the button of the jeans | With the back hip turned out one sinks lower at once, but then it is a different stretch: the front of the back hip is hardly pulled any more. The test needs no free hand and no mirror. The picture with the button is ours. | Coaches, own words |
 | Slow point and flex at the start of the wide sit and on the machine | It takes no extra time: the legs are settling in anyway. With straight legs, toes pulled up cost 4 to 10 degrees of depth [46], so afterwards the feet stay softly pointed. Three seconds at the full point, and none after about two months, are close to how ballet teaches it [47]. | Own choice |
 | Imagine your heels sliding apart | Of 21 synchronized swimmers, those who also practised in their mind gained more in the front split in five weeks, but not clearly in the middle split [48]. It costs no time. | Low |
@@ -193,6 +202,25 @@ Contortionists call it the DeMarlo knot: both knees behind the shoulders, the sh
 | Two weeks off cost almost nothing | In a trial with 57 dancers, those who had stretched for seven weeks kept the gain through 18 days without it [55]. In 13 studies with 2 to 6 weeks off a little under half of the gain was lost [56]. | Fair |
 | The short version counts | It goes to the split and keeps most of the range you have. One session a week kept the gains in one study [57]; in another it took three [58]. | Fair |
 | The same program for men and women | In 79 trials men and women gained about the same [59], and so they did in 189 studies [14]. What differs is the hip: in one ballet company 57 percent of the men and 12 percent of the women had a bony bump at the hip joint [60], so the middle split can end earlier in a man. | Good for the gains, fair for the hip |
+
+## Hold time per week
+
+What counts is the time a muscle gets in a week, not the time of one exercise. Reviews put the useful range at 5 to 10 minutes a week per muscle: at least 5 on 5 days were linked to clear gains [64], and above about 10 nothing more was gained on average [14]. Everything above ten is a bet, made on purpose because the result matters more here than the time.
+
+Counted on 28 December 2026 with the program itself, one session every day, stepping up at the speed we expect. Minutes a week for each side, only real holding, without getting into position:
+
+| | Week 1 | Week 2 | Month 2 | Months 3 to 6 | Months 7 to 12 | Year 2 | Year 3 |
+|---|---|---|---|---|---|---|---|
+| The front split itself | 10 | 9 | 16 | 16 | 15 | 14 | 17 |
+| Long lunge | 9 | 9 | 7 | 7 | 7 | 7 | 7 |
+| Folds and half split | 5 | 5 | 5 | 7 | 5 | 4 | 4 |
+| The middle split itself, with the machine | 12 | 18 | 25 | 25 | 24 | 24 | 24 |
+| Frog and wide sit | 6 | 8 | 7 | 7 | 7 | 5 | 4 |
+| Round back, sitting and lying | 18 | 21 | 26 | 30 | 31 | 27 | 22 |
+| One leg behind, then the knot | 7 | 11 | 11 | 11 | 11 | 15 | 18 |
+| Feet pressed | 14 | 14 | 14 | 14 | 14 | 14 | 14 |
+
+Every line that is a goal has ten minutes or nearly so from the second week on. The lines below that are helpers: their muscles get the rest from the split right after them. Together the back of the thigh gets 17 to 39 minutes a week, the inner thigh 21 to 37, the front of the hip 15 to 24. Without the machine the middle split itself gets about 16. With one day off a week everything is a seventh less. `plan.test.ts` watches over it.
 
 ## How long things take
 
@@ -222,12 +250,12 @@ If you say yes every time, the app could take you through the steps much faster 
 - **The outer side of the knee**, whenever a leg comes toward the head or the back. Hold the shin, not the foot, and stop where the hip stops. Three men hurt that corner of the knee this way, one of them while putting a foot behind the head [4].
 - **Tingling or numbness** in a foot, an arm or the neck: come out now, slowly. If it stays, see a doctor.
 - **A pinch behind the ankle** when you point is not a stretch. Lift your hips, do not push through it. A pull in front of the ankle can still give.
-- **Weight on the neck** (hips over the head, knees to the ears, a leg behind the head): folded towels under the shoulders, never turn the head.
+- **Weight on the neck** (hips over the head, knees to the ears, a leg behind the head): firm towels under the shoulders and elbows, never turn the head.
 
 ## What stands behind every exercise
 
 <!-- proof -->
-71 exercises: 2 were tested in a study of weeks, 5 in a study of almost the same exercise, for 6 somebody measured what the position does to the body, and 57 rest on at least two coaches who work independently of each other. A study does not make an exercise the fastest one: none of them went as far as a full split. The one exception is offered only to somebody who has it at home anyway: split machine. Not proven: one study of a machine that opens the legs found no real difference, two trainers advise beginners against it. It is only more comfortable.
+68 exercises: 2 were tested in a study of weeks, 4 in a study of almost the same exercise, for 6 somebody measured what the position does to the body, and 55 rest on at least two coaches who work independently of each other. A study does not make an exercise the fastest one: none of them went as far as a full split. The one exception is offered only to somebody who has it at home anyway: split machine. Not proven: one study of a machine that opens the legs found no real difference, two trainers advise beginners against it. It is only more comfortable.
 
 **Round fold, soles together.** Measured was how far the bones of the low back come apart when sitting curled up, in 16 people; not how hard it pulls, and not what weeks of it bring. **Lying curl.** The same measurement, only curled up on the side and not on the back; sitting opened the low back more. **Legs crossed behind back.** Both legs behind the back: nobody has written down how it is learned, and no stiff adult is documented who got there.
 
@@ -237,15 +265,13 @@ If you say yes every time, the app could take you through the steps much faster 
 | Lying thigh stretch | Study of almost the same exercise | [Ebihara 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11608070/), [Donti 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8670820/) |
 | Half split | Study of almost the same exercise | [Decoster 2004](https://pubmed.ncbi.nlm.nih.gov/15592605/), [Sullivan 1992](https://pubmed.ncbi.nlm.nih.gov/1470022/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-front-splits-routine), [Yoga With Kassandra](https://www.yogajournal.com/practice/stretching-exercises-for-splits) |
 | Front split: hands on the floor | Coaches | [Jessica, GymnasticsHQ](https://gymnasticshq.com/how-to-do-a-split/), [Corey Brueckner](https://www.healthline.com/health/how-to-do-the-splits), [Flash Mavi](https://www.flashmavi.com/learn/front-splits-in-3-months) |
-| Front split, on blocks | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-front-splits-routine), [Yoga With Kassandra](https://www.yogajournal.com/practice/stretching-exercises-for-splits), [Allison Ray Jeraci](https://yogainternational.com/article/view/think-youre-not-flexible-enough-for-hanumanasana-try-these-tips-and-variati/), [Indi Pole Dance](https://indipoledance.com/2019/07/29/tips-for-pole-dance-flexibility-tips-to-help-you-get-your-splits/) |
-| Front split: chest rising | Coaches | [Jessica, GymnasticsHQ](https://gymnasticshq.com/how-to-do-a-split/), [Corey Brueckner](https://www.healthline.com/health/how-to-do-the-splits), [Flash Mavi](https://www.flashmavi.com/learn/front-splits-in-3-months) |
+| Front split: fingertips on the floor | Coaches | [Jessica, GymnasticsHQ](https://gymnasticshq.com/how-to-do-a-split/), [Corey Brueckner](https://www.healthline.com/health/how-to-do-the-splits), [Flash Mavi](https://www.flashmavi.com/learn/front-splits-in-3-months) |
 | Front split: half way down | Coaches | [Jessica, GymnasticsHQ](https://gymnasticshq.com/how-to-do-a-split/), [Corey Brueckner](https://www.healthline.com/health/how-to-do-the-splits), [Flash Mavi](https://www.flashmavi.com/learn/front-splits-in-3-months) |
 | Front split: a fist off the floor | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-front-splits-routine), [Yoga With Kassandra](https://www.yogajournal.com/practice/stretching-exercises-for-splits), [Allison Ray Jeraci](https://yogainternational.com/article/view/think-youre-not-flexible-enough-for-hanumanasana-try-these-tips-and-variati/) |
 | Front split | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-front-splits-routine), [Antranik](https://antranik.org/splits/), [Flash Mavi](https://www.flashmavi.com/learn/front-split-workout-plan) |
 | Split, back foot up | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/when-and-how-to-start-working-on-oversplits), [Rochelle Berwick](https://www.functionalflexibility.net/post/oversplits), [Ashleigh Flanagan](https://www.airspaceperth.com.au/blog/am-i-ready-to-oversplit), [Indi Pole Dance](https://indipoledance.com/2019/07/29/tips-for-pole-dance-flexibility-tips-to-help-you-get-your-splits/), [Zohar](https://www.zoharyogaflex.com/post/front-splits-training-and-progress-injury-free-approach) |
 | Split, front foot up | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/when-and-how-to-start-working-on-oversplits), [Kristina Canizares](https://www.fitandbendy.com/p/how-to-get-a-flat-split), [Rochelle Berwick](https://www.functionalflexibility.net/post/oversplits), [Indi Pole Dance](https://indipoledance.com/2019/07/29/tips-for-pole-dance-flexibility-tips-to-help-you-get-your-splits/), [Zohar](https://www.zoharyogaflex.com/post/front-splits-training-and-progress-injury-free-approach) |
 | Front oversplit | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/when-and-how-to-start-working-on-oversplits), [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Splits.htm) |
-| Standing split | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/flexopedia/wall-standing-split), [Andrea Ferretti](https://jasonyoga.com/2016/04/05/yoga-props-for-hanumanasana/), [Yoga Journal, with Kathryn Budig](https://www.yogajournal.com/poses/standing-split/) |
 | Frog | Position measured | [Ogawa 2020](https://pubmed.ncbi.nlm.nih.gov/32019680/), [Antranik](https://antranik.org/splits/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [StretchingPro](https://www.stretchingpro.com/guide-etirements-apprendre-grand-ecarts/) |
 | Half frog | Coaches | [Dani Winks](https://daniwinks.squarespace.com/flexopedia/half-middle-split), [Lattice Training](https://latticetraining.com/blog/flexibility-for-climbers-how-to-improve-your-side-split), [Neil Keleher](https://sensational-yoga-poses.com/adductor-stretches.html) |
 | Middle split: hands on the floor | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [David Thurin](https://ganbarumethod.com/blogs/flexibility-mobility/how-to-get-your-middle-splits-a-complete-guide-by-movementbydavid), [Taekwondo Techniques](https://tkdtech.wordpress.com/2015/02/11/middle-split-tips/), [Oleksiy Kononov](https://torokhtiy.com/blogs/guides/how-to-do-the-middle-splits) |
@@ -256,16 +282,15 @@ If you say yes every time, the app could take you through the steps much faster 
 | Middle oversplit | Coaches | [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/middle-split-oversplits-a-primer-on-technique), [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Splits.htm), [Ashleigh Flanagan](https://www.airspaceperth.com.au/blog/am-i-ready-to-oversplit) |
 | Standing wide fold | Coaches | [Lattice Training](https://latticetraining.com/blog/flexibility-for-climbers-improve-your-pancake), [Jamie Henderson](https://www.jamiehendersonyoga.com/writings/how-to-pancake), [GymnasticBodies](https://www.gymnasticbodies.com/exercises/standing-pancake), [Sullivan 1992](https://pubmed.ncbi.nlm.nih.gov/1470022/) |
 | Wide sit | Coaches | [Judith Lasater](https://www.yogajournal.com/practice/upavistha-konasana-how-to/), [Natasha Rizopoulos](https://www.yogajournal.com/practice/beginners/how-to/upavistha-konasana), [Taekwondo Techniques](https://tkdtech.wordpress.com/2015/02/11/middle-split-tips/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine) |
-| Wide sit, on blocks | Coaches | [Natasha Rizopoulos](https://www.yogajournal.com/practice/beginners/how-to/upavistha-konasana), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine), [Judith Lasater](https://www.yogajournal.com/practice/upavistha-konasana-how-to/) |
 | Split machine | Not proven | [Fjerstad 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6179425/), [Brad Appleton](http://www.bradapp.com/docs/rec/stretching/stretching_5.html), [Bastien Brockmann and Steven Greul](https://www.fitbook.de/fitness/was-taugt-der-beinspreizer-fuer-fitness-anfaenger) |
 | Wide fold | Coaches | [David Thurin](https://ganbarumethod.com/blogs/flexibility-mobility/how-to-get-your-middle-splits-a-complete-guide-by-movementbydavid), [Taekwondo Techniques](https://tkdtech.wordpress.com/2015/02/11/middle-split-tips/), [Dani Winks](https://www.daniwinksflexibility.com/bendy-blog/10-minute-middle-split-and-straddle-routine) |
 | Flat wide fold | Coaches | [David Thurin](https://ganbarumethod.com/blogs/flexibility-mobility/how-to-get-your-middle-splits-a-complete-guide-by-movementbydavid), [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Splits.htm) |
 | Jackknife | Study of this exercise | [Sairyo 2013](https://pubmed.ncbi.nlm.nih.gov/23412177/), [Ishihara 2015](https://www.jstage.jst.go.jp/article/cjpt/2014/0/2014_1168/_article/-char/ja/) |
 | Flat fold | Study of this exercise | [Rosenfeldt 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11212372/), [Thapa 2026](https://pubmed.ncbi.nlm.nih.gov/40864604/) |
-| Legs over | Study of almost the same exercise | [Decoster 2004](https://pubmed.ncbi.nlm.nih.gov/15592605/), [The Contortionist’s Handbook](http://wandererstraining.com/tchb/Frontbends.htm), [Iyengar Yoga UK](https://iyengaryoga.org.uk/wp-content/uploads/2022/09/I8-Teaching-syllabi.pdf), [Practicing Ashtanga](https://practicingashtanga.com/halasana/) |
 | Hips over head | Coaches | [Richard Rosen](https://www.yogajournal.com/practice/yoga-sequences/heels-over-head/), [Yoga Journal 1993](https://www.yogajournal.com/practice/inversion-yoga-pose-karnapidasana/), [David Coulter](https://doctorlib.org/anatomy/anatomy-hatha-yoga/10.html), [Neil Keleher](https://www.sensational-yoga-poses.com/plough-pose.html), [Roger Cole](https://www.yogajournal.com/poses/protect-the-neck-in-shoulderstand/) |
 | Round fold, soles together | Position measured | [Sandoval 2004](https://pubmed.ncbi.nlm.nih.gov/15290485/), [Bernie Clark](https://yinyoga.com/yinsights/butterfly) |
 | Lying curl | Position measured | [Sandoval 2004](https://pubmed.ncbi.nlm.nih.gov/15290485/), [Bernie Clark](https://yinyoga.com/yinsights/happy-baby/) |
+| Deep squat | Coaches | [Bernie Clark](https://yinyoga.com/creating-yin-yoga-flows/), [Yoga Journal, the way to the tortoise](https://www.yogajournal.com/practice/drawn-inside/) |
 | Knees to ears | Coaches | [Iyengar Yoga UK](https://iyengaryoga.org.uk/wp-content/uploads/2022/09/I8-Teaching-syllabi.pdf), [Yoga Journal 1993](https://www.yogajournal.com/practice/inversion-yoga-pose-karnapidasana/), [Brad Priddy](http://www.bradpriddy.com/yoga/sequen.htm), [David Coulter](https://doctorlib.org/anatomy/anatomy-hatha-yoga/10.html) |
 | Figure four | Position measured | [Itsuda 2024](https://pubmed.ncbi.nlm.nih.gov/38593993/), [Gulledge 2014](https://pubmed.ncbi.nlm.nih.gov/24262799/), [McGovern 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5717482/), [Healthwise, HealthLink BC](https://www.healthlinkbc.ca/healthwise/piriformis-stretch) |
 | Pigeon | Position measured | [Itsuda 2024](https://pubmed.ncbi.nlm.nih.gov/38593993/), [Gulledge 2014](https://pubmed.ncbi.nlm.nih.gov/24262799/), [David Keil](https://www.yoganatomy.com/leg-behind-head/), [Gregor Maehle](https://chintamaniyoga.com/leg-behind-head-postures-importance-warm-ups/), [Kino MacGregor](https://omstars.com/blog/pose-tutorials/weekly-pose-tutorial-eka-pada-sirsasana-leg-behind-the-head-pose/), [Kathryn Budig](https://www.yogajournal.com/poses/eka-pada-sirsasana/), [Neil Keleher](https://www.sensational-yoga-poses.com/foot-behind-the-head.html) |
