@@ -12,8 +12,9 @@ export function homeOf(id: string): { track: string; lv?: number } | undefined {
     const lv = t.levels.findIndex((l) => l.ex === id)
     if (lv >= 0) return { track: t.id, lv }
   }
-  for (const t of Object.values(TRACKS)) if (t.more === id || t.levels.some((l) => [l.first, l.also?.ex, l.open, l.prep, l.rest].includes(id))) return { track: t.id }
+  for (const t of Object.values(TRACKS)) if (t.more === id || t.levels.some((l) => [l.first, l.easy, l.also?.ex, l.open, l.prep, l.rest].includes(id))) return { track: t.id }
   for (const x of SESSIONS) for (const b of x.bed) if (b.ex === id) return { track: b.track }
+  for (const x of SESSIONS) for (const b of x.slots) if (b.between === id) return { track: b.track }
   const from = Object.values(EX).find((e) => [e.without, e.am, ...Object.values(e.home ?? {})].includes(id))
   return from && from.id !== id ? homeOf(from.id) : undefined
 }
@@ -25,7 +26,11 @@ export function mayDo(s: State, id: string): boolean {
   if (Object.values(TRACKS).some((t) => (s.tracks[t.id] || trains(s, t.id)) && t.levels.some((l, lv) => l.ex === id && lv <= levelOf(s, t.id)))) return true
   const home = homeOf(id), ex = EX[id]
   if (!home) return !ex.care
-  if (home.lv === undefined) return !ex.care
+  if (home.lv === undefined) {
+    // the flat split comes with the raised legs, and not before
+    const up = TRACKS[home.track].levels.findIndex((l) => l.first === id && l.grow)
+    return !ex.care && up <= levelOf(s, home.track)
+  }
   const { rest, grow } = TRACKS[home.track].levels[home.lv]
   return home.lv <= 1 && !ex.care && !rest && !grow
 }

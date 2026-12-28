@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { BUTTON, GUIDE, SQUARE } from '@/engine/guide'
+import { BUTTON, GUIDE, SQUARE, TUCK } from '@/engine/guide'
 import type { Exercise } from '@/engine/types'
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer'
 import { Round } from './bits'
@@ -38,7 +38,7 @@ export function How({ ex, side, open, onOpen }: { ex: Exercise; /** which leg is
         <DrawerDescription className="sr-only">How to do it right, step by step</DrawerDescription>
         <div ref={setBox} className="soft min-h-0 overflow-y-auto overscroll-contain px-6 pt-2 pb-9 text-[17px] leading-[23px] [scrollbar-width:none]">
           <ol className="grid gap-[14px]">
-            {g.steps.map((x, i) => <motion.li key={x} data-line className="grid grid-cols-[30px_1fr] text-[20px] leading-[26px] font-medium text-pretty" {...comes(i)}><span aria-hidden className="tn text-ink3">{i + 1}</span><span>{x}</span>{x === BUTTON && <Hips side={side} />}</motion.li>)}
+            {g.steps.map((x, i) => <motion.li key={x} data-line className="grid grid-cols-[30px_1fr] text-[20px] leading-[26px] font-medium text-pretty" {...comes(i)}><span aria-hidden className="tn text-ink3">{i + 1}</span><span>{x}</span>{x === BUTTON && <Hips side={side} />}{x === TUCK && <Tuck />}</motion.li>)}
           </ol>
           {g.square && <motion.section className="mt-8" data-square {...comes(n)}>
             <h3 data-line className="t22">{SQUARE.title}</h3>
@@ -70,6 +70,39 @@ function Hips({ side = 'left' }: { side?: 'left' | 'right' }) {
       </svg>
       <figcaption className="s13 mt-1 text-center text-ink2">From above, {side} leg in front</figcaption>
     </figure>
+  )
+}
+
+/** A lunge from the side: with a hollow back the hip hardly opens, with a flat one it pulls there. The body tips on its own hip, so one sees what the butt does. */
+function Tuck() {
+  return (
+    <figure data-line className="col-span-2 mt-3 mb-1 font-normal">
+      <svg viewBox="0 0 330 206" className="block w-full" role="img" aria-label="A lunge from the side. Hollow: the low back bends in and nothing pulls. Flat: the butt is tight, the low back is flat, and it pulls at the front of the hip.">
+        <defs><radialGradient id="pull"><stop offset="0" stopColor="var(--acc)" stopOpacity="0.95" /><stop offset="0.45" stopColor="var(--acc)" stopOpacity="0.45" /><stop offset="1" stopColor="var(--acc)" stopOpacity="0" /></radialGradient></defs>
+        <Lunge x={0} />
+        <Lunge x={168} good />
+        <g fontSize="17" textAnchor="middle"><text x="80" y="200" fill="var(--ink2)">Hollow</text><text x="248" y="200" fill="var(--ink)" fontWeight="600">Flat</text></g>
+      </svg>
+      <figcaption className="s13 mt-1 text-center text-ink2">From the side. It pulls where the light is.</figcaption>
+    </figure>
+  )
+}
+
+/** One body in the lunge, looking to the right. The line behind her is her back: that is what the two differ in. */
+function Lunge({ x, good }: { x: number; good?: boolean }) {
+  const back = good ? 'M64 112C62 96 63 70 68 38' : 'M58 104C82 92 80 66 60 38', trunk = good ? 'M76 106C75 88 77 66 80 42' : 'M75 106C93 88 90 66 73 42'
+  return (
+    <g transform={`translate(${x} 0)`}>
+      <path d="M4 176H156" stroke="var(--ink)" strokeOpacity="0.14" strokeWidth="1.500" />
+      <g fill="none" stroke="var(--ink)" strokeOpacity="0.17" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M76 112L32 164L8 168" strokeWidth="17" />
+        <path d="M78 112L124 116L120 166" strokeWidth="17" />
+        <path d={trunk} strokeWidth="25" />
+      </g>
+      <circle cx={good ? 84 : 66} cy="17" r="11.500" fill="var(--ink)" fillOpacity="0.17" />
+      {good && <circle cx="84" cy="122" r="27" fill="url(#pull)" />}
+      <motion.path d={back} fill="none" stroke={good ? 'var(--ink)' : 'var(--ink3)'} strokeWidth="3.500" strokeLinecap="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, amount: 0.45 }} transition={{ duration: 0.8, delay: 0.45, ease: SOFT }} />
+    </g>
   )
 }
 

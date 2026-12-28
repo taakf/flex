@@ -3,7 +3,7 @@ import type { BedSlot, Grow, Quiet, Session, Stages, Track } from './types'
 /* The program. Two sessions take turns; the next one is always the next one, whatever the day.
    Tenth version, built around four goals and nothing else: the front oversplit, the middle oversplit, both legs crossed behind the back with the round back
    it takes, and pointed feet with a high arch. Every ladder starts at its first picture and ends at one of them.
-   - Both splits themselves from the first day on, with what opens them right before. Close to the floor the legs go up, and from then on every time.
+   - Both splits themselves from the first day on, with what opens them right before. Three fingers above the floor the legs go up, and from then on every time.
    - The round back on both days, sitting and lying: nothing else brings the face closer to the pelvis.
    - The top of the feet last on both days, two full minutes, whatever else has to give way.
    - The three places where the face can reach the pelvis are trained as they are: sitting with the soles together, lying with the hips over the head, and in the knot, on both days once it closes.
@@ -27,16 +27,16 @@ const tracks: Track[] = [
     { ex: 'lungelong', ready: '' },
   ] },
   // the split itself from the first day on: hands on the floor, and lower step by step
-  { id: 'front', title: 'Front split', goal: 'the front split', cold: 4, levels: [
+  { id: 'front', title: 'Front split', goal: 'the front split', cold: 3, levels: [
     // a step counts only with square hips: turned out one gets lower without a hip that opens
     { ex: 'splitfloor', step: 'Hands on the floor', ready: 'Hips square, chest up, little weight on your hands?' },
     { ex: 'splitmid', step: 'Chest rising', ready: 'Hips square, chest up, only your fingertips on the floor?' },
     { ex: 'splithalf', step: 'Half way down', ready: 'Hips square, and only a fist fits under your front thigh?' },
-    { ex: 'splitlow', step: 'A fist off the floor', ready: 'Hips square, and only a flat hand fits under your thigh?' },
-    // not only when it is flat: a raised leg is what closes the last gap
-    { ex: 'split', step: 'Full split', ready: 'Hips square, two fingers from the floor, no groin or butt pain?' },
-    // the back foot first: it opens the back hip, and that is what is missing. Nothing flat is taken away for it yet
-    { ex: 'oversplitback', step: 'Back foot up', first: 'split', firsts: 2, sets: 2, grow: [20, 30, 30], rest: 'split', ready: 'Hips square and on the floor, no groin or butt pain?' },
+    // not only when it is flat: from about five centimetres on a leg goes up. Higher than that it would lift the hips with it, and nothing gets deeper
+    { ex: 'splitlow', step: 'A fist off the floor', ready: 'Hips square, three fingers from the floor, no groin or butt pain?' },
+    // the back foot first: it opens the back hip, and that is what is missing. The two holds on the floor stay as long as they were,
+    // and the raised ones get as long as the third one was: no minute of the split is lost for it
+    { ex: 'oversplitback', step: 'Back foot up', first: 'splitlow', firsts: 2, sets: 2, grow: RAISED, rest: 'splitlow', ready: 'Hips square and on the floor, no groin or butt pain?' },
     { ex: 'oversplit', step: 'Front foot up', first: 'split', also: { ex: 'oversplitback', sets: 2 }, sets: 2, grow: [20, 30, 30], rest: 'split', ready: 'Hips square and on the floor, knee and groin fine?' },
     // from here on the sets make the minutes and the height makes the depth; the back foot alone keeps the hips square
     { ex: 'oversplitboth', step: 'Both feet up', first: 'split', also: { ex: 'oversplitback', sets: 1 }, sets: 4, grow: RAISED, rest: 'split', ready: 'Hips square and on the floor again, no groin or butt pain?',
@@ -48,15 +48,14 @@ const tracks: Track[] = [
     // the half frog only comes when the inner thighs stop the split: the wide fold right after this one has both knees straight, in half the time
     { ex: 'frog', ready: '' },
   ] },
-  { id: 'middle', title: 'Middle split', goal: 'the middle split', cold: 4, levels: [
+  { id: 'middle', title: 'Middle split', goal: 'the middle split', cold: 3, levels: [
     { ex: 'middlefloor', step: 'Hands on the floor', ready: 'Do your forearms reach the floor?' },
     { ex: 'middlemid', step: 'On your forearms', ready: 'Does only your forearm fit upright under your hips?' },
     { ex: 'middlehalf', step: 'Half way down', ready: 'Does only a fist fit under your hips?' },
-    { ex: 'middlelow', step: 'A fist off the floor', ready: 'Does only a flat hand fit under your hips?' },
     // the legs have to be named: whoever sits upright has the hips on the floor at any width
-    { ex: 'middle', step: 'Full split', ready: 'Are your legs in one line, hips two fingers off the floor?' },
+    { ex: 'middlelow', step: 'A fist off the floor', ready: 'Are your legs in one line, hips three fingers off the floor?' },
     // always both legs at once, before the hips touch the floor
-    { ex: 'middleover', step: 'Both legs up', first: 'middle', firsts: 2, sets: 4, grow: RAISED, rest: 'middle', ready: 'Do your hips touch the floor, without a groin pinch?',
+    { ex: 'middleover', step: 'Both legs up', first: 'middle', low: 'middlelow', firsts: 2, sets: 4, grow: RAISED, rest: 'middle', ready: 'Do your hips touch the floor, without a groin pinch?',
       higher: { ask: 'A little higher', how: '# cm under each leg, sink slowly' } },
   ] },
   { id: 'straddle', title: 'Wide fold', goal: 'the middle split', levels: [
@@ -81,8 +80,9 @@ const tracks: Track[] = [
   ] },
   // one leg: to the face, over the shoulder, behind the neck, down the back
   { id: 'hips', title: 'One leg behind', goal: 'the knot', levels: [
-    { ex: 'cradlelying', ready: 'Is your shin level while your tailbone stays on the floor?' },
-    { ex: 'foottoface', ready: 'Does your foot come close to your forehead?' },
+    { ex: 'pigeon', ready: 'Does your chest rest on your leg, both hips level?' },
+    // the pigeon stays: one set of each on the long day, the pigeon alone on the day of the front split. The thigh gets past the ribs in the tortoise, both at once
+    { ex: 'foottoface', first: 'pigeon', easy: 'pigeon', ready: 'Does your foot come close to your forehead?' },
     { ex: 'legtoshoulder', ready: 'Does your knee stay hooked by itself?' },
     // not "low on your neck": the back needs the shin lower than that, and the neck is glad about it
     { ex: 'lbhlying', first: 'legtoshoulder', sets: 3, grow: [15, 20, 30], rest: 'legtoshoulder', ready: 'Does your shin rest on your shoulders, with your head free?' },
@@ -178,7 +178,7 @@ export const SESSIONS: Session[] = [
     { track: 'shoulders', sets: once, press: true },
     { track: 'back', sets: once },
     { track: 'stand', sets: once },
-    { track: 'instep', sets: twice },
+    { track: 'instep', sets: twice, between: 'airpoint' },
   ], bed: [
     // one long hold instead of two short ones: nobody wants to turn over again and again in bed
     line('round', 'roundsit', twice, hold, { seconds: 60, sets: 1 }),
@@ -189,7 +189,7 @@ export const SESSIONS: Session[] = [
   ] },
   { id: 'B', title: 'Middle split', hero: 'middle', slots: [
     // first the bent knees, then the straight ones, then the split: nobody goes into it cold.
-    // Close to the floor one set is enough, on the day of the split machine too, and past flat the split does it all
+    // Close to the floor one set is enough, on the day of the split machine too. It leaves once the hips lie on the floor with both legs up
     { track: 'frog', sets: twice, less: ['middle', 3], until: ['middle', 5], press: true, short: { seconds: 60, sets: 1 } },
     { track: 'straddle', sets: once },
     { track: 'middle', sets: three, seconds: [60, 75, 90], press: 3, short: { seconds: 'hold', sets: 1 } },
@@ -200,7 +200,7 @@ export const SESSIONS: Session[] = [
     // one leg, until both go behind the back: from then on it is the first set of that
     { track: 'hips', sets: later, until: ['knot', 1], press: true },
     { track: 'knot', sets: three },
-    { track: 'instep', sets: twice },
+    { track: 'instep', sets: twice, between: 'airpoint' },
   ], bed: [
     line('frog', 'frog', [2, 3, 3], hold, { seconds: 90, sets: 2 }),
     line('straddle', 'straddle', once, long),

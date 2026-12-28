@@ -29,6 +29,8 @@ export const SQUARE = {
 const POINT = 'Point your toes', FLEX = 'Flex your feet'
 /** the drawing stands right below this one */
 export const BUTTON = 'Turn your hips, until your jeans button looks at your front foot.'
+/** and the other drawing below this one: a lunge from the side, with a hollow and with a flat low back */
+export const TUCK = 'Squeeze your butt, until your low back is flat, not hollow.'
 const KNEEL = 'Kneel, one heel out in front, hands on the floor.'
 const STOP = 'Stop when it pulls, but you still breathe calmly.', TABLE = 'Push your butt behind you, back flat like a table.'
 const HAM = 'Behind your front thigh, in the middle. Not under your butt, not behind your knee.', BOTH = 'Behind your front thigh, and high on the front of your back leg.'
@@ -43,8 +45,8 @@ const wide = (steps: string[], wrong = 'It pulls on the inner side of your knees
 export const GUIDE: Record<string, Guide> = {
   // ── front of the hips ──
   lungelong: {
-    steps: ['Kneel on one knee, the other foot in front.', 'Hands on the floor. Move your back knee far back.', 'Squeeze your butt, then let your hips sink forward.', 'Chest up, both hands on your front knee. Push only lightly.', 'The arm up in the picture is extra, not a must.'],
-    toes: 'The back foot lies long, its top on the floor.', feel: 'At the front of your hip, on the side you kneel on.', wrong: 'Your low back bends instead of your hip.', fix: 'Squeeze your butt and come up a little.', square: true,
+    steps: ['Kneel on one knee, both hands on your front knee.', TUCK, 'Keep it flat and move your hips forward, until it pulls.', 'Still flat? Put your back knee further back and sink again.', 'The arm up in the picture is extra, not a must.'],
+    toes: 'The back foot lies long, its top on the floor.', feel: 'At the front of your hip, on the side you kneel on.', wrong: 'Your low back gets hollow. Feel it with one hand.', fix: 'Come up a little and squeeze your butt again.', square: true,
   },
   sidequad: {
     steps: ['Lie on your side, the bottom leg bent and a little forward.', 'Hold the foot of the top leg behind you.', 'Pull that heel to your butt.', 'Squeeze your butt and move the top knee back.'],
@@ -163,9 +165,9 @@ export const GUIDE: Record<string, Guide> = {
     steps: ['Lie on your back, knees bent, feet on the floor.', 'Put one ankle on the other knee.', 'Hold the crossed leg at its knee and its shin.', 'Pull its knee toward your other shoulder.'],
     toes: 'Flex the crossed foot. That keeps the ankle firm.', feel: 'The side of your butt, not your knee.', wrong: 'You pull on the foot.', fix: 'Pull at the knee and the shin instead.',
   },
-  cradlelying: {
-    steps: ['Lie on your back, one foot on the floor.', 'Lift the other leg. Hold its shin at the knee and ankle.', 'Knee and ankle stay equally high.', 'Pull the whole shin toward your chest.', 'Then pull it toward your other shoulder.'],
-    toes: 'Flex that foot. Never pull on the foot alone.', feel: DEEP, wrong: 'Only the foot comes closer, and your knee twists.', fix: 'Pull more at the knee.',
+  pigeon: {
+    steps: ['Start on your hands and knees.', 'Bring one knee forward, behind the hand on that side.', 'Lay its foot across, in front of your other hip.', 'Slide your back leg straight behind you.', 'Hips face forward. Walk your hands out, chest down on your leg.'],
+    toes: 'Front foot long, not flexed: flexing can twist your knee. Back foot straight, on its top.', feel: 'Deep in your butt, on the side of your front leg.', wrong: 'You roll over onto the hip of your front leg.', fix: 'Pull that foot closer, or push a pillow under that hip.',
   },
   foottoface: {
     steps: ['Sit tall, one leg bent on the floor.', 'Hold the other leg above the ankle, with both hands.', 'Move its knee out and back first.', 'Then bring the foot toward your face.'],
@@ -196,6 +198,10 @@ export const GUIDE: Record<string, Guide> = {
   heelsit: {
     steps: ['Kneel, the tops of your feet on the floor.', 'Heels together.', 'Sit back onto your heels, hands on the floor in front.', 'When it feels easy, sit tall. Then lean back a little.'],
     toes: 'They point straight behind you, never curled under.', feel: 'The tops of your feet and ankles.', wrong: 'Your heels fall apart.', fix: 'Press them together, even if you sit higher.',
+  },
+  airpoint: {
+    steps: ['Sit down, legs long, hands behind you.', 'Point your ankles first, then make your toes long.', 'Point as hard as you can for three seconds.', 'Let go slowly, until your feet are loose.', 'Then point again. Do not pull your feet up in between.'],
+    toes: 'They point, long and never curled.', feel: 'Your calves and the soles of your feet work.', wrong: 'Your toes curl under.', fix: 'Point a little softer and make your toes long.',
   },
   insteplift: {
     steps: ['Sit on your heels, the tops of your feet on the floor.', 'Hands on the floor behind you.', 'Lean back and lift your knees.', 'Your weight goes onto the tops of your feet.'],

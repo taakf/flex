@@ -127,7 +127,7 @@ describe('what the screen says', () => {
   it('where it should pull is said early in the first hold, and in the very first one how strong', () => {
     const { seen } = moments(begin(all[0].items))
     const said = new Set(seen.filter((x) => x.v.line.startsWith('Feel ')).map((x) => x.v.ex.id))
-    expect([...said].sort()).toEqual(['cradlelying', 'heelsit', 'lungelong', 'lyingcurl', 'roundsit'])
+    expect([...said].sort()).toEqual(['heelsit', 'lungelong', 'lyingcurl', 'pigeon', 'roundsit'])
     // in the split it is known after three times: from then on it says how strong
     const line = (n: number) => { const i = all[0].items.find((x) => x.track === 'front')!; return viewOf({ ...begin(all[0].items), n: all[0].items.indexOf(i), phase: 'work', t: i.move + 6 }, n).line }
     expect([line(9), line(10)]).toEqual([EX.splitfloor.feel, 'Strong pull, you could still smile'])
@@ -168,7 +168,7 @@ describe('what is said out loud', () => {
     const { said } = moments(begin(all[0].items))
     // the warning comes with the first time of a stretch, after what to do: nobody can read it from the mat
     expect(said[0]).toBe('Jackknife. Squat, hold your ankles, chest on thighs. Hurts under your butt, or foot tingles? Bend your knees.')
-    expect(said.some((x) => x.startsWith('Long lunge. Left foot in front. Back knee far behind, hips sink forward. Kneel on something soft'))).toBe(true)
+    expect(said.some((x) => x.startsWith('Long lunge. Left foot in front. Butt tight first, then hips sink forward. Kneel on something soft'))).toBe(true)
     expect(said).toContain('Switch sides. Right foot in front.')
     // out of the jackknife first, then what comes next
     expect(said).toContain('Hands on your thighs, come up slowly.')

@@ -13,7 +13,14 @@ const pretend = () => {
   }
   draw()
   setInterval(draw, 100)
-  navigator.mediaDevices.getUserMedia = async (ask) => { if (!ask.video || ask.audio) throw new Error('only the picture'); return c.captureStream(10) }
+  // some simulated phones have nothing there at all: then the whole place is made
+  const say = (s) => { try { navigator.sendBeacon('/__log', `camera: ${s}`) } catch {} }
+  const getUserMedia = async (ask) => {
+    if (!ask.video || ask.audio) throw new Error('only the picture')
+    try { const s = c.captureStream(10); say(`${s.getVideoTracks().length} track`); return s } catch (e) { say(`${e}`); throw e }
+  }
+  say(navigator.mediaDevices ? 'the phone has a place for one' : `the phone has no place for one, safe: ${isSecureContext}`)
+  Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia, enumerateDevices: async () => [] } })
 }
 writeFileSync(file, page.replace('<head>', `<head><script>(${pretend})()</script>`))
 console.log('a drawn picture instead of the camera')

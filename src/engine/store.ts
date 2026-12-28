@@ -20,7 +20,7 @@ const GOALS = new Set<Goal>(['front', 'middle', 'knot', 'feet'])
 const nameOf = (track: string, lv: number) => { const { levels } = TRACKS[track], last = levels.length - 1; return lv > last ? `${levels[last].ex}+${lv - last}` : levels[lv].ex }
 /** Pictures that left their ladder, and the one closest to them that is still in it. None since the ladders began anew. */
 export const MOVED: Record<string, Record<string, string>> = {
-  hipflex: { lungereach: 'lungelong' }, knot: { knottowel: 'knot' }, instep: { kneelpoint: 'instephigh', insteptowel: 'instephigh' },
+  front: { split: 'oversplitback' }, middle: { middle: 'middleover' }, hipflex: { lungereach: 'lungelong' }, knot: { knottowel: 'knot' }, hips: { cradlelying: 'pigeon' }, instep: { kneelpoint: 'instephigh', insteptowel: 'instephigh' },
 }
 /** Where that picture stands in the ladder now. One that is gone: the number counts. */
 function rungAt(track: string, name: string | undefined, lv: number) {

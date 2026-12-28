@@ -62,7 +62,7 @@ describe('the program holds together', () => {
   it('every picture, stand-in, preparation and gate exists', () => {
     for (const e of ALL) for (const x of [e.without, e.am, ...Object.values(e.home ?? {})]) if (x && x !== '-') expect(EX[x], `${e.id} ${x}`).toBeDefined()
     for (const t of Object.values(TRACKS)) for (const l of t.levels) {
-      for (const x of [l.ex, l.prep, l.rest, l.first, l.open, l.quiet?.ex]) if (x) expect(EX[x], `${t.id} ${x}`).toBeDefined()
+      for (const x of [l.ex, l.prep, l.rest, l.first, l.low, l.easy, l.open, l.quiet?.ex]) if (x) expect(EX[x], `${t.id} ${x}`).toBeDefined()
       for (const [tr, n] of l.needs ?? []) expect(TRACKS[tr].levels[n], `${tr} ${n}`).toBeDefined()
     }
     for (const s of SESSIONS) {
@@ -89,9 +89,10 @@ describe('the program holds together', () => {
   it('no exercise is left without a place', () => {
     const used = new Set<string>()
     for (const t of Object.values(TRACKS)) if (t.more) used.add(t.more)
-    for (const t of Object.values(TRACKS)) for (const l of t.levels) for (const x of [l.ex, l.prep, l.rest, l.first, l.open, l.quiet?.ex]) if (x) used.add(x)
+    for (const t of Object.values(TRACKS)) for (const l of t.levels) for (const x of [l.ex, l.prep, l.rest, l.first, l.low, l.easy, l.open, l.quiet?.ex]) if (x) used.add(x)
     for (const e of ALL) for (const x of [e.without, e.am, ...Object.values(e.home ?? {})]) if (x) used.add(x)
     for (const s of SESSIONS) for (const x of s.bed) if (x.ex) used.add(x.ex)
+    for (const s of SESSIONS) for (const x of s.slots) if (x.between) used.add(x.between)
     // the figure four is only there for a knee that hurts now
     for (const m of Object.values(INSTEAD)) for (const x of Object.values(m)) used.add(x)
     expect(ALL.map((e) => e.id).filter((id) => !used.has(id))).toEqual([])
@@ -99,7 +100,8 @@ describe('the program holds together', () => {
   it('there are only stretches: whatever does not add range says why it is there', () => {
     const range = (id: string) => Object.entries(EX[id].works).filter(([m]) => !['strong', 'wrist', 'neck'].includes(m)).reduce((s, [, v]) => s + v, 0)
     const others = ALL.filter((e) => e.why).map((e) => e.id).sort()
-    expect(others).toEqual(['chinlift', 'dropback', 'forearmscorpion', 'forearmstand', 'standup', 'wrists'])
+    // the points in the pause are no stretch either: they take nobody a second of one
+    expect(others).toEqual(['airpoint', 'chinlift', 'dropback', 'forearmscorpion', 'forearmstand', 'standup', 'wrists'])
     for (const e of ALL) if (!e.why) expect(range(e.id), e.id).toBeGreaterThanOrEqual(0.9)
     // what is strength and balance more than stretching is asked for first
     for (const id of ['dropback', 'standup']) expect(TRACKS.back.levels.find((l) => l.ex === id)!.choice).toBeTruthy()

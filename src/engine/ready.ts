@@ -11,7 +11,7 @@ const WHEEL = 45
 const INTO: Record<string, number> = {
   splitfloor: 20, splitblocks: 20, splitmid: 20, splithalf: 20, splitlow: 20, split: 20, standsplit: 20, oversplitback: 25, oversplit: 25, oversplitboth: 25,
   middlefloor: 20, middlemid: 20, middlehalf: 20, middlelow: 20, middle: 20, middleover: 25,
-  ploughbed: 20, kneesears: 20, tortoiseclasp: 20, foottoface: 20, legtoshoulder: 20, lbhlying: 25, lbback: 25, lbh2: 30, knot: 30,
+  ploughbed: 20, kneesears: 20, tortoiseclasp: 20, pigeon: 20, foottoface: 20, legtoshoulder: 20, lbhlying: 25, lbback: 25, lbh2: 30, knot: 30,
 }
 /** And so much more when something else was there before. */
 const MORE = 10
@@ -29,6 +29,9 @@ export function readyFor(e: Exercise, when: 'same' | 'next' | 'fresh', pace?: Pa
   const usual = e.kit === 'machine' ? WHEEL : when === 'fresh' ? (e.care || e.kit || (e.need && e.need !== 'wall') ? READY.fetch : READY.fresh) : e.care ? READY.care : READY.next
   return paced(Math.max(usual, INTO[e.id] ? into + MORE : 0), pace)
 }
+
+/** The points in the pause: one only sits down and lets the feet go. */
+export const betweenFor = (pace?: Pace) => paced(10, pace)
 
 /** The first one of the day: the phone has to be put down first. */
 export const firstReady = (ready: number, pace?: Pace) => Math.max(ready, paced(READY.first, pace))

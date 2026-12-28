@@ -21,13 +21,12 @@ const SAYS: Record<string, string> = {
   'low-back-pinches-thigh-tingles-q': 'low-back-pinches-q',
   'knee-hurts-or-groin-pinches-q': 'knee-hurts-q',
   'toes-up-go-less-deep': 'pull-your-toes-up-go-less-deep',
-  'knee-or-groin-hurts-q': 'knee-hurts-q',
   'knee-or-groin-hurts-neck-or-arm-tingles-q': 'knee-hurts-neck-or-arm-tingles-q',
   'less-deep-butt-tight': 'squeeze-your-butt-go-less-deep',
   'only-one-side-q': '', 'stop-today': '',
   'hard-on-the-hip-joint': 'can-wear-the-hip-joint', 'deep-splits-are-hard-on-the-hip': 'deep-splits-can-wear-the-hip-joint',
   // easier, in the words of the exercise
-  ...Object.fromEntries(['bend-your-knees-more-chest-stays-on', 'come-higher-both-hands-on-your-knee', 'come-up-more-weight-on-your-hands', 'hands-wider-chest-higher', 'slide-back-less-over-the-edge', 'one-foot-down-push-the-floor-away', 'knees-closer-hips-a-little-forward', 'feet-closer-more-weight-on-your-hands', 'hands-on-your-thighs-back-flat', 'bend-your-knees-pull-less', 'pull-less-let-your-leg-down-a-little', 'come-higher-chest-up-a-little', 'lean-forward-less-weight-on-your-feet'].map((x) => [x, ''])),
+  ...Object.fromEntries(['bend-your-knees-more-chest-stays-on', 'come-higher-both-hands-on-your-knee', 'come-up-more-weight-on-your-hands', 'hands-wider-chest-higher', 'slide-back-less-over-the-edge', 'one-foot-down-push-the-floor-away', 'knees-closer-hips-a-little-forward', 'feet-closer-more-weight-on-your-hands', 'hands-on-your-thighs-back-flat', 'bend-your-knees-pull-less', 'come-higher-chest-up-a-little', 'lean-forward-less-weight-on-your-feet'].map((x) => [x, ''])),
   'ankle-hurts-q': 'ankle-hurts-front-or-back-q',
   'lift-your-hips': 'lift-your-hips-a-little',
   'still-pinches-q': '', 'skip-it': '',
@@ -43,7 +42,6 @@ const SAYS: Record<string, string> = {
   'relax-belly-forward': 'let-go-belly-forward',
   'relax-sink-lower': 'let-go-sink-lower',
   'relax-pull-closer': 'let-go-pull-closer',
-  'relax-hug-closer': 'let-go-hug-closer',
   'hurts-under-butt-or-groin-q': 'groin-pinch-q',
   'butt-hurts-or-foot-tingles-q': 'hurts-high-up-under-your-butt-q',
   'groin-pinches-q': '', 'legs-apart': '',
@@ -52,7 +50,7 @@ const SAYS: Record<string, string> = {
   'turn-it-back-now': 'turn-it-back',
   'pull-got-weaker-q': '', 'turn-the-wheel-a-little': '',
   // the new exercises and words of the tenth version
-  'long-lunge': '', 'back-knee-far-behind-hips-sink-forward': 'butt-tight-hips-forward', 'butt-tight-chest-up': 'chest-up-sink',
+  'long-lunge': '', 'butt-tight-first-then-hips-sink-forward': 'butt-tight-hips-forward', 'butt-tight-back-flat': '',
   'back-shin-on-folded-towels-hips-face-forward': 'back-shin-on-something-low-hips-sink', 'front-calf-on-folded-towels-hips-face-forward': 'front-calf-on-something-low-hips-sink',
   'both-legs-up-hips-face-forward-sink': 'both-legs-up-hands-carry-you-sink', 'leg-tight-toes-pointed': 'toes-pointed', 'legs-tight-toes-pointed': 'toes-pointed',
   'round-fold-soles-together': 'round-fold', 'soles-together-sit-back-pull-your-feet': 'head-down-pull-in', 'come-higher-pull-less': 'pull-less', 'face-toward-your-pelvis': 'head-down-pull-in',
@@ -60,6 +58,10 @@ const SAYS: Record<string, string> = {
   'long-breath-out-round-your-back': 'let-go-pull-closer', 'lying-curl': '', 'on-your-back-pull-your-feet-over-you': 'head-down-pull-your-legs-over-you', 'pull-less-tailbone-lower': 'pull-less',
   'tailbone-up-feet-closer': 'knees-closer-tailbone-up', 'knees-wider': '', 'neck-feels-it-q': 'neck-pinches-q', 'roll-back-less': '', 'feel-it-in-your-back-and-hips': '', 'feel-it-in-your-back-and-shoulders': '',
   'practise-getting-out-first': '', 'lift-your-arches-toes-long': '', 'lift-your-front-arch-toes-long': '', 'let-go-butt-back': 'butt-back-back-flat',
+  // the pigeon, and the points in the pause
+  'pigeon': '', 'front-shin-across-back-leg-long-chest-down': '', 'stay-up-on-your-hands': 'come-higher', 'chest-heavy-hips-level': 'let-your-chest-sink', 'feel-it-deep-in-your-butt-not-knee': 'feel-it-deep-in-your-hip-not-knee',
+  'left-leg-in-front': 'left-foot-in-front', 'right-leg-in-front': 'right-foot-in-front', 'press-your-shin-down': 'press-your-legs-down', 'let-go-chest-lower': 'let-go-sink-lower', 'front-foot-closer-to-your-hip': '',
+  'points-in-the-air': '', 'sit-legs-long-feet-free': '', 'point-hard-toes-long': 'toes-pointed', 'let-go-slowly': '', 'foot-or-calf-cramps-q': '', 'pull-your-toes-up': '', 'holds-the-point-without-weight': '',
   // up and down in one's own rhythm
   'slowly-down': 'chin-to-your-chest-lower-slowly', 'push-up-legs-straight': 'push-up-and-stay', 'push-up-hands-closer': 'push-up-and-stay', 'walk-down-slowly': 'slowly-down-and-up',
   'walk-back-up': '', 'hips-forward-reach-back': '', 'push-back-up': '', 'stand-up': '', 'a-little-lower': '', 'bend-it-again': '', 

@@ -6,8 +6,10 @@ import { fresh, MOVED, parse } from './store'
 const read = (tracks: object) => parse(JSON.stringify({ ...fresh(), tracks }))!.tracks
 
 it('a ladder is found again by the name of its picture, not by its number', () => {
-  const flat = TRACKS.front.levels.findIndex((l) => l.ex === 'split'), last = TRACKS.front.levels.length - 1
-  expect(read({ front: { lv: 1, n: 5, at: 'split', best: 2, bestAt: 'oversplitback' } }).front).toMatchObject({ lv: flat, best: flat + 1, n: 5 })
+  const low = TRACKS.front.levels.findIndex((l) => l.ex === 'splitlow'), last = TRACKS.front.levels.length - 1
+  expect(read({ front: { lv: 1, n: 5, at: 'splitlow', best: 2, bestAt: 'oversplitback' } }).front).toMatchObject({ lv: low, best: low + 1, n: 5 })
+  // the flat split is no step of its own any more: from there a leg goes up
+  expect(read({ front: { lv: 4, n: 5, at: 'split' }, middle: { lv: 4, n: 5, at: 'middle' } })).toMatchObject({ front: { lv: low + 1, n: 0 }, middle: { lv: TRACKS.middle.levels.length - 1, n: 0 } })
   expect(read({ front: { lv: 3, n: 5, at: 'oversplitboth+2' } }).front.lv).toBe(last + 2)
   // a picture that is gone, or progress saved before there were names: the number counts
   expect(read({ front: { lv: 3, n: 5, at: 'gone' } }).front.lv).toBe(3)

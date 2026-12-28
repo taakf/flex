@@ -49,9 +49,9 @@ describe('new rules', () => {
       }
     }
   })
-  it('my inner thighs: the half frog comes right after the frog, also on the last steps of the middle split', () => {
+  it('my inner thighs: the half frog comes right after the frog, also on the last step before the legs go up', () => {
     const base = simulate({ count: 121 }).state
-    const s = stalled(setLevel(base, 'middle', 4, addDays(START, 121)), 'middle', 'inner', addDays(START, 121))
+    const s = stalled(setLevel(base, 'middle', 3, addDays(START, 121)), 'middle', 'inner', addDays(START, 121))
     const p = plan(s, at(121))
     expect(p.session.id).toBe('B')
     expect(p.items.filter((x) => x.track === 'frog').map((x) => [x.ex.id, x.seconds])).toEqual([['frog', 60], ['halffrog', 60], ['halffrog', 60]])
@@ -65,10 +65,10 @@ describe('new rules', () => {
     for (const t of ['front', 'middle', 'fold', 'straddle', 'round', 'lying', 'hips', 'instep']) expect(n[t], t).toBeGreaterThan(0)
     for (const [t, k] of Object.entries(n)) expect(k, t).toBeLessThanOrEqual(7)
   })
-  it('rocking the baby in the morning is no step toward a leg behind the head', () => {
+  it('the pigeon in the morning is no step toward a leg behind the head', () => {
     const { state, plans } = simulate({ count: 500, hour: 7 })
     expect(levelOf(state, 'hips')).toBe(TRACKS.hips.levels.findIndex((l) => l.ex === 'foottoface'))
-    expect(plans.some((x) => x.plan.items.some((i) => i.ex.id === 'cradlelying'))).toBe(true)
+    expect(plans.some((x) => x.plan.items.some((i) => i.ex.id === 'pigeon'))).toBe(true)
   })
   it('butt back is not said while the sit bone hurts', () => {
     const base = simulate({ count: 21, yes: never }).state
@@ -94,7 +94,7 @@ describe('the deep ones', () => {
   /** the last day on which this one is what its ladder shows */
   const last = (ex: string) => { const d = top.plans.findLast((p) => p.plan.items.some((i) => i.ex.id === ex && !i.standIn && !i.prep))!; expect(d, ex).toBeDefined(); return { s: top.plans[top.plans.indexOf(d) - 1].state, now: at(d.day), n: d.plan.items.findIndex((i) => i.ex.id === ex && !i.prep) } }
   it('"Too hard" leads down to the floor, off the neck, or to the round fold', () => {
-    for (const [ex, flat] of [['oversplitback', 'split'], ['oversplit', 'split'], ['oversplitboth', 'split'], ['middleover', 'middle'], ['ploughbed', 'lyingcurl'], ['kneesears', 'lyingcurl'], ['lbh2', 'tortoiseclasp'], ['knot', 'tortoiseclasp']]) {
+    for (const [ex, flat] of [['oversplitback', 'splitlow'], ['oversplit', 'split'], ['oversplitboth', 'split'], ['middleover', 'middle'], ['ploughbed', 'lyingcurl'], ['kneesears', 'lyingcurl'], ['lbh2', 'tortoiseclasp'], ['knot', 'tortoiseclasp']]) {
       const { s, now, n } = last(ex), p = plan(s, now)
       expect(p.items[n].ex.id).toBe(ex)
       expect(easier(s, p, n, now)[n].ex.id, ex).toBe(flat)

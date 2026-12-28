@@ -90,6 +90,10 @@ export interface Level {
   firstFor?: number
   /** the first one comes so many times, each as long as the split of the day is held, as long as this is the first height: near the floor nothing is taken away */
   firsts?: number
+  /** and as long as it is, this one stands in for `first` and for `rest`: nobody is flat yet */
+  low?: string
+  /** in the place of the easy day (`most`) this one comes instead: the same step from another side */
+  easy?: string
   /** another raised one between the first and the exercise itself, held as long as that one */
   also?: { ex: string; sets: number }
   /** one more minute before everything else, where the session has room for it. Stands in GIVES under this name */
@@ -151,7 +155,9 @@ export interface Slot {
   step?: number
   /** keeps the sets of the second stage for four good sessions more: the split of the day grows first */
   keep?: boolean
-  /** leaves the session when a ladder has reached this rung */
+  /** in the pause after the first hold, when there is a second one: the muscles do what the weight just did */
+  between?: string
+  /** leaves the session when a ladder has reached this rung; past the last picture every height is one more */
   until?: [track: string, level: number]
   /** and only comes into it when a ladder has reached this one */
   from?: [track: string, level: number]

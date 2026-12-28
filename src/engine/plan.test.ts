@@ -22,7 +22,7 @@ const sets = (p: { items: PlayItem[] }, track: string) => of(p, track).filter((i
 /** the presses of a stretch; the up and down of a bridge sounds the same and is none */
 /** … and so does the lift of the arch */
 /** … with the first one, that opens it */
-const all_ = (p: { items: PlayItem[] }, track: string) => of(p, track).filter((i) => i.side !== 1).map((i) => i.seconds)
+const all_ = (p: { items: PlayItem[] }, track: string) => of(p, track).filter((i) => i.side !== 1 && !i.ex.why).map((i) => i.seconds)
 const presses = (i: PlayItem) => i.beats.filter((b) => b.sound === 'press' && !i.ex.back && b.text !== i.ex.arch?.[0])
 const lifts = (i: PlayItem) => i.beats.filter((b) => b.text === i.ex.arch?.[0])
 const mine = (x: Did[], id: string) => x.filter((p) => p.plan.session.id === id)
@@ -44,13 +44,13 @@ describe('the first days', () => {
   const [a, b] = beginner.plans.map((p) => p.plan)
   it('day 1: what opens the front split, the split itself, the round back sitting and lying, one leg, the feet', () => {
     expect(a.session.title).toBe('Front split')
-    expect(ids(a)).toEqual(['jackknife', 'lungelong', 'splitfloor', 'roundsit', 'lyingcurl', 'cradlelying', 'heelsit'])
+    expect(ids(a)).toEqual(['jackknife', 'lungelong', 'splitfloor', 'roundsit', 'lyingcurl', 'pigeon', 'heelsit', 'airpoint'])
     expect(['fold', 'hipflex', 'front', 'round', 'lying', 'hips', 'instep'].map((x) => all_(a, x))).toEqual([[60, 60], [60, 60], [45, 45, 45], [60], [60], [60], [60, 60]])
     expect(a.minutes).toBeLessThanOrEqual(25)
   })
   it('day 2: what opens the middle split, the split itself, the round back twice, one leg, the feet', () => {
     expect(b.session.title).toBe('Middle split')
-    expect(ids(b)).toEqual(['frog', 'widestand', 'middlefloor', 'roundsit', 'lyingcurl', 'cradlelying', 'heelsit'])
+    expect(ids(b)).toEqual(['frog', 'widestand', 'middlefloor', 'roundsit', 'lyingcurl', 'pigeon', 'heelsit', 'airpoint'])
     expect(['frog', 'straddle', 'middle', 'round', 'lying', 'hips', 'instep'].map((x) => sets(b, x))).toEqual([[60, 60], [60], [60, 60, 60], [60, 60], [60], [60], [60, 60]])
     expect(b.minutes).toBeLessThanOrEqual(19)
   })
@@ -60,8 +60,8 @@ describe('the first days', () => {
   it('nothing but the floor, for as long as somebody likes', () => {
     for (const { plan: p } of beginner.plans) expect(p.needs).toEqual([])
   })
-  it('nothing rests on the neck, and nothing is done for strength, before the ladders ask for it', () => {
-    for (const { plan: p } of beginner.plans) for (const i of p.items) { expect(i.ex.why, i.ex.id).toBeUndefined(); expect(i.ex.care, i.ex.id).toBeFalsy() }
+  it('nothing rests on the neck, and nothing is done for strength but three points in the pause of the feet, before the ladders ask for it', () => {
+    for (const { plan: p } of beginner.plans) for (const i of p.items) { if (i.ex.id !== 'airpoint') expect(i.ex.why, i.ex.id).toBeUndefined(); expect(i.ex.care, i.ex.id).toBeFalsy() }
   })
 })
 
@@ -103,15 +103,15 @@ describe('the order inside a session', () => {
   })
   it('a raised split never comes cold: a long flat one first', () => {
     let met = 0
-    for (const p of all) for (const [t, flat] of [['front', 'split'], ['middle', 'middle']] as const) {
+    for (const p of all) for (const [t, flats] of [['front', ['splitlow', 'split']], ['middle', ['middlelow', 'middle']]] as const) {
       const x = of(p, t)
-      const raised = x.filter((i) => TRACKS[t].levels[picture(t, i.ex.id)]?.rest)
+      const raised = x.filter((i) => /over/.test(i.ex.id))
       if (!raised.length) continue
       met++
-      expect(x[0].ex.id).toBe(flat)
+      expect(flats).toContain(x[0].ex.id)
       expect(x[0].seconds).toBeGreaterThanOrEqual(60)
       // no flat one to end with any more: the floor stops the stretch there, and no source asks for it. Its time went to what is still open
-      expect(TRACKS[t].levels[picture(t, x.at(-1)!.ex.id)].rest).toBe(flat)
+      expect(x.at(-1)!.ex.id).toMatch(/over/)
     }
     expect(met).toBeGreaterThan(100)
   })
@@ -160,7 +160,7 @@ describe('the dose', () => {
   })
   it('the feet come last on every single day, close to two minutes of pointing for each, whatever else gets longer', () => {
     for (const { plan: p } of [...beginner.plans, ...climber.plans, ...mixed.plans, ...bender.plans]) {
-      const time = of(p, 'instep').filter((i) => i.side !== 1).reduce((s, i) => s + i.seconds, 0)
+      const time = of(p, 'instep').filter((i) => i.ex.works.instep).reduce((s, i) => s + i.seconds, 0)
       expect(p.items.at(-1)!.track).toBe('instep')
       expect(time).toBeGreaterThanOrEqual(105)
       expect(time).toBeLessThanOrEqual(120)
@@ -209,7 +209,7 @@ describe('the length', () => {
       expect(Math.min(...plans.map((p) => p.plan.minutes))).toBeGreaterThanOrEqual(15)
     }
     // who adds backbends pays for them: they come on top, and what helps gives way first
-    expect(Math.max(...bender.plans.map((p) => p.plan.minutes))).toBeLessThanOrEqual(37)
+    expect(Math.max(...bender.plans.map((p) => p.plan.minutes))).toBeLessThanOrEqual(38)
   })
   it('the short version takes 4 to 7 minutes on every step, needs nothing, warms up first, and is never deeper than the floor', () => {
     for (const { state, day: d } of climber.plans.filter((_, i) => i % 3 === 0)) {
@@ -221,7 +221,7 @@ describe('the length', () => {
       expect(s).toBeGreaterThanOrEqual(3.5 * 60)
       expect(p.needs).toEqual([])
       for (const i of p.items) {
-        expect(['jackknife', 'lungelong', 'splitfloor', 'splitmid', 'splithalf', 'splitlow', 'split', 'frog', 'middlefloor', 'middlemid', 'middlehalf', 'middlelow', 'middle', 'roundsit', 'tortoisebent']).toContain(i.ex.id)
+        expect(['jackknife', 'lungelong', 'splitfloor', 'splitmid', 'splithalf', 'splitlow', 'frog', 'middlefloor', 'middlemid', 'middlehalf', 'middlelow', 'roundsit', 'tortoisebent']).toContain(i.ex.id)
         expect(presses(i)).toEqual([])
         if (i.set === 0 && !i.ex.tempo) expect(i.move).toBe(20)
       }
@@ -377,7 +377,7 @@ describe('inside a hold', () => {
       const same = p.items[n - 1]?.ex.id === i.ex.id
       if (!met.has(i.ex.id)) expect(i.fresh, i.ex.id).toBe(true)
       const get = i.ex.care || i.ex.kit || (i.ex.need && i.ex.need !== 'wall')
-      const slow = /^(split|oversplit|standsplit|middle|lb|knot|plough|kneesears|tortoiseclasp|foottoface|legtoshoulder)/.test(i.ex.id), least = same ? (slow ? 20 : 15) : i.fresh ? (get ? 45 : 30) : i.ex.care || !n || slow ? 30 : 20
+      const slow = /^(split|oversplit|standsplit|middle|lb|knot|plough|kneesears|tortoiseclasp|foottoface|legtoshoulder)/.test(i.ex.id), least = i.ex.id === 'airpoint' && !i.fresh ? 10 : same || p.items[n - 1]?.ex.id === 'airpoint' ? (slow ? 20 : 15) : i.fresh ? (get ? 45 : 30) : i.ex.care || !n || slow ? 30 : 20
       expect(i.ready, `${i.ex.id} ${n}`).toBeGreaterThanOrEqual(least)
       expect(i.ready, `${i.ex.id} ${n}`).toBeLessThanOrEqual(45)
       met.add(i.ex.id)
@@ -657,26 +657,33 @@ describe('the deep end', () => {
   })
   it('the legs go up before the split is quite flat, and from then on every time: first on top of two long flat holds, then in their place', () => {
     const A = mine(all, 'A'), B = mine(all, 'B'), step = (k: number, x: Did[], id: string) => (k ? rungOf(x[k - 1].state, id) : 0)
-    for (const id of ['front', 'middle'] as const) expect(TRACKS[id].levels[picture(id, id === 'front' ? 'split' : 'middle')].ready).toMatch(/two fingers/)
+    for (const id of ['front', 'middle'] as const) { const n = picture(id, id === 'front' ? 'splitlow' : 'middlelow'); expect(TRACKS[id].levels[n].ready).toMatch(/three fingers/); expect(TRACKS[id].levels[n + 1].grow).toBeTruthy() }
     // one side: what is flat, what is up
     const seen = new Set<string>()
     A.forEach((p, k) => {
-      const lv = step(k, A, 'front'); if (lv < 5) return
-      seen.add(`A${Math.min(lv, 7)}`)
+      const lv = step(k, A, 'front'); if (lv < 4) return
+      seen.add(`A${Math.min(lv, 6)}`)
       const x = of(p.plan, 'front').filter((i) => i.side !== 1), of1 = (e: string) => x.filter((i) => i.ex.id === e).map((i) => i.seconds)
-      expect(of1('split'), `day ${p.day}`).toEqual(lv === 5 ? [90, 90] : [60])
-      expect([of1('oversplitback').length, of1('oversplit').length, of1('oversplitboth').length], `day ${p.day}`).toEqual(lv === 5 ? [2, 0, 0] : lv === 6 ? [2, 2, 0] : [1, 0, 4])
-      for (const i of x) if (i.ex.id !== 'split') { expect(i.seconds).toBeGreaterThanOrEqual(20); expect(i.seconds).toBeLessThanOrEqual(45) }
+      const low = of1('splitlow'), long = low[0] ?? 0
+      // as long as the split of the day is held anyway
+      expect(low, `day ${p.day}`).toEqual(lv === 4 ? [long, long] : []); if (lv === 4) expect([75, 90]).toContain(long)
+      expect(of1('split'), `day ${p.day}`).toEqual(lv === 4 ? [] : [60])
+      // the split loses nothing for the raised ones: at most half a minute in the first three sessions, then not a second
+      if (lv === 4) expect(x.reduce((s, i) => s + i.seconds, 0), `day ${p.day}`).toBeGreaterThanOrEqual(3 * long - (x.some((i) => i.seconds === 45) ? 0 : 30))
+      expect([of1('oversplitback').length, of1('oversplit').length, of1('oversplitboth').length], `day ${p.day}`).toEqual(lv === 4 ? [2, 0, 0] : lv === 5 ? [2, 2, 0] : [1, 0, 4])
+      for (const i of x) if (/over/.test(i.ex.id)) { expect(i.seconds).toBeGreaterThanOrEqual(20); expect(i.seconds).toBeLessThanOrEqual(45) }
     })
     B.forEach((p, k) => {
-      const lv = step(k, B, 'middle'); if (lv < 5) return
-      seen.add(`B${Math.min(lv, 6)}`)
+      const lv = step(k, B, 'middle'); if (lv < 4) return
+      seen.add(`B${Math.min(lv, 5)}`)
       const x = of(p.plan, 'middle'), up = x.filter((i) => i.ex.id === 'middleover')
-      expect(x.filter((i) => i.ex.id === 'middle').map((i) => i.seconds), `day ${p.day}`).toEqual(lv === 5 ? [90, 90] : [60])
-      expect(up.length).toBe(lv === 5 ? 2 : 4)
+      expect(x.filter((i) => i.ex.id === (lv === 4 ? 'middlelow' : 'middle')).map((i) => i.seconds), `day ${p.day}`).toSatisfy((s: number[]) => (lv === 4 ? s.length === 2 && s.every((x) => x >= 75) : `${s}` === '60'))
+      expect(up.length).toBe(lv === 4 ? 2 : 4)
+      // the frog stays until the hips lie on the floor with both legs up
+      expect(ids(p.plan).includes('frog'), `day ${p.day}`).toBe(lv === 4)
       for (const i of up) expect(i.side).toBeUndefined()
     })
-    expect([...seen].sort()).toEqual(['A5', 'A6', 'A7', 'B5', 'B6'])
+    expect([...seen].sort()).toEqual(['A4', 'A5', 'A6', 'B4', 'B5'])
   })
   it('sore, or something hurts: no leg goes up, and the flat split comes twice', () => {
     const top = climber.state
@@ -983,7 +990,7 @@ describe('not here today', () => {
 
 describe('places', () => {
   it('in bed: only what can be done lying or sitting on a mattress, and no ladder moves', () => {
-    const fine = new Set(['roundsit', 'lungelong', 'sidequad', 'lyingcurl', 'heelsit', 'frog', 'straddle', 'cradlelying', 'foottoface', 'legtoshoulder'])
+    const fine = new Set(['roundsit', 'lungelong', 'sidequad', 'lyingcurl', 'heelsit', 'frog', 'straddle', 'pigeon', 'foottoface', 'legtoshoulder'])
     for (const { state, day: d } of climber.plans.filter((_, i) => i % 5 === 0)) for (const add of [1, 2]) for (const short of [false, true]) {
       const key = day(d + add), s = { ...state, bed: key, log: add === 1 ? state.log : state.log.slice(0, -1) }
       const p = plan(s, at(key), short)
@@ -1020,7 +1027,7 @@ describe('places', () => {
       expect(presses(machine[0]).length, `day ${p.day}`).toBe(0)
       if (k >= 14 && k < 18) expect(presses(machine[1]).length, `day ${p.day}`).toBe(0)
       if (k >= 18 && lv > 2 && lv === rungOf(B[k - 2].state, 'middle')) expect(presses(machine[1]).length, `day ${p.day}`).toBeGreaterThan(0)
-      expect(x.filter((i) => ['middlefloor', 'middlemid', 'middlehalf', 'middlelow', 'middle'].includes(i.ex.id)).length, `day ${p.day}`).toBe(lv < 5 ? 2 : lv === 5 ? 1 : 0)
+      expect(x.filter((i) => ['middlefloor', 'middlemid', 'middlehalf', 'middlelow', 'middle'].includes(i.ex.id)).length, `day ${p.day}`).toBe(lv < 4 ? 2 : lv === 4 ? 1 : 0)
       expect(of(p.plan, 'frog').length).toBeLessThanOrEqual(1)
       expect(p.plan.minutes).toBeLessThanOrEqual(MOST)
     })
@@ -1114,7 +1121,8 @@ describe('too easy', () => {
     const goals = Object.values(TRACKS).filter((x) => !x.extra)
     for (const x of goals) x.levels.forEach((l, lv) => {
       const { s, p, n } = on(x.id, lv), last = lv === x.levels.length - 1
-      expect(!!tooEasy(s, p, n, now), `${x.id} ${l.ex}`).toBe(!last || !!l.higher)
+      // on the easy day of one leg the same step has another picture: it is asked about on the other day
+      expect(!!tooEasy(s, p, n, now), `${x.id} ${l.ex}`).toBe([l.easy, x.levels[lv + 1]?.easy].includes(p.items[n].ex.id) ? false : !last || !!l.higher)
     })
     // and never for what is strength more than stretching: that one is asked on its own day
     const s = setLevel(bender.state, 'back', picture('back', 'wallwalk'), day(1100))
@@ -1129,9 +1137,9 @@ describe('too easy', () => {
     expect(tooEasy({ ...s, calm: { until: day(1110), tracks: ['straddle'] } }, p, n, now)).toBeUndefined()
   })
   it('a yes brings the next picture at once and leaves the rest of the session as it is', () => {
-    const s = beginner.plans[1].state, t = at(day(2)), p = plan(s, t)
-    for (const [ex, next] of [['jackknife', 'pikefold'], ['splitfloor', 'splitmid'], ['heelsit', 'insteplift'], ['cradlelying', 'foottoface']] as const) {
-      const n = p.items.findIndex((i) => i.ex.id === ex), { state, items } = higher(s, p, n, t), { slot, track } = p.items[n]
+    for (const [ex, next, k] of [['jackknife', 'pikefold', 1], ['splitfloor', 'splitmid', 1], ['heelsit', 'insteplift', 1], ['pigeon', 'foottoface', 2]] as const) {
+      const s = beginner.plans[k].state, t = at(day(k + 1)), p = plan(s, t), n = p.items.findIndex((i) => i.ex.id === ex), { state, items } = higher(s, p, n, t), { slot, track } = p.items[n]
+      expect(!!tooEasy(s, p, n, t), ex).toBe(true)
       expect(items.slice(0, n)).toEqual(p.items.slice(0, n))
       expect(items[n].ex.id, ex).toBe(next)
       // what was just too easy does not come again to get ready for it, and nobody goes into the new one cold

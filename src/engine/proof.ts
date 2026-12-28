@@ -58,6 +58,7 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   gulledge: ['Gulledge 2014', 'https://pubmed.ncbi.nlm.nih.gov/24262799/', true],
   schumacher: ['John Schumacher', 'https://www.yogajournal.com/practice/yoga-sequences/eka-pada-sirsasana-foot-behind-the-head-pose/'],
   macgregor: ['Kino MacGregor', 'https://omstars.com/blog/pose-tutorials/weekly-pose-tutorial-eka-pada-sirsasana-leg-behind-the-head-pose/'],
+  keleherleg: ['Neil Keleher', 'https://www.sensational-yoga-poses.com/foot-behind-the-head.html'],
   budig: ['Kathryn Budig', 'https://www.yogajournal.com/poses/eka-pada-sirsasana/'],
   maehle: ['Gregor Maehle', 'https://chintamaniyoga.com/leg-behind-head-postures-importance-warm-ups/'],
   maehleneck: ['Gregor Maehle', 'https://chintamaniyoga.com/safely-executing-leg-behind-head-postures-for-the-long-term/'],
@@ -73,6 +74,7 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   koo: ['Koo 2014', 'https://pubmed.ncbi.nlm.nih.gov/24295566/', true],
   clarkankle: ['Bernie Clark', 'https://yinyoga.com/yinsights/ankle-stretch/'],
   wilson: ['Chloe Wilson', 'https://www.foot-pain-explored.com/ankle-stretches.html'],
+  lum: ['Lum and Barbosa 2019', 'https://pubmed.ncbi.nlm.nih.gov/30943568/', true],
   sommertoes: ['Christopher Sommer', 'https://www.gymnasticbodies.com/forum/topic/63-pointing-your-toes/'],
   // ── backbends, chest and shoulders ──
   bayram: ['Bayram 2026', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13094134/', true],
@@ -148,7 +150,6 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   hyper: ['Hyper149', 'https://www.youtube.com/watch?v=0IrrwHS3zzg'],
   chistyakova: ['Natalia Chistyakova', 'https://www.youtube.com/watch?v=qmevQ5nl-ec'],
   // ── what needs nothing: knee over the toes, the lying cradle, the standing wide fold ──
-  hatepigeon: ['Yoga International', 'https://yogainternational.com/article/view/a-hip-sequence-for-people-who-hate-pigeon-pose/'],
   lattice: ['Lattice Training', 'https://latticetraining.com/blog/flexibility-for-climbers-improve-your-pancake'],
   hendersonpancake: ['Jamie Henderson', 'https://www.jamiehendersonyoga.com/writings/how-to-pancake'],
   gbstanding: ['GymnasticBodies', 'https://www.gymnasticbodies.com/exercises/standing-pancake'],
@@ -192,7 +193,7 @@ export const PROOF: Record<string, Proof> = {
   kneesears: { by: 'coaches', from: ['iyengar', 'yj1993', 'priddy', 'coulter'] },
 
   figure4: { by: 'measured', from: ['itsuda', 'gulledge', 'mcgovern', 'healthwise'] },
-  cradlelying: { by: 'measured', from: ['itsuda', 'gulledge', 'budig', 'hatepigeon'] },
+  pigeon: { by: 'measured', from: ['itsuda', 'gulledge', 'keil', 'maehle', 'macgregor', 'budig', 'keleherleg'] },
   foottoface: { by: 'coaches', from: ['schumacher', 'macgregor', 'maehle', 'bheema'] },
   legtoshoulder: { by: 'coaches', from: ['schumacher', 'keleherlbh', 'modestini', 'macgregor', 'budig'] },
   lbhlying: { by: 'coaches', from: ['schumacher', 'maehleneck', 'keleherlbh'] },
@@ -205,6 +206,7 @@ export const PROOF: Record<string, Proof> = {
   knot: { by: 'coaches', from: ['spacedemarlo', 'hyper', 'chistyakova', 'christine', 'wikiknot'], note: 'Both legs behind the back: nobody has written down how it is learned, and no stiff adult is documented who got there.' },
 
   heelsit: { by: 'measured', from: ['koo', 'clarkankle', 'wilson'] },
+  airpoint: { by: 'near', from: ['lum', 'sommertoes'] },
   insteplift: { by: 'coaches', from: ['clarkankle', 'sommertoes'] },
   instephigh: { by: 'coaches', from: ['clarkankle', 'sommertoes'] },
 

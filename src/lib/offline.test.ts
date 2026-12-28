@@ -11,7 +11,7 @@ describe('pictures fetched ahead of time', () => {
   it('today first, everything of both sessions, and the mattress for the bed', () => {
     const ids = needed(fresh(), () => true)
     expect(ids.slice(0, 3)).toEqual(['jackknife', 'lungelong', 'splitfloor'])
-    for (const id of ['middlefloor', 'frog', 'widestand', 'straddle', 'heelsit', 'splitmid', 'roundsit', 'lyingcurl', 'cradlelying', 'tortoisebent', 'machine', 'halfsplit', 'figure4']) expect(ids, id).toContain(id)
+    for (const id of ['middlefloor', 'frog', 'widestand', 'straddle', 'heelsit', 'splitmid', 'roundsit', 'lyingcurl', 'pigeon', 'tortoisebent', 'machine', 'halfsplit', 'figure4']) expect(ids, id).toContain(id)
     expect(new Set(ids).size).toBe(ids.length)
     // not the whole app: the far end of the ladders comes when it is near
     for (const id of ['needle', 'cheststandfloor', 'puppy', 'kneesears', 'knot']) expect(ids).not.toContain(id)
