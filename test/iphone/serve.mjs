@@ -14,6 +14,13 @@ const LISTEN = `<script>(() => {
   const c = window.createImageBitmap; if (c) window.createImageBitmap = async (...a) => { const t = performance.now(), n = a[0]?.size; try { const r = await c(...a); say('taken apart ' + n + ' bytes in ' + (performance.now() - t).toFixed(0) + ' ms'); return r } catch (e) { say('NOT taken apart ' + n + ' ' + e); throw e } }
   let last = performance.now(), n = 0, sum = 0; const tick = () => { const t = performance.now(); n++; sum += t - last; if (t - last > 700) say('nothing moved for ' + (t - last).toFixed(0) + ' ms'); if (n % 120 === 0) { say('120 pictures in ' + sum.toFixed(0) + ' ms'); sum = 0 } last = t; if (t < 180000) requestAnimationFrame(tick) }; requestAnimationFrame(tick)
   navigator.serviceWorker?.addEventListener('controllerchange', () => say('worker takes over'))
+  // does the phone unpack the films? what goes into its decoder, and what comes out
+  const D = window.VideoDecoder; say('decoder: ' + typeof D)
+  if (D) window.VideoDecoder = class extends D {
+    constructor(o) { let n = 0; super({ output: (f) => { if (++n < 3 || n % 60 === 0) say('film picture ' + n + ' out, ' + f.codedWidth + ' x ' + f.codedHeight); o.output(f) }, error: (e) => { say('decoder failed: ' + e); o.error(e) } }) }
+    configure(c) { D.isConfigSupported(c).then((r) => say('film ' + c.codec + ' possible: ' + r.supported), (e) => say('film ' + c.codec + ' ' + e)); super.configure(c) }
+    decode(c) { this.given = (this.given ?? 0) + 1; if (this.given < 3 || this.given % 60 === 0) say('film picture ' + this.given + ' in, ' + c.type + ' ' + c.byteLength); super.decode(c) }
+  }
 })()</script>`
 const kinds = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
 function serve(port, first) {
