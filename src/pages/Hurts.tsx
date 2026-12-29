@@ -111,7 +111,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore:
     )
   }
   const columns: [Spot[], boolean, number[]][] = [[LEFT, true, heights(LEFT)], [RIGHT, false, heights(RIGHT)]]
-  const page = (head: ReactNode, text?: ReactNode, below?: ReactNode, about?: ReactNode) => <><Top bar>{about && s.land && <p className="mb-1 text-ink2">{about}</p>}<h1 className={s.land || tiny ? 't28' : 't34'} style={tiny ? { fontSize: 22, lineHeight: '26px' } : undefined}>{head}</h1></Top>{below && <Low>{text && <p className="mb-4 text-balance text-ink2">{text}</p>}{below}</Low>}</>
+  const page = (head: ReactNode, text?: ReactNode, below?: ReactNode, about?: ReactNode) => <><Top bar>{about && s.land && <p className="mb-1 text-ink2">{about}</p>}<h1 className={s.land || tiny ? 't28' : 't34'} style={tiny || (s.land && s.H < 350) ? { fontSize: 22, lineHeight: '26px' } : undefined}>{head}</h1></Top>{below && <Low>{text && <p className="mb-4 text-balance text-ink2">{text}</p>}{below}</Low>}</>
   const two = (a: ReactNode, b: ReactNode) => <div className="flex gap-2">{a}{b}</div>
   return (
     <div className="absolute inset-0" data-screen="hurts" data-chosen={spot ?? known?.spot}>

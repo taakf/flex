@@ -96,8 +96,9 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
           {c.kind === 'done' ? (
             <>
               <Top>
-                <h1 className="t64">{part ? `${all} min` : 'Done'}</h1>
-                {unsaved() ? <p className="t22 mt-3">Not saved. Is the storage of your phone full?</p> : part ? <p className="t22 mt-3">Today’s session is still open.</p> : <><p className="t22 mt-3">{all} {all > 1 ? 'minutes' : 'minute'}</p><p className="t22 text-ink2">{trains(ended.before, main) ? `${capital(SPLIT[main])}, ${lower(standOf(ended.before, main, true))}` : `Tomorrow: ${ended.next.title.toLowerCase()}`}</p></>}
+                {/* a small phone on its side has room for one of the two */}
+                <h1 className={s.land && s.H < 350 ? 't28' : 't64'}>{part ? `${all} min` : 'Done'}</h1>
+                {s.land && s.H < 350 && ended.hero && !unsaved() ? null : unsaved() ? <p className="t22 mt-3">Not saved. Is the storage of your phone full?</p> : part ? <p className="t22 mt-3">Today’s session is still open.</p> : <><p className="t22 mt-3">{all} {all > 1 ? 'minutes' : 'minute'}</p><p className="t22 text-ink2">{trains(ended.before, main) ? `${capital(SPLIT[main])}, ${lower(standOf(ended.before, main, true))}` : `Tomorrow: ${ended.next.title.toLowerCase()}`}</p></>}
               </Top>
               <Low>
                 <Late>

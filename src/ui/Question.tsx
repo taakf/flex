@@ -28,11 +28,13 @@ export function Low({ children }: { children: ReactNode }) {
 
 /** One question with two answers: what it is about, the question itself, and yes always first. */
 export function Question({ head, text, yes, no, said, reply, bar, onAnswer }: { head?: string; text: string; yes: string; no: string; /** the answer that was tapped, and what it changes: that comes below the question, and nothing moves */ said?: boolean; reply?: string; bar?: boolean; onAnswer: (yes: boolean) => void }) {
+  const s = useSize()
   return (
     <>
       <Top bar={bar}>
         {head && <p className="mb-1 text-ink2">{head}</p>}
-        <h2 className="t28">{text}</h2>
+        {/* a small phone on its side has 320 px: the longest questions need smaller letters there */}
+        <h2 className="t28" style={s.land && s.H < 350 ? { fontSize: 21, lineHeight: '25px' } : undefined}>{text}</h2>
         <AnimatePresence initial={false}>{reply && <motion.p key="reply" aria-live="polite" className="mt-3 text-ink2" {...fresh(0.02, 0.24)}>{reply}</motion.p>}</AnimatePresence>
       </Top>
       <Low>
