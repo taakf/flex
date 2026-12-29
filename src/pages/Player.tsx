@@ -147,8 +147,8 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
           <AnimatePresence initial={false}>{paused && !solo
             ? <motion.span key="left" className="grid justify-items-center font-medium text-ink2" data-minutes={pl.minutes} {...fresh(0.1)}>
               {/* the time that is left, and what one can do about it: in one place, and never over her */}
-              {pl.shorter ? <button key="shorter" type="button" data-do="shorter" className="press less" onClick={() => { touch(); pl.shorter!.go() }}><span>{pl.minutes} min left</span><b>Only {pl.shorter.minutes} more</b></button>
-                : pl.longer ? <button key="longer" type="button" data-do="longer" className="press less" onClick={pl.longer}><span>{pl.minutes} min left</span><b>Undo</b></button>
+              {pl.shorter ? <button key="shorter" type="button" data-do="shorter" className="press less" onClick={() => { touch(); pl.shorter!.go() }}><span>{pl.minutes} min left</span><b style={{ fontSize: Math.min(17, (s.bw - 232) / 5.8) }}>Only {pl.shorter.minutes} more</b></button>
+                : pl.longer ? <button key="longer" type="button" data-do="longer" className="press less" onClick={pl.longer}><span>{pl.minutes} min left</span><b style={{ fontSize: 17 }}>Undo</b></button>
                   : <span>{pl.minutes} min left</span>}
             </motion.span>
             : <motion.span key="parts" {...fresh(0.1)}><Parts parts={pl.parts} sizes={pl.sizes} part={pl.part} inside={get ? 0 : run.t / item.seconds} n={pl.within} /></motion.span>}</AnimatePresence>
@@ -158,7 +158,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
       </motion.div>
       </motion.div>
       <AnimatePresence>{sets && <motion.div key="set" className="absolute inset-0" data-photo={shot.trouble ? 'trouble' : 'set'} {...fresh(0.12)}>
-        <SetUp pose={shot.pose!} trouble={shot.trouble} first={shot.what === 'film' || !shot.ghost} stays={shot.what === 'film' ? 'The film is not kept.' : undefined}>{!shot.trouble && (shot.what === 'film' ? 'It films your last ten seconds and shows them to you once.' : 'The photo takes itself in the last seconds of this hold.')}</SetUp>
+        <SetUp pose={shot.pose!} trouble={shot.trouble} first={shot.what === 'photo' && !shot.ghost}>{!shot.trouble && (shot.what === 'film' ? 'It films your last ten seconds, shows them once and keeps nothing.' : 'The photo takes itself in the last seconds of this hold.')}</SetUp>
         <div className="absolute" style={{ left: s.bx + 24, width: s.bw - 48, bottom: Math.max(s.sb, 20) }}>{shot.trouble ? <Main data-do="without" onClick={shot.without}>Go on without</Main> : <Main data-do="shoot" disabled={!shot.ready} right={PUT} onClick={shot.go}>Hold begins in</Main>}</div>
         <div className="absolute flex items-center justify-between" style={{ left: s.bx + 24, right: s.W - s.bx - s.bw + 24, top: s.st + 1 }}><Round label={shot.what === 'film' ? 'No film' : 'No photo'} data-do="photo-shut" onClick={shot.without}><Close /></Round>{!shot.trouble && <Round label="Other camera" data-do="turn" onClick={shot.turn}><Turn /></Round>}</div>
       </motion.div>}</AnimatePresence>

@@ -23,9 +23,9 @@ export function wordsOf(s: Size): CSSProperties { const f = frameOf(s); return {
 export const NO_CAMERA: Record<Trouble, string> = { denied: 'Flex may not use the camera. Close Flex, open it again and tap Allow.', none: 'The camera does not answer. Close other apps that use it.' }
 
 /** Where the phone stands and where one lies; or why there is no picture. */
-export function SetUp({ pose, trouble, first, stays = 'Your photos stay on this phone.', children }: { pose: Pose; trouble?: Trouble; /** the very first one: where the photos go */ first: boolean; stays?: string; children?: ReactNode }) {
+export function SetUp({ pose, trouble, first, children }: { pose: Pose; trouble?: Trouble; /** the very first one: where the photos go */ first: boolean; children?: ReactNode }) {
   const s = useSize(), info = POSES[pose]
-  return <motion.div className="absolute" style={wordsOf(s)} {...fresh(0.1)}>{trouble ? <><h1 className="t28">No camera</h1><p className="mt-2 text-[19px] leading-[25px] text-pretty text-ink2">{NO_CAMERA[trouble]}{children && <> {children}</>}</p></> : <><h1 className="t28">{info.where}</h1><p className="mt-2 text-[19px] leading-[25px] text-pretty text-ink2">{info.far}{children && <> {children}</>}</p>{first && <p className="mt-2 text-ink2">{stays}</p>}</>}</motion.div>
+  return <motion.div className="absolute" style={wordsOf(s)} {...fresh(0.1)}>{trouble ? <><h1 className="t28">No camera</h1><p className="mt-2 text-[19px] leading-[25px] text-pretty text-ink2">{NO_CAMERA[trouble]}{children && <> {children}</>}</p></> : <><h1 className="t28">{info.where}</h1><p className="mt-2 text-[19px] leading-[25px] text-pretty text-ink2">{info.far}{children && <> {children}</>}</p>{first && <p className="mt-2 text-ink2">Your photos stay on this phone.</p>}</>}</motion.div>
 }
 
 export interface Eye { /** what is in the frame right now */ shot: () => HTMLCanvasElement | undefined; /** a film from now on */ film: () => Reel | undefined }

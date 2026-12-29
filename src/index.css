@@ -116,9 +116,9 @@
   .cap { flex: 1 1 0; min-width: min-content; height: 60px; border-radius: 30px; padding: 0 12px; background: var(--fill2); text-align: center; font-size: 19px; font-weight: 600; white-space: nowrap; transition: scale 0.25s var(--soft), opacity 0.25s, background-color 0.2s, color 0.2s; }
   .cap[data-on] { background: var(--main); color: var(--dark); }
   .word { height: 44px; font-weight: 600; white-space: nowrap; }
-  .less { display: grid; align-content: center; justify-items: center; height: 44px; min-width: 128px; border-radius: 22px; padding: 0 16px; background: var(--fill); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .less { display: grid; align-content: center; justify-items: center; height: 44px; min-width: min(128px, 100%); border-radius: 22px; padding: 0 7px; background: var(--fill); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .less > span { font-size: 13px; line-height: 15px; }
-  .less > b { color: var(--ink); font-size: 17px; line-height: 20px; font-weight: 600; }
+  .less > b { color: var(--ink); line-height: 20px; font-weight: 600; }
 
   /* ── the room, and what lies in it ── */
   .room { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
