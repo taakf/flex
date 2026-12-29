@@ -1,11 +1,12 @@
 import { useLayoutEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { BUTTON, GUIDE, SQUARE, TUCK } from '@/engine/guide'
+import { ABOVE, BUTTON, GUIDE, SQUARE, TUCK } from '@/engine/guide'
 import type { Exercise } from '@/engine/types'
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer'
 import { Round } from './bits'
 import { SOFT } from './ease'
 import { Close } from './icons'
+import { aboveOf } from './photos'
 import { useSize } from './size'
 import { cn } from 'cn'
 
@@ -37,6 +38,7 @@ export function How({ ex, side, open, onOpen }: { ex: Exercise; /** which leg is
         </div>
         <DrawerDescription className="sr-only">How to do it right, step by step</DrawerDescription>
         <div ref={setBox} className="soft min-h-0 overflow-y-auto overscroll-contain px-6 pt-2 pb-9 text-[17px] leading-[23px] [scrollbar-width:none]">
+          <Above id={ex.id} name={ex.name} side={side} high={high} />
           <ol className="grid gap-[14px]">
             {g.steps.map((x, i) => <motion.li key={x} data-line className="grid grid-cols-[30px_1fr] text-[20px] leading-[26px] font-medium text-pretty" {...comes(i)}><span aria-hidden className="tn text-ink3">{i + 1}</span><span>{x}</span>{x === BUTTON && <Hips side={side} />}{x === TUCK && <Tuck />}</motion.li>)}
           </ol>
@@ -52,6 +54,31 @@ export function How({ ex, side, open, onOpen }: { ex: Exercise; /** which leg is
         </div>
       </DrawerContent>
     </Drawer>
+  )
+}
+
+/** She from above, with the one line one should look at: the picture behind the sheet shows her from the side. */
+const TALL = 214
+function Above({ id, name, side, high }: { id: string; name: string; side?: 'left' | 'right'; /** of the sheet: on a small phone she has to be smaller, too */ high: number }) {
+  const a = aboveOf(id), see = ABOVE[id]
+  if (!a || !see) return null
+  const at = ([x, y]: number[]) => [x * 100, y * a.h * 100] as const, [hl, hr, kl, kr, al, ar] = [a.hipL, a.hipR, a.kneeL, a.kneeR, a.ankleL, a.ankleR].map(at)
+  /** from one point to the other, and so much further at both ends */
+  const line = ([x, y]: readonly [number, number], [u, v]: readonly [number, number], more: number) => { const n = Math.hypot(u - x, v - y), dx = ((u - x) / n) * more, dy = ((v - y) / n) * more; return `M${x - dx} ${y - dy}L${u + dx} ${v + dy}` }
+  const lines = see.line === 'hips' ? [line(hl, hr, 9)] : see.line === 'legs' ? [line(al, ar, 0)] : see.line === 'shins' ? [line(kl, al, 2), line(kr, ar, 2)] : []
+  return (
+    <motion.figure data-above={id} className="mb-6" {...comes(0)}>
+      <div className="relative mx-auto" style={{ width: `min(100%, ${Math.round(Math.min(TALL, Math.max(high - TALL, 120)) / a.h)}px)`, aspectRatio: `1 / ${a.h}`, transform: side === 'right' ? 'scaleX(-1)' : undefined }}>
+        <img src={a.src} alt={`${name} from above`} className="absolute inset-0 size-full" draggable={false} />
+        <svg aria-hidden viewBox={`0 0 100 ${a.h * 100}`} className="absolute inset-0 size-full overflow-visible" fill="none" strokeLinecap="round">
+          {lines.map((d, i) => <g key={d}>
+            <motion.path d={d} stroke="#000" strokeOpacity="0.45" strokeWidth="1.700" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: 0.9, delay: 0.55 + i * 0.15, ease: SOFT }} />
+            <motion.path d={d} stroke="var(--ink)" strokeWidth="0.650" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: 0.9, delay: 0.55 + i * 0.15, ease: SOFT }} />
+          </g>)}
+        </svg>
+      </div>
+      <figcaption className="mt-3 text-center text-pretty text-ink2"><span className="sr-only">From above. </span>{see.say}</figcaption>
+    </motion.figure>
   )
 }
 

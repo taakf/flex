@@ -67,8 +67,8 @@ describe('the questions at the end', () => {
     const x = over(on(state, 4)), e = end(x)
     expect(x.live.run.phase).not.toBe('ask')
     expect(tracks(e)).toEqual(['front', 'fold'])
-    // where something is asked nobody also asks how it felt
-    expect(e.hero).toBeUndefined()
+    // how low it got is asked every time
+    expect(e.hero).toBe('front')
   })
   it('each answer is kept apart and can be taken back on its own', () => {
     const e = end(over(on(state, 4))), a = say(e, about(e, 'front'), true, day)

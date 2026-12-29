@@ -283,13 +283,15 @@ export interface LogEntry {
   hurt?: boolean
   /** ladders that were made easier on that day */
   eased?: string[]
-  /** how the split of the day felt */
-  felt?: Felt
+  /** how low the split of the day got, and how many centimetres lay under each foot */
+  low?: Low
+  up?: number
   /** just up: something softer came in place of what bends the back far */
   am?: boolean
 }
 
-export type Felt = 'easy' | 'right' | 'hard'
+/** How low a split got: what still fits under the pelvis. Measured with one's own arm and hand, nobody has a ruler next to the mat. */
+export type Low = 'higher' | 'forearm' | 'handfist' | 'hand' | 'fist' | 'fingers' | 'flat'
 
 /** What can be sore. Only what pulls there is made softer. */
 export type Part = 'behind' | 'inner' | 'front' | 'upper'

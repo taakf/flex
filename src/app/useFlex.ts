@@ -3,10 +3,10 @@ import { found, hurts, minutesOf, missingOf, notHurt, placeOf, plan, quiet, setL
 import { begin as clockOf } from '@/engine/run'
 import { single } from '@/engine/single'
 import { type Live, readLive, saveLive } from '@/engine/live'
-import { copied, countLeft, end, isDone, rate, resume, say, sits, smallQuestion, start, stop, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
+import { copied, countLeft, end, isDone, resume, sank, say, sits, smallQuestion, start, stop, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
 import { photoDone, photoNow } from '@/engine/photo'
 import { exportText, keepData, parse, update, useStore } from '@/engine/store'
-import type { Felt, Goal, Kit, Need, Pace, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
+import type { Goal, Kit, Low, Need, Pace, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
 import { dayKey } from '@/lib/day'
 import { setSound, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, setVoice, wakeVoice } from '@/lib/voice'
@@ -72,8 +72,8 @@ export interface Flex {
   leave: (n: Now) => void
   /** a yes of today becomes a "not yet" */
   takeBack: (track: string) => void
-  /** how the split of today felt */
-  rate: (felt: Felt) => void
+  /** how low the split of today got */
+  sank: (low: Low) => void
   /** the answer to a question about the next step */
   say: (q: Question, yes: boolean) => void
   /** `read`: a line that is said only once was on the page */
@@ -248,9 +248,9 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       heardNow(e.state)
       setEnded(e)
     },
-    rate: (f) => {
+    sank: (low) => {
       if (!ended) return
-      const e = rate(ended, f, today)
+      const e = sank(ended, low, today)
       heardNow(e.state)
       setEnded(e)
     },

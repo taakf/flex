@@ -26,6 +26,17 @@ export const SQUARE = {
   fix: 'To the side? Come up a little. Push the hip of your back leg forward, until the button looks ahead.',
 }
 
+/** What to look for in the picture from above: one line, drawn over it, and a few words. hips: across her pelvis, where her back does not hide it. legs: from foot to foot. shins: along both of them */
+export interface Seen { line?: 'hips' | 'legs' | 'shins'; say: string }
+const ACROSS: Seen = { line: 'hips', say: 'Hips straight across, both legs on one line.' }, AHEAD: Seen = { say: 'Hips and chest look at your front foot.' }, WIDE: Seen = { line: 'legs', say: 'Hips a little behind your feet.' }, LINE: Seen = { line: 'legs', say: 'Both legs on one line.' }, OPEN: Seen = { say: 'Both legs equally wide, chest in the middle.' }
+export const ABOVE: Record<string, Seen> = {
+  splitfloor: ACROSS, splitmid: ACROSS, splithalf: AHEAD, splitlow: AHEAD, split: AHEAD, oversplitback: AHEAD, oversplit: AHEAD, oversplitboth: AHEAD,
+  halfsplit: { line: 'hips', say: 'Hips straight across, not turned to one side.' }, pigeon: { line: 'hips', say: 'Hips straight across, back leg straight behind you.' },
+  frog: { line: 'shins', say: 'Feet straight behind your knees.' },
+  middlefloor: WIDE, middlemid: WIDE, middlehalf: WIDE, middlelow: LINE, middle: LINE, middleover: LINE,
+  straddle: OPEN, pancake: OPEN, pancakeflat: OPEN,
+}
+
 const POINT = 'Point your toes', FLEX = 'Flex your feet'
 /** the drawing stands right below this one */
 export const BUTTON = 'Turn your hips, until your jeans button looks at your front foot.'
@@ -45,7 +56,7 @@ const wide = (steps: string[], wrong = 'It pulls on the inner side of your knees
 export const GUIDE: Record<string, Guide> = {
   // ── front of the hips ──
   lungelong: {
-    steps: ['Kneel on one knee, both hands on your front knee.', TUCK, 'Keep it flat and move your hips forward, until it pulls.', 'Still flat? Put your back knee further back and sink again.', 'The arm up in the picture is extra, not a must.'],
+    steps: ['Kneel on one knee, both hands on your front knee.', TUCK, 'Keep it flat and move your hips forward, until it pulls.', 'Still flat? Put your back knee further back and sink again.'],
     toes: 'The back foot lies long, its top on the floor.', feel: 'At the front of your hip, on the side you kneel on.', wrong: 'Your low back gets hollow. Feel it with one hand.', fix: 'Come up a little and squeeze your butt again.', square: true,
   },
   sidequad: {

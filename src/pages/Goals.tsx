@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown } from 'lucide-react'
 import { EX } from '@/engine/exercises'
+import { depthName, depths, settled } from '@/engine/depth'
 import { exerciseOf, levelOf, nextRung, rungOf, trains, wayOf } from '@/engine/plan'
 import { GOALS, TRACKS } from '@/engine/program'
 import type { Goal as Aim, State } from '@/engine/types'
 import { stepName } from '@/engine/view'
 import { capital } from '@/app/words'
 import { Painted, Pic } from '@/ui/bits'
+import { DepthCard } from '@/ui/Depth'
 import { SOFT } from '@/ui/ease'
 import { List } from '@/ui/List'
 import { Over } from '@/ui/Over'
@@ -33,6 +35,9 @@ function Steps({ step, all, wide }: { step: number; all: number; wide: number })
   return <svg aria-hidden width={wide} height={wide / 2 + 1} strokeWidth={2 * c} strokeLinejoin="round" className="shrink-0 overflow-visible">{Array.from({ length: all }, (_, i) => <path key={i} d={piece(i)} {...light(i)} />)}</svg>
 }
 
+/** How much of a split is left to the floor, or how far past it one is. */
+const left = (s: State, id: string) => { const now = settled(depths(s, id)).at(-1); return now ? ` · ${depthName(now.cm)}` : '' }
+
 export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) => void }) {
   const s = useSize(), W = s.land ? (s.W - s.sl - s.sr - 84) / 4 : s.W
   return (
@@ -54,7 +59,7 @@ export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) =>
               <span className="tall absolute inset-x-0 top-0 overflow-hidden" style={{ height: high }} data-top={top}><Painted id={id} rows={[top, low]} alt="" draggable={false} loading={i > 2 ? 'lazy' : undefined} decoding="async" className="absolute left-0 w-full" style={{ top: -top * 1.5 * W }} /></span>
               {/* out of the dark and into it again: no edges */}
               <i className="absolute inset-x-0 -top-px h-[22%] bg-linear-to-b from-bg from-[2px] to-transparent" /><i className="absolute inset-x-0 h-[24%] bg-linear-to-t from-bg from-[2px] to-transparent" style={{ bottom: -1 }} />
-              <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 px-6 pb-4"><span className="t28">{g.title}<span className="tn block text-[17px] leading-[22px] font-normal tracking-normal text-ink2">Step {step} of {all}</span></span><span className="pb-[7px]"><Steps step={step} all={all} wide={54} /></span></span>
+              <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 px-6 pb-4"><span className="t28">{g.title}<span className="tn block text-[17px] leading-[22px] font-normal tracking-normal text-ink2">Step {step} of {all}{left(state, g.id)}</span></span><span className="pb-[7px]"><Steps step={step} all={all} wide={54} /></span></span>
             </button>
           )
         })}
@@ -66,7 +71,7 @@ export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) =>
 export function Goal({ state, goal, today, grown, onBack, onStretch, onLook, onPhoto }: { state: State; goal: string; today: string; grown?: boolean; onBack: () => void; onStretch: (id: string) => void; /** the photos of one position */ onLook: (of: string) => void; onPhoto: (goal: Aim, off?: boolean) => void }) {
   const album = (at: 'top' | 'end') => <Album at={at} goal={goal} today={today} asked={state.photo?.[goal as Aim] === 'now'} onLook={onLook} onPhoto={onPhoto} />
   const g = GOALS.find((x) => x.id === goal)!, [reached, all] = wayOf(state, goal)
-  const id = pictureFor(g), lift = liftOf(id, useSize())
+  const s = useSize(), id = pictureFor(g), lift = liftOf(id, s), low = depths(state, goal)
   useScene({ id, high: true, lift })
   return (
     <Over name={g.title} grown={grown} lift={lift} onBack={onBack}>
@@ -74,6 +79,7 @@ export function Goal({ state, goal, today, grown, onBack, onStretch, onLook, onP
         <h1 className="t34">{g.title}</h1>
         <p className="tn mt-1 text-ink2">You are on step {Math.max(reached, 1)} of {all}</p>
         {g.is && <p className="mt-4 text-pretty">{g.is}</p>}
+        {low.length > 0 && <DepthCard all={low} today={today} w={s.bw - 48} />}
         {album('top')}
         {g.way.map((t) => <Ladder key={t} state={state} track={t} title={g.way.length > 1 ? TRACKS[t].title : undefined} onStretch={onStretch} />)}
         {g.help.length > 0 && <h2 className="t22 mt-10 mb-2">Also helps</h2>}

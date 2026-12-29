@@ -1,7 +1,8 @@
 import { addDays, dayKey } from '@/lib/day'
-import { finish, plan, type Answer, type Plan, type Question } from './plan'
+import { finish, HOWLOW, levelOf, lowered, plan, question, rungOf, type Answer, type Plan, type Question } from './plan'
+import { LOWS, STEP, TRACKS } from './program'
 import { fresh } from './store'
-import type { Muscle, State } from './types'
+import type { Low, Muscle, State } from './types'
 
 export interface Did { day: number; plan: Plan; state: State; answers: Answer[] }
 
@@ -11,6 +12,8 @@ export function simulate(o: {
   days?: (i: number) => boolean
   short?: (i: number) => boolean
   yes?: (q: Question, i: number) => boolean
+  /** how low a split gets. Without it: as low as its step asks for, and to the next one every third time, if that is a yes */
+  low?: (track: string, i: number) => Low
   /** ladders made easier that day */
   eased?: (i: number) => string[]
   sore?: (i: number) => boolean
@@ -31,7 +34,12 @@ export function simulate(o: {
     if (o.sore?.(i)) s = { ...s, sore: dayKey(now) }
     const p = plan(s, now, o.short?.(i) ?? false)
     const answers = p.asks.map((q) => ({ q, yes: o.yes?.(q, i) ?? true }))
-    s = finish(s, p, new Set(p.items.map((x) => x.track)), now, { answers, eased: o.eased?.(i) })
+    const eased = o.eased?.(i), hero = p.session.hero, on = levelOf(s, hero) > 0 && !eased?.includes(hero) && p.items.some((x) => x.track === hero && x.beats.some((b) => b.text === HOWLOW))
+    s = finish(s, p, new Set(p.items.map((x) => x.track)), now, { answers, eased })
+    if (on || (o.low && p.items.some((x) => x.beats.some((b) => b.text === HOWLOW)))) {
+      const at = rungOf(s, hero), q = question(s, hero), t = s.tracks[hero], due = t.n >= (t.ask ?? TRACKS[hero].levels[levelOf(s, hero)].ask ?? 3), looks = (n: number) => LOWS.find((l) => STEP[l] === n)!, here: Low = at < STEP.flat ? looks(at) : 'fingers'
+      s = lowered(s, hero, o.low?.(hero, i) ?? (q && due && (o.yes?.(q, i) ?? true) ? (at < STEP.flat ? looks(at + 1) : 'flat') : here), dayKey(now))
+    }
     plans.push({ day: i, plan: p, state: s, answers })
   }
   return { state: s, plans }

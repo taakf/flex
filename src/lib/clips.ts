@@ -12,7 +12,7 @@ const there = new Set(have)
 
 /** Sentences that are newer than the recordings, by the name their file would have: until they are recorded an older sentence with the same
     meaning is said in their place, and '' = this one is only read. When a recording is there, its line here goes. */
-const SAYS: Record<string, string> = {}
+const SAYS: Record<string, string> = { 'hand-under-your-pelvis-how-low-q': '' }
 export const standsIn = Object.entries(SAYS)
 
 /** "Front split. Left leg forward." is two sentences, and each is recorded once. */
@@ -38,7 +38,7 @@ export const wordsOf = (e: Exercise) =>
 /** What is said in every session, whatever is in it. */
 export const COMMON = [
   'Switch sides', 'Round 2', 'Round 3', 'Round 4', 'Round 5', 'Round 6', 'Rock slowly in and out', 'Now hold still', 'Now hold still, toes long', 'Now hold still, toes pointed', 'Now hold still, feet flexed', 'Point your toes', 'Flex your feet', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
-  'Come up a little, breathe, sink deeper', 'Come higher, softer', 'Higher and softer', 'Is somebody there to help you?', 'One question', 'Done', ...PULLS,
+  'Come up a little, breathe, sink deeper', 'Come higher, softer', 'Higher and softer', 'Is somebody there to help you?', 'One question', 'Done', 'Hand under your pelvis: how low?', ...PULLS,
 ]
 
 /** Before a photo that is taken on its own: how to stand or sit for it. */

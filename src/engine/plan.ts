@@ -1,10 +1,10 @@
 import { addDays, dayKey, daysBetween, isMorning } from '@/lib/day'
 import { EX } from './exercises'
 import { HIGHER, INSTEAD, LONGREST, PARTS, REST, restsFor, SAY, TWICE } from './hurt'
-import { GIVES, GOALS, SESSIONS, TRACKS, growth } from './program'
+import { GIVES, GOALS, liftOn, SESSIONS, STEP, TRACKS, growth } from './program'
 import { betweenFor, firstReady, readyFor, roomFor } from './ready'
 import { secondsOf } from './run'
-import type { Felt, Beat, Exercise, Hurt, Kit, Level, Need, Part, Place, PlayItem, Session, Slot, Spot, State, TrackState } from './types'
+import type { Beat, Exercise, Hurt, Kit, Level, Low, Need, Part, Place, PlayItem, Session, Slot, Spot, State, TrackState } from './types'
 
 export interface Plan {
   session: Session
@@ -561,9 +561,22 @@ export function plan(state: State, now = new Date(), short = false, from = 0, on
   }
   let items = build()
   while (minutesOf(items) > longest(s) && c.plain < GIVES[session.id].length + 2) { c.plain++; items = build() }
+  if (measured(c)) items = checks(items, session.hero)
   const needs = [...new Set(items.map((i) => i.ex.need).filter((x): x is Need => !!x && x !== 'wall'))]
   return { session, items, minutes: minutesOf(items), place: c.place, short, needs, asks: asksOf(items, c), ...(c.light ? { light: true } : {}), ...(c.sore ? { sore: true, ...(s.soreAt?.length ? { soreAt: s.soreAt } : {}) } : {}), ...(c.hurt.length ? { hurt: c.hurt[0] } : {}), ...(c.swapped ? { early: true } : {}) }
 }
+
+/** On a day like any other the split is asked how low it got. */
+const measured = (c: Context) => !c.short && !c.light && !c.hurt.length && c.place !== 'bed' && !softer(exerciseOf(c.s, c.session.hero), c)
+
+/** Shortly before the end of the last hold of the split, on each side: feel with the hand how low one is. Afterwards nobody would know. */
+export const HOWLOW = 'Hand under your pelvis: how low?'
+const CHECK = 20
+export const checks = (items: PlayItem[], hero: string) => items.map((x, n) => {
+  const real = (i: PlayItem) => i.track === hero && !i.prep && !i.standIn, at = x.seconds - CHECK
+  if (!real(x) || at < 10 || items.findLastIndex((i) => real(i) && i.side === x.side) !== n) return x
+  return { ...x, beats: [...x.beats.filter((b) => b.at < at - 9), { at, text: HOWLOW, sound: 'deeper' as const }] }
+})
 
 /** Save a finished session. `did` are the ladders that were really worked on (not skipped), `eased` the ones made easier. */
 export function finish(state: State, p: Plan, did: Set<string>, now = new Date(), o: { minutes?: number; answers?: Answer[]; eased?: string[]; hurt?: boolean; part?: boolean } = {}): State {
@@ -635,11 +648,12 @@ function asksOf(items: PlayItem[], c: Context): Question[] {
   const eased = real.find((id) => {
     const { kept, since } = at(s, id)
     const mine = full(s, session).filter((e) => e.d > (kept ?? since ?? '')).slice(-3)
-    return levelOf(s, id) > 0 && mine.length === 3 && mine.every((e) => e.eased?.includes(id))
+    return levelOf(s, id) > 0 && mine.length === 3 && mine.every((e) => e.eased?.includes(id) || (id === session.hero && tooHigh(s, id, e.low)))
   })
-  const back = (id: string): Question => ({ kind: 'back', track: id, now: TRACKS[id].levels[levelOf(s, id)].ex, next: TRACKS[id].levels[levelOf(s, id) - 1].ex, ready: 'You made it easier three times in a row.' })
+  const back = (id: string): Question => ({ kind: 'back', track: id, now: TRACKS[id].levels[levelOf(s, id)].ex, next: TRACKS[id].levels[levelOf(s, id) - 1].ex, ready: at(s, id).lv && id === session.hero && full(s, session).at(-1)?.low ? 'Three times in a row you were higher than this step.' : 'You made it easier three times in a row.' })
   const first = (id: string) => Number(id === session.hero)
-  const due = real.filter((id) => id !== eased && late(id) >= 0 && !calmed(s, id, c.today) && question(s, id)).sort((a, b) => first(b) - first(a) || late(b) - late(a) || rank(a) - rank(b))
+  // a split is asked how low it got, and that says when it goes on. Only its first step has a sign of its own
+  const due = real.filter((id) => id !== eased && !(id === session.hero && levelOf(s, id) > 0) && late(id) >= 0 && !calmed(s, id, c.today) && question(s, id)).sort((a, b) => first(b) - first(a) || late(b) - late(a) || rank(a) - rank(b))
   const asks = [...(eased ? [back(eased)] : []), ...due.map((id) => question(s, id)!)].slice(0, MANY)
   return asks.sort((a, b) => first(b.track) - first(a.track))
 }
@@ -749,15 +763,24 @@ export function sooner(s: State, id: string): Question | undefined {
   return q && q.kind !== 'choice' ? q : undefined
 }
 
-/** How the split of the day felt, said right after it. Too easy: the question comes next time at the latest.
-    Too hard: it counts as made easier (three in a row, and the app offers the one before), and nobody is asked for more the next time. */
-export function rated(s: State, id: string, felt: Felt): State {
-  const t = at(s, id), level = TRACKS[id].levels[levelOf(s, id)], usual = t.ask ?? level.ask ?? ASK, last = s.log.length - 1
-  const ask = felt === 'easy' ? Math.min(usual, t.n + 1) : felt === 'hard' ? Math.max(usual, t.n + 2) : t.ask
-  return {
-    ...s, tracks: { ...s.tracks, [id]: ask === undefined ? t : { ...t, ask } },
-    log: s.log.map((e, i) => (i === last ? { ...e, felt, ...(felt === 'hard' ? { eased: [...new Set([...(e.eased ?? []), id])] } : {}) } : e)),
-  }
+/** The first step with a leg up. */
+const UP = STEP.flat
+/** The step a split stands on when it got so low: from any one straight to the one that looks like it. With a leg up only a flat one goes on, one towel each time. */
+function stands(s: State, track: string, low: Low, today: string): number {
+  const now = rungOf(s, track)
+  if (calmed(s, track, today)) return now
+  return now < UP ? Math.max(now, STEP[low]) : low === 'flat' ? nextRung(s, track) ?? now : now
+}
+/** Higher than she is on this step. With a leg up a fist is still fine: the towel lifts the pelvis, too. */
+export const tooHigh = (s: State, track: string, low?: Low) => { const now = rungOf(s, track); return !!low && STEP[low] < (now < UP ? now : UP - 1) }
+
+/** How low the split of the day got, said right after it: that decides the step, not the calendar. `stay`: the new step was not wanted. */
+export function lowered(s: State, id: string, low: Low, today: string, stay = false): State {
+  const last = s.log.length - 1, up = liftOn(id, rungOf(s, id)), to = stands(s, id, low, today)
+  const noted: State = { ...s, log: s.log.map((e, i) => (i === last ? { ...e, low, ...(up ? { up } : {}) } : e)) }
+  if (!stay && to > rungOf(s, id)) return setLevel(noted, id, to, today)
+  const t = at(s, id)
+  return { ...noted, tracks: { ...s.tracks, [id]: { ...t, no: (t.no ?? 0) + 1 } } }
 }
 
 /** And after a yes: from here on the next picture. What was just too easy does not come once more to get ready for it. */

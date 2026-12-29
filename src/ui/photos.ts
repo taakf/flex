@@ -1,3 +1,4 @@
+import above from '@/room/above.json'
 import all from '@/room/photos.json'
 import type { Exercise, Spot } from '@/engine/types'
 import { filmOf } from '@/stage/film'
@@ -79,4 +80,12 @@ export function liftOf(id: string, s: Size, moves = false) {
   const z = sizeOf(id), high = s.fw * 1.5, top = Math.min(boxOf(id)[1], (moves && filmOf(id)?.top) || 1)
   return Math.round(Math.min(Math.max(s.fy + high * (0.735 * (1 - z) + top * z) - s.st - 62, 0), 160 * s.k))
 }
-export const files = (id: string) => [large(id), small(id), ...(mapsOf(id) ? [mapsOf(id)!] : [])]
+
+/** The same position from above, where that shows what one cannot see from the side: cut out, so that she lies on any colour. `h`: its height for a width of one;
+    then where her hips, knees and ankles are in it, as shares */
+export type Above = { v: string; h: number } & Record<`${'hip' | 'knee' | 'ankle'}${'L' | 'R'}`, number[]>
+export const aboveOf = (id: string): (Above & { src: string }) | undefined => {
+  const a = (above as unknown as Record<string, Above>)[id]
+  return a && { ...a, src: `${import.meta.env.BASE_URL}room/above/${id}.webp?v=${a.v}` }
+}
+export const files = (id: string) => [large(id), small(id), ...(mapsOf(id) ? [mapsOf(id)!] : []), ...(aboveOf(id) ? [aboveOf(id)!.src] : [])]

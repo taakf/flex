@@ -2,12 +2,15 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { shareCopy, type Flex } from '@/app/useFlex'
 import { capital, QUIET, restOf } from '@/app/words'
-import type { Felt, Goal, State } from '@/engine/types'
+import { depths, depthSaid } from '@/engine/depth'
+import type { Goal, Low as Depth, State } from '@/engine/types'
 import { exerciseOf, pains, rungOf, trains, wayOf, type Question as Q } from '@/engine/plan'
 import { unsaved } from '@/engine/store'
-import { mayStep, onceLine, type Small } from '@/engine/session'
+import { onceLine, sank, type Small } from '@/engine/session'
 import { answerText, asking, stepName } from '@/engine/view'
+import { cn } from 'cn'
 import { Cap, Main, Round, Word } from '@/ui/bits'
+import { DepthLine } from '@/ui/Depth'
 import { fresh, SOFT } from '@/ui/ease'
 import { Close } from '@/ui/icons'
 import { pictureOf } from '@/ui/photos'
@@ -18,8 +21,9 @@ import { useSize } from '@/ui/size'
 /* The end. The light in the muscle flares up once and goes out, and the room is as bright as it gets: the half circle is whole, the sun is up behind her.
    It stays until somebody taps. At most two questions wait behind a button, each with one tap; after the last answer it goes home by itself. */
 
-const HOW: [Felt, string][] = [['hard', 'Too hard'], ['right', 'Just right'], ['easy', 'Too easy']]
-const THEN: Record<Felt, string> = { easy: 'Then go a little deeper next time.', right: 'Good. More of the same.', hard: 'Then stay a little higher next time.' }
+/** What still fits under the pelvis, and how high that stands above the floor, in points. */
+const HOW: [Depth, string, number][] = [['higher', 'Higher', 68], ['forearm', 'Forearm', 56], ['handfist', 'Hand + fist', 40], ['hand', 'Hand', 27], ['fist', 'Fist', 16], ['fingers', '3 fingers', 8], ['flat', 'Flat', 2]]
+const UNDER: Record<string, string> = { front: 'Hips square: what still fits under your pelvis?', middle: 'What still fits under your pelvis?' }
 const SPLIT: Record<string, string> = { front: 'front split', middle: 'middle split' }
 
 type What = NonNullable<NonNullable<State['stall']>['what']>
@@ -33,7 +37,7 @@ const MORE = 'One more round for it, for four weeks.'
 const HELP: Record<What, string> = { front: MORE, back: MORE, inner: MORE, pinch: 'Stay a little higher, just before it pinches.', unsure: 'Go on as before.' }
 const helpFor = (track: string, w: What) => (track === 'middle' && w === 'pinch' ? 'Stay a little higher, turn your knees up a little.' : HELP[w])
 
-type Card = { kind: 'done' } | { kind: 'ask'; q: Q } | { kind: 'small'; small: Small } | { kind: 'stops'; track: string }
+type Card = { kind: 'done' } | { kind: 'ask'; q: Q } | { kind: 'step'; track: string } | { kind: 'small'; small: Small } | { kind: 'stops'; track: string }
 
 /** One after the other. */
 const card = { initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.3, delay: 0.14, ease: SOFT } }, exit: { opacity: 0, transition: { duration: 0.12 } } }
@@ -45,6 +49,14 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
   const [cards, setCards] = useState((): Card[] => [{ kind: 'done' }, ...ended.asks.map((q): Card => ({ kind: 'ask', q })), ...(ended.asks.length < 2 && flex.small ? [{ kind: 'small', small: flex.small } as Card] : [])])
   const [at, setAt] = useState(0), [flare, setFlare] = useState(true), n = Math.min(at, cards.length - 1), c = cards[n]
   const more = (x: Card) => setCards((l) => [...l.slice(0, n + 1), x, ...l.slice(n + 1)])
+  /** How low it got is said: what it has answered is not asked any more, and a new step shows itself. */
+  const sink = (low: Depth) => {
+    const { hero } = ended, e = sank(ended, low, flex.today), up = !!hero && rungOf(e.state, hero) > rungOf(ended.before, hero)
+    flex.sank(low)
+    setCards((l) => l.filter((x) => x.kind !== 'ask' || e.asks.some((q) => q.track === x.q.track)))
+    if (up) more({ kind: 'step', track: hero })
+    next(depths(e.state, hero!).length > 1 ? 3.4 : 2)
+  }
 
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const next = (seconds = 1.8) => { clearTimeout(timer.current); timer.current = setTimeout(() => setAt(n + 1), seconds * 1000) }
@@ -58,8 +70,8 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
 
   // the picture of what was done: the split of the day as it stood on its ladder
   const last = ended.before.log.at(-1), bed = !!last?.bed, main = last?.s === 'B' ? 'middle' : 'front', [step, steps] = wayOf(ended.before, main), was = exerciseOf(ended.before, main)
-  const about = c.kind === 'ask' ? c.q.track : c.kind === 'stops' ? c.track : c.kind === 'small' && c.small.kind === 'stall' ? c.small.track : undefined
-  const moved = !!about && c.kind === 'ask' && rungOf(state, about) > rungOf(ended.before, about)
+  const about = c.kind === 'ask' ? c.q.track : c.kind === 'stops' || c.kind === 'step' ? c.track : c.kind === 'small' && c.small.kind === 'stall' ? c.small.track : undefined
+  const moved = !!about && (c.kind === 'ask' || c.kind === 'step') && rungOf(state, about) > rungOf(ended.before, about)
   const her = c.kind === 'ask' && !moved ? asking(ended.before, c.q).ex : about ? exerciseOf(state, about) : was
   // most of it was left out: the half circle is lit as far as it went, and the page does not say that it is done
   const lit = ended.share ?? 1, part = ended.share !== undefined
@@ -81,19 +93,15 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
               </Top>
               <Low>
                 <Late>
-                  {ended.hero ? <Felt3 split={SPLIT[ended.hero]} onPick={(f) => {
-                    flex.rate(f)
-                    const q = f === 'easy' ? mayStep(ended) : undefined
-                    if (q) more({ kind: 'ask', q })
-                    next(q ? 0.7 : 1.8)
-                  }} /> : <>
+                  {ended.hero ? <HowLow flex={flex} hero={ended.hero} onPick={sink} /> : <>
                     {hint && <p className="mb-5 text-balance text-ink2">{hint.say}</p>}
                     <Main data-do={cards.length > 1 ? 'questions' : 'close'} onClick={() => (cards.length > 1 ? setAt(1) : onClose(hint?.id))}>{cards.length > 1 ? 'Continue' : 'Close'}</Main>
                   </>}
                 </Late>
               </Low>
             </>
-          ) : c.kind === 'ask' ? <Step flex={flex} before={ended.before} q={c.q} moved={moved} then={last1 ? 'Close' : 'Continue'} onNext={() => setAt(n + 1)} onSay={(yes) => { flex.say(c.q, yes); next(yes ? 2.6 : 1.5) }} onUndo={() => { flex.takeBack(c.q.track); next(0.9) }} />
+          ) : c.kind === 'step' ? <NewStep flex={flex} track={c.track} moved={moved} then={last1 ? 'Close' : 'Continue'} onNext={() => setAt(n + 1)} onUndo={() => { flex.takeBack(c.track); next(0.9) }} />
+            : c.kind === 'ask' ? <Step flex={flex} before={ended.before} q={c.q} moved={moved} then={last1 ? 'Close' : 'Continue'} onNext={() => setAt(n + 1)} onSay={(yes) => { flex.say(c.q, yes); next(yes ? 2.6 : 1.5) }} onUndo={() => { flex.takeBack(c.q.track); next(0.9) }} />
             : c.kind === 'small' ? <Little flex={flex} small={c.small} onPhoto={onPhoto} onSaid={(track, seconds = 1) => { if (track) more({ kind: 'stops', track }); next(track ? 0.4 : seconds) }} />
               : <Stops track={c.track} onPick={(w) => { flex.stalled(w); next(3) }} />}
         </Awake></motion.div>
@@ -113,27 +121,42 @@ export function Just({ onClose }: { onClose: () => void }) {
 /** After the light has gone out. */
 const Late = ({ children }: { children: ReactNode }) => <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, delay: 1.5, ease: SOFT }}>{children}</motion.div>
 
-function Felt3({ split, onPick }: { split: string; onPick: (f: Felt) => void }) {
-  const [felt, setFelt] = useState<Felt>()
+/** "How low did you get?" Six heights that stand on one floor, as far apart as they are. After the tap the day falls to its place on the way down. */
+function HowLow({ flex, hero, onPick }: { flex: Flex; hero: string; onPick: (l: Depth) => void }) {
+  const s = useSize(), [low, setLow] = useState<Depth>(), all = low ? depths(flex.state, hero) : []
   return (
     <>
-      <AnimatePresence mode="wait" initial={false}><motion.p key={felt ?? 'ask'} className="t22" aria-live="polite" {...fresh(0.02, 0.24)}>{felt ? THEN[felt] : `How was the ${split}?`}</motion.p></AnimatePresence>
-      <div className="mt-4 flex gap-2">{HOW.map(([id, text]) => <Cap key={id} data-felt={id} on={felt === id} disabled={!!felt} className="px-0" onClick={() => { setFelt(id); onPick(id) }}>{text}</Cap>)}</div>
+      <AnimatePresence mode="wait" initial={false}><motion.div key={low ? 'said' : 'ask'} aria-live="polite" {...fresh(0.02, 0.24)}>{low && all.length ? <p className="t22">{depthSaid(all)}</p> : <><h2 className="t22">How low did you get?</h2><p className="text-pretty text-ink2">{UNDER[hero]}</p></>}</motion.div></AnimatePresence>
+      <AnimatePresence mode="wait" initial={false}>
+        {low && all.length > 1 ? <motion.div key="line" className="mt-3" {...fresh(0.3, 0.3)}><DepthLine all={all} today={flex.today} w={s.bw - 48} h={118} drop /></motion.div>
+          : <motion.div key="heights" className="mt-2 flex gap-[3px]" {...fresh(0)}>{HOW.map(([id, text, high]) => (
+            <button key={id} type="button" data-low={id} aria-label={text} aria-pressed={low === id} disabled={!!low} className="press flex min-w-0 flex-1 flex-col justify-end" onClick={() => { setLow(id); onPick(id) }}>
+              <i className="block rounded-t-[7px] transition-colors duration-200" style={{ height: high, background: low === id ? 'var(--acc)' : 'var(--fill2)', ...(id === 'higher' ? { maskImage: 'linear-gradient(transparent, #000 70%)', WebkitMaskImage: 'linear-gradient(transparent, #000 70%)' } : {}) }} />
+              <i className="block h-[1.5px] bg-ink2" style={{ marginInline: -2 }} />
+              <span className={cn('-mx-2 mt-1.5 block h-[30px] text-center leading-[15px] font-semibold tracking-tight whitespace-pre', low && low !== id && 'text-ink3')} style={{ fontSize: Math.min(13, (s.bw - 48) / 26) }}>{text.replace(/ (?=\+|fingers)/, '\n')}</span>
+            </button>
+          ))}</motion.div>}
+      </AnimatePresence>
     </>
   )
+}
+
+/** She takes the new position, and its name is the title. */
+function NewStep({ flex, track, moved, then, onNext, onUndo }: { flex: Flex; track: string; moved: boolean; then: string; onNext: () => void; onUndo: () => void }) {
+  return <>
+    <Top bar>
+      <p className="text-ink2">{moved ? 'New step' : 'It stays'}</p>
+      <h2 className="t44 mt-1" data-moved={track}>{capital(stepName(track, exerciseOf(flex.state, track)))}</h2>
+      {moved && <Word data-do="takeback" className="mt-1 min-w-12 text-left text-ink2" onClick={onUndo}>Undo</Word>}
+    </Top>
+    <Awake time={0.9}><Low><Main data-do="next" onClick={onNext}>{then}</Main></Low></Awake>
+  </>
 }
 
 /** The question about the next step; with a yes she takes the new position, and its name is the title. */
 function Step({ flex, before, q, moved, then, onNext, onSay, onUndo }: { flex: Flex; before: State; q: Q; moved: boolean; then: string; onNext: () => void; onSay: (yes: boolean) => void; onUndo: () => void }) {
   const [said, setSaid] = useState<boolean>(), a = asking(before, q)
-  return <AnimatePresence mode="wait" initial={false}><motion.div key={moved ? 'new' : 'ask'} className="absolute inset-0" {...fresh(0.1)}>{moved ? <>
-    <Top bar>
-      <p className="text-ink2">New step</p>
-      <h2 className="t44 mt-1" data-moved={q.track}>{capital(stepName(q.track, exerciseOf(flex.state, q.track)))}</h2>
-      <Word data-do="takeback" className="mt-1 min-w-12 text-left text-ink2" onClick={() => { setSaid(false); onUndo() }}>Undo</Word>
-    </Top>
-    <Awake time={0.9}><Low><Main data-do="next" onClick={onNext}>{then}</Main></Low></Awake>
-  </> : <Question bar {...a} reply={said === undefined ? undefined : answerText(q, said)} said={said} onAnswer={(yes) => { setSaid(yes); onSay(yes) }} />}</motion.div></AnimatePresence>
+  return <AnimatePresence mode="wait" initial={false}><motion.div key={moved ? 'new' : 'ask'} className="absolute inset-0" {...fresh(0.1)}>{moved ? <NewStep flex={flex} track={q.track} moved then={then} onNext={onNext} onUndo={() => { setSaid(false); onUndo() }} /> : <Question bar {...a} reply={said === undefined ? undefined : answerText(q, said)} said={said} onAnswer={(yes) => { setSaid(yes); onSay(yes) }} />}</motion.div></AnimatePresence>
 }
 
 /** Something small, once a day at most. */

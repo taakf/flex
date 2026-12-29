@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { ALL, EX } from './exercises'
-import { GUIDE, SQUARE } from './guide'
+import { ABOVE, GUIDE, SQUARE } from './guide'
 
 const words = (x: string) => x.split(/\s+/).filter(Boolean).length
 
@@ -25,5 +25,14 @@ it('the feet: what is said while one gets into it is what stands in the guide, a
   for (const id of ['middlefloor', 'middlemid', 'middlehalf', 'middlelow']) expect(GUIDE[id].cue, id).toBe('Flex your feet')
   for (const id of ['middle', 'middleover']) expect(EX[id].hold, id).toMatch(/toes pointed/i)
   for (const id of ['splitfloor', 'splitmid', 'splithalf', 'splitlow', 'split', 'oversplitboth']) { expect(GUIDE[id].cue, id).toBe('Point your toes'); expect(GUIDE[id].square, id).toBe(true) }
+})
+it('the picture from above says one thing in a few words, and nothing against the steps', () => {
+  for (const [id, x] of Object.entries(ABOVE)) {
+    expect(EX[id], id).toBeDefined()
+    expect(words(x.say), id).toBeLessThanOrEqual(9)
+    expect(x.say, id).toMatch(/^[A-Z].*[.]$/)
+    if (GUIDE[id].square) expect(x.say, id).toMatch(/hips/i)
+  }
+  for (const id of ['splitfloor', 'split', 'oversplitboth', 'frog', 'middlefloor', 'middlelow', 'middle', 'middleover']) expect(ABOVE[id], id).toBeDefined()
 })
 it('square hips fit on a few lines', () => { for (const x of [SQUARE.what, SQUARE.check, SQUARE.fix]) expect(words(x)).toBeLessThanOrEqual(22) })

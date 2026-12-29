@@ -1,4 +1,4 @@
-import type { BedSlot, Grow, Higher, Quiet, Session, Stages, Track } from './types'
+import type { BedSlot, Grow, Higher, Low, Quiet, Session, Stages, Track } from './types'
 
 /* The program. Two sessions take turns; the next one is always the next one, whatever the day.
    Tenth version, built around four goals and nothing else: the front oversplit, the middle oversplit, both legs crossed behind the back with the round back
@@ -15,7 +15,8 @@ const CHESTSTAND: Quiet = { ex: 'cheststandfloor', prep: 'chinlift', sets: 3, gr
 /** Both legs up. Every new height is only a towel more, so it starts at thirty seconds and not at twenty: the time low down is what counts. */
 const RAISED: Grow = [30, 45, 45]
 /** Past flat it is the height under the legs that grows, by the thickness of a folded towel each time. In centimetres: that also works with books and blocks. 40 under each leg is the end: past that nobody measured what a hip takes. */
-const HEIGHTS: Higher = { ask: 'A little higher', how: '# under each leg, sink slowly', where: '# under each leg', less: 'One lower', more: 'One higher', marks: Array.from({ length: 16 }, (_, i) => `${Math.round((i + 1) * 2.5)} cm`) }
+const TOWEL = 2.5
+const HEIGHTS: Higher = { ask: 'A little higher', how: '# under each leg, sink slowly', where: '# under each leg', less: 'One lower', more: 'One higher', marks: Array.from({ length: 16 }, (_, i) => `${Math.round((i + 1) * TOWEL)} cm`) }
 /** The tortoise has no last picture either: once the head is on the floor the heels come closer, one palm at a time, until the ankles could cross behind the head. Measured with one's own hand: nobody has a ruler next to the mat. */
 const HEELS: Higher = { ask: 'Heels a little closer', how: 'Heels # away, head between them', where: 'Heels # away', less: 'Further away', more: 'Closer', marks: [8, 7, 6, 5, 4, 3].map((n) => `${n} hand widths`) }
 
@@ -57,7 +58,7 @@ const tracks: Track[] = [
   ] },
   { id: 'middle', title: 'Middle split', goal: 'the middle split', cold: 3, levels: [
     { ex: 'middlefloor', step: 'Hands on the floor', ready: 'Do your forearms reach the floor?' },
-    { ex: 'middlemid', step: 'On your forearms', ready: 'Does only your forearm fit upright under your pelvis?' },
+    { ex: 'middlemid', step: 'On your forearms', ready: 'Does only your hand fit upright under your pelvis?' },
     { ex: 'middlehalf', step: 'Halfway down', ready: 'Does only a fist fit under your pelvis?' },
     // the legs have to be named: whoever sits upright has the pelvis on the floor at any width. The words are the ones of the coaches: a split is flat when the pelvis
     // is on the floor and both legs make one straight line. "Hips on the floor" could be the butt, and that is a straddle
@@ -155,6 +156,13 @@ const tracks: Track[] = [
 ]
 
 export const TRACKS: Record<string, Track> = Object.fromEntries(tracks.map((t) => [t.id, t]))
+
+/** What still fits under the pelvis, from high to flat, and about how many centimetres that is. */
+export const LOWS: Low[] = ['higher', 'forearm', 'handfist', 'hand', 'fist', 'fingers', 'flat']
+/** The step of both splits this belongs to: she then looks like oneself. From three fingers on a leg goes up; and past that only flat goes on. */
+export const STEP: Record<Low, number> = { higher: 0, forearm: 1, handfist: 1, hand: 2, fist: 3, fingers: 4, flat: 4 }
+/** Centimetres under each foot on a step: nothing on the floor, one towel shared by both where only one leg is up, and then one more each time. */
+export const liftOn = (track: string, rung: number) => { const last = TRACKS[track].levels.length - 1; return rung < STEP.flat ? 0 : rung < last ? TOWEL / 2 : (rung - last + 1) * TOWEL }
 
 const once: Stages = [1, 1, 1]
 /** one set in the first three sessions, then two */

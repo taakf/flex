@@ -4,9 +4,9 @@ import { news } from '@/lib/voice'
 import { EX } from './exercises'
 import { OUT, SPOTS } from './hurt'
 import { levelOf, MOST, notHurt, placeOf, pains, plan, quiet, rungOf, setLevel, stalled, trains } from './plan'
-import { SESSIONS, TRACKS } from './program'
+import { LOWS, SESSIONS, TRACKS } from './program'
 import { advance, go, helped, skip, waiting } from './run'
-import { answer, asked, canHarder, chooseWay, copied, end, goBack, harder, itHurts, makeEasier, mayStep, notHere, rate, say, smallQuestion, start, takeBack, type Now } from './session'
+import { answer, asked, canHarder, chooseWay, copied, end, goBack, harder, itHurts, makeEasier, notHere, sank, say, smallQuestion, start, takeBack, type Now } from './session'
 import { fresh, parse } from './store'
 import type { Kit, Need, State } from './types'
 import { asking, viewOf } from './view'
@@ -118,8 +118,9 @@ function live(seed: number, days: number) {
     if (e.saved && e.state.log.length !== x.state.log.length + 1) throw new Error('not counted once')
     if (!e.saved && e.state !== x.state) throw new Error('counted although nothing was done')
     // the questions at the end: most are answered, some are left, some are taken back
+    if (e.hero && r() < 0.7) { e = sank(e, one(LOWS), day); if (r() < 0.05) e = takeBack(e, e.hero!, day) }
     for (const q of e.asks) if (r() < 0.9) { count.asked++; const a = asking(e.state, q); if (!a.text.endsWith('?')) throw new Error(a.text); e = say(e, q, r() < agree, day) }
-    if (e.hero && r() < 0.7) { e = rate(e, one(['easy', 'right', 'hard'] as const), day); const q = mayStep(e); if (q && r() < agree) e = say(e, q, true, day) }
+    
     s = e.answers.length && r() < 0.1 ? takeBack(e, one(e.answers).q.track, day).state : e.state
     for (const k of Object.keys(s.tracks)) if (!(rungOf(s, k) >= 0 && levelOf(s, k) < TRACKS[k].levels.length && Number.isFinite(s.tracks[k].n))) throw new Error(`ladder ${k}: ${JSON.stringify(s.tracks[k])}`)
     // saved and read again it is the same

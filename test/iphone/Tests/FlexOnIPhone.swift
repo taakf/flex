@@ -154,7 +154,7 @@ final class FlexOnIPhone: XCTestCase {
     }
     sleep(3); shot("done"); tree(safari, "done"); XCTAssert(seen >= 4, "the other exercises came, \(seen) of them")
     XCTAssert(over.exists, "the session ends")
-    if tap([page.buttons["Just right"]], "how was it", wait: 6) { sleep(3); shot("done-said") }
+    if tap([page.buttons["Forearm"], page.buttons["A forearm"]], "how low was it", wait: 6) { sleep(3); shot("done-said") }
     for i in 1...3 where page.buttons["Not yet"].exists || page.buttons["No"].exists { tap([page.buttons["Not yet"], page.buttons["No"]], "a question", wait: 3); sleep(3); shot("done-question-\(i)") }
     // the page's own buttons: Safari has some with the same names
     if !page.buttons["Goals"].exists { XCTAssert(tap([page.buttons.matching(identifier: "Close").firstMatch], "close", wait: 12), "back to the first page"); sleep(2) }
