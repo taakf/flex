@@ -45,6 +45,9 @@ describe('where one stands', () => {
     expect(standOf(at(top + 2, 'flat', 7.5), 'front')).toBe('7.5 cm past flat')
     expect(standOf(at(top + 2, 'flat', 7.5), 'front', true)).toBe('7.5 cm past flat')
     expect(standOf(at(top + 2), 'front')).toBe('8 cm under each leg')
+    // progress saved by a version with more heights than there are now stays at the last one
+    expect(standOf(at(99), 'front')).toBe(standOf(at(top + 15), 'front'))
+    expect(standOf(at(99), 'front')).toMatch(/^40.cm under each leg$/)
   })
   it('the half circle is only whole when the last height is reached', () => {
     const marks = TRACKS.front.levels[top].higher!.marks.length

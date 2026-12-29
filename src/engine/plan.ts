@@ -82,8 +82,8 @@ const end = (track: string) => TRACKS[track].levels.length - 1
 export const whereOf = (track: string, more: number, say: 'how' | 'where' = 'where') => { const h = TRACKS[track].levels[end(track)].higher!; return h[say].replace('#', h.marks[more]) }
 /** So many steps there are past the last picture. */
 const past = (track: string) => (TRACKS[track].levels[end(track)].higher?.marks.length ?? 1) - 1
-/** The rung on a ladder. Past the last picture there are more of them. */
-export const rungOf = (s: State, track: string) => (TRACKS[track].levels[end(track)].higher ? at(s, track).lv : Math.min(at(s, track).lv, end(track)))
+/** The rung on a ladder. Past the last picture there are more of them. Never past the last one: a later version of the program may have fewer than the one that saved the progress. */
+export const rungOf = (s: State, track: string) => Math.min(at(s, track).lv, end(track) + past(track))
 export const levelOf = (s: State, track: string) => Math.min(at(s, track).lv, end(track))
 export const isTop = (s: State, track: string) => levelOf(s, track) === end(track) && !TRACKS[track].levels[end(track)].higher
 /** What a ladder shows now. More than the first height is said in words. */
