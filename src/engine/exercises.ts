@@ -89,7 +89,7 @@ const list: Exercise[] = [
     risk: HIP, out: OUTMIDDLE, home: { machine: 'machine' }, works: { add: 1 } },
   { id: 'middlelow', name: 'Middle split', how: 'Legs straight to both sides, belly low', hold: 'Belly low, sink', tip: 'Hips forward, both legs in one line', feel: 'Feel it in your inner thighs, not knees',
     press: ['Press your feet down', 'Relax, sink'], risk: JOINT, out: OUTMIDDLE, home: { machine: 'machine' }, works: { add: 1 } },
-  { id: 'middle', name: 'Middle split', how: 'Legs in one line, sit up, kneecaps up', hold: 'Toes pointed, get heavy', tip: 'Keep both legs in one line', feel: 'Feel it in your inner thighs, not knees',
+  { id: 'middle', name: 'Middle split', how: 'Legs in one line, sit up, kneecaps up', hold: 'Toes pointed, get heavy', tip: 'Hips forward, both legs in one line', feel: 'Feel it in your inner thighs, not knees',
     press: ['Press your legs down', 'Relax, get heavy'], risk: JOINT, out: OUTMIDDLE, home: { machine: 'machine' }, works: { add: 1 } },
   { id: 'middleover', name: 'Middle oversplit', how: 'Legs wide, both calves on towels, sink', hold: 'Legs tight, toes pointed', tip: 'Squeeze your thighs, kneecaps up',
     risk: JOINT, out: OUTMIDDLE, need: 'lift', pair: true, without: 'middle', home: { machine: 'machine' }, works: { add: 1 } },
@@ -131,7 +131,7 @@ const list: Exercise[] = [
   { id: 'figure4', name: 'Figure four', how: 'Lie down, ankle on knee, pull knee across', hold: 'Knee to other shoulder', tip: 'Pull at the knee, not the foot', deeper: BREATH, feel: 'Feel it at the side of your butt', sides: { say: ['Left ankle on top', 'Right ankle on top'] },
     press: ['Push your knee away', 'Relax, pull closer'], risk: KNEE, works: { hip: 1 } },
   // the shin across and the chest down on it: the weight of the trunk does the work, nobody has to pull. What turns the hip out is longest when the thigh is bent up and lies across
-  { id: 'pigeon', name: 'Pigeon', how: 'Front shin across, back leg long, chest down', ease: 'Stay up on your hands', hold: 'Chest heavy, hips level', tip: 'Keep your back leg straight behind you', feel: 'Feel it deep in your butt, not knee', sides: { say: ['Left leg in front', 'Right leg in front'] },
+  { id: 'pigeon', name: 'Pigeon', how: 'Front shin across, back leg long, chest down', ease: 'Stay up on your hands', hold: 'Chest heavy, hips level', tip: 'Press your back hip toward the floor', feel: 'Feel it deep in your butt, not knee', sides: { say: ['Left leg in front', 'Right leg in front'] },
     press: ['Press your shin down', 'Let go, chest lower'], risk: 'Knee hurts? Front foot closer to your hip.', works: { hip: 1 } },
   // the same one with the shin turned further across: a hand's width at a time, once the hips stay level and the forearms rest. That is how far a hip has to turn out for a leg behind the head
   { id: 'pigeonfar', name: 'Pigeon, foot forward', how: 'Pigeon, front foot further forward, chest down', ease: 'Front foot closer to your hip', hold: 'Chest heavy, hips level', tip: 'Press your back hip toward the floor', feel: 'Feel it deep in your butt, not knee', sides: { say: ['Left leg in front', 'Right leg in front'] },
@@ -161,7 +161,7 @@ const list: Exercise[] = [
   { id: 'heelsit', name: 'Toe point stretch', how: 'Kneel, heels together, sit back, hands in front', ease: 'Lean forward, less weight on your feet', hold: 'Heels together, sit back', tip: 'Toes straight behind you, not curled', feel: 'Feel it on top of your feet', risk: INSTEP, works: { instep: 1 } },
   { id: 'insteplift', name: 'Toe point, knees up', how: 'Kneel, hands behind you, lift your knees', hold: 'Heels together, knees up', tip: 'Keep your ankles straight, toes long', deeper: 'Knees down, breathe, up again', feel: 'Feel it on top of your feet', risk: 'Ankle hurts? Lower your knees. Still pinches? Skip it.', works: { instep: 1 } },
   // the same with more of the weight on the feet: it moves toward the toes, and there the middle of the foot has no floor under it and bends
-  { id: 'instephigh', name: 'Toe point, knees higher', how: 'Kneel, hands behind you, knees higher', hold: 'Less weight on hands', tip: 'Make your toes long, not curled', deeper: 'Knees down, breathe, up again', feel: 'Feel it on top of your feet', risk: 'Ankle or toes hurt? Lower your knees.', works: { instep: 1 } },
+  { id: 'instephigh', name: 'Toe point, knees higher', how: 'Kneel, hands behind you, knees higher', hold: 'Less weight on hands', tip: 'Keep your ankles straight, toes long', deeper: 'Knees down, breathe, up again', feel: 'Feel it on top of your feet', risk: 'Ankle or toes hurt? Lower your knees.', works: { instep: 1 } },
   // the weight makes the range, the muscles learn to use it: in the pause between the two holds, and never in their place
   { id: 'airpoint', name: 'Points in the air', how: 'Sit, legs long, feet free', hold: 'Point hard, toes long', back: 'Let go slowly', tempo: 8, stay: 3, risk: 'Foot or calf cramps? Pull your toes up.', why: 'holds the point without weight', works: { strong: 1 } },
   // ── backbends ──────────────────────────────────────────────────────────────

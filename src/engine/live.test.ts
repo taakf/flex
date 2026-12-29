@@ -46,6 +46,16 @@ it('a damaged one is not taken up', async () => {
     expect(x.readLive(false, start + HOUR / 2)).toBeNull()
   }
 })
+it('one with a number missing starts afresh instead of showing one that is none', async () => {
+  type Left = { plan: { minutes?: number }; run: { t?: number; n?: number; items: { seconds?: number; ready?: number }[] } }
+  const breaks: ((l: Left) => void)[] = [(l) => { delete l.run.t }, (l) => { l.run.n = 999 }, (l) => { delete l.plan.minutes }, (l) => { delete l.run.items.at(-1)!.seconds }, (l) => { delete l.run.items.at(-1)!.ready }]
+  for (const spoil of breaks) {
+    const x = await leftAfter('front'), old = JSON.parse(box.get('flex.live')!)
+    spoil(old)
+    box.set('flex.live', JSON.stringify(old))
+    expect(x.readLive(false, start + HOUR / 2)).toBeNull()
+  }
+})
 it('after that it counts for its own day, and the next session is the other one: the split was done', async () => {
   const x = await leftAfter('front')
   expect(x.countLeft(start + 10 * HOUR)).toBe(true)

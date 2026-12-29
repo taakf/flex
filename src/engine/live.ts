@@ -47,8 +47,9 @@ function older(l: Live | null): Live | null {
   return { ...l, plan: { ...l.plan, asks: Array.isArray(l.plan.asks) ? l.plan.asks : [] }, run }
 }
 
+const whole = (n: unknown) => typeof n === 'number' && Number.isFinite(n)
 /** Written by an older version of the app that had other exercises, or damaged: it cannot go on. */
-const fits = (l: Live) => typeof l.plan?.session?.title === 'string' && Array.isArray(l.plan.items) && l.plan.items.every(Boolean) && l.run.items.every((i) => TRACKS[i.track] && EX[i.ex?.id] && i.slot !== undefined)
+const fits = (l: Live) => typeof l.plan?.session?.title === 'string' && Array.isArray(l.plan.items) && l.plan.items.every(Boolean) && l.run.items.every((i) => TRACKS[i.track] && EX[i.ex?.id] && i.slot !== undefined && whole(i.seconds) && whole(i.ready)) && !!l.run.items[l.run.n] && whole(l.run.t) && whole(l.plan.minutes)
 
 /** The session that can go on: all day long. With `old` the one of a day before. */
 export function readLive(old = false, now = Date.now()): Live | null {
