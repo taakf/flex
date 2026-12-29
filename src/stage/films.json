@@ -1,5 +1,5 @@
 {
-  "airpoint": {"v": "4278b375", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.386},
+  "airpoint": {"v": "1ff6fd3e", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.386},
   "bridge": {"v": "3ca8c21b", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.294},
   "bridgeclose": {"v": "9eeb117f", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.184},
   "bridgelong": {"v": "8390c34d", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.287},
@@ -29,7 +29,7 @@
   "lbhlying": {"v": "2cc04c2d", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.077},
   "legtoshoulder": {"v": "ecd5cb4b", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.121},
   "lungelong": {"v": "8b7f5053", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.25},
-  "lyingcurl": {"v": "6d7f860f", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.235},
+  "lyingcurl": {"v": "be6d9a33", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.147},
   "machine": {"v": "0c766495", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.375},
   "middle": {"v": "7b387ac9", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.452},
   "middlefloor": {"v": "72da0936", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.43},
@@ -60,7 +60,7 @@
   "standup": {"v": "b1b2be00", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.114},
   "straddle": {"v": "c746ec13", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.32},
   "tortoisebent": {"v": "56355307", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.349},
-  "tortoiseclasp": {"v": "cbb873e3", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.438},
+  "tortoiseclasp": {"v": "336404c9", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.228},
   "twist": {"v": "ca7d7cf1", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.419},
   "widestand": {"v": "2b8dd575", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.11},
   "wrists": {"v": "3e74730c", "fps": 32, "size": [720, 1088], "in": 153, "hold": 0, "out": 153, "glow": 1, "top": 0.456}
