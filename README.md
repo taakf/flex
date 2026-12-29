@@ -12,8 +12,10 @@ One flexibility session a day, shown in moving pictures. Four goals: the front a
 - The light on her shows where to feel it. A tap anywhere pauses. The half circle around her fills with every second, and behind her the sun comes up as the session goes on.
 - The room can be brown, blue, burgundy or grey (Settings, Room). She and the light on her stay the same.
 - A voice can say what to do, how strong it should pull and when to change sides, so that nobody has to look at the phone (Settings → Voice).
-- After a split the app asks how low it was: one tap on what still fits under the pelvis. From that comes the next step, and a line that sinks to the floor on the goal page. It can be undone.
+- After a split the app asks how low it was: one tap on what still fits under the pelvis. From that comes the next step, and a line that sinks to the floor on the goal page. It can be undone. In a front split one more tap says that the hips were turned: then the day does not count. Once a week the same question for the reach, from the mouth to the pelvis.
 - Everything else has a harder picture, too. There the app asks before it moves on. *Too easy* in the pause menu brings it at once.
+- In long holds the voice says *Half way* and *Ten more seconds*. In the pause one tap makes the rest about five minutes long, with the split in it.
+- *Watch yourself* films the last ten seconds of a split and plays them once. Nothing of it is kept. Photos of the same position are taken over the first one, and play one after the other from three on.
 - *How to do it* explains every stretch in three to five short steps, twenty of them also seen from above.
 - *Sore* makes softer what is sore. *It hurts* takes out what loads that place for a week, after something sudden for four, and says what comes instead.
 - Up to 13 days away nothing is lost. After a longer break it starts a little lower.
@@ -65,7 +67,7 @@ For a later app or an assistant that should read or write the progress. It is on
 {
   "v": 1,
   "program": 4,                                      // a new number starts the ladders again, the log stays
-  "log": [{ "d": "2027-01-04", "s": "A", "m": 15 }], // day, session, minutes; "short": true for the 5 minute version, "bed": true in bed; "low": how low the split was (higher, forearm, handfist, hand, fist, fingers, flat), "up": how many cm each foot stood up then
+  "log": [{ "d": "2027-01-04", "s": "A", "m": 15 }], // day, session, minutes; "short": true for the 5 minute version, "bed": true in bed; "low": how low the split was (higher, forearm, handfist, hand, fist, fingers, flat), "up": how many cm each foot stood up then, "turned": true with hips that were not square, "reach": the same words for mouth to pelvis
   "tracks": { "front": { "lv": 1, "n": 6, "at": "splitmid" } }, // per ladder: step, sessions done on it, its picture by name (the name counts, not the number); the other fields say when to ask next and what was answered
   "place": "anywhere",                               // anywhere, home
   "bed": "2027-01-04",                               // the day "in bed" was chosen for

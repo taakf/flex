@@ -293,6 +293,29 @@ final class FlexOnIPhone: XCTestCase {
     feet(); XCTAssert(begins(safari, "Right foot").waitForExistence(timeout: 20), "and they are still there"); shot("still-there")
   }
 
+  /** Watch yourself: the last ten seconds of a split, filmed and played once. The camera is a drawn picture that counts (camera.mjs film). */
+  func testH_film() throws {
+    part = "h"; continueAfterFailure = true
+    let page = safari.webViews
+    open("http://localhost:4173/flex/"); sleep(5); closeTip(wait: 3)
+    for _ in 0..<4 where !begins(safari, "Start").exists { tap([safari.buttons["Use it here instead"]], "use it here", wait: 15); sleep(3); closeTip(wait: 1) }
+    tap([begins(safari, "Start")], "start", wait: 20); XCTAssert(runs(safari), "the session has begun")
+    let film = page.buttons["Watch yourself"], split = safari.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'slide your heel out'")).firstMatch
+    // to the split, and there only the waiting is cut short: its last hold is the one that is filmed
+    for i in 1...8 where !split.exists && !film.exists {
+      tap([page.buttons["Pause"]], "pause \(i)", wait: 6); sleep(1); if i == 1 { shot("shorter") }
+      tap([page.buttons["Next"]], "next \(i)", wait: 6); sleep(1)
+      if begins(safari, "Go on").exists { tap([begins(safari, "Go on")], "go on \(i)", wait: 3) }; sleep(2)
+    }
+    let end = Date().addingTimeInterval(420)
+    while !film.exists && Date() < end { if begins(safari, "Starts in").exists && !film.exists { begins(safari, "Starts in").tap() }; sleep(3) }
+    XCTAssert(film.exists, "the last hold of the split offers it"); shot("offer"); tap([film], "watch yourself", wait: 5); sleep(5); shot("set"); tree(safari, "set")
+    XCTAssert(tap([begins(safari, "Hold begins in")], "begin", wait: 20), "the camera is on"); sleep(40); shot("hold")
+    let on = begins(safari, "Goes on in")
+    XCTAssert(on.waitForExistence(timeout: 90), "after the split it is shown"); sleep(1); shot("film-1"); sleep(2); shot("film-2"); sleep(3); shot("film-3"); tree(safari, "film")
+    XCTAssert(begins(safari, "Starts in").waitForExistence(timeout: 60), "and it goes on by itself"); shot("goes-on")
+  }
+
   /** What the phone says about its own size: from the home screen, opened again, back from the background, and turned. */
   func testF_size() throws {
     part = "f"; continueAfterFailure = true

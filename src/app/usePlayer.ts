@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionGlobalConfig } from 'motion/react'
-import { answer, asked, canHarder, chooseWay, goBack, harder, itHurts, makeEasier, notHere, resume, type Now } from '@/engine/session'
+import { answer, asked, canHarder, chooseWay, goBack, harder, itHurts, makeEasier, notHere, resume, shorter, type Now } from '@/engine/session'
 import { AWAY } from '@/engine/live'
 import { advance, FAR, go, helped, LEAD, left, room, roomy, skip, toGo, waiting, type Run } from '@/engine/run'
 import { pains, practice } from '@/engine/plan'
@@ -58,6 +58,10 @@ export interface Player {
   /** "Too easy"; left out where the next picture keeps its own time */
   harder?: () => void
   notHere: (n: Need) => void
+  /** in the pause: about five minutes from here on, the split among them. Left out where that saves nothing */
+  shorter?: { minutes: number; go: () => void }
+  /** all of it again, as long as nobody has gone on */
+  longer?: () => void
   way: (id: string, w: Kit | 'none') => void
   /** It is kept at once, but nothing moves: first one sees what it changes, and then goes on, stops here, or takes it back. */
   hurts: (spot: Spot, sudden: boolean) => Rested
@@ -85,6 +89,7 @@ interface Props {
 const clock = { speed: import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('speed') ?? 1) : 1 }
 /** Seconds the clock waits at most for a picture that is still being loaded. */
 const LATE = 3
+const minutesLeft = (r: Run) => Math.max(1, Math.round(toGo(r) / 60))
 /** Minutes the screen stays on while something waits for an answer. */
 const PATIENCE = 5
 
@@ -95,6 +100,8 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
   const [beat, setBeat] = useState(0)
   const stands = useRef(false), since = useRef(0)
   const calls = useRef({ keep, onOver })
+  /** the whole session, from before it was made shorter */
+  const [whole, setWhole] = useState<Now>()
   /** something was said to hurt, and it is not decided yet how it goes on */
   const after = useRef<Now>(undefined)
   useEffect(() => { calls.current = { keep, onOver }; stands.current = paused })
@@ -158,6 +165,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
   /** Go on from here; what stands on the screen is said once more. */
   const on = (n: Now, far?: boolean) => {
     wakeSound()
+    setWhole(undefined)
     const r = n.live.run, was = at.current.live.run
     if (!r.over && r !== was) say(news(r.n === was.n && r.phase === 'work' && was.phase === 'ready' ? was : null, r, sessions))
     else if (!r.over && r.phase === 'ready') say(news(null, r, sessions))
@@ -191,6 +199,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
   const moment = useCallback(() => { const r = at.current.live.run; return momentOf(r.items[r.n] ? r : start.live.run, bed, stands.current) }, [bed, start])
 
   const change = (f: (n: Now) => Now) => () => on(f(at.current))
+  const few = useMemo(() => (paused && !whole ? shorter(shown) : undefined), [paused, whole, shown])
   return {
     run, item, paused, waits, beat, parts, sizes, later, moment,
     helperHere: () => { const n = put(helped(at.current.live.run)); wakeSound(); say(news(at.current.live.run, n.live.run, sessions)); set(n); setPaused(false) },
@@ -198,7 +207,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
     ask: q && asking(shown.state, q),
     part: row,
     within: rows[row] ? rows[row].to - rows[row].from : 1,
-    minutes: Math.max(1, Math.round(toGo(run) / 60)),
+    minutes: minutesLeft(run),
     pause,
     // the phone lay there locked for a while: nobody is in the hold any more
     goOn: (far) => { const n = at.current, away = paused && Date.now() - since.current > AWAY; on(away ? { ...n, live: resume({ ...n, live: { ...n.live, at: since.current } }) } : n, far) },
@@ -216,6 +225,9 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
     harder: paused && canHarder(shown) ? change(harder) : undefined,
     notHere: (need) => on(notHere(at.current, need)),
     way: (id, w) => on(chooseWay(at.current, id, w)),
+    // nothing begins by itself: one sees first how much is left
+    shorter: few && { minutes: minutesLeft(few.live.run), go: () => { setWhole(shown); set(few) } },
+    longer: paused && whole ? () => { set(whole); setWhole(undefined) } : undefined,
     hurts: (spot, sudden) => {
       const n = after.current = itHurts(at.current, spot, sudden), { run: r } = n.live
       store()

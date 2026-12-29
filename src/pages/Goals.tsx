@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown } from 'lucide-react'
 import { EX } from '@/engine/exercises'
-import { depthName, depths, settled } from '@/engine/depth'
+import { depthName, depths, reaches, settled } from '@/engine/depth'
 import { exerciseOf, levelOf, nextRung, rungOf, trains, wayOf } from '@/engine/plan'
 import { GOALS, TRACKS } from '@/engine/program'
 import type { Goal as Aim, State } from '@/engine/types'
@@ -71,7 +71,7 @@ export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) =>
 export function Goal({ state, goal, today, grown, onBack, onStretch, onLook, onPhoto }: { state: State; goal: string; today: string; grown?: boolean; onBack: () => void; onStretch: (id: string) => void; /** the photos of one position */ onLook: (of: string) => void; onPhoto: (goal: Aim, off?: boolean) => void }) {
   const album = (at: 'top' | 'end') => <Album at={at} goal={goal} today={today} asked={state.photo?.[goal as Aim] === 'now'} onLook={onLook} onPhoto={onPhoto} />
   const g = GOALS.find((x) => x.id === goal)!, [reached, all] = wayOf(state, goal)
-  const s = useSize(), id = pictureFor(g), lift = liftOf(id, s), low = depths(state, goal)
+  const s = useSize(), id = pictureFor(g), lift = liftOf(id, s), low = depths(state, goal), close = goal === 'knot' ? reaches(state) : []
   useScene({ id, high: true, lift })
   return (
     <Over name={g.title} grown={grown} lift={lift} onBack={onBack}>
@@ -80,6 +80,7 @@ export function Goal({ state, goal, today, grown, onBack, onStretch, onLook, onP
         <p className="tn mt-1 text-ink2">You are on step {Math.max(reached, 1)} of {all}</p>
         {g.is && <p className="mt-4 text-pretty">{g.is}</p>}
         {low.length > 0 && <DepthCard all={low} today={today} w={s.bw - 48} />}
+        {close.length > 0 && <DepthCard all={close} today={today} w={s.bw - 48} reach />}
         {album('top')}
         {g.way.map((t) => <Ladder key={t} state={state} track={t} title={g.way.length > 1 ? TRACKS[t].title : undefined} onStretch={onStretch} />)}
         {g.help.length > 0 && <h2 className="t22 mt-10 mb-2">Also helps</h2>}

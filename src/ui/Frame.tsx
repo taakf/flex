@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { motion } from 'motion/react'
 import { POSES, type Pose } from '@/engine/photo'
-import { closeCamera, grab, openCamera, RATIO, type Facing, type Trouble } from '@/lib/camera'
+import { closeCamera, grab, openCamera, RATIO, record, type Facing, type Reel, type Trouble } from '@/lib/camera'
 import type { Photo } from '@/lib/album'
 import { usePicture } from '@/lib/album'
 import { fresh, SOFT } from './ease'
@@ -23,19 +23,19 @@ export function wordsOf(s: Size): CSSProperties { const f = frameOf(s); return {
 export const NO_CAMERA: Record<Trouble, string> = { denied: 'Flex may not use the camera. Close Flex, open it again and tap Allow.', none: 'The camera does not answer. Close other apps that use it.' }
 
 /** Where the phone stands and where one lies; or why there is no picture. */
-export function SetUp({ pose, trouble, first, children }: { pose: Pose; trouble?: Trouble; /** the very first one: where the photos go */ first: boolean; children?: ReactNode }) {
+export function SetUp({ pose, trouble, first, stays = 'Your photos stay on this phone.', children }: { pose: Pose; trouble?: Trouble; /** the very first one: where the photos go */ first: boolean; stays?: string; children?: ReactNode }) {
   const s = useSize(), info = POSES[pose]
-  return <motion.div className="absolute" style={wordsOf(s)} {...fresh(0.1)}>{trouble ? <><h1 className="t28">No camera</h1><p className="mt-2 text-[19px] leading-[25px] text-pretty text-ink2">{NO_CAMERA[trouble]}{children && <> {children}</>}</p></> : <><h1 className="t28">{info.where}</h1><p className="mt-2 text-[19px] leading-[25px] text-pretty text-ink2">{info.far}{children && <> {children}</>}</p>{first && <p className="mt-2 text-ink2">Your photos stay on this phone.</p>}</>}</motion.div>
+  return <motion.div className="absolute" style={wordsOf(s)} {...fresh(0.1)}>{trouble ? <><h1 className="t28">No camera</h1><p className="mt-2 text-[19px] leading-[25px] text-pretty text-ink2">{NO_CAMERA[trouble]}{children && <> {children}</>}</p></> : <><h1 className="t28">{info.where}</h1><p className="mt-2 text-[19px] leading-[25px] text-pretty text-ink2">{info.far}{children && <> {children}</>}</p>{first && <p className="mt-2 text-ink2">{stays}</p>}</>}</motion.div>
 }
 
-export interface Eye { /** what is in the frame right now */ shot: () => HTMLCanvasElement | undefined }
+export interface Eye { /** what is in the frame right now */ shot: () => HTMLCanvasElement | undefined; /** a film from now on */ film: () => Reel | undefined }
 
 interface Props {
   /** something else is on the screen: it stays on, unseen */
   hidden?: boolean
   size: Size
   facing: Facing
-  /** the last photo of the same position lies over the picture, faintly: so both are taken alike */
+  /** the first photo of the same position lies over the picture, faintly: so all of them are taken alike */
   ghost?: Photo
   /** the outline of a foot; `turn`: its toes look to the left */
   foot?: { pose: keyof typeof FEET; turn: boolean }
@@ -50,7 +50,7 @@ export function Frame({ hidden, size, facing, ghost, foot, eye, onTrouble, onRea
   const calls = useRef({ onTrouble, onReady })
   useEffect(() => { calls.current = { onTrouble, onReady } })
   // a camera that was taken away for a moment still shows its last picture, or a black one
-  useImperativeHandle(eye, () => ({ shot: () => ((video.current?.srcObject as MediaStream | null)?.getVideoTracks()[0]?.muted ? undefined : grab(video.current)) }))
+  useImperativeHandle(eye, () => { const now = () => { const s = video.current?.srcObject as MediaStream | null | undefined; return !s || s.getVideoTracks()[0]?.muted ? undefined : s }; return { shot: () => (now() ? grab(video.current) : undefined), film: () => { const s = now(); try { return s && record(s) } catch { return undefined } } } })
   useEffect(() => {
     let stream: MediaStream | undefined, here = true, wait: ReturnType<typeof setTimeout> | undefined
     const go = () => openCamera(facing).then((s) => {

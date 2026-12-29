@@ -1,4 +1,5 @@
 // The simulated phone has no camera: node camera.mjs DIST puts a drawn picture in its place, and leaves everything else of the app as it is.
+// node camera.mjs DIST film: and somebody has trained there for two days and taken the photos already, so that the session offers the film.
 import { readFileSync, writeFileSync } from 'node:fs'
 const file = `${process.argv[2]}/index.html`, page = readFileSync(file, 'utf8')
 const pretend = () => {
@@ -20,7 +21,13 @@ const pretend = () => {
     try { const s = c.captureStream(10); say(`${s.getVideoTracks().length} track`); return s } catch (e) { say(`${e}`); throw e }
   }
   say(navigator.mediaDevices ? 'the phone has a place for one' : `the phone has no place for one, safe: ${isSecureContext}`)
+  say(typeof MediaRecorder === 'undefined' ? 'it cannot film' : `it films ${['video/mp4', 'video/webm'].filter((t) => MediaRecorder.isTypeSupported(t))}`)
   Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia, enumerateDevices: async () => [] } })
 }
-writeFileSync(file, page.replace('<head>', `<head><script>(${pretend})()</script>`))
+const trained = () => {
+  if (localStorage.getItem('flex.v1')) return
+  const day = (n) => { const d = new Date(Date.now() - n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+  localStorage.setItem('flex.v1', JSON.stringify({ v: 1, program: 5, log: [{ d: day(2), s: 'A', m: 20 }, { d: day(1), s: 'B', m: 18 }], tracks: {}, seen: [], told: ['intro', 'call', 'blocks'], place: 'home', kit: [], way: {}, sound: 'on', photo: { front: day(2), middle: day(2) } }))
+}
+writeFileSync(file, page.replace('<head>', `<head><script>(${pretend})()${process.argv[3] === 'film' ? `;(${trained})()` : ''}</script>`))
 console.log('a drawn picture instead of the camera')

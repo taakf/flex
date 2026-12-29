@@ -2,11 +2,12 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { shareCopy, type Flex } from '@/app/useFlex'
 import { capital, QUIET, restOf } from '@/app/words'
-import { depths, depthSaid } from '@/engine/depth'
+import { depths, depthSaid, reaches, type Depth as Reading } from '@/engine/depth'
+import { EX } from '@/engine/exercises'
 import type { Goal, Low as Depth, State } from '@/engine/types'
 import { exerciseOf, pains, rungOf, trains, wayOf, type Question as Q } from '@/engine/plan'
 import { unsaved } from '@/engine/store'
-import { onceLine, sank, type Small } from '@/engine/session'
+import { onceLine, sank, type Ended, type Small } from '@/engine/session'
 import { answerText, asking, stepName } from '@/engine/view'
 import { cn } from 'cn'
 import { Cap, Main, Round, Word } from '@/ui/bits'
@@ -23,6 +24,8 @@ import { useSize } from '@/ui/size'
 
 /** What still fits under the pelvis, and how high that stands above the floor, in points. */
 const HOW: [Depth, string, number][] = [['higher', 'Higher', 68], ['forearm', 'Forearm', 56], ['handfist', 'Hand + fist', 40], ['hand', 'Hand', 27], ['fist', 'Fist', 16], ['fingers', '3 fingers', 8], ['flat', 'Flat', 2]]
+/** The same between the mouth and the pelvis. */
+const NEAR = HOW.map(([id, text, high]): typeof HOW[number] => [id, id === 'higher' ? 'More' : id === 'flat' ? 'Touch' : text, high])
 const UNDER: Record<string, string> = { front: 'Hips square: what still fits under your pelvis?', middle: 'What still fits under your pelvis?' }
 const SPLIT: Record<string, string> = { front: 'front split', middle: 'middle split' }
 
@@ -37,7 +40,7 @@ const MORE = 'One more round for it, for four weeks.'
 const HELP: Record<What, string> = { front: MORE, back: MORE, inner: MORE, pinch: 'Stay a little higher, just before it pinches.', unsure: 'Go on as before.' }
 const helpFor = (track: string, w: What) => (track === 'middle' && w === 'pinch' ? 'Stay a little higher, turn your knees up a little.' : HELP[w])
 
-type Card = { kind: 'done' } | { kind: 'ask'; q: Q } | { kind: 'step'; track: string } | { kind: 'small'; small: Small } | { kind: 'stops'; track: string }
+type Card = { kind: 'done' } | { kind: 'ask'; q: Q } | { kind: 'step'; track: string } | { kind: 'reach' } | { kind: 'small'; small: Small } | { kind: 'stops'; track: string }
 
 /** One after the other. */
 const card = { initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.3, delay: 0.14, ease: SOFT } }, exit: { opacity: 0, transition: { duration: 0.12 } } }
@@ -45,17 +48,22 @@ const card = { initial: { opacity: 0 }, animate: { opacity: 1, transition: { dur
 export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: string) => void; onPhoto: (g: Goal) => void }) {
   const s = useSize(), { state } = flex
   // what there is to ask is settled when the page comes up: every answer changes the state
-  const [{ ended, hint }] = useState(() => { const e = flex.ended!; return { ended: e, hint: e.asks.length || e.hero || flex.small ? undefined : onceLine(e.state) } })
-  const [cards, setCards] = useState((): Card[] => [{ kind: 'done' }, ...ended.asks.map((q): Card => ({ kind: 'ask', q })), ...(ended.asks.length < 2 && flex.small ? [{ kind: 'small', small: flex.small } as Card] : [])])
+  const [{ ended, hint, small }] = useState(() => {
+    const e = flex.ended!, x = flex.small
+    return { ended: e, hint: e.asks.length || e.hero || e.reach || x ? undefined : onceLine(e.state), /* on the day of the reach only what is about pain comes on top of it: the rest is there tomorrow, too */ small: e.asks.length < 2 && (!e.reach || x?.kind === 'quiet' || x?.kind === 'sit') ? x : undefined }
+  })
+  /** Everything that comes after the first page; `step`: the split went on by itself. */
+  const cardsOf = (e: Ended, step?: string): Card[] => [{ kind: 'done' }, ...(step ? [{ kind: 'step', track: step } as Card] : []), ...e.asks.map((q): Card => ({ kind: 'ask', q })), ...(ended.reach ? [{ kind: 'reach' } as Card] : []), ...(small ? [{ kind: 'small', small } as Card] : [])]
+  const [cards, setCards] = useState(() => cardsOf(ended))
   const [at, setAt] = useState(0), [flare, setFlare] = useState(true), n = Math.min(at, cards.length - 1), c = cards[n]
   const more = (x: Card) => setCards((l) => [...l.slice(0, n + 1), x, ...l.slice(n + 1)])
   /** How low it got is said: what it has answered is not asked any more, and a new step shows itself. */
-  const sink = (low: Depth) => {
-    const { hero } = ended, e = sank(ended, low, flex.today), up = !!hero && rungOf(e.state, hero) > rungOf(ended.before, hero)
-    flex.sank(low)
-    setCards((l) => l.filter((x) => x.kind !== 'ask' || e.asks.some((q) => q.track === x.q.track)))
-    if (up) more({ kind: 'step', track: hero })
-    next(depths(e.state, hero!).length > 1 ? 3.4 : 2)
+  const sink = (low: Depth, turned: boolean) => {
+    const { hero } = ended, e = sank(ended, low, flex.today, turned), up = !!hero && rungOf(e.state, hero) > rungOf(ended.before, hero)
+    flex.sank(low, turned)
+    setCards(cardsOf(e, up ? hero : undefined))
+    // in a front split there is one more thing one may say about it: time to find that
+    next(turned ? 5 : hero === 'front' ? 4.2 : depths(e.state, hero!).length > 1 ? 3.4 : 2)
   }
 
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -72,7 +80,7 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
   const last = ended.before.log.at(-1), bed = !!last?.bed, main = last?.s === 'B' ? 'middle' : 'front', [step, steps] = wayOf(ended.before, main), was = exerciseOf(ended.before, main)
   const about = c.kind === 'ask' ? c.q.track : c.kind === 'stops' || c.kind === 'step' ? c.track : c.kind === 'small' && c.small.kind === 'stall' ? c.small.track : undefined
   const moved = !!about && (c.kind === 'ask' || c.kind === 'step') && rungOf(state, about) > rungOf(ended.before, about)
-  const her = c.kind === 'ask' && !moved ? asking(ended.before, c.q).ex : about ? exerciseOf(state, about) : was
+  const her = c.kind === 'reach' ? EX.roundsit : c.kind === 'ask' && !moved ? asking(ended.before, c.q).ex : about ? exerciseOf(state, about) : was
   // most of it was left out: the half circle is lit as far as it went, and the page does not say that it is done
   const lit = ended.share ?? 1, part = ended.share !== undefined
   useScene(flare ? { stay: true, flash: true, high: true, poster: true, ring: lit, sun: lit, bed } : { id: pictureOf(her.id, bed), high: true, poster: true, ring: lit, sun: lit, bed })
@@ -102,6 +110,7 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
             </>
           ) : c.kind === 'step' ? <NewStep flex={flex} track={c.track} moved={moved} then={last1 ? 'Close' : 'Continue'} onNext={() => setAt(n + 1)} onUndo={() => { flex.takeBack(c.track); next(0.9) }} />
             : c.kind === 'ask' ? <Step flex={flex} before={ended.before} q={c.q} moved={moved} then={last1 ? 'Close' : 'Continue'} onNext={() => setAt(n + 1)} onSay={(yes) => { flex.say(c.q, yes); next(yes ? 2.6 : 1.5) }} onUndo={() => { flex.takeBack(c.q.track); next(0.9) }} />
+            : c.kind === 'reach' ? <Reach flex={flex} onPick={(low) => { flex.near(low); next(reaches(ended.before).length ? 3.4 : 2.2) }} />
             : c.kind === 'small' ? <Little flex={flex} small={c.small} onPhoto={onPhoto} onSaid={(track, seconds = 1) => { if (track) more({ kind: 'stops', track }); next(track ? 0.4 : seconds) }} />
               : <Stops track={c.track} onPick={(w) => { flex.stalled(w); next(3) }} />}
         </Awake></motion.div>
@@ -121,22 +130,42 @@ export function Just({ onClose }: { onClose: () => void }) {
 /** After the light has gone out. */
 const Late = ({ children }: { children: ReactNode }) => <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, delay: 1.5, ease: SOFT }}>{children}</motion.div>
 
-/** "How low did you get?" Six heights that stand on one floor, as far apart as they are. After the tap the day falls to its place on the way down. */
-function HowLow({ flex, hero, onPick }: { flex: Flex; hero: string; onPick: (l: Depth) => void }) {
-  const s = useSize(), [low, setLow] = useState<Depth>(), all = low ? depths(flex.state, hero) : []
+/** Six heights that stand on one floor, as far apart as they are. After the tap the day falls to its place on the way there. */
+function Heights({ of, low, all, today, reach, h = 118, onPick }: { of: typeof HOW; low?: Depth; /** every reading, with the one just made */ all: Reading[]; today: string; reach?: boolean; h?: number; onPick: (l: Depth) => void }) {
+  const s = useSize()
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {low && all.length > 1 ? <motion.div key="line" className="mt-3" {...fresh(0.3, 0.3)}><DepthLine all={all} today={today} w={s.bw - 48} h={h} reach={reach} drop /></motion.div>
+        : <motion.div key="heights" className="mt-2 flex gap-[3px]" {...fresh(0)}>{of.map(([id, text, high]) => (
+          <button key={id} type="button" data-low={id} aria-label={text} aria-pressed={low === id} disabled={!!low} className="press flex min-w-0 flex-1 flex-col justify-end" onClick={() => onPick(id)}>
+            <i className="block rounded-t-[7px] transition-colors duration-200" style={{ height: high, background: low === id ? 'var(--acc)' : 'var(--fill2)', ...(id === 'higher' ? { maskImage: 'linear-gradient(transparent, #000 70%)', WebkitMaskImage: 'linear-gradient(transparent, #000 70%)' } : {}) }} />
+            <i className="block h-[1.5px] bg-ink2" style={{ marginInline: -2 }} />
+            <span className={cn('-mx-2 mt-1.5 block h-[30px] text-center leading-[15px] font-semibold tracking-tight whitespace-pre', low && low !== id && 'text-ink3')} style={{ fontSize: Math.min(13, (s.bw - 48) / 26) }}>{text.replace(/ (?=\+|fingers)/, '\n')}</span>
+          </button>
+        ))}</motion.div>}
+    </AnimatePresence>
+  )
+}
+
+/** "How low did you get?" In a front split turned hips make it look lower than it is: one tap says so, and then the day does not count for the line. */
+function HowLow({ flex, hero, onPick }: { flex: Flex; hero: string; onPick: (l: Depth, turned: boolean) => void }) {
+  const [low, setLow] = useState<Depth>(), [turned, setTurned] = useState(false), all = low ? depths(flex.state, hero) : [], front = hero === 'front'
+  const say = (l: Depth, t: boolean) => { setLow(l); setTurned(t); onPick(l, t) }
   return (
     <>
-      <AnimatePresence mode="wait" initial={false}><motion.div key={low ? 'said' : 'ask'} aria-live="polite" {...fresh(0.02, 0.24)}>{low && all.length ? <p className="t22">{depthSaid(all)}</p> : <><h2 className="t22">How low did you get?</h2><p className="text-pretty text-ink2">{UNDER[hero]}</p></>}</motion.div></AnimatePresence>
-      <AnimatePresence mode="wait" initial={false}>
-        {low && all.length > 1 ? <motion.div key="line" className="mt-3" {...fresh(0.3, 0.3)}><DepthLine all={all} today={flex.today} w={s.bw - 48} h={118} drop /></motion.div>
-          : <motion.div key="heights" className="mt-2 flex gap-[3px]" {...fresh(0)}>{HOW.map(([id, text, high]) => (
-            <button key={id} type="button" data-low={id} aria-label={text} aria-pressed={low === id} disabled={!!low} className="press flex min-w-0 flex-1 flex-col justify-end" onClick={() => { setLow(id); onPick(id) }}>
-              <i className="block rounded-t-[7px] transition-colors duration-200" style={{ height: high, background: low === id ? 'var(--acc)' : 'var(--fill2)', ...(id === 'higher' ? { maskImage: 'linear-gradient(transparent, #000 70%)', WebkitMaskImage: 'linear-gradient(transparent, #000 70%)' } : {}) }} />
-              <i className="block h-[1.5px] bg-ink2" style={{ marginInline: -2 }} />
-              <span className={cn('-mx-2 mt-1.5 block h-[30px] text-center leading-[15px] font-semibold tracking-tight whitespace-pre', low && low !== id && 'text-ink3')} style={{ fontSize: Math.min(13, (s.bw - 48) / 26) }}>{text.replace(/ (?=\+|fingers)/, '\n')}</span>
-            </button>
-          ))}</motion.div>}
-      </AnimatePresence>
+      <AnimatePresence mode="wait" initial={false}><motion.div key={low ? `said${turned}` : 'ask'} aria-live="polite" {...fresh(0.02, 0.24)}>{low && all.length ? <><p className="t22">{depthSaid(all)}</p>{front && <Word data-do="turned" className="-mb-2 text-ink2" onClick={() => say(low, !turned)}>{turned ? 'No, my hips were square' : 'My hips were turned'}</Word>}</> : <><h2 className="t22">How low did you get?</h2><p className="text-pretty text-ink2">{UNDER[hero]}</p></>}</motion.div></AnimatePresence>
+      <Heights of={HOW} low={low} all={all} today={flex.today} h={front ? 108 : 118} onPick={(l) => say(l, false)} />
+    </>
+  )
+}
+
+/** "How close did you get?" Once a week: it changes no step, it only draws the way there. */
+function Reach({ flex, onPick }: { flex: Flex; onPick: (l: Depth) => void }) {
+  const [low, setLow] = useState<Depth>(), all = low ? reaches(flex.state) : []
+  return (
+    <>
+      <Top bar><AnimatePresence mode="wait" initial={false}><motion.div key={low ? 'said' : 'ask'} aria-live="polite" {...fresh(0.02, 0.24)}><h2 className="t28">{low && all.length ? depthSaid(all, true) : 'How close did you get?'}</h2>{!low && <p className="mt-1 text-pretty text-ink2">What still fits between your mouth and your pelvis?</p>}</motion.div></AnimatePresence></Top>
+      <Low><Heights of={NEAR} low={low} all={all} today={flex.today} reach onPick={(l) => { setLow(l); onPick(l) }} /></Low>
     </>
   )
 }

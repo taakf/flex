@@ -14,6 +14,23 @@ export async function openCamera(facing: Facing): Promise<MediaStream> {
 }
 export const closeCamera = (s: MediaStream | undefined) => s?.getTracks().forEach((t) => t.stop())
 
+/** Can this phone film? */
+export const films = () => typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
+export interface Reel { /** the film, once; nothing when there is none */ stop: () => Promise<Blob | undefined> }
+/** Films what the camera sees, without a sound. It is only in the memory of the phone and gone after it was seen. */
+export function record(s: MediaStream): Reel {
+  const type = ['video/mp4', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t)), r = new MediaRecorder(s, { ...(type ? { mimeType: type } : {}), videoBitsPerSecond: 6e6 }), parts: Blob[] = []
+  const over = new Promise<void>((yes) => { r.onstop = () => yes(); r.onerror = () => yes() })
+  r.ondataavailable = (e) => { if (e.data.size) parts.push(e.data) }
+  r.start()
+  return { stop: async () => {
+    if (r.state !== 'inactive') r.stop()
+    // a phone that never answers does not hold up the session
+    await Promise.race([over, new Promise((yes) => setTimeout(yes, 2500))])
+    return parts.length ? new Blob(parts, { type: r.mimeType || type }) : undefined
+  } }
+}
+
 /** Every photo is 4 wide and 3 high: the frame on the screen shows exactly that part. */
 export const RATIO = 4 / 3
 /** as wide as a photo is kept: enough to see the toes, small enough for years of them */

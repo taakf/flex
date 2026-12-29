@@ -18,12 +18,13 @@ export interface Guide {
   square?: true
 }
 
-/** Square hips. It is the same everywhere, so it stands here once: one thing to look at, no free hand needed. */
+/** Square hips. It is the same everywhere, so it stands here once: one thing to look at, no free hand needed; and one to feel, for whoever has one free. */
 export const SQUARE = {
   title: 'Square hips',
   what: 'Both hips face forward. Think of the button on your jeans: it looks straight ahead, like your front foot.',
   check: 'Look down at the button. Does it look ahead, or to the side of your back leg?',
   fix: 'To the side? Come up a little. Push the hip of your back leg forward, until the button looks ahead.',
+  touch: 'Or feel it: a finger on each hip bone, the two bones at the front of your pelvis. Both face forward? Square.',
 }
 
 /** What to look for in the picture from above: one line, drawn over it, and a few words. hips: across her pelvis, where her back does not hide it. legs: from foot to foot. shins: along both of them */

@@ -73,6 +73,18 @@ export const whatFor = (ex: Exercise, track: string) => (ex.why ? capital(ex.why
 /** Said only where it is new: not under the split itself, and not twice in a row for the same goal. */
 const tells = ({ ex, track }: PlayItem, prior?: PlayItem) => !!ex.why || (!ex.name.toLowerCase().includes(TRACKS[track].goal.replace(/^(the|a) /, '')) && (!prior || TRACKS[prior.track].goal !== TRACKS[track].goal))
 
+/** What is left of a long hold, only said aloud: in a split, with the head down or behind a leg nobody sees the number. Never while something is pressed,
+    and never so close to another word that one of them would be cut off. */
+export const HALF = 'Half way', TEN = 'Ten more seconds'
+const LONG = { half: 75, ten: 45 }
+export function timesOf({ ex, seconds, beats }: PlayItem): { at: number; text: string }[] {
+  if (ex.tempo) return []
+  const pressed = (t: number) => beats.findLast((b) => b.at <= t)?.sound === 'press', free = (t: number, before: number, after: number) => !pressed(t) && !beats.some((b) => b.at > t - before && b.at < t + after)
+  // where a word comes at the half anyway, both are said together
+  const half = seconds / 2, on = beats.find((b) => b.sound !== 'press' && Math.abs(b.at - half) < 1)
+  return [...(seconds >= LONG.half && (on || free(half, 6, 4)) ? [{ at: on?.at ?? half, text: HALF }] : []), ...(seconds >= LONG.ten && free(seconds - 10, 4, 3) ? [{ at: seconds - 10, text: TEN }] : [])]
+}
+
 /** Left and right are the same picture, mirrored. */
 export const mirrored = (i: PlayItem) => i.side !== undefined && (i.side === 1) !== !!i.ex.sides?.flip
 

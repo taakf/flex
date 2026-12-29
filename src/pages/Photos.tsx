@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { cn } from 'cn'
-import { changeOf, isFoot, marksOf, measureOf, nextIn, POSES, posesOf, titleOf, unitOf, type Marks, type Pose } from '@/engine/photo'
+import { changeOf, ENOUGH, isFoot, marksOf, measureOf, nextIn, POSES, posesOf, titleOf, unitOf, type Marks, type Pose } from '@/engine/photo'
 import type { Goal } from '@/engine/types'
 import { dropPhoto, keyOf, markPhoto, pictureData, useAlbum, usePicture, type Photo } from '@/lib/album'
 import { dateName, dayName } from '@/lib/day'
@@ -11,6 +11,7 @@ import { frameOf, wordsOf } from '@/ui/Frame'
 import { Back } from '@/ui/icons'
 import { Over } from '@/ui/Over'
 import { useScene } from '@/ui/Room'
+import { Slides } from '@/ui/Slides'
 import { useSize } from '@/ui/size'
 
 /* Then and now: what no number of a ladder shows. On the page of a goal the first photo beside the newest one; behind it all of them, and what can be measured. */
@@ -54,20 +55,21 @@ function Pair({ row, today, onClick }: { row: Photo[]; today: string; onClick: (
 
 /** All photos of one position: the first above, and the one that was chosen below it. */
 export function Look({ of, today, onBack }: { of: string; today: string; onBack: () => void }) {
-  const s = useSize(), album = useAlbum(), row = (album ?? []).filter((p) => keyOf(p) === of), [id, setId] = useState<string>(), [sure, setSure] = useState(false), [dots, setDots] = useState(false), [note, setNote] = useState<string>()
+  const s = useSize(), album = useAlbum(), row = (album ?? []).filter((p) => keyOf(p) === of), [id, setId] = useState<string>(), [sure, setSure] = useState(false), [dots, setDots] = useState(false), [plays, setPlays] = useState(false), [note, setNote] = useState<string>()
   const a = row[0], b = row.find((p) => p.id === id) ?? row.at(-1), two = !!a && !!b && a.id !== b.id, gone = !!album && !row.length
   useScene({ high: true })
   useEffect(() => { if (gone) onBack() }, [gone]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!a || !b) return null
-  const grew = two && change(a, b), pick = (x: string) => { setSure(false); setId(x) }, name = titleOf(a)
+  const grew = two && change(a, b), pick = (x: string) => { setSure(false); setPlays(false); setId(x) }, film = plays && row.length >= ENOUGH, name = titleOf(a)
   if (dots) return <Measure photos={two ? [a, b] : [a]} today={today} onDone={() => setDots(false)} />
   return (
     <Over name={name} place={`look${of}`} lift={s.land ? 0 : s.by + 34 * s.k - s.st - 60} onBack={onBack}>
       <div data-look={of}>
         <h1 className="t28">{name}</h1>
         {grew && <p className="mt-0.5 font-semibold text-acc" data-change>{grew}</p>}
-        {(two ? [a, b] : [b]).map((p) => <figure key={p === a ? 'then' : 'now'} className="mt-4"><Shot p={p} /><figcaption className="tn mt-1.5 flex justify-between text-ink2"><span>{two && p === a ? `First, ${dateName(p.d, today)}` : dateName(p.d, today)}</span>{numberOf(p) && <b className="text-[19px] font-semibold text-ink">{numberOf(p)}</b>}</figcaption></figure>)}
+        {film ? <Slides all={row} today={today} /> : (two ? [a, b] : [b]).map((p) => <figure key={p === a ? 'then' : 'now'} className="mt-4"><Shot p={p} /><figcaption className="tn mt-1.5 flex justify-between text-ink2"><span>{two && p === a ? `First, ${dateName(p.d, today)}` : dateName(p.d, today)}</span>{numberOf(p) && <b className="text-[19px] font-semibold text-ink">{numberOf(p)}</b>}</figcaption></figure>)}
         {row.length > 1 && <div className="strip -mx-6 mt-4 flex gap-2 overflow-x-auto px-6 py-1" role="radiogroup" aria-label="All photos">{row.map((p) => <button key={p.id} type="button" role="radio" aria-checked={p === b} aria-label={dateName(p.d, today)} data-shot={p.d} className="press flex-none rounded-[12px]" onClick={() => pick(p.id)}><img src={p.thumb} alt="" draggable={false} className={cn('pic h-[54px] w-[72px] rounded-[12px]!', p === b && 'outline-2 outline-offset-2 outline-ink')} /></button>)}</div>}
+        {row.length >= ENOUGH && <Main quiet data-do="film" className="mt-4" onClick={() => { setSure(false); setPlays(!film) }}>{film ? 'First and last' : `Play all ${row.length}`}</Main>}
         <div className="mt-6 flex gap-2">{POSES[a.pose].dots && <Cap data-do="measure" onClick={() => setDots(true)}>{numberOf(b) ? 'Measure again' : 'Measure'}</Cap>}<Cap data-do="share" onClick={() => void share(two ? [a, b] : [b], today).then((ok) => { if (!ok) setNote('That did not work.') })}>Share</Cap></div>
         {note && <p className="mt-3 text-ink2" role="status">{note}</p>}
         <p className="mt-6 text-pretty text-ink2">Your photos are only on this phone. Removing Flex from it deletes them.</p>

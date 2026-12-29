@@ -3,7 +3,7 @@ import { EX } from './exercises'
 import { HIGHER, INSTEAD, LONGREST, PARTS, REST, restsFor, SAY, TWICE } from './hurt'
 import { GIVES, GOALS, liftOn, SESSIONS, STEP, TRACKS, growth } from './program'
 import { betweenFor, firstReady, readyFor, roomFor } from './ready'
-import { secondsOf } from './run'
+import { secondsOf, type Run } from './run'
 import type { Beat, Exercise, Hurt, Kit, Level, Low, Need, Part, Place, PlayItem, Session, Slot, Spot, State, TrackState } from './types'
 
 export interface Plan {
@@ -561,7 +561,7 @@ export function plan(state: State, now = new Date(), short = false, from = 0, on
   }
   let items = build()
   while (minutesOf(items) > longest(s) && c.plain < GIVES[session.id].length + 2) { c.plain++; items = build() }
-  if (measured(c)) items = checks(items, session.hero)
+  if (measured(c)) items = checks(items, session.hero, { hips: c.done < HIPS || c.done % 3 === 0, reach: session.id === 'A' && reachDue(s, c.today) })
   const needs = [...new Set(items.map((i) => i.ex.need).filter((x): x is Need => !!x && x !== 'wall'))]
   return { session, items, minutes: minutesOf(items), place: c.place, short, needs, asks: asksOf(items, c), ...(c.light ? { light: true } : {}), ...(c.sore ? { sore: true, ...(s.soreAt?.length ? { soreAt: s.soreAt } : {}) } : {}), ...(c.hurt.length ? { hurt: c.hurt[0] } : {}), ...(c.swapped ? { early: true } : {}) }
 }
@@ -572,11 +572,30 @@ const measured = (c: Context) => !c.short && !c.light && !c.hurt.length && c.pla
 /** Shortly before the end of the last hold of the split, on each side: feel with the hand how low one is. Afterwards nobody would know. */
 export const HOWLOW = 'Hand under your pelvis: how low?'
 const CHECK = 20
-export const checks = (items: PlayItem[], hero: string) => items.map((x, n) => {
-  const real = (i: PlayItem) => i.track === hero && !i.prep && !i.standIn, at = x.seconds - CHECK
-  if (!real(x) || at < 10 || items.findLastIndex((i) => real(i) && i.side === x.side) !== n) return x
-  return { ...x, beats: [...x.beats.filter((b) => b.at < at - 9), { at, text: HOWLOW, sound: 'deeper' as const }] }
-})
+/** One hold earlier, while there is still one to put it right in: turned hips make a front split look lower than it is. In the first sessions every time, later every third one. */
+export const SQUARED = 'Touch your hip bones: both facing forward?'
+const HIPS = 6
+/** Once a week, near the end of the round back, sitting, always in the same position: how close one gets. Sitting one hand is free for it, with the arms under the knees none is. */
+export const CLOSE = 'Hand between mouth and pelvis: how close?'
+const WEEK = 7
+export const reachDue = (s: State, today: string) => { const last = s.log.findLast((e) => e.reach); return !last || daysBetween(last.d, today) >= WEEK }
+export function checks(items: PlayItem[], hero: string, { hips, reach }: { hips?: boolean; reach?: boolean } = {}) {
+  // with a leg on towels both hands carry: there nobody lets go to feel for the hips
+  const real = (i: PlayItem) => i.track === hero && !i.prep && !i.standIn, up = (i: PlayItem) => TRACKS.front.levels.slice(FLAT + 1).some((l) => l.ex === i.ex.id), sits = reach ? items.findLastIndex((i) => i.ex.id === 'roundsit') : -1
+  const near = (x: PlayItem, text: string) => { const at = x.seconds - CHECK; return at < 10 ? x : { ...x, beats: [...x.beats.filter((b) => b.at < at - 9), { at, text, sound: 'deeper' as const }] } }
+  return items.map((x, n) => {
+    if (n === sits) return near(x, CLOSE)
+    if (!real(x)) return x
+    const mine = items.flatMap((i, k) => (real(i) && i.side === x.side ? [k] : [])), last = mine.at(-1) === n
+    let y = x
+    if (hips && hero === 'front' && !up(x) && n === (mine.at(-2) ?? n)) {
+      // in the first round only once she stays; never into a press
+      const at = x.move ? x.move + 12 : 6
+      if (!x.beats.some((b) => b.sound !== 'deeper' && b.at > at - 12 && b.at < at + 9)) y = { ...x, beats: [...x.beats.filter((b) => b.at < at - 9 || b.at > at + 9), { at, text: SQUARED, sound: 'deeper' as const }].sort((a, b) => a.at - b.at) }
+    }
+    return last ? near(y, HOWLOW) : y
+  })
+}
 
 /** Save a finished session. `did` are the ladders that were really worked on (not skipped), `eased` the ones made easier. */
 export function finish(state: State, p: Plan, did: Set<string>, now = new Date(), o: { minutes?: number; answers?: Answer[]; eased?: string[]; hurt?: boolean; part?: boolean } = {}): State {
@@ -704,6 +723,45 @@ export function fitted(items: PlayItem[], n: number, hero: string, most = MOST):
   return all
 }
 
+/** Seconds the rest takes about when it has to be shorter from here on, and how much more it may be. */
+const FEW = 300, OVER = 30
+/** Seconds of work before a split that comes cold otherwise. */
+const WARMUP = 120
+/** "Only five more minutes": the split stays, at least its last hold on each side, warm like always. Then the round back, then the other holds of the split, then what comes next. */
+export function shortened(state: State, p: Plan, run: Run): PlayItem[] {
+  const { items, n } = run, { hero } = p.session, split = (i: PlayItem) => i.track === hero && !i.prep
+  // both sides of one round belong together
+  const groups: { from: number; all: PlayItem[] }[] = []
+  for (let k = n; k < items.length; k++) { const i = items[k], g = groups.at(-1), was = g?.all.at(-1); if (g && was && i.side === 1 && was.side === 0 && was.ex.id === i.ex.id && was.set === i.set && was.slot === i.slot) g.all.push(i); else groups.push({ from: k, all: [i] }) }
+  const kept = new Set<(typeof groups)[number]>(), done = Object.values(run.work).reduce((a, b) => a + b, 0), before = items.slice(0, n)
+  const made = (set = kept) => {
+    const list = groups.filter((g) => set.has(g)).flatMap((g) => g.all)
+    return list.map((i, k): PlayItem => {
+      const was = k ? list[k - 1] : before.at(-1)
+      if (i === items[n] || was?.ex.id === i.ex.id) return i
+      // it follows something else than before: time to get there, and nobody goes into it without moving first
+      const cold = !i.move && !i.ex.still && !i.ex.tempo && !before.some((x) => x.ex.id === i.ex.id) && !list.slice(0, k).some((x) => x.ex.id === i.ex.id)
+      return { ...i, ready: Math.max(i.ready, readyFor(i.ex, 'next', state.pace)), ...(cold && !i.beats.some((b) => b.at < 14) ? { move: 10 } : {}) }
+    })
+  }
+  const add = (g: (typeof groups)[number] | undefined, must = false) => { if (g && !kept.has(g) && (must || secondsOf(made(new Set([...kept, g]))) <= FEW + OVER)) kept.add(g) }
+  // what one is in is done to its end, the other side, too
+  const here = items[n], last = before.at(-1)
+  if (run.phase === 'work' || (here.side === 1 && last?.side === 0 && last.ex.id === here.ex.id && last.set === here.set)) add(groups[0], true)
+  const holds = groups.filter((g) => split(g.all[0]))
+  if (holds.length) {
+    add(holds.at(-1), true)
+    if (!before.some(split)) {
+      const first = groups.indexOf(holds[0]), long = (g: (typeof groups)[number]) => g.all.reduce((a, i) => a + i.seconds, 0)
+      for (let k = first - 1, warm = done + (k > 0 && kept.has(groups[0]) ? long(groups[0]) - (run.phase === 'work' ? run.t : 0) : 0); k >= 0 && warm < WARMUP * 2; k--) { add(groups[k], warm < WARMUP); if (k && kept.has(groups[k])) warm += long(groups[k]) }
+    }
+  }
+  add(groups.find((g) => g.all[0].track === 'round'))
+  for (const g of holds.toReversed()) add(g)
+  for (const g of groups) if (!groups.slice(groups.indexOf(g)).some((x) => split(x.all[0]))) add(g)
+  return [...before, ...made()]
+}
+
 /** The rest of the session once more, after something changed: not here, another way at home, it hurts. */
 export function rebuilt(state: State, p: Plan, n: number, now: Date): PlayItem[] {
   const here = p.items[n]
@@ -774,11 +832,12 @@ function stands(s: State, track: string, low: Low, today: string): number {
 /** Higher than she is on this step. With a leg up a fist is still fine: the towel lifts the pelvis, too. */
 export const tooHigh = (s: State, track: string, low?: Low) => { const now = rungOf(s, track); return !!low && STEP[low] < (now < UP ? now : UP - 1) }
 
-/** How low the split of the day got, said right after it: that decides the step, not the calendar. `stay`: the new step was not wanted. */
-export function lowered(s: State, id: string, low: Low, today: string, stay = false): State {
+/** How low the split of the day got, said right after it: that decides the step, not the calendar. `stay`: the new step was not wanted.
+    `turned`: the hips were not square, and a step counts only with square ones. */
+export function lowered(s: State, id: string, low: Low, today: string, stay = false, turned = false): State {
   const last = s.log.length - 1, up = liftOn(id, rungOf(s, id)), to = stands(s, id, low, today)
-  const noted: State = { ...s, log: s.log.map((e, i) => (i === last ? { ...e, low, ...(up ? { up } : {}) } : e)) }
-  if (!stay && to > rungOf(s, id)) return setLevel(noted, id, to, today)
+  const noted: State = { ...s, log: s.log.map((e, i) => (i === last ? { ...e, low, ...(up ? { up } : {}), ...(turned ? { turned } : {}) } : e)) }
+  if (!stay && !turned && to > rungOf(s, id)) return setLevel(noted, id, to, today)
   const t = at(s, id)
   return { ...noted, tracks: { ...s.tracks, [id]: { ...t, no: (t.no ?? 0) + 1 } } }
 }

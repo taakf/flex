@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { isFoot, photoDone, POSES, SERIES, type Foot, type Pose } from '@/engine/photo'
 import { update } from '@/engine/store'
 import type { Goal } from '@/engine/types'
-import { keepPhoto, lastOf, readAlbum, type Photo } from '@/lib/album'
+import { firstOf, keepPhoto, readAlbum, type Photo } from '@/lib/album'
 import { fromFile, packed, type Facing, type Trouble } from '@/lib/camera'
 import { dayKey } from '@/lib/day'
 import { play, sleepSound, wakeSound } from '@/lib/sound'
@@ -27,7 +27,7 @@ type Taken = { pose: Pose; canvas: HTMLCanvasElement; url: string; /** out of th
 type Step = { is: 'set' } | { is: 'count'; at: number; left: number } | { is: 'look' }
 
 /** The foot that has no photo yet; the right one when both or none have. */
-const turnOf = (): Foot => (lastOf('point-left') || !lastOf('point-right') ? 'right' : 'left')
+const turnOf = (): Foot => (firstOf('point-left') || !firstOf('point-right') ? 'right' : 'left')
 
 export function Camera({ goal, onClose }: { goal: Goal; /** `kept`: there are new ones */ onClose: (kept: boolean) => void }) {
   const s = useSize(), parts = SERIES[goal], feet = goal === 'feet'
@@ -38,7 +38,7 @@ export function Camera({ goal, onClose }: { goal: Goal; /** `kept`: there are ne
   const [ghosts, setGhosts] = useState<Record<string, Photo | undefined>>({}), ghost = ghosts[feet ? `${pose}-${foot}` : pose]
   // the room is empty: whoever is seen now stands in front of the phone
   useScene({ high: true })
-  useEffect(() => { void readAlbum().then(() => { if (!picked.current) setFoot(turnOf()); setGhosts(Object.fromEntries(parts.flat().flatMap((p) => (isFoot(p) ? [`${p}-left`, `${p}-right`] : [p])).map((k) => [k, lastOf(k)]))) }) }, [parts])
+  useEffect(() => { void readAlbum().then(() => { if (!picked.current) setFoot(turnOf()); setGhosts(Object.fromEntries(parts.flat().flatMap((p) => (isFoot(p) ? [`${p}-left`, `${p}-right`] : [p])).map((k) => [k, firstOf(k)]))) }) }, [parts])
   useEffect(() => { keepAwake(true); return () => { keepAwake(false); hush(); sleepSound(800) } }, [])
   // the phone was put away: from the beginning. Without a camera the library may lie over the page for a while
   useEffect(() => { if (trouble) return; const hide = () => { if (document.visibilityState === 'hidden') onClose(kept.current) }; document.addEventListener('visibilitychange', hide); return () => document.removeEventListener('visibilitychange', hide) }, [onClose, trouble])

@@ -3,7 +3,7 @@ import { addDays, dayKey, daysBetween, week } from '@/lib/day'
 import { EX } from './exercises'
 import { OUT, SPOTS } from './hurt'
 import {
-  askQuiet, asksQuiet, daysTrained, DEEPER, HOWLOW, easier, exerciseOf, finish, higher, hurts, joins, levelOf, minutesOf, MOST, nextRung, nextSession, notHurt, open, pains, plan, practice, question, quiet, rebuilt,
+  askQuiet, asksQuiet, CLOSE, daysTrained, DEEPER, HOWLOW, SQUARED, easier, exerciseOf, finish, higher, hurts, joins, levelOf, minutesOf, MOST, nextRung, nextSession, notHurt, open, pains, plan, practice, question, quiet, rebuilt,
   reply, rungOf, setLevel, settle, stalled, stalls, takeOut, tooEasy, trains, wayOf, without, type Plan, type Question,
 } from './plan'
 import { GOALS, SESSIONS, TRACKS } from './program'
@@ -15,6 +15,8 @@ const at = (key: string, hour = 20) => { const [y, m, d] = key.split('-').map(Nu
 const START = '2027-01-04'
 const day = (n: number) => addDays(START, n)
 const never = () => false
+/** what asks something in a hold: it comes on top of the usual rhythm */
+const CHECKS = [HOWLOW, SQUARED, CLOSE]
 const ids = (p: { items: PlayItem[] }) => [...new Set(p.items.map((i) => i.ex.id))]
 const of = (p: { items: PlayItem[] }, track: string) => p.items.filter((i) => i.track === track)
 /** the main sets of a ladder, one side: nothing that prepares */
@@ -290,13 +292,13 @@ describe('inside a hold', () => {
     for (const { plan: p } of [...beginner.plans, ...climber.plans]) for (const i of p.items) if (presses(i).length) {
       met++
       const arch = i.beats.filter((b) => i.ex.arch?.includes(b.text) && b.at > 40)
-      const own = i.beats.filter((b) => !arch.includes(b) && b.sound !== 'deeper'), times = own.map((b) => [b.sound, b.at]), last = own.at(-1)!.at, more = i.beats.filter((b) => b.sound === 'deeper' && b.text !== HOWLOW), low = i.beats.find((b) => b.text === HOWLOW)
+      const own = i.beats.filter((b) => !arch.includes(b) && b.sound !== 'deeper'), square = i.beats.find((b) => b.text === SQUARED), times = own.map((b) => [b.sound, b.at]), last = own.at(-1)!.at, more = i.beats.filter((b) => b.sound === 'deeper' && !CHECKS.includes(b.text)), low = i.beats.find((b) => b.text === HOWLOW || b.text === CLOSE)
       // a fist off the floor is where the middle split gets its presses: at first one in a hold
       expect(times).toEqual(i.seconds >= 90 && !(i.ex.id === 'middlelow' && times.length === 2) ? [['press', 20], ['release', 30], ['press', 50], ['release', 60]] : [['press', 20], ['release', 30]])
       expect(i.seconds - last).toBeGreaterThanOrEqual(30)
-      expect(more.map((b) => b.at), `${i.ex.id} ${i.seconds}`).toEqual(!arch.length && (!i.ex.still || i.ex.deeper) && last + 25 <= i.seconds - (low ? 30 : 20) ? [last + 25] : [])
-      expect(i.beats[0].text).toBe(i.ex.press![0])
-      expect(i.beats[1].text).toBe(i.ex.press![1])
+      expect(more.map((b) => b.at), `${i.ex.id} ${i.seconds}`).toEqual(!arch.length && (!i.ex.still || i.ex.deeper) && last + 25 <= i.seconds - (low ? 30 : 20) && !(square && Math.abs(square.at - last - 25) <= 9) ? [last + 25] : [])
+      expect(own[0].text).toBe(i.ex.press![0])
+      expect(own[1].text).toBe(i.ex.press![1])
     }
     expect(met).toBeGreaterThan(300)
   })
@@ -317,8 +319,8 @@ describe('inside a hold', () => {
     for (const { plan: p } of [...beginner.plans, ...climber.plans]) for (const i of p.items) if (!presses(i).length) {
       // while the feet move nothing else does
       if (i.ex.back) { expect(i.beats.map((b) => b.sound).join(' ')).toMatch(/^(press release ?)+$/); continue }
-      const all = i.ex.tempo || (i.ex.still && !i.ex.deeper) ? [] : [30, 60, 90].filter((x) => x <= i.seconds - (i.beats.some((b) => b.text === HOWLOW) ? 30 : 20))
-      const plain = i.beats.filter((b) => !i.ex.arch?.includes(b.text) && b.text !== HOWLOW)
+      const all = i.ex.tempo || (i.ex.still && !i.ex.deeper) ? [] : [30, 60, 90].filter((x) => x <= i.seconds - (i.beats.some((b) => b.text === HOWLOW || b.text === CLOSE) ? 30 : 20)).filter((x) => !i.beats.some((b) => b.text === SQUARED && Math.abs(b.at - x) <= 9))
+      const plain = i.beats.filter((b) => !i.ex.arch?.includes(b.text) && !CHECKS.includes(b.text))
       expect(plain.map((b) => b.at), i.ex.id).toEqual(i.feet || lifts(i).length ? all.filter((x) => x > 32) : all)
       for (const b of plain) expect(b.text).toBe(i.ex.deeper ?? DEEPER)
     }

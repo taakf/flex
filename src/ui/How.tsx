@@ -47,6 +47,7 @@ export function How({ ex, side, open, onOpen }: { ex: Exercise; /** which leg is
             {!shown && <><p data-line className="mt-1 text-pretty">{SQUARE.what}</p><Hips side={side} /></>}
             <p data-line className={cn('text-pretty', shown ? 'mt-1' : 'mt-4')}>{SQUARE.check}</p>
             <p data-line className="mt-2 text-pretty text-ink2">{SQUARE.fix}</p>
+            <p data-line className="mt-2 text-pretty">{SQUARE.touch}</p>
           </motion.section>}
           <motion.dl className="mt-7" {...comes(n + 1)}>
             {([['Toes', g.toes], ['Feel', g.feel], ['Mistake', g.wrong], ['Fix', g.fix]] as const).map(([k, x]) => <div key={k} data-line data-row={k} className={cn('grid grid-cols-[82px_1fr]', k === 'Fix' ? '-mt-[7px] pb-[13px]' : 'border-t-[0.5px] border-line py-[13px]')}><dt className="text-ink2">{k}</dt><dd className="text-pretty">{x}</dd></div>)}

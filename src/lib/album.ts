@@ -41,8 +41,8 @@ export function useAlbum(): Photo[] | undefined {
   useEffect(() => { void readAlbum() }, [])
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => all)
 }
-/** The newest one of this position before now: the frame of the camera shows it, so that both look the same. */
-export const lastOf = (key: string) => (all ?? NONE).findLast((p) => keyOf(p) === key)
+/** The very first one of this position: the frame of the camera shows it, so that every later one is taken like it. The newest one would let them drift, a little further every time. */
+export const firstOf = (key: string) => (all ?? NONE).find((p) => keyOf(p) === key)
 
 /** The newest one of a day counts: whoever takes it once more did not like the one before. Throws when the phone has no room for it. */
 export async function keepPhoto(p: Omit<Photo, 'id'>, data: ArrayBuffer): Promise<Photo> {

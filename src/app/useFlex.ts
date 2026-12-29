@@ -3,7 +3,7 @@ import { found, hurts, minutesOf, missingOf, notHurt, placeOf, plan, quiet, setL
 import { begin as clockOf } from '@/engine/run'
 import { single } from '@/engine/single'
 import { type Live, readLive, saveLive } from '@/engine/live'
-import { copied, countLeft, end, isDone, resume, sank, say, sits, smallQuestion, start, stop, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
+import { copied, countLeft, end, isDone, near, resume, sank, say, sits, smallQuestion, start, stop, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
 import { photoDone, photoNow } from '@/engine/photo'
 import { exportText, keepData, parse, update, useStore } from '@/engine/store'
 import type { Goal, Kit, Low, Need, Pace, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
@@ -72,8 +72,10 @@ export interface Flex {
   leave: (n: Now) => void
   /** a yes of today becomes a "not yet" */
   takeBack: (track: string) => void
-  /** how low the split of today got */
-  sank: (low: Low) => void
+  /** how low the split of today got; `turned`: with hips that were not square */
+  sank: (low: Low, turned?: boolean) => void
+  /** how close the mouth got to the pelvis */
+  near: (reach: Low) => void
   /** the answer to a question about the next step */
   say: (q: Question, yes: boolean) => void
   /** `read`: a line that is said only once was on the page */
@@ -248,9 +250,15 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       heardNow(e.state)
       setEnded(e)
     },
-    sank: (low) => {
+    sank: (low, turned) => {
       if (!ended) return
-      const e = sank(ended, low, today)
+      const e = sank(ended, low, today, turned)
+      heardNow(e.state)
+      setEnded(e)
+    },
+    near: (reach) => {
+      if (!ended) return
+      const e = near(ended, reach, today)
       heardNow(e.state)
       setEnded(e)
     },

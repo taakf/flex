@@ -286,6 +286,10 @@ export interface LogEntry {
   /** how low the split of the day got, and how many centimetres lay under each foot */
   low?: Low
   up?: number
+  /** a front split with hips that were not square: noted, but it moves neither the step nor the line */
+  turned?: true
+  /** how close the mouth got to the pelvis, sitting with a round back: measured the same way */
+  reach?: Low
   /** just up: something softer came in place of what bends the back far */
   am?: boolean
 }

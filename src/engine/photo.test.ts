@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, dateName } from '@/lib/day'
-import { changeOf, EVERY, marksOf, measureOf, photoDone, photoDue, photoHold, photoIn, photoLater, photoNow, photoSoon, POSES, posesOf, SERIES, titleOf, type Marks, type Pose } from './photo'
+import { changeOf, EVERY, fits, marksOf, measureOf, photoDone, photoDue, photoHold, photoIn, photoLater, photoNow, photoSoon, POSES, posesOf, SERIES, titleOf, type Marks, type Pose } from './photo'
 import { plan, setLevel } from './plan'
 import { GOALS, TRACKS } from './program'
 import { begin, go, room } from './run'
@@ -142,5 +142,22 @@ describe('the words', () => {
   it('a date has its year only when it is another one', () => {
     expect(dateName('2027-01-19', '2027-03-01')).toBe('19 January')
     expect(dateName('2026-12-28', '2027-03-01')).toBe('28 December 2026')
+  })
+})
+
+describe('all of them as a short film', () => {
+  const at = (m: Marks, f: { k: number; x: number; y: number }) => m.map(([x, y]) => [x * f.k + f.x, y * f.k + f.y])
+  it('the body stays in its place and in its size, and no edge is ever seen', () => {
+    // the same split from a little further away, and a little to the side; the hip sinks
+    const all: Marks[] = [[[0.14, 0.72], [0.5, 0.56], [0.86, 0.72]], [[0.2, 0.7], [0.52, 0.6], [0.84, 0.7]], [[0.12, 0.74], [0.49, 0.7], [0.86, 0.74]]], f = fits('frontleft', all), feet = all.map((m, i) => at(m, f[i])).map(([a, , c]) => [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2])
+    for (const x of f) { expect(x.k).toBeGreaterThanOrEqual(1); expect(x.k).toBeLessThanOrEqual(1.6); for (const y of [x.x, x.y]) { expect(y).toBeLessThanOrEqual(0); expect(y + x.k).toBeGreaterThanOrEqual(1 - 1e-9) } }
+    for (const x of feet) { expect(Math.abs(x[0] - feet[0][0])).toBeLessThan(0.03); expect(Math.abs(x[1] - feet[0][1])).toBeLessThan(0.03) }
+    const hips = all.map((m, i) => at(m, f[i])[1][1])
+    expect(hips[2]).toBeGreaterThan(hips[0])
+  })
+  it('without dots on every one they are shown as they are', () => {
+    const m = POSES.middle.marks!
+    expect(fits('middle', [m, undefined, m])).toEqual(Array.from({ length: 3 }, () => ({ k: 1, x: 0, y: 0 })))
+    expect(fits('round', [undefined, undefined])).toHaveLength(2)
   })
 })

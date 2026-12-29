@@ -1,7 +1,7 @@
 /* Says what to do out loud, if that is turned on: recorded sentences, one after the other, always the same woman. A sentence that has no
    recording, or cannot be fetched, is only read: the voice of the phone never steps in for her. */
 import { beatNow, type Run } from '@/engine/run'
-import { GENTLE, PULLS, STILL, viewOf } from '@/engine/view'
+import { GENTLE, PULLS, STILL, timesOf, viewOf } from '@/engine/view'
 import { recorded, sentences, silent } from './clips'
 import { setTalk, speaker, wakeSound } from './sound'
 
@@ -92,8 +92,9 @@ export function news(before: Run | null, now: Run, sessions = 99): string {
   if (now.phase !== 'work') return was.waits && !v.waits ? sentence(v.line) : ''
   // nobody looks at the phone when the hold begins
   if (before!.phase !== 'work') return sentence(v.line)
-  const beat = beatNow(now)
-  if (beat && beat !== beatNow(before!)) return sentence(beat.text)
+  const beat = beatNow(now), time = timesOf(item).find((x) => before!.t < x.at && now.t >= x.at)?.text
+  if (beat && beat !== beatNow(before!)) return sentence(beat.text, time)
+  if (time) return sentence(time)
   if (v.line === was.line) return ''
   if (v.line.startsWith(STILL)) return sentence(v.line)
   // how strong and where: once for each stretch, where it pulls only while it is new, and never when the next word would cut it off

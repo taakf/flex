@@ -1,10 +1,10 @@
 import { addDays, dayKey, daysBetween } from '@/lib/day'
 import { restsFor } from './hurt'
 import { AWAY, counts, KEEP, leftover, readLive, saveLive, warmed, type Live } from './live'
-import { askQuiet, easier, exerciseOf, finish, fitted, higher, homeKey, hurts, longest, missingOf, pains, levelOf, lowered, plan, rebuilt, reply, sessionNow, settle, stalls, tooHigh, tooEasy, without, type Answer, type Plan, type Question } from './plan'
+import { askQuiet, CLOSE, easier, exerciseOf, finish, fitted, higher, homeKey, hurts, longest, missingOf, pains, levelOf, lowered, plan, rebuilt, reply, sessionNow, shortened, settle, stalls, tooHigh, tooEasy, without, type Answer, type Plan, type Question } from './plan'
 import { photoDue } from './photo'
 import { TRACKS } from './program'
-import { again as once, back, begin, didOf, FAR, LEAD, share, waiting, withItems, type Run } from './run'
+import { again as once, back, begin, didOf, FAR, LEAD, share, toGo, waiting, withItems, type Run } from './run'
 import { getState, update } from './store'
 import type { Exercise, Goal, Kit, Low, Need, PlayItem, Session, Spot, State } from './types'
 
@@ -25,9 +25,25 @@ export function start(state: State, now: Date, short: boolean): Now {
   return { state: settle(state, dayKey(now)), live: { plan: p, run: begin(p.items), start: now.getTime(), at: now.getTime() } }
 }
 
+/** It was made short: then it stays short, whatever else has changed. */
+function few(state: State, live: Live): Live {
+  const { run } = live
+  if (!live.cut || run.over) return live
+  const items = shortened(state, planOf(live), run)
+  return with_(live, items[run.n] === run.items[run.n] ? { ...run, items } : withItems(run, items))
+}
+/** It has to save so many seconds, or it is not worth a button. */
+const WORTH = 150
+/** "Only five more minutes", in the pause: the rest shorter from here on, and the split stays. Nothing when little is left anyway. */
+export function shorter({ state, live }: Now): Now | undefined {
+  if (live.cut || live.alone || live.plan.short || live.run.over || live.run.phase === 'ask') return undefined
+  const l = few(state, { ...live, cut: live.run.items.reduce((s, i) => s + i.seconds, 0) })
+  return !l.run.over && toGo(l.run) <= toGo(live.run) - WORTH ? { state, live: l } : undefined
+}
+
 /** Other items from here on, without the question about this ladder. */
 const others = (state: State, live: Live, run: Run, items: PlayItem[], track: string): Live => {
-  const l = with_(live, withItems(run, fitted(items, run.n, live.plan.session.hero, longest(state))))
+  const l = few(state, with_(live, withItems(run, fitted(items, run.n, live.plan.session.hero, longest(state)))))
   return { ...l, plan: { ...l.plan, asks: l.plan.asks.filter((q) => q.track !== track) } }
 }
 
@@ -49,7 +65,7 @@ export function harder(now: Now): Now {
   return q ? { ...now, live: { ...now.live, early: { q, run }, run: { ...run, phase: 'ask', lead: 0 } } } : now
 }
 
-const again = (state: State, live: Live): Live => with_(live, withItems(live.run, fitted(rebuilt(state, planOf(live), live.run.n, new Date(live.start)), live.run.n, live.plan.session.hero, longest(state))))
+const again = (state: State, live: Live): Live => few(state, with_(live, withItems(live.run, fitted(rebuilt(state, planOf(live), live.run.n, new Date(live.start)), live.run.n, live.plan.session.hero, longest(state)))))
 
 /** What this exercise needs is not here: something else comes, only today. */
 export function notHere({ state, live }: Now, need: Need): Now {
@@ -130,6 +146,10 @@ export interface Ended {
   /** the answer to that, and whether the step it leads to was not wanted */
   low?: Low
   stay?: boolean
+  /** and with hips that were not square: then it says nothing about the step */
+  turned?: boolean
+  /** once a week: how close did the mouth get to the pelvis? */
+  reach?: true
   /** the questions of today that have no answer yet */
   asks: Question[]
   /** the hour it began at */
@@ -147,10 +167,12 @@ export function end({ state, live }: Now): Ended {
   const did = didOf(run), asks = saved && !live.hurt ? live.plan.asks.filter((q) => did.has(q.track) && !live.eased?.includes(q.track)) : []
   const part = share(run) < 0.5 && !did.has(live.plan.session.hero)
   const o = { minutes, eased: live.eased, hurt: live.hurt, part }
-  const before = saved ? finish(state, planOf(live), did, new Date(live.start), o) : state
+  // made so short that less than half was done: it counts like the short version, and nothing gets longer because of it
+  const little = !!live.cut && Object.values(run.work).reduce((s, x) => s + x, 0) < live.cut / 2, p = planOf(live)
+  const before = saved ? finish(state, little ? { ...p, short: true } : p, did, new Date(live.start), o) : state
   const { hero } = live.plan.session, last = before.log.at(-1)
-  const real = saved && did.has(hero) && !!last && !last.short && !last.light && !last.bed && !last.sore && !last.hurt && !last.part && !live.eased?.includes(hero) && run.items.some((i) => i.track === hero && !i.standIn && !i.prep)
-  const hour = new Date(live.start).getHours(), next = tomorrow(before, today(live), hour), e: Ended = { hour, saved, state: before, next, picture: exerciseOf(before, next.hero), answers: [], before, minutes, asks, ...(saved && part ? { share: share(run) } : {}) }
+  const real = saved && did.has(hero) && !!last && (!last.short || little) && !last.light && !last.bed && !last.sore && !last.hurt && !last.part && !live.eased?.includes(hero) && run.items.some((i) => i.track === hero && !i.standIn && !i.prep)
+  const hour = new Date(live.start).getHours(), next = tomorrow(before, today(live), hour), e: Ended = { hour, saved, state: before, next, picture: exerciseOf(before, next.hero), answers: [], before, minutes, asks, ...(saved && part ? { share: share(run) } : {}), ...(saved && !live.hurt && did.has('round') && run.items.some((i) => i.beats.some((b) => b.text === CLOSE)) ? { reach: true } : {}) }
   if (!real) return e
   // how low it got answers the question about its next step, too. Only on the first one it cannot tell: higher than a forearm is a wide field
   return { ...e, hero, asks: asks.filter((q) => q.track !== hero || q.kind === 'back' || levelOf(before, hero) === 0) }
@@ -168,8 +190,8 @@ export const isDone = (s: State, day: string) => s.log.some((e) => e.d === day &
 /** What the answers change comes after everything that was done. */
 function after(x: Ended, answers: Answer[], day: string): Ended {
   // the split went on by itself: then nobody asks about the step that is over
-  const { low, hero } = x, e = low && hero ? { ...x, asks: x.asks.filter((q) => q.track !== hero || (q.kind === 'back' ? tooHigh(x.before, hero, low) : low === 'higher')) } : x
-  const base = e.hero && e.low ? lowered(e.before, e.hero, e.low, day, e.stay) : e.before, state = answers.reduce((s, a) => reply(s, a.q, a.yes, day), base), next = tomorrow(state, day, e.hour)
+  const { low, hero } = x, e = low && hero ? { ...x, asks: x.asks.filter((q) => q.track !== hero || (q.kind === 'back' ? tooHigh(x.before, hero, low) : low === 'higher' && !x.turned)) } : x
+  const base = e.hero && e.low ? lowered(e.before, e.hero, e.low, day, e.stay, e.turned) : e.before, state = answers.reduce((s, a) => reply(s, a.q, a.yes, day), base), next = tomorrow(state, day, e.hour)
   return { ...e, state, next, picture: exerciseOf(state, next.hero), answers, asks: e.asks.filter((q) => !answers.some((a) => a.q.track === q.track)) }
 }
 
@@ -178,8 +200,10 @@ export const say = (e: Ended, q: Question, yes: boolean, day: string): Ended => 
 /** A yes that is taken back is a "not yet", and a split stays on its step. The other answers stay. */
 export const takeBack = (e: Ended, track: string, day: string): Ended => after(track === e.hero && !e.answers.some((a) => a.q.track === track) ? { ...e, stay: true } : e, e.answers.map((a) => (a.q.track === track ? { ...a, yes: false } : a)), day)
 
-/** "How low did you get?" */
-export const sank = (e: Ended, low: Low, day: string): Ended => (e.hero ? after({ ...e, low, stay: undefined }, e.answers, day) : e)
+/** "How low did you get?" `turned`: the hips were not square. */
+export const sank = (e: Ended, low: Low, day: string, turned = false): Ended => (e.hero ? after({ ...e, low, turned: turned || undefined, stay: undefined }, e.answers, day) : e)
+/** "How close did you get?" It is only noted: no step hangs on it. */
+export const near = (e: Ended, reach: Low, day: string): Ended => after({ ...e, before: { ...e.before, log: e.before.log.map((x, i, all) => (i === all.length - 1 ? { ...x, reach } : x)) } }, e.answers, day)
 
 /** A session that was left too long ago to go on: what was done counts for its own day. True if there was one. `opening`: the app is opened again, and nothing of it may go on because it hurts by now. */
 export function countLeft(now = Date.now(), opening = false): boolean {

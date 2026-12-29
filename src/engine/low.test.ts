@@ -129,8 +129,8 @@ describe('the way to the floor', () => {
   it('stands between the marks where it belongs, and is said in words', () => {
     expect([55, 40, 18, 10, 5, 0, -10, -40].map(place)).toEqual([0, 1, 2, 3, 4, 5, 6, 9])
     expect([place(60), place(29), place(-5), place(-60)]).toEqual([0, 1.5, 5.5, 9])
-    expect([55, 40, 28, 18, 10, 5, 0, -1.25, -2.5, -10].map(depthName)).toEqual(['more than a forearm to go', 'a forearm to go', 'a hand and a fist to go', 'a hand to go', 'a fist to go', 'three fingers to go', 'flat', '1.5 cm past flat', '2.5 cm past flat', '10 cm past flat'])
+    expect([55, 40, 28, 18, 10, 5, 0, -1.25, -2.5, -10].map((x) => depthName(x))).toEqual(['more than a forearm to go', 'a forearm to go', 'a hand and a fist to go', 'a hand to go', 'a fist to go', 'three fingers to go', 'flat', '1.5 cm past flat', '2.5 cm past flat', '10 cm past flat'])
     const said = (...l: number[]) => depthSaid(l.map((cm, i) => ({ d: addDays(day, i), cm })))
-    expect([said(18), said(18, 10), said(18, 18), said(10, 18), said(10, 40, 18)]).toEqual(['Noted. From here on you see it sink.', 'Your lowest so far.', 'Noted. The line counts, not the day.', 'Less deep some days is normal.', 'Noted. The line counts, not the day.'])
+    expect([said(18), said(18, 10), said(18, 18), said(10, 18), said(10, 40, 18)]).toEqual(['From here on you see it sink.', 'Your lowest so far.', 'Noted. The line counts, not the day.', 'Less deep some days is normal.', 'Noted. The line counts, not the day.'])
   })
 })

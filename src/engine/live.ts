@@ -18,6 +18,8 @@ export interface Live {
   eased?: string[]
   /** something hurt during it */
   hurt?: boolean
+  /** "Only five more minutes": whatever changes after that, it stays that short. So many seconds of work the whole one had */
+  cut?: number
   /** one stretch from its own page: nothing of the program */
   alone?: boolean
 }

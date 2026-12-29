@@ -108,3 +108,23 @@ export function changeOf(pose: Pose, then: number, now: number): string {
   if (Math.abs(by) < (arch ? 1 : 3)) return 'About the same'
   return `About ${Math.abs(by)}${unitOf(pose)} ${arch ? (by > 0 ? 'higher' : 'lower') : by > 0 ? 'further' : 'less'}`
 }
+
+// ── one after the other, as a short film ─────────────────────────────────────
+
+/** So many photos of one position make a film. */
+export const ENOUGH = 3
+/** How a photo is moved so that all of them lie on each other: so much larger, and so far to the side and down, as shares of the picture. */
+export interface Fit { k: number; x: number; y: number }
+const NONE: Fit = { k: 1, x: 0, y: 0 }
+/** What stays in its place, and what is as long on every photo: the floor between both ankles in a split, the ankle and the shin of a foot, the heel and the sole of an arch. */
+function holdOf(pose: Pose, [a, b, c]: Marks): { at: [number, number]; long: number } {
+  const far = (p: number[], q: number[]) => Math.hypot((p[0] - q[0]) * 4, (p[1] - q[1]) * 3)
+  return pose === 'arch' ? { at: a, long: far(a, c) } : isFoot(pose) ? { at: b, long: far(a, b) } : { at: [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], long: far(a, b) + far(b, c) }
+}
+/** Only when the dots are set on every one of them: else they are shown as they are. No photo gets smaller, or its edge would be seen. */
+export function fits(pose: Pose, all: (Marks | undefined)[]): Fit[] {
+  if (pose === 'round' || all.some((m) => !m)) return all.map(() => NONE)
+  const holds = all.map((m) => holdOf(pose, m!)), long = Math.max(...holds.map((h) => h.long)) * 1.04, inside = (x: number, k: number) => Math.min(Math.max(x, 1 - k), 0)
+  const k = holds.map((h) => (h.long > 0.2 ? Math.min(long / h.long, 1.6) : 1)), [first] = holds, to = first.at.map((p) => p * k[0] + (1 - k[0]) / 2)
+  return holds.map((h, i) => ({ k: k[i], x: inside(to[0] - h.at[0] * k[i], k[i]), y: inside(to[1] - h.at[1] * k[i], k[i]) }))
+}

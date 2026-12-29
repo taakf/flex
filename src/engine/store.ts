@@ -38,7 +38,7 @@ export function parse(text: string | null): State | null {
     if ((x.v ?? 1) !== 1 || (!Array.isArray(x.log) && !x.tracks)) return null
     const log = (Array.isArray(x.log) ? x.log : []).filter((e) => e && DAY.test(e.d) && typeof e.s === 'string')
       // how low a split got, as far as it can be read; what an earlier version asked instead is gone
-      .map(({ low, up, felt: _, ...e }: LogEntry & { felt?: unknown }): LogEntry => ({ ...e, ...(low && LOWS.includes(low) ? { low, ...(typeof up === 'number' && up > 0 && up < 100 ? { up } : {}) } : {}) }))
+      .map(({ low, up, turned, reach, felt: _, ...e }: LogEntry & { felt?: unknown }): LogEntry => ({ ...e, ...(low && LOWS.includes(low) ? { low, ...(typeof up === 'number' && up > 0 && up < 100 ? { up } : {}), ...(turned === true ? { turned } : {}) } : {}), ...(reach && LOWS.includes(reach) ? { reach } : {}) }))
     const whole = (n: unknown) => Math.max(0, Math.floor(Number(n) || 0))
     const texts = (l: unknown) => (Array.isArray(l) ? l.filter((v): v is string => typeof v === 'string') : [])
     const day = (v: unknown) => (typeof v === 'string' && DAY.test(v) ? v : undefined)
