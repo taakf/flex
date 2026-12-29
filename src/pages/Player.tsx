@@ -7,7 +7,7 @@ import { cueOf } from '@/engine/guide'
 import { kneels } from '@/engine/hurt'
 import { exerciseOf, kitOf } from '@/engine/plan'
 import type { View } from '@/engine/view'
-import type { Exercise, Kit, Need, Place, Spot, State } from '@/engine/types'
+import type { Exercise, Kit, Need, Pain, Place, Spot, State } from '@/engine/types'
 import { usePlayer, type Player as Clock } from '@/app/usePlayer'
 import { NONE_WORDS } from '@/app/things'
 import { photoDone, photoDue, photoHold, photoLater, POSES, photoSoon, type Pose } from '@/engine/photo'
@@ -48,7 +48,7 @@ interface Props {
   onOver: (n: Now) => void
   onLeave: (n: Now) => void
   /** something hurts in a stretch on its own: that ends it, and the page about it says what rests now */
-  onHurts?: (spot: Spot, sudden: boolean) => void
+  onHurts?: (spot: Spot, kind: Pain) => void
 }
 
 const KITS: Record<Kit | 'none', string> = { machine: 'Machine', none: 'Floor' }
@@ -166,7 +166,7 @@ export function Player({ start, place, first, solo, quiet, onQuiet, keep, onOver
       <How ex={item.ex} side={item.side === 1 ? 'right' : 'left'} open={reads !== 'no'} onOpen={(yes) => { if (!yes) shut() }} />
       <AnimatePresence>
         {hurting && <Layer key="hurts"><Hurts onBack={() => setHurting(false)} onKneel={kneels(ex.id) ? () => { setHurting(false); pl.goOn(true) } : undefined}
-          onPick={(x, sudden) => { if (!solo) return pl.hurts(x, sudden); setHurting(false); onHurts?.(x, sudden) }} onRested={(then) => { if (then === 'on') setHurting(false); pl.rested(then) }} /></Layer>}
+          onPick={(x, kind) => { if (!solo) return pl.hurts(x, kind); setHurting(false); onHurts?.(x, kind) }} onRested={(then) => { if (then === 'on') setHurting(false); pl.rested(then) }} /></Layer>}
       </AnimatePresence>
     </div>
   )
@@ -276,7 +276,7 @@ function Ready({ view, all, turning }: { view: View; all: number; turning: boole
   const width = view.side ? Math.max(...(view.ex.sides?.say ?? [view.side]).map((x) => wide(x, 700, -0.025))) : 1
   const warns = !!view.note && all - view.seconds >= Math.min(SAYS, all * 0.4), round = view.again?.startsWith('Round') ? view.again : undefined
   return (
-    <div ref={box} className="flex w-full flex-none flex-col items-center">
+    <div ref={box} data-tight={size === 'd' || undefined} className="flex w-full flex-none flex-col items-center">
       <h2 className="sr-only">{view.name}</h2>
       {view.side && <p className="head" style={{ fontSize: `min(${u(43)}, ${((s.bw - 48) / width).toFixed(1)}px)` }}>{view.side}</p>}
       {/* she comes out of the old side first: until then only that */}

@@ -75,7 +75,7 @@ export default function App() {
   const home = !here || screen !== 'today' || flex.intro || solo || just ? undefined : tab
   // one stretch on its own began on its page: there one is again afterwards
   const full = !here ? <Install key="install" onHere={() => { try { localStorage.setItem(STAYS, '1') } catch { /* full, or private */ } setHere(true) }} />
-    : solo ? <Player key={`solo${solo.start}`} start={{ state, live: solo }} place="anywhere" solo quiet={quiet} onQuiet={flex.mute} keep={nothing} onOver={(x) => { setJust(true); flex.leaveAlone(x) }} onLeave={flex.leaveAlone} onHurts={(spot, sudden) => { flex.hurts(spot, sudden); flex.leaveAlone({ state, live: solo }); setTab('today'); setOpen([{ page: 'hurts', id: '' }]) }} />
+    : solo ? <Player key={`solo${solo.start}`} start={{ state, live: solo }} place="anywhere" solo quiet={quiet} onQuiet={flex.mute} keep={nothing} onOver={(x) => { setJust(true); flex.leaveAlone(x) }} onLeave={flex.leaveAlone} onHurts={(spot, kind) => { flex.hurts(spot, kind); flex.leaveAlone({ state, live: solo }); setTab('today'); setOpen([{ page: 'hurts', id: '' }]) }} />
       : just ? <Just key="just" onClose={() => setJust(false)} />
       : screen === 'play' && live ? <Player key={`play${live.start}`} start={{ state, live }} place={live.plan.place} first={!daysTrained(state)} quiet={quiet} onQuiet={flex.mute} keep={flex.keep} onOver={flex.finish} onLeave={flex.leave} />
         : screen === 'done' && flex.ended ? <Done key="done" flex={flex} onPhoto={(id) => { flex.close(); setTab('goals'); setOpen([{ page: 'goal', id }, { page: 'camera', id }]) }} onClose={(read) => { setTab('today'); setOpen([]); flex.close(read) }} />
@@ -97,7 +97,7 @@ export default function App() {
                 : o.page === 'camera' ? <Camera goal={o.id as Aim} onClose={back} />
                 : o.page === 'look' ? <Look of={o.id} today={today} onBack={back} />
                 : o.page === 'stretch' ? <Stretch id={o.id} state={state} grown={o.grown} onBack={back} onDo={() => flex.alone(o.id)} onLevel={flex.choose} onOut={flex.takeOut} />
-                  : <Hurts hurt={pains(state)} sore={state.sore === today} soreAt={state.soreAt} onBack={back} onPick={flex.hurts} onSore={flex.sore} onGone={(spot, yes) => flex.quiet(yes, spot)} />}
+                  : <Hurts hurt={pains(state)} sore={state.sore === today} soreAt={state.soreAt} onBack={back} onPick={flex.hurts} onSore={flex.sore} onGone={(spot, yes) => flex.quiet(yes, spot)} onWrong={flex.notHurt} />}
             </Layer>
           ))}
           {full && <Layer key={full.key}>{full}</Layer>}

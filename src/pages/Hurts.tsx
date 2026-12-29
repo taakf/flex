@@ -1,7 +1,7 @@
 import { useState, type MouseEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { PARTS, SPOTS } from '@/engine/hurt'
-import type { Hurt, Part, Spot } from '@/engine/types'
+import type { Hurt, Pain, Part, Spot } from '@/engine/types'
 import type { Rested } from '@/app/usePlayer'
 import { QUIET, restOf, small } from '@/app/words'
 import { dayKey, daysBetween } from '@/lib/day'
@@ -31,7 +31,7 @@ const ROW = 46, GAP = 10
 interface Props {
   onBack: () => void
   /** in a session it says what that changes, and waits for what one wants to do now */
-  onPick: (spot: Spot, sudden: boolean) => Rested | void
+  onPick: (spot: Spot, kind: Pain) => Rested | void
   onRested?: (then: 'on' | 'stop' | 'undo') => void
   /** she kneels right now: a knee may only need something soft */
   onKneel?: () => void
@@ -42,11 +42,15 @@ interface Props {
   onSore?: (yes: boolean, where?: Part[]) => void
   /** its rest is over, or it feels fine earlier; or it does not yet */
   onGone?: (spot: Spot, yes: boolean) => void
+  /** on the day it was said: that was a slip */
+  onWrong?: (spot: Spot) => void
 }
 
-export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore, soreAt = [], onSore, onGone }: Props) {
+export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore: was, soreAt = [], onSore, onGone, onWrong }: Props) {
   const s = useSize(), [spot, setSpot] = useState<Spot>(), [picked, setAt] = useState<Spot>(), [asks, setAsks] = useState(false)
-  const [rest, setRest] = useState<Rested & { sudden: boolean; tingles?: boolean }>(), [floor, setFloor] = useState<'ask' | 'yes' | 'no'>('ask')
+  // only sore: first it is asked where, and until something is tapped nothing changes
+  const [soft, setSoft] = useState(false), sore = was || soft
+  const [rest, setRest] = useState<Rested & { kind: Pain }>(), [floor, setFloor] = useState<'ask' | 'yes' | 'no'>('ask')
   const at = all.some((x) => x.spot === picked) ? picked : all[0]?.spot, known = all.find((x) => x.spot === at), places = drawn('body') ? spotsOf('body') : undefined
   const name = (id: Spot) => SPOTS.find((x) => x.id === id)!.name
 
@@ -87,14 +91,14 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
   }
   const pick = (id: Spot) => { if (!open) return; setFloor('ask'); if (all.some((x) => x.spot === id)) { setAt(id); setAsks(false) } else setSpot(id) }
   // a nerve that tingles was pulled too far: a few days off, and a doctor if it stays numb
-  const settle = (sudden: boolean, tingles?: boolean) => {
-    const r = onPick(spot!, sudden)
-    if (r) { setRest({ ...r, sudden, tingles }); return }
+  const settle = (kind: Pain) => {
+    const r = onPick(spot!, kind)
+    if (r) { setRest({ ...r, kind }); return }
     setAt(spot); setSpot(undefined); setAsks(false)
   }
   // one step back each time; what was said to hurt is taken back, too
-  const back = () => { if (rest) { setRest(undefined); onRested?.('undo') } else if (kneel === 'yes') setFloor('ask'); else if (floor === 'no' && spot) setFloor('ask'); else if (spot) setSpot(undefined); else if (asks) setAsks(false); else onBack() }
-  const { style, edge } = useEdge(back, { stays: !!spot || asks })
+  const back = () => { if (rest) { setRest(undefined); onRested?.('undo') } else if (kneel === 'yes') setFloor('ask'); else if (floor === 'no' && spot) setFloor('ask'); else if (spot) setSpot(undefined); else if (asks) setAsks(false); else if (soft && !was) setSoft(false); else onBack() }
+  const { style, edge } = useEdge(back, { stays: !!spot || asks || (soft && !was) })
   const other = <Word data-do="other" className="mt-1 text-ink2" onClick={() => setAsks(true)}>Something hurts</Word>
 
   const label = (id: Spot, left: boolean, y: number, room: number) => {
@@ -128,16 +132,16 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore,
         )}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={`${says}${spot ?? ''}`} className="pointer-events-none absolute inset-0 [&_button]:pointer-events-auto" data-says={says} {...(rest ? { 'data-rest': rest.hurt.spot, 'data-days': rest.hurt.until } : {})} {...fresh(0.05, 0.3)}>
-            {rest ? page(restOf(rest.hurt, rest.hurt.from), <><b className="t22 block text-ink">{rest.next ? `Next: ${small(rest.next.name)}` : 'That’s it for today'}</b>{rest.tingles ? 'Still numb tomorrow? See a doctor.' : rest.sudden ? 'Swollen or getting worse? See a doctor.' : rest.hurt.again && 'It came back. Let a physio look at it.'}</>,
+            {rest ? page(restOf(rest.hurt, rest.hurt.from), <><b className="t22 block text-ink">{rest.next ? `Next: ${small(rest.next.name)}` : 'That’s it for today'}</b>{rest.kind === 'tingles' ? 'Still numb tomorrow? See a doctor.' : rest.kind ? 'Swollen or getting worse? See a doctor.' : rest.hurt.again && 'It came back. Let a physio look at it.'}</>,
               rest.next ? two(<Cap data-do="rest-on" onClick={() => onRested!('on')}>Go on</Cap>, <Cap data-do="rest-stop" onClick={() => onRested!('stop')}>Stop here</Cap>) : <Main data-do="rest-stop" onClick={() => onRested!('stop')}>Stop here</Main>)
               : kneel === 'ask' ? page('Only when you kneel on it?', undefined, two(<Cap data-do="floor-yes" onClick={() => setFloor('yes')}>Yes</Cap>, <Cap data-do="floor-no" onClick={() => setFloor('no')}>No</Cap>), name('knee'))
                 : kneel === 'yes' ? page('Put something soft under it', 'A folded towel or T-shirt. Still hurts then? Tap “It hurts” again.', <Main data-do="floor-on" onClick={onKneel}>Go on</Main>)
-                  : spot ? page('What kind of pain?', undefined, <div className="flex gap-2 [&>*]:px-0 [&>*]:text-[17px]"><Cap data-do="slow" onClick={() => settle(false)}>Dull ache</Cap><Cap data-do="sudden" onClick={() => settle(true)}>Sharp</Cap><Cap data-do="tingles" onClick={() => settle(false, true)}>Tingling</Cap></div>, name(spot))
+                  : spot ? page('What kind of pain?', undefined, <div className="flex gap-2 [&>*]:px-0 [&>*]:text-[17px]"><Cap data-do="slow" onClick={() => settle(false)}>Dull ache</Cap><Cap data-do="sudden" onClick={() => settle(true)}>Sharp</Cap><Cap data-do="tingles" onClick={() => settle('tingles')}>Tingling</Cap></div>, name(spot))
                     : says.startsWith('quiet') && known ? page(QUIET[known.spot], known.again || daysBetween(known.from, dayKey()) >= 14 ? 'Still there? Let a physio look at it.' : undefined, <>{two(<Cap data-do="gone" onClick={() => { onGone!(known.spot, true); setAt(undefined) }}>Yes</Cap>, <Cap data-do="stays" onClick={() => { onGone!(known.spot, false); setAt(undefined) }}>Not yet</Cap>)}{s.land && <div className="text-center">{other}</div>}</>)
-                    : says.startsWith('rests') && known ? page(restOf(known, dayKey()), known.again ? 'It came back. Let a physio look at it.' : undefined, <><div className="flex"><Cap data-do="gone" onClick={() => { onGone!(known.spot, true); setAt(undefined) }}>It’s OK again</Cap></div>{s.land && <div className="text-center">{other}</div>}</>)
-                      : says === 'sore' ? page('Sore where?', 'It gets softer there today.', <><div className="grid grid-cols-2 gap-2">{PARTS.map((p) => <Cap key={p.id} on={soreAt.includes(p.id)} aria-pressed={soreAt.includes(p.id)} data-do={`sore-${p.id}`} className={`${s.H < 350 ? 'h-[40px]!' : 'h-[52px]!'} px-0! text-[17px]!`} onClick={() => onSore!(true, soreAt.includes(p.id) ? soreAt.filter((x) => x !== p.id) : [...soreAt, p.id])}>{p.name}</Cap>)}</div><div className="mt-1 flex justify-around"><Word data-do="unsore" className="text-ink2" onClick={() => onSore!(false)}>Not sore</Word><Word data-do="other" className="text-ink2" onClick={() => setAsks(true)}>Something hurts</Word></div></>)
-                        : s.land ? <Top bar><h1 className="t28" style={s.H < 350 ? { fontSize: 20, lineHeight: '44px', margin: '-58px 0 0 56px', whiteSpace: 'nowrap' } : undefined}>Where does it hurt?</h1><div role="radiogroup" aria-label="Where does it hurt?" className="mt-3 grid grid-flow-col grid-cols-2 grid-rows-6 gap-x-4" style={{ height: s.H - s.st - s.sb - (s.H < 350 ? 68 : 116) }}>{ORDER.map((id) => <button key={id} type="button" role="radio" aria-checked={lit(id)} data-spot={id} className={cn('press block w-full text-left leading-5', lit(id) && 'text-pain')} onClick={() => pick(id)}>{name(id)}</button>)}{onSore && !sore && <button type="button" data-do="sore" className="press block w-full text-left leading-5 text-ink2" onClick={() => { setAsks(false); onSore(true) }}>Only sore</button>}</div></Top>
-                          : page(onRested && (s.land || s.H > 600) ? <>Where does it hurt?<span className="mt-1 block text-[17px] leading-6 font-normal tracking-normal text-ink2">Come out of the stretch first.</span></> : 'Where does it hurt?', undefined, onSore ? <div className="flex"><Cap data-do="sore" onClick={() => { setAsks(false); onSore(true) }}>I’m only sore</Cap></div> : <i />)}
+                    : says.startsWith('rests') && known ? page(restOf(known, dayKey()), known.again ? 'It came back. Let a physio look at it.' : undefined, <><div className="flex">{known.from === dayKey() && onWrong ? <Cap data-do="wrong" onClick={() => { onWrong(known.spot); setAt(undefined) }}>Wrong tap</Cap> : <Cap data-do="gone" onClick={() => { onGone!(known.spot, true); setAt(undefined) }}>It’s OK again</Cap>}</div>{s.land && <div className="text-center">{other}</div>}</>)
+                      : says === 'sore' ? page('Sore where?', 'It gets softer there today.', <><div className="grid grid-cols-2 gap-2">{PARTS.map((p) => <Cap key={p.id} on={soreAt.includes(p.id)} aria-pressed={soreAt.includes(p.id)} data-do={`sore-${p.id}`} className={`${s.H < 350 ? 'h-[40px]!' : 'h-[52px]!'} px-0! text-[17px]!`} onClick={() => { const at = soreAt.includes(p.id) ? soreAt.filter((x) => x !== p.id) : [...soreAt, p.id]; setSoft(true); onSore!(at.length > 0, at) }}>{p.name}</Cap>)}</div><div className="mt-1 flex justify-around"><Word data-do="unsore" className="text-ink2" onClick={() => { setSoft(false); onSore!(false) }}>Not sore</Word><Word data-do="other" className="text-ink2" onClick={() => setAsks(true)}>Something hurts</Word></div></>)
+                        : s.land ? <Top bar><h1 className="t28" style={s.H < 350 ? { fontSize: 20, lineHeight: '44px', margin: '-58px 0 0 56px', whiteSpace: 'nowrap' } : undefined}>Where does it hurt?</h1><div role="radiogroup" aria-label="Where does it hurt?" className="mt-3 grid grid-flow-col grid-cols-2 grid-rows-6 gap-x-4" style={{ height: s.H - s.st - s.sb - (s.H < 350 ? 68 : 116) }}>{ORDER.map((id) => <button key={id} type="button" role="radio" aria-checked={lit(id)} data-spot={id} className={cn('press block w-full text-left leading-5', lit(id) && 'text-pain')} onClick={() => pick(id)}>{name(id)}</button>)}{onSore && !sore && <button type="button" data-do="sore" className="press block w-full text-left leading-5 text-ink2" onClick={() => { setAsks(false); setSoft(true) }}>Only sore</button>}</div></Top>
+                          : page(onRested && (s.land || s.H > 600) ? <>Where does it hurt?<span className="mt-1 block text-[17px] leading-6 font-normal tracking-normal text-ink2">Come out of the stretch first.</span></> : 'Where does it hurt?', undefined, onSore ? <div className="flex"><Cap data-do="sore" onClick={() => { setAsks(false); setSoft(true) }}>I’m only sore</Cap></div> : <i />)}
           </motion.div>
         </AnimatePresence>
       </motion.div>

@@ -24,11 +24,11 @@ export interface PoseInfo {
   means?: string
 }
 
-const SIDE = 'Your side to the phone', STEPS = 'Two big steps away. All of you in the picture.', FLAT = '180° is flat. More is past it.'
+const SIDE = 'Your side to the phone', STEPS = 'Two big steps away. All of you in the picture.', FLAT = 'Flat is about 180°. Past it is more.', HIP = 'Slide the dots onto both ankles and the lowest point of your pelvis.'
 export const POSES: Record<Pose, PoseInfo> = {
-  frontleft: { goal: 'front', name: 'Left leg in front', where: SIDE, far: STEPS, act: 'Chest up, sink', dots: 'Slide the dots onto both ankles and your hip.', marks: [[0.14, 0.72], [0.5, 0.56], [0.86, 0.72]], means: FLAT },
-  frontright: { goal: 'front', name: 'Right leg in front', where: SIDE, far: STEPS, act: 'Chest up, sink', dots: 'Slide the dots onto both ankles and your hip.', marks: [[0.14, 0.72], [0.5, 0.56], [0.86, 0.72]], means: FLAT },
-  middle: { goal: 'middle', name: 'Middle split', where: 'Your face to the phone', far: STEPS, act: 'Butt back, slowly wider', dots: 'Slide the dots onto both ankles and between your legs.', marks: [[0.14, 0.76], [0.5, 0.58], [0.86, 0.76]], means: FLAT },
+  frontleft: { goal: 'front', name: 'Left leg in front', where: SIDE, far: STEPS, act: 'Chest up, sink', dots: HIP, marks: [[0.14, 0.72], [0.5, 0.58], [0.86, 0.72]], means: FLAT },
+  frontright: { goal: 'front', name: 'Right leg in front', where: SIDE, far: STEPS, act: 'Chest up, sink', dots: HIP, marks: [[0.14, 0.72], [0.5, 0.58], [0.86, 0.72]], means: FLAT },
+  middle: { goal: 'middle', name: 'Middle split', where: 'Your face to the phone', far: STEPS, act: 'Butt back, slowly wider', dots: HIP, marks: [[0.14, 0.76], [0.5, 0.58], [0.86, 0.76]], means: FLAT },
   round: { goal: 'knot', name: 'Round back', where: SIDE, far: 'One big step away. Sit with your soles together.', act: 'Round your whole back, face down' },
   point: { goal: 'feet', name: 'Point', where: 'Sit with long legs', far: 'The phone stands beside your foot, an arm’s length away.', act: 'Point as far as you can', dots: 'Slide the dots onto your shin, your ankle and the tip of your big toe.', marks: [[0.12, 0.76], [0.5, 0.77], [0.95, 0.69]], means: '180° is one straight line.' },
   flex: { goal: 'feet', name: 'Flex', where: 'Sit with long legs', far: 'The phone stands beside your foot, an arm’s length away.', act: 'Pull your toes toward you', dots: 'Slide the dots onto your shin, your ankle and the tip of your big toe.', marks: [[0.12, 0.76], [0.5, 0.77], [0.46, 0.21]], means: 'Less is more here.' },

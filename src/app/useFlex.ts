@@ -6,7 +6,7 @@ import { type Live, readLive, saveLive } from '@/engine/live'
 import { copied, countLeft, end, isDone, near, resume, sank, say, sits, smallQuestion, start, stop, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
 import { photoDone, photoNow } from '@/engine/photo'
 import { exportText, keepData, parse, update, useStore } from '@/engine/store'
-import type { Goal, Kit, Low, Need, Pace, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
+import type { Goal, Kit, Low, Need, Pace, Pain, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
 import { dayKey } from '@/lib/day'
 import { setSound, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, setVoice, wakeVoice } from '@/lib/voice'
@@ -56,8 +56,9 @@ export interface Flex {
   /** it is not here today, or it is after all */
   notHere: (n: Need, gone?: boolean) => void
   sore: (yes: boolean, where?: Part[]) => void
-  hurts: (spot: Spot, sudden: boolean) => void
-  notHurt: () => void
+  hurts: (spot: Spot, kind: Pain) => void
+  /** that was a slip: as if nothing had been said */
+  notHurt: (spot: Spot) => void
   quiet: (yes: boolean, spot?: Spot) => void
   /** sitting does not hurt */
   sits: () => void
@@ -220,8 +221,8 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     early: (yes, always) => update((s) => ({ ...(always ? tell(s, 'up') : s), up: yes ? undefined : always ? 'always' : today })),
     notHere: (n, gone = true) => update((s) => (gone ? without(s, n, today) : found(s, n, today))),
     sore: (yes, where) => told({ ...state, sore: yes ? today : undefined, soreAt: yes && where?.length ? where : undefined }),
-    hurts: (spot, sudden) => told(hurts(state, spot, today, sudden)),
-    notHurt: () => update(notHurt),
+    hurts: (spot, kind) => told(hurts(state, spot, today, kind)),
+    notHurt: (spot) => update((s) => notHurt(s, spot)),
     quiet: (yes, spot) => update((s) => quiet(s, yes, today, spot)),
     sits: () => update(sits),
     stalled: (what) => { if (small?.kind === 'stall') update((s) => stalled(s, small.track, what, today)) },

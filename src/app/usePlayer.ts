@@ -6,8 +6,8 @@ import { advance, FAR, go, helped, LEAD, left, room, roomy, skip, toGo, waiting,
 import { pains, practice } from '@/engine/plan'
 import { asking, viewOf, type Asking, type View } from '@/engine/view'
 import { rowsOf } from './words'
-import type { Exercise, Hurt, Kit, Need, PlayItem, Spot, State } from '@/engine/types'
-import { play, sleepSound, wakeSound } from '@/lib/sound'
+import type { Exercise, Hurt, Kit, Need, Pain, PlayItem, Spot, State } from '@/engine/types'
+import { onCut, play, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, news, returns, say } from '@/lib/voice'
 import { keepAwake } from '@/lib/wake'
 import { momentOf } from '@/stage/moment'
@@ -64,7 +64,7 @@ export interface Player {
   longer?: () => void
   way: (id: string, w: Kit | 'none') => void
   /** It is kept at once, but nothing moves: first one sees what it changes, and then goes on, stops here, or takes it back. */
-  hurts: (spot: Spot, sudden: boolean) => Rested
+  hurts: (spot: Spot, kind: Pain) => Rested
   rested: (then: 'on' | 'stop' | 'undo') => void
   leave: () => void
   /** the progress as this session knows it */
@@ -189,6 +189,9 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
     return () => { document.removeEventListener('visibilitychange', hide); removeEventListener('pagehide', pause) }
   }, [pause])
 
+  // a call, or the phone itself takes the sound away: nobody hears any more when to stop. The clock waits, and going on starts a new one
+  useEffect(() => { onCut(pause); return () => onCut() }, [pause])
+
   const { run } = shown.live, q = asked(shown.live)
   const item = run.items[run.n]
   // one piece for every stretch, the same ones the list of the day has
@@ -228,8 +231,8 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
     // nothing begins by itself: one sees first how much is left
     shorter: few && { minutes: minutesLeft(few.live.run), go: () => { setWhole(shown); set(few) } },
     longer: paused && whole ? () => { set(whole); setWhole(undefined) } : undefined,
-    hurts: (spot, sudden) => {
-      const n = after.current = itHurts(at.current, spot, sudden), { run: r } = n.live
+    hurts: (spot, kind) => {
+      const n = after.current = itHurts(at.current, spot, kind), { run: r } = n.live
       store()
       return { hurt: pains(n.state).find((x) => x.spot === spot)!, next: r.over ? undefined : r.items[r.n].ex }
     },

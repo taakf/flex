@@ -20,6 +20,8 @@ export interface Exercise {
   ease?: string
   /** during the hold: at most 4 everyday words */
   hold: string
+  /** what most people get wrong, turned into the one thing to do about it: said once for each side, at most 8 words. What goes up and down has none: there the words of the hold come with every time */
+  tip?: string
   /** the first seconds of a hold, where it is more than "Rock slowly in and out" */
   rock?: string
   /** where it should pull, at most 8 words: early in the first hold of the day */
@@ -109,6 +111,8 @@ export interface Level {
   low?: string
   /** in the place of the easy day (`most`) this one comes instead: the same step from another side */
   easy?: string
+  /** once the ladder is past this picture, the easy day has this one instead: the same stretch, a little further */
+  later?: string
   /** another raised one between the first and the exercise itself, held as long as that one */
   also?: { ex: string; sets: number }
   /** one more minute before everything else, where the session has room for it. Stands in GIVES under this name */
@@ -301,6 +305,8 @@ export type Low = 'higher' | 'forearm' | 'handfist' | 'hand' | 'fist' | 'fingers
 export type Part = 'behind' | 'inner' | 'front' | 'upper'
 
 /** Something hurts: what pulls there stays out until `until`, then the question whether it is quiet. */
+/** false: a dull ache. true: something sudden or sharp. tingles: a nerve */
+export type Pain = boolean | 'tingles'
 export interface Hurt { spot: Spot; from: string; until: string; /** it hurt there not long ago already */ again?: true; /** quiet once already: a sit bone needs two */ yes?: number; /** the exercises it hurt in: they rest too, whatever they pull at */ not?: string[] }
 
 export type Pace = 'short' | 'long'

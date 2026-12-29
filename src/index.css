@@ -145,7 +145,7 @@
   .low > * { position: absolute; left: 24px; right: 24px; }
   .low .stack { top: calc(var(--u) * 52); bottom: calc(var(--u) * 78); display: flex; flex-direction: column; align-items: center; }
   /* quiet: what it is called. Below it what counts */
-  .low .name { font-size: max(17px, calc(var(--u) * 22)); line-height: 1.27; font-weight: 600; letter-spacing: -0.01em; color: var(--ink2); text-wrap: balance; }
+  .low .name { font-size: max(20px, calc(var(--u) * 30)); line-height: 1.16; font-weight: 600; letter-spacing: -0.01em; color: var(--ink2); text-wrap: balance; }
   .low .name + .head { margin-top: calc(var(--u) * 2); }
 .low .stack[data-block='hold'] { top: calc(var(--u) * 64); bottom: 0; }
   /* what one can say about it stands clear of the three buttons below */
@@ -179,9 +179,11 @@
   .low .stack[data-block='hold'] .say[data-len='d'] { font-size: max(18px, calc(var(--u) * 30)); }
   .low .note { margin-top: calc(var(--u) * 6); font-size: max(17px, calc(var(--u) * 26)); line-height: 1.27; font-weight: 600; color: var(--ink2); }
   /* what to watch out for: it comes below what to do, and stays */
-  .low .mind { margin-top: calc(var(--u) * 16); font-size: max(17px, calc(var(--u) * 24)); line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; color: var(--acc); text-wrap: balance; }
+  .low .mind { margin-top: calc(var(--u) * 14); font-size: max(18px, calc(var(--u) * 29)); line-height: 1.16; font-weight: 600; letter-spacing: -0.018em; color: var(--acc); text-wrap: balance; }
   /* the feet: right below what to do, with a sign that is seen from the mat */
-  .low .toes { display: flex; align-items: center; justify-content: center; gap: 0.36em; margin-top: calc(var(--u) * 12); font-size: max(17px, calc(var(--u) * 24)); line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; color: var(--ink2); }
+  .low .toes { display: flex; align-items: center; justify-content: center; gap: 0.36em; margin-top: calc(var(--u) * 10); font-size: max(18px, calc(var(--u) * 31)); line-height: 1.16; font-weight: 600; letter-spacing: -0.02em; color: var(--ink2); white-space: nowrap; }
+  /* the smallest instruction and still no room: then the feet and the warning give way, too */
+  .low [data-tight] .toes, .low [data-tight] .mind { margin-top: calc(var(--u) * 9); font-size: max(17px, calc(var(--u) * 24)); }
   .low .toes svg { font-size: 1.2em; }
   .low .answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin-top: auto; padding-top: calc(var(--u) * 10); }
   .low .answers .cap { height: max(46px, calc(var(--u) * 60)); padding: 0 6px; font-size: max(16px, calc(var(--u) * 19)); }

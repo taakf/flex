@@ -160,6 +160,7 @@ export const SOURCES: Record<string, [name: string, url: string, study?: true]> 
   slaterdrop: ['Harmony Slater', 'https://harmonyslater.com/blog-reflections/2020/4/1/tips-to-work-your-drop-backs'],
   winksclasses: ['Dani Winks', 'https://www.daniwinksflexibility.com/beginners-contortion-classes'],
   spacechest: ['Contortion Space', 'https://contortion.space/contortortion-poses/chest-stand-headsit-with-straight-legs-and-feet-on-floor'],
+  robberds: ['Mark Robberds', 'https://www.youtube.com/watch?v=O9RKHKtF5YY'],
   // ── figure four ──
   mcgovern: ['McGovern 2017', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5717482/', true],
   healthwise: ['Healthwise, HealthLink BC', 'https://www.healthlinkbc.ca/healthwise/piriformis-stretch'],
@@ -192,6 +193,7 @@ export const PROOF: Record<string, Proof> = {
 
   figure4: { by: 'measured', from: ['itsuda', 'gulledge', 'mcgovern', 'healthwise'] },
   pigeon: { by: 'measured', from: ['itsuda', 'gulledge', 'keil', 'maehle', 'macgregor', 'budig', 'keleherleg'] },
+  pigeonfar: { by: 'coaches', from: ['macgregor', 'keil', 'robberds'], note: 'The three say that the shin lies further across once the hip is open; how much sooner a leg goes behind the head with it nobody has measured.' },
   foottoface: { by: 'coaches', from: ['schumacher', 'macgregor', 'maehle', 'bheema'] },
   legtoshoulder: { by: 'coaches', from: ['schumacher', 'keleherlbh', 'modestini', 'macgregor', 'budig'] },
   lbhlying: { by: 'coaches', from: ['schumacher', 'maehleneck', 'keleherlbh'] },

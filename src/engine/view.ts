@@ -62,6 +62,11 @@ export const STILL = 'Now hold still'
 const still = (ex: Exercise) => { const c = /toes/i.test(ex.hold) ? undefined : cueOf(ex.id); return !c ? STILL : c.startsWith('Point') ? `${STILL}, toes pointed` : `${STILL}, feet flexed` }
 /** before what can hurt a neck or a spine */
 export const SOMEBODY = 'Is somebody there to help you?'
+/** How hard to press, said with the first press of a session: more brings nothing more. */
+export const STRENGTH = 'Half strength'
+const presses = (i: PlayItem) => !!i.ex.press && i.beats.some((b) => b.text === i.ex.press![0])
+/** Is this the first one that presses against the floor? The arch only lifts, that is something else. */
+export const firstPress = (items: PlayItem[], n: number, at: number) => presses(items[n]) && items[n].beats.find((b) => b.text === items[n].ex.press![0])!.at === at && !items.slice(0, n).some(presses)
 /** What the feet do at the start of a wide sit: first with a stop at the full point, later without one. */
 const pointing = (f: NonNullable<PlayItem['feet']>) => (f.stay ? 'Point, hold three seconds, flex' : 'Point and flex, keep moving')
 
@@ -83,6 +88,33 @@ export function timesOf({ ex, seconds, beats }: PlayItem): { at: number; text: s
   // where a word comes at the half anyway, both are said together
   const half = seconds / 2, on = beats.find((b) => b.sound !== 'press' && Math.abs(b.at - half) < 1)
   return [...(seconds >= LONG.half && (on || free(half, 6, 4)) ? [{ at: on?.at ?? half, text: HALF }] : []), ...(seconds >= LONG.ten && free(seconds - 10, 4, 3) ? [{ at: seconds - 10, text: TEN }] : [])]
+}
+
+/** The first real hold of a session: there it is said how strong it should pull. */
+const opens = (items: PlayItem[], n: number) => items.slice(0, n).every((i) => i.ex.tempo)
+/** In the split itself, once one knows where it pulls. */
+const smiles = (i: PlayItem, sessions: number) => sessions >= GENTLE && !i.standIn && !i.prep && ['front', 'middle'].includes(i.track)
+/** Is something said right after "Now hold still"? How strong it should pull, or where, as long as that is new: with the first hold, and where that one said how strong, with the second. */
+export const spoken = (items: PlayItem[], n: number, sessions: number) => { const i = items[n]; return opens(items, n) || (!i.soft && (items[n - 1]?.ex.id !== i.ex.id || (items[n - 1].side !== i.side && opens(items, n - 1))) && (smiles(i, sessions) || (!!i.ex.feel && (sessions < GENTLE || !!i.fresh)))) }
+
+/** The first moment of a hold at which nothing else is said, long enough for one sentence. */
+function pause(items: PlayItem[], n: number, sessions: number): number | undefined {
+  const i = items[n], { beats, seconds } = i, times = timesOf(i), last = seconds - Math.min(SOON, seconds / 3) - SAID
+  // a later round begins with it; whoever goes in once and stays hears the word for that first
+  for (let t = i.move ? i.move + 4 + (spoken(items, n, sessions) ? SAID : 0) : i.set && !i.ex.still ? 0 : 6; t <= last; t++)
+    if (beats.findLast((b) => b.at <= t)?.sound !== 'press' && !beats.some((b) => b.at > t - SAID && b.at < t + 6) && !times.some((x) => x.at > t - 5 && x.at < t + 6)) return t
+  return undefined
+}
+const tipped = new WeakMap<PlayItem[], Map<string, { at: number; text: string } | undefined>>()
+/** What most people get wrong, as the one thing to do about it: once for each side, as soon as nothing else is said. Once it is known, only for the first side. */
+export function tipOf(items: PlayItem[], n: number, sessions = 99): { at: number; text: string } | undefined {
+  const known = sessions >= GENTLE, key = `${n} ${known}`, all = tipped.get(items) ?? new Map<string, { at: number; text: string } | undefined>()
+  if (all.has(key)) return all.get(key)
+  const { ex, side, soft } = items[n], has = (k: number) => !items[k].soft && pause(items, k, sessions) !== undefined
+  const before = items.slice(0, n).some((i, k) => i.ex.id === ex.id && (known || i.side === side) && has(k)), at = ex.tip && !soft && !before ? pause(items, n, sessions) : undefined
+  const tip = at === undefined ? undefined : { at, text: ex.tip! }
+  tipped.set(items, all.set(key, tip))
+  return tip
 }
 
 /** Left and right are the same picture, mirrored. */
@@ -123,10 +155,12 @@ export function viewOf(r: Run, sessions = 99): View {
   if (doing === 'reps') return { ...base, ...count, line: usual, doing }
   if (doing !== 'hold') return { ...base, ...count, line: item.feet ? pointing(item.feet) : ex.rock ?? ROCK, doing }
   if (beat && r.t < beat.at + SAID) return { ...base, ...count, line: beat.text, doing }
+  const tip = tipOf(r.items, r.n, sessions)
+  if (tip && r.t >= tip.at && r.t < tip.at + SAID) return { ...base, ...count, line: tip.text, doing }
   if (item.move && r.t < item.move + 4) return { ...base, ...count, line: item.feet ? `${STILL}, toes long` : still(ex), doing }
   // early in the first real hold: how strong it should pull, and from the next one on where
   if (item.move && r.t < item.move + 4 + SAID) {
-    const line = r.items.slice(0, r.n).every((i) => i.ex.tempo) ? PULL[sessions < GENTLE ? 0 : 1] : item.soft ? undefined : sessions >= GENTLE && !item.standIn && !item.prep && ['front', 'middle'].includes(item.track) ? SMILE : ex.feel
+    const line = opens(r.items, r.n) ? PULL[sessions < GENTLE ? 0 : 1] : item.soft ? undefined : smiles(item, sessions) ? SMILE : ex.feel
     if (line) return { ...base, ...count, line, doing }
   }
   return { ...base, ...count, line: usual, doing }

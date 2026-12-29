@@ -24,7 +24,7 @@ export function needed(s: State, there = drawn): string[] {
       // of a ladder that joins later only its first picture
       for (const l of trains(s, slot.track) ? [lv, lv - 1, lv + 1, Math.min(lv, TRACKS[slot.track].cold ?? lv)] : [0]) {
         const level = TRACKS[slot.track].levels[l]
-        if (level) for (const id of [level.ex, level.first, level.also?.ex, level.easy, level.open, level.quiet?.ex, level.prep, level.rest]) if (id) ids.add(id)
+        if (level) for (const id of [level.ex, level.first, level.also?.ex, level.easy, level.later, level.open, level.quiet?.ex, level.prep, level.rest]) if (id) ids.add(id)
       }
     }
     for (const b of x.bed) ids.add(pictureOf(b.ex ?? TRACKS[b.track].levels[Math.min(levelOf(s, b.track), b.most ?? 99)].ex, true, there))

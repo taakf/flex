@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { addDays } from '@/lib/day'
 import { EX } from './exercises'
 import { OUT, SPOTS } from './hurt'
-import { nextSession, plan, setLevel } from './plan'
+import { hurts, nextSession, plan, setLevel } from './plan'
 import { TRACKS } from './program'
 import { advance, go, helped, LEAD, share, skip, type Run } from './run'
 import { answer, asked, canHarder, goBack, chooseWay, copied, end, harder, itHurts, makeEasier, notHere, onceLine, say, sits, smallQuestion, start, takeBack, tell, type Ended, type Now } from './session'
@@ -319,22 +319,26 @@ describe('small questions on the first screen', () => {
     expect(smallQuestion(c, addDays(today, 30))).toEqual({ kind: 'copy' })
     expect(copied(c, addDays(today, 30)).told.filter((x) => x.startsWith('copy:'))).toHaveLength(1)
   })
+  it('while a wrist rests the other small questions still come, while a knee rests they do not', () => {
+    const c = { ...trained.state, told: ['intro', ...Array.from({ length: 9 }, (_, n) => `sit:${n}`)] }, day = addDays(c.log.at(-1)!.d, 1), usual = smallQuestion(c, day)
+    expect(usual).toBeDefined()
+    expect(smallQuestion(hurts(c, 'wrist', day), day)).toEqual(usual)
+    expect(smallQuestion(hurts(c, 'knee', day), day)).toBeUndefined()
+  })
   it('things that are said once', () => {
     const s = tell(tell(fresh(), 'intro'), 'intro')
     expect(s.told).toEqual(['intro'])
     expect(nextSession(s).id).toBe('A')
   })
-  it('after the first session the daily call, after three evenings in bed what the bed can do, then nothing more', () => {
+  it('after three evenings in bed what the bed can do, and nothing before; no reminder ever', () => {
     expect(onceLine(fresh())).toBeUndefined()
     const one = { ...trained.state, log: trained.state.log.slice(0, 1), told: ['intro'] }
-    expect(onceLine(one)?.id).toBe('call')
-    const called = tell(one, 'call')
-    expect(onceLine(called)).toBeUndefined()
-    const beds = { ...called, log: trained.state.log.slice(0, 3).map((e) => ({ ...e, bed: true })) } as State
+    expect(onceLine(one)).toBeUndefined()
+    const beds = { ...one, log: trained.state.log.slice(0, 3).map((e) => ({ ...e, bed: true })) } as State
     expect(onceLine(beds)?.id).toBe('bedline')
     expect(onceLine(tell(beds, 'bedline'))).toBeUndefined()
     expect(onceLine({ ...beds, log: beds.log.map((e, i) => (i === 1 ? { ...e, bed: undefined } : e)) })).toBeUndefined()
-    const four = { ...called, log: trained.state.log.slice(0, 4) } as State, shorts = { ...four, log: four.log.map((e) => ({ ...e, short: true })) } as State
+    const four = { ...one, log: trained.state.log.slice(0, 4) } as State, shorts = { ...four, log: four.log.map((e) => ({ ...e, short: true })) } as State
     expect(onceLine(four)).toBeUndefined()
     expect(onceLine(shorts)?.id).toBe('shortline')
     expect(onceLine(tell(shorts, 'shortline'))).toBeUndefined()

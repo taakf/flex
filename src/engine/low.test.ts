@@ -132,5 +132,7 @@ describe('the way to the floor', () => {
     expect([55, 40, 28, 18, 10, 5, 0, -1.25, -2.5, -10].map((x) => depthName(x))).toEqual(['more than a forearm to go', 'a forearm to go', 'a hand and a fist to go', 'a hand to go', 'a fist to go', 'three fingers to go', 'flat', '1.5 cm past flat', '2.5 cm past flat', '10 cm past flat'])
     const said = (...l: number[]) => depthSaid(l.map((cm, i) => ({ d: addDays(day, i), cm })))
     expect([said(18), said(18, 10), said(18, 18), said(10, 18), said(10, 40, 18)]).toEqual(['From here on you see it sink.', 'Your lowest so far.', 'Noted. The line counts, not the day.', 'Less deep some days is normal.', 'Noted. The line counts, not the day.'])
+    // the day it is flat for the first time, also when it skipped a mark; after that it is only the lowest
+    expect([said(18, 0), said(5, -1.25), said(5, 0, -1.25), said(5, 0, 5, 0)]).toEqual(['Flat. Your first full split.', 'Flat. Your first full split.', 'Your lowest so far.', 'Noted. The line counts, not the day.'])
   })
 })

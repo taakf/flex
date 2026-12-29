@@ -76,7 +76,8 @@ const tracks: Track[] = [
   // ── the knot, and the round back it takes: on both days ────────────────────
   // sitting. The knees bent and out, so that the backs of the legs do not stop it
   { id: 'round', title: 'Round back, sitting', goal: 'a rounder back', levels: [
-    { ex: 'roundsit', ready: 'Does your forehead rest on your feet?' },
+    // not how far one rounds: the arms only have to fit under bent knees, and from there the weight of the legs helps
+    { ex: 'roundsit', ready: 'Sitting with bent knees: do both arms fit under them?' },
     { ex: 'tortoisebent', ready: 'Do your shoulders fit under your knees?' },
     // the lying one hangs from the legs and ends where the knees reach the floor. This one goes on
     { ex: 'tortoiseclasp', ready: 'Does your head touch the floor between your heels?', higher: HEELS },
@@ -90,14 +91,15 @@ const tracks: Track[] = [
   ] },
   // one leg: to the face, over the shoulder, behind the neck, down the back
   { id: 'hips', title: 'One leg behind', goal: 'the knot', levels: [
-    { ex: 'pigeon', ready: 'Does your chest rest on your leg, both hips level?' },
+    // forearms, not the chest: whoever is long or strong would wait here for months, and this one question kept the whole way to the knot shut
+    { ex: 'pigeon', later: 'pigeonfar', ready: 'Do your forearms rest on the floor, both hips level?' },
     // the pigeon stays until a leg goes behind the head: one set of each on the long day, the pigeon alone on the day of the front split. It turns the hip out by the weight
     // of the trunk, and nothing after it does that. The thigh gets past the ribs in the tortoise, both at once
-    { ex: 'foottoface', first: 'pigeon', ready: 'Does your foot come close to your forehead?' },
-    { ex: 'legtoshoulder', first: 'pigeon', ready: 'Does your knee stay hooked by itself?' },
+    { ex: 'foottoface', first: 'pigeonfar', ready: 'Does your foot come close to your forehead?' },
+    { ex: 'legtoshoulder', first: 'pigeonfar', ready: 'Does your knee stay hooked by itself?' },
     // not "low on your neck": the back needs the shin lower than that, and the neck is glad about it
-    { ex: 'lbhlying', first: 'legtoshoulder', sets: 3, grow: [15, 20, 30], rest: 'pigeon', ready: 'Does your shin rest on your shoulders, with your head free?' },
-    { ex: 'lbback', first: 'legtoshoulder', sets: 3, grow: [15, 20, 30], rest: 'pigeon', ready: '' },
+    { ex: 'lbhlying', first: 'legtoshoulder', sets: 3, grow: [15, 20, 30], rest: 'pigeonfar', ready: 'Does your shin stay on your shoulders without hands, head free?' },
+    { ex: 'lbback', first: 'legtoshoulder', sets: 3, grow: [15, 20, 30], rest: 'pigeonfar', ready: '' },
   ] },
   // both legs: behind the head, then crossed behind the back. Each leg alone goes first
   { id: 'knot', title: 'Both legs behind', goal: 'the knot', levels: [
@@ -216,6 +218,8 @@ export const SESSIONS: Session[] = [
     { track: 'frog', sets: twice, less: ['middle', 3], until: ['middle', 5], press: true, short: { seconds: 60, sets: 1 } },
     { track: 'straddle', sets: once },
     { track: 'middle', sets: three, seconds: [60, 75, 90], press: 3, short: { seconds: 'hold', sets: 1 } },
+    // the front of the hips on this day, too: of everything a split needs it gets the fewest minutes, and a day later the front split is due
+    { track: 'hipflex', sets: once, press: true },
     // the round back right before the legs: every bit it rounds, the hip has to bend less. Twice, because this is the shorter day
     { track: 'round', sets: twice, less: ['knot', 2], seconds: slow, short: { seconds: 60, sets: 1 } },
     // with bent knees and the trunk hanging between them, until the hips go over the head (`easy`): right before the legs go behind

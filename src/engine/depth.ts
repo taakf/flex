@@ -49,6 +49,7 @@ export function depthSaid(all: Depth[], reach = false): string {
   const now = all.at(-1)!, before = square(all.slice(0, -1)), was = settled(before).at(-1)
   if (now.turned) return 'Noted. First square, then low.'
   if (!was) return reach ? 'From here on you see it get closer.' : 'From here on you see it sink.'
+  if (!reach && now.cm <= 0 && before.every((x) => x.cm > 0)) return 'Flat. Your first full split.'
   if (now.cm < Math.min(...before.map((x) => x.cm))) return reach ? 'Your closest so far.' : 'Your lowest so far.'
   return now.cm > was.cm + 6 ? `Less ${reach ? 'close' : 'deep'} some days is normal.` : 'Noted. The line counts, not the day.'
 }

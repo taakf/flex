@@ -31,18 +31,27 @@ const DEEPBACK = ['scorpion', 'standscorpion', 'needle', 'forearmscorpion']
 const STANDS = ['cheststandwall', 'cheststand', 'cheststandfloor']
 /** The weight is on a knee, or the knee is bent all the way under it. */
 const KNEELING = ['lungelong', 'puppy', 'puppychin', 'chesthang', 'frog', 'halffrog', 'heelsit', 'insteplift', 'instephigh']
+const PIGEONS = ['pigeon', 'pigeonfar']
 const PASTFLAT = ['splitlow', 'split', 'oversplitback', 'oversplit', 'oversplitboth']
+
+/** Where going on costs months: as long as one of these hurts no leg goes up, none goes behind the head, and nobody is asked for more. With all the others only what pulls there rests. */
+export const STRICT: Spot[] = ['sitbone', 'hip', 'knee', 'back', 'neck']
+/** A muscle that aches after hard work is fine in a day or two: it is asked about the next day, not after a week. */
+export const MUSCLES: Spot[] = ['groin', 'thigh', 'quad', 'calf']
+/** These say nothing about the legs: a second one of them does not mean that it was too much for all of it. */
+export const APART: Spot[] = ['shoulder', 'wrist', 'foot']
 
 /** What stays out. */
 export const OUT: Record<Spot, string[]> = {
-  sitbone: [...FOLDS, ...SPLITS, ...WIDE, ...BEHIND, ...TORTOISES, 'foottoface', 'legtoshoulder', 'needle'],
+  // the front foot further forward bends that hip deeper: the easier pigeon goes on
+  sitbone: [...FOLDS, ...SPLITS, ...WIDE, ...BEHIND, ...TORTOISES, 'pigeonfar', 'foottoface', 'legtoshoulder', 'needle'],
   // a pinch there comes from bending the hip deeply, a pull from stretching it: both kinds rest
-  hip: ['lungelong', 'sidequad', ...SPLITS.slice(1), ...MIDDLES, 'machine', 'widestand', 'pancake', 'pancakeflat', ...FOLDS, 'lyingcurl', 'garland', ...TORTOISES, 'pigeon', 'foottoface', 'legtoshoulder', ...BEHIND, 'standscorpion', 'needle', 'frog', 'halffrog'],
+  hip: ['lungelong', 'sidequad', ...SPLITS.slice(1), ...MIDDLES, 'machine', 'widestand', 'pancake', 'pancakeflat', ...FOLDS, 'lyingcurl', 'garland', ...TORTOISES, ...PIGEONS, 'foottoface', 'legtoshoulder', ...BEHIND, 'standscorpion', 'needle', 'frog', 'halffrog'],
   // a leg behind the head opens the hip as far as it goes, too
-  groin: ['frog', 'halffrog', ...MIDDLES, ...WIDE, 'roundsit', 'garland', ...TORTOISES, 'pigeon', 'foottoface', 'legtoshoulder', ...BEHIND, ...PASTFLAT],
+  groin: ['frog', 'halffrog', ...MIDDLES, ...WIDE, 'roundsit', 'garland', ...TORTOISES, ...PIGEONS, 'foottoface', 'legtoshoulder', ...BEHIND, ...PASTFLAT],
   // nothing that kneels on it, bends it all the way, twists it or pushes it inwards. In a front split the back knee lies on the floor under her weight
-  knee: [...KNEELING, 'sidequad', 'jackknife', ...SPLITS, ...MIDDLES, 'machine', 'roundsit', 'garland', 'pigeon', 'foottoface', 'legtoshoulder', 'tortoiseclasp', ...BEHIND, ...BRIDGES, 'scorpion', 'standscorpion'],
-  back: [...FOLDS, ...ROUND, 'widestand', 'lungelong', ...SPLITS.slice(1), ...BRIDGES, ...DEEPBACK, ...STANDS, 'chestpillow', 'chestedge', ...TORTOISES, 'pigeon', 'foottoface', 'legtoshoulder', ...BEHIND],
+  knee: [...KNEELING, 'sidequad', 'jackknife', ...SPLITS, ...MIDDLES, 'machine', 'roundsit', 'garland', ...PIGEONS, 'foottoface', 'legtoshoulder', 'tortoiseclasp', ...BEHIND, ...BRIDGES, 'scorpion', 'standscorpion'],
+  back: [...FOLDS, ...ROUND, 'widestand', 'lungelong', ...SPLITS.slice(1), ...BRIDGES, ...DEEPBACK, ...STANDS, 'chestpillow', 'chestedge', ...TORTOISES, ...PIGEONS, 'foottoface', 'legtoshoulder', ...BEHIND],
   neck: [...BRIDGES, ...DEEPBACK, ...STANDS, ...BEHIND, 'ploughbed', 'kneesears', 'roundsit', 'chinlift', 'chestpillow', 'chestedge', 'puppychin', 'forearmstand'],
   shoulder: [...BRIDGES, ...DEEPBACK, ...STANDS, 'puppy', 'puppychin', 'chesthang', 'chestedge', 'forearmstand', 'wrists', 'chestpillow', 'legtoshoulder', ...TORTOISES, ...BEHIND],
   wrist: [...BRIDGES, 'wrists', 'insteplift', 'instephigh'],
@@ -52,11 +61,12 @@ export const OUT: Record<Spot, string[]> = {
   // the hip opened to the front, the knee bent all the way, or both: that muscle crosses both joints
   quad: ['lungelong', 'sidequad', ...SPLITS.slice(1), ...BRIDGES, ...DEEPBACK, 'cheststandfloor', 'heelsit', 'insteplift', 'instephigh'],
   // it crosses the knee: a straight leg with the foot pulled up or flat on the floor makes it long. Sitting on the heels presses it, pointing hard tenses it
-  calf: ['halfsplit', 'widestand', 'pikefold', 'ploughbed', 'garland', 'heelsit', 'insteplift', 'instephigh', 'airpoint'],
+  // and on the towels the leg lies on it
+  calf: ['halfsplit', 'widestand', 'pikefold', 'ploughbed', 'garland', 'heelsit', 'insteplift', 'instephigh', 'airpoint', 'oversplit', 'oversplitboth', 'middleover'],
 }
 
 /** One leg, lying on the back: the floor carries the back, and the knee carries no weight. */
-const ONLEG = Object.fromEntries(['pigeon', 'foottoface', 'legtoshoulder', 'lbhlying', 'lbback'].map((x) => [x, 'figure4']))
+const ONLEG = Object.fromEntries([...PIGEONS, 'foottoface', 'legtoshoulder', 'lbhlying', 'lbback'].map((x) => [x, 'figure4']))
 /** What comes in its place; without an entry nothing does. */
 export const INSTEAD: Partial<Record<Spot, Record<string, string>>> = {
   back: { jackknife: 'halfsplit', pikefold: 'halfsplit', ...Object.fromEntries(SPLITS.slice(1).map((x) => [x, 'halfsplit'])), ...ONLEG },
@@ -72,10 +82,10 @@ export const INSTEAD: Partial<Record<Spot, Record<string, string>>> = {
   neck: { puppychin: 'puppy', roundsit: 'lyingcurl', ploughbed: 'lyingcurl', kneesears: 'lyingcurl', lbhlying: 'legtoshoulder', lbback: 'legtoshoulder', lbh2: 'tortoisebent', halfknot: 'tortoisebent', knot: 'tortoisebent' },
   shoulder: { legtoshoulder: 'foottoface', lbhlying: 'foottoface', lbback: 'foottoface', tortoisebent: 'roundsit', tortoiseclasp: 'roundsit' },
   wrist: { insteplift: 'heelsit', instephigh: 'heelsit' },
-  calf: { widestand: 'straddle', garland: 'lyingcurl' },
+  calf: { widestand: 'straddle', garland: 'lyingcurl', oversplit: 'split', oversplitboth: 'split', middleover: 'middle' },
   foot: { garland: 'lyingcurl' },
   thigh: { tortoisebent: 'roundsit', tortoiseclasp: 'roundsit', ...Object.fromEntries(['foottoface', 'legtoshoulder', 'lbhlying', 'lbback'].map((x) => [x, 'pigeon'])) },
-  sitbone: { tortoisebent: 'roundsit', tortoiseclasp: 'roundsit' },
+  sitbone: { tortoisebent: 'roundsit', tortoiseclasp: 'roundsit', pigeonfar: 'pigeon' },
   quad: { ...Object.fromEntries(SPLITS.slice(1).map((x) => [x, 'halfsplit'])), ...Object.fromEntries(BRIDGES.map((x) => [x, 'chestedge'])) },
 }
 
@@ -83,12 +93,12 @@ export const INSTEAD: Partial<Record<Spot, Record<string, string>>> = {
 export const HIGHER: Partial<Record<Spot, string[]>> = { sitbone: ['middle'], thigh: ['middle'] }
 
 /** Other words while it hurts there: "butt back" pulls at the sit bone. */
-export const SAY: Partial<Record<Spot, Record<string, { how: string; hold: string }>>> = {
+export const SAY: Partial<Record<Spot, Record<string, { how: string; hold: string; tip: undefined }>>> = {
   sitbone: {
-    middlefloor: { how: 'Hands steady you, slide your feet wider', hold: 'Slide a little wider' },
-    middlemid: { how: 'Down on your forearms, slide your feet wider', hold: 'Slide a little wider' },
-    middlehalf: { how: 'On your forearms, slide your feet wider', hold: 'Slide a little wider' },
-    middlelow: { how: 'Hips low, legs in one line', hold: 'Hips down, sink' },
+    middlefloor: { how: 'Hands steady you, slide your feet wider', hold: 'Slide a little wider', tip: undefined },
+    middlemid: { how: 'Down on your forearms, slide your feet wider', hold: 'Slide a little wider', tip: undefined },
+    middlehalf: { how: 'On your forearms, slide your feet wider', hold: 'Slide a little wider', tip: undefined },
+    middlelow: { how: 'Hips low, legs in one line', hold: 'Hips down, sink', tip: undefined },
   },
 }
 
@@ -108,6 +118,11 @@ export const restsFor = (all: Hurt[], id: string): Spot | undefined => all.find(
 
 /** Days without what pulls there, longer after something sudden or a pop. */
 export const REST = 7
+/** A dull ache in a muscle: until tomorrow, then day by day, and from the fourth day on like everything else. */
+export const ACHE = 1
+export const BRIEF = 3
 export const LONGREST = 28
+/** What is left when nearly everything rests: a minute of each that hurts nowhere, and the ladder it belongs to. */
+export const CALM: [id: string, track: string][] = [['lungelong', 'hipflex'], ['halfsplit', 'half'], ['straddle', 'straddle'], ['lyingcurl', 'lying'], ['roundsit', 'round'], ['figure4', 'hips'], ['sidequad', 'hipflex'], ['heelsit', 'instep']]
 /** The same place once more so soon after it was quiet: a longer rest than the first time. */
 export const TWICE = { within: 56, rest: 14 }

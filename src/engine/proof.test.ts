@@ -17,7 +17,7 @@ describe('every exercise has something behind it', () => {
   it('only the split machine and half of the knot stand there without proof, and say so', () => {
     expect(Object.entries(PROOF).filter(([, p]) => p.by === 'own').map(([id]) => id)).toEqual(['halfknot', 'machine'])
     // a note stands there too where people show it and nobody has written down how it is learned: the last two pictures of the way behind the back
-    expect(Object.entries(PROOF).filter(([, p]) => p.note).map(([id]) => id).sort()).toEqual(['halfknot', 'knot', 'lyingcurl', 'machine', 'roundsit'])
+    expect(Object.entries(PROOF).filter(([, p]) => p.note).map(([id]) => id).sort()).toEqual(['halfknot', 'knot', 'lyingcurl', 'machine', 'pigeonfar', 'roundsit'])
   })
   it('no source is listed for nothing, none twice, all are links', () => {
     const cited = new Set(Object.values(PROOF).flatMap((p) => p.from))

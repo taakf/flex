@@ -1,12 +1,12 @@
 import { addDays, dayKey, daysBetween } from '@/lib/day'
-import { restsFor } from './hurt'
+import { APART, restsFor } from './hurt'
 import { AWAY, counts, KEEP, leftover, readLive, saveLive, warmed, type Live } from './live'
 import { askQuiet, CLOSE, easier, exerciseOf, finish, fitted, higher, homeKey, hurts, longest, missingOf, pains, levelOf, lowered, plan, rebuilt, reply, sessionNow, shortened, settle, stalls, tooHigh, tooEasy, without, type Answer, type Plan, type Question } from './plan'
 import { photoDue } from './photo'
 import { TRACKS } from './program'
 import { again as once, back, begin, didOf, FAR, LEAD, share, toGo, waiting, withItems, type Run } from './run'
 import { getState, update } from './store'
-import type { Exercise, Goal, Kit, Low, Need, PlayItem, Session, Spot, State } from './types'
+import type { Exercise, Goal, Kit, Low, Need, Pain, PlayItem, Session, Spot, State } from './types'
 
 /* Everything that can happen to a session from the first tap to the last, without any screen:
    what is known goes in, what is known afterwards comes out. */
@@ -43,7 +43,7 @@ export function shorter({ state, live }: Now): Now | undefined {
 
 /** Other items from here on, without the question about this ladder. */
 const others = (state: State, live: Live, run: Run, items: PlayItem[], track: string): Live => {
-  const l = few(state, with_(live, withItems(run, fitted(items, run.n, live.plan.session.hero, longest(state)))))
+  const l = few(state, with_(live, withItems(run, fitted(items, run.n, live.plan.session.hero, longest(state, live.plan.session.hero, today(live))))))
   return { ...l, plan: { ...l.plan, asks: l.plan.asks.filter((q) => q.track !== track) } }
 }
 
@@ -65,7 +65,7 @@ export function harder(now: Now): Now {
   return q ? { ...now, live: { ...now.live, early: { q, run }, run: { ...run, phase: 'ask', lead: 0 } } } : now
 }
 
-const again = (state: State, live: Live): Live => few(state, with_(live, withItems(live.run, fitted(rebuilt(state, planOf(live), live.run.n, new Date(live.start)), live.run.n, live.plan.session.hero, longest(state)))))
+const again = (state: State, live: Live): Live => few(state, with_(live, withItems(live.run, fitted(rebuilt(state, planOf(live), live.run.n, new Date(live.start)), live.run.n, live.plan.session.hero, longest(state, live.plan.session.hero, today(live))))))
 
 /** What this exercise needs is not here: something else comes, only today. */
 export function notHere({ state, live }: Now, need: Need): Now {
@@ -87,9 +87,9 @@ function deeper(state: State, i: PlayItem): string[] {
   return [i.ex.id, ...(k >= 0 ? levels.slice(k + 1).map((l) => l.ex) : i.prep ? [] : [exerciseOf(state, i.track).id])]
 }
 /** Something hurts: the rest of today and the days after go on without what pulls there, and without the exercise it hurt in. */
-export function itHurts({ state, live }: Now, spot: Spot, sudden: boolean): Now {
+export function itHurts({ state, live }: Now, spot: Spot, kind: Pain): Now {
   const { items, n, phase, t } = live.run, here = items[n], before = phase === 'ready' && n ? items[n - 1] : undefined
-  const s = hurts(state, spot, today(live), sudden, [...(before ? deeper(state, before) : []), ...(here && (!before || t >= INTO) ? deeper(state, here) : [])])
+  const s = hurts(state, spot, today(live), kind, [...(before ? deeper(state, before) : []), ...(here && (!before || t >= INTO) ? deeper(state, here) : [])])
   const l = { ...live, early: undefined, plan: { ...live.plan, asks: [] } }
   return { state: s, live: { ...again(s, l), hurt: true } }
 }
@@ -242,7 +242,8 @@ export function smallQuestion(s: State, day: string): Small | undefined {
   if (over) return { kind: 'quiet', spot: over.spot }
   const n = Math.floor(fronts(s) / SIT)
   if (n > 0 && !pains(s).some((x) => x.spot === 'sitbone') && !s.told.includes(`sit:${n}`)) return { kind: 'sit' }
-  if (s.hurt) return undefined
+  // a wrist or a shoulder says nothing about the rest
+  if (pains(s).some((x) => !APART.includes(x.spot))) return undefined
   const last = s.log.at(-1)
   const whole = s.log.filter((e) => !e.short)
   if (!s.up && !s.told.includes('up') && whole.length >= MORNINGS && whole.slice(-MORNINGS).every((e) => e.am)) return { kind: 'up' }
@@ -262,12 +263,9 @@ export const sits = (s: State): State => ({ ...s, told: [...s.told.filter((x) =>
 /** The copy was made, or not wanted this time: it comes again in a month. */
 export const copied = (s: State, day: string): State => ({ ...s, told: [...s.told.filter((x) => !x.startsWith('copy:')), `copy:${day}`] })
 
-/** What is said once at the end. The app cannot call anybody, the phone can. After three evenings in bed in a row: what the bed can do and what it cannot. */
-export function onceLine(s: State, now = new Date()): { id: string; say: string } | undefined {
+/** What is said once at the end. After three evenings in bed in a row: what the bed can do and what it cannot. */
+export function onceLine(s: State): { id: string; say: string } | undefined {
   if (!s.log.length) return undefined
-  // the hour one has just begun at: that is the one that fits
-  const h = new Date(+now - 20 * 60_000 + 30 * 60_000).getHours()
-  if (!s.told.includes('call')) return { id: 'call', say: `Want a reminder? Tell Siri: “Set an alarm every day at ${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}.”` }
   if (!s.told.includes('bedline') && s.log.length >= 3 && s.log.slice(-3).every((e) => e.bed)) return { id: 'bedline', say: 'The floor builds the split, the bed keeps it.' }
   // four short ones in a row: that is fine for a week, and one should know what it does
   if (!s.told.includes('shortline') && s.log.length >= 4 && s.log.slice(-4).every((e) => e.short)) return { id: 'shortline', say: 'Short sessions keep it. Long ones build it.' }

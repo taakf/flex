@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { shareCopy, type Flex } from '@/app/useFlex'
-import { capital, QUIET, restOf } from '@/app/words'
+import { capital, QUIET, restOf, small as lower, standOf } from '@/app/words'
 import { depths, depthSaid, reaches, type Depth as Reading } from '@/engine/depth'
 import { EX } from '@/engine/exercises'
 import type { Goal, Low as Depth, State } from '@/engine/types'
-import { exerciseOf, pains, rungOf, trains, wayOf, type Question as Q } from '@/engine/plan'
+import { exerciseOf, pains, rungOf, trains, type Question as Q } from '@/engine/plan'
 import { unsaved } from '@/engine/store'
 import { onceLine, sank, type Ended, type Small } from '@/engine/session'
 import { answerText, asking, stepName } from '@/engine/view'
@@ -26,7 +26,7 @@ import { useSize } from '@/ui/size'
 const HOW: [Depth, string, number][] = [['higher', 'Higher', 68], ['forearm', 'Forearm', 56], ['handfist', 'Hand + fist', 40], ['hand', 'Hand', 27], ['fist', 'Fist', 16], ['fingers', '3 fingers', 8], ['flat', 'Flat', 2]]
 /** The same between the mouth and the pelvis. */
 const NEAR = HOW.map(([id, text, high]): typeof HOW[number] => [id, id === 'higher' ? 'More' : id === 'flat' ? 'Touch' : text, high])
-const UNDER: Record<string, string> = { front: 'Hips square: what still fits under your pelvis?', middle: 'What still fits under your pelvis?' }
+const UNDER: Record<string, string> = { front: 'Your stiffer side, hips square: what still fits under your pelvis?', middle: 'What still fits under your pelvis?' }
 const SPLIT: Record<string, string> = { front: 'front split', middle: 'middle split' }
 
 type What = NonNullable<NonNullable<State['stall']>['what']>
@@ -36,8 +36,8 @@ const STOPS: Record<string, [What, string][]> = {
   // bone on bone stops hard; turned a little, the leg gets past it
   middle: [['inner', 'My inner thighs'], ['pinch', 'A pinch or a hard stop'], ['unsure', 'I can’t tell']],
 }
-const MORE = 'One more round for it, for four weeks.'
-const HELP: Record<What, string> = { front: MORE, back: MORE, inner: MORE, pinch: 'Stay a little higher, just before it pinches.', unsure: 'Go on as before.' }
+const LEGS = 'your legs hold you in the last 20 seconds of one round', MORE = `For four weeks: one more stretch for it, and ${LEGS}.`
+const HELP: Record<What, string> = { front: MORE, back: MORE, inner: MORE, pinch: 'Stay a little higher, just before it pinches.', unsure: `For four weeks ${LEGS}.` }
 const helpFor = (track: string, w: What) => (track === 'middle' && w === 'pinch' ? 'Stay a little higher, turn your knees up a little.' : HELP[w])
 
 type Card = { kind: 'done' } | { kind: 'ask'; q: Q } | { kind: 'step'; track: string } | { kind: 'reach' } | { kind: 'small'; small: Small } | { kind: 'stops'; track: string }
@@ -77,7 +77,7 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
   }, [])
 
   // the picture of what was done: the split of the day as it stood on its ladder
-  const last = ended.before.log.at(-1), bed = !!last?.bed, main = last?.s === 'B' ? 'middle' : 'front', [step, steps] = wayOf(ended.before, main), was = exerciseOf(ended.before, main)
+  const last = ended.before.log.at(-1), bed = !!last?.bed, main = last?.s === 'B' ? 'middle' : 'front', was = exerciseOf(ended.before, main)
   const about = c.kind === 'ask' ? c.q.track : c.kind === 'stops' || c.kind === 'step' ? c.track : c.kind === 'small' && c.small.kind === 'stall' ? c.small.track : undefined
   const moved = !!about && (c.kind === 'ask' || c.kind === 'step') && rungOf(state, about) > rungOf(ended.before, about)
   const her = c.kind === 'reach' ? EX.roundsit : c.kind === 'ask' && !moved ? asking(ended.before, c.q).ex : about ? exerciseOf(state, about) : was
@@ -97,7 +97,7 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
             <>
               <Top>
                 <h1 className="t64">{part ? `${all} min` : 'Done'}</h1>
-                {unsaved() ? <p className="t22 mt-3">Not saved. Is the storage of your phone full?</p> : part ? <p className="t22 mt-3">Today’s session is still open.</p> : <><p className="t22 mt-3">{all} {all > 1 ? 'minutes' : 'minute'}</p><p className="t22 text-ink2">{trains(ended.before, main) ? `${capital(SPLIT[main])}, step ${Math.max(step, 1)} of ${steps}` : `Tomorrow: ${ended.next.title.toLowerCase()}`}</p></>}
+                {unsaved() ? <p className="t22 mt-3">Not saved. Is the storage of your phone full?</p> : part ? <p className="t22 mt-3">Today’s session is still open.</p> : <><p className="t22 mt-3">{all} {all > 1 ? 'minutes' : 'minute'}</p><p className="t22 text-ink2">{trains(ended.before, main) ? `${capital(SPLIT[main])}, ${lower(standOf(ended.before, main, true))}` : `Tomorrow: ${ended.next.title.toLowerCase()}`}</p></>}
               </Top>
               <Low>
                 <Late>
@@ -198,7 +198,7 @@ function Little({ flex, small: q, onPhoto, onSaid }: { flex: Flex; small: Small;
       : q.kind === 'up' ? ['Do you train right after waking up?', ['Yes', () => flex.early(true, true)], ['No', () => flex.early(false, true)]] as const
         : q.kind === 'photo' ? [q.goal === 'feet' ? 'A photo of your feet, to see later what changed?' : 'A photo of your round back, to see later what changed?', ['Take it', () => onPhoto(q.goal)], ['Not now', () => flex.photo(q.goal, 'later')]] as const
         : q.kind === 'copy' ? ['Save a copy of your progress?', ['Save', () => void shareCopy().then((ok) => { if (ok) flex.copied() })], ['Not now', flex.copied]] as const
-          : ['Eight weeks on this step is still normal. More help?', ['Yes', () => {}], ['No', () => flex.stalled('unsure')]] as const
+          : ['Eight weeks on this step is still normal. More help?', ['Yes', () => {}], ['No', () => flex.stalled(undefined)]] as const
   return <div data-small={q.kind}><Question bar text={text} yes={yes[0]} no={no[0]} said={said} reply={rest && `${restOf(rest, flex.today)}.`} onAnswer={(x) => { setSaid(x); (x ? yes : no)[1](); if (q.kind === 'photo' && x) return; onSaid(q.kind === 'stall' && x ? q.track : undefined, q.kind === 'sit' && x ? 3 : undefined) }} /></div>
 }
 

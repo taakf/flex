@@ -3,7 +3,7 @@ import { addDays } from '@/lib/day'
 import { news } from '@/lib/voice'
 import { EX } from './exercises'
 import { OUT, SPOTS } from './hurt'
-import { levelOf, MOST, notHurt, placeOf, pains, plan, quiet, rungOf, setLevel, stalled, trains } from './plan'
+import { levelOf, longest, MOST, notHurt, placeOf, pains, plan, quiet, rungOf, setLevel, stalled, trains } from './plan'
 import { LOWS, SESSIONS, TRACKS } from './program'
 import { advance, go, helped, skip, waiting } from './run'
 import { answer, asked, canHarder, chooseWay, copied, end, goBack, harder, itHurts, makeEasier, notHere, sank, say, smallQuestion, start, takeBack, type Now } from './session'
@@ -31,7 +31,7 @@ function check(x: Now, day: string, place: string) {
   const { run } = x.live
   const rest = run.items.slice(run.n)
   for (const i of rest) {
-    if (!(i.seconds > 0 && i.seconds <= 180 && i.ready >= 5 && i.ready <= 45 && EX[i.ex.id])) throw new Error(`odd item ${JSON.stringify(i)}`)
+    if (!(i.seconds > 0 && i.seconds <= 180 && i.ready >= 5 && i.ready <= (i.ex.need === 'lift' ? 75 : 45) && EX[i.ex.id])) throw new Error(`odd item ${JSON.stringify(i)}`)
     if (i.beats.some((b) => b.at >= i.seconds)) throw new Error(`a beat after the end: ${i.ex.id}`)
     if (place === 'bed' && !BED.has(i.ex.id)) throw new Error(`${i.ex.id} in bed`)
   }
@@ -81,7 +81,7 @@ function live(seed: number, days: number) {
     const short = r() < 0.12
     let x = start(s, now, short)
     const place = placeOf(s, day)
-    if (x.live.plan.minutes > MOST) throw new Error(`${x.live.plan.minutes} minutes`)
+    if (x.live.plan.minutes > longest(s, x.live.plan.session.hero, day)) throw new Error(`${x.live.plan.minutes} minutes`)
     if (NECK.filter((f) => x.live.plan.items.some((k) => !k.prep && f.includes(k.ex.id))).length > 1) throw new Error('two things on the neck in one session')
     check(x, day, place)
     count.longest = Math.max(count.longest, x.live.plan.minutes)
@@ -144,6 +144,6 @@ describe('somebody taps everything', () => {
       expect(sum('taps')).toBeGreaterThan(400)
       expect(sum('asked')).toBeGreaterThan(40)
       expect(sum('easy')).toBeGreaterThan(20)
-      expect(Math.max(...all.map((c) => c.longest))).toBeLessThanOrEqual(MOST)
+      expect(Math.max(...all.map((c) => c.longest))).toBeLessThanOrEqual(MOST.middle + 4)
     }, 120_000)
 })

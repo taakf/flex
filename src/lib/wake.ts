@@ -6,7 +6,8 @@ async function take() {
   if (!wanted || lock || document.visibilityState !== 'visible') return
   try {
     lock = await navigator.wakeLock.request('screen')
-    lock.addEventListener('release', () => { lock = null })
+    // the system can take it back while one still trains: then it is asked for once more
+    lock.addEventListener('release', () => { lock = null; if (wanted && document.visibilityState === 'visible') setTimeout(() => void take(), 2000) })
   } catch { /* low battery or an old phone: the session still works */ }
 }
 

@@ -12,7 +12,7 @@ describe('the words', () => {
   it('every text is short enough to read from the floor', () => {
     for (const e of ALL) {
       most(e.name, 4, e.id)
-      for (const t of [e.how, e.mind, e.first, e.out, e.feel]) most(t, 8, e.id)
+      for (const t of [e.how, e.mind, e.first, e.out, e.feel, e.tip, e.deeper]) most(t, 8, e.id)
       most(e.hold, 4, e.id)
       for (const t of e.press ?? []) most(t, 5, e.id)
       most(e.risk, 12, e.id)
@@ -27,8 +27,12 @@ describe('the words', () => {
     }
     for (const s of SPOTS) most(s.name, 5, s.id)
   })
+  it('every stretch says the one thing most people get wrong, and nothing the hold says anyway', () => {
+    // what goes up and down says it with every time
+    for (const e of ALL) { expect(!!e.tip, e.id).toBe(!e.tempo); if (e.tip) expect([e.how, e.hold, e.mind], e.id).not.toContain(e.tip) }
+  })
   it('no sentence hides in what has to be read at a glance', () => {
-    for (const e of ALL) for (const t of [e.name, e.how, e.hold, ...(e.press ?? []), ...(e.arch ?? [])]) expect(t, e.id).not.toMatch(/[.!?;:]/)
+    for (const e of ALL) for (const t of [e.name, e.how, e.hold, e.tip ?? '', ...(e.press ?? []), ...(e.arch ?? [])]) expect(t, e.id).not.toMatch(/[.!?;:]/)
     // a warning is one or two whole sentences
     for (const e of ALL) if (e.risk) expect(e.risk, e.id).toMatch(/^[A-Z].*\.$/)
   })
@@ -62,7 +66,7 @@ describe('the program holds together', () => {
   it('every picture, stand-in, preparation and gate exists', () => {
     for (const e of ALL) for (const x of [e.without, e.am, ...Object.values(e.home ?? {})]) if (x && x !== '-') expect(EX[x], `${e.id} ${x}`).toBeDefined()
     for (const t of Object.values(TRACKS)) for (const l of t.levels) {
-      for (const x of [l.ex, l.prep, l.rest, l.first, l.low, l.easy, l.open, l.quiet?.ex]) if (x) expect(EX[x], `${t.id} ${x}`).toBeDefined()
+      for (const x of [l.ex, l.prep, l.rest, l.first, l.low, l.easy, l.later, l.open, l.quiet?.ex]) if (x) expect(EX[x], `${t.id} ${x}`).toBeDefined()
       for (const [tr, n] of l.needs ?? []) expect(TRACKS[tr].levels[n], `${tr} ${n}`).toBeDefined()
     }
     for (const s of SESSIONS) {
@@ -89,7 +93,7 @@ describe('the program holds together', () => {
   it('no exercise is left without a place', () => {
     const used = new Set<string>()
     for (const t of Object.values(TRACKS)) if (t.more) used.add(t.more)
-    for (const t of Object.values(TRACKS)) for (const l of t.levels) for (const x of [l.ex, l.prep, l.rest, l.first, l.low, l.easy, l.open, l.quiet?.ex]) if (x) used.add(x)
+    for (const t of Object.values(TRACKS)) for (const l of t.levels) for (const x of [l.ex, l.prep, l.rest, l.first, l.low, l.easy, l.later, l.open, l.quiet?.ex]) if (x) used.add(x)
     for (const e of ALL) for (const x of [e.without, e.am, ...Object.values(e.home ?? {})]) if (x) used.add(x)
     for (const s of SESSIONS) for (const x of s.bed) if (x.ex) used.add(x.ex)
     for (const s of SESSIONS) for (const x of s.slots) if (x.between) used.add(x.between)

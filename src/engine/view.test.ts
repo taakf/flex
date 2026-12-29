@@ -7,7 +7,7 @@ import { TRACKS } from './program'
 import { advance, begin, comesOut, go, helped, left, OUT, waiting, type Run } from './run'
 import { simulate } from './simulate'
 import { fresh } from './store'
-import { SOMEBODY, answerText, asking, NEEDS, PULLS, ROCK, STILL, viewOf, type View } from './view'
+import { SOMEBODY, answerText, asking, NEEDS, PULLS, ROCK, STILL, STRENGTH, timesOf, tipOf, viewOf, type View } from './view'
 
 const START = '2027-01-04'
 const evening = (key: string) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, 20) }
@@ -168,7 +168,7 @@ describe('what is said out loud', () => {
     const { said } = moments(begin(all[0].items))
     // the warning comes with the first time of a stretch, after what to do: nobody can read it from the mat
     expect(said[0]).toBe('Jackknife. Squat, hold your ankles, chest on thighs. Hurts under your butt, or foot tingles? Bend your knees.')
-    expect(said.some((x) => x.startsWith('Low lunge. Left foot in front. Butt tight first, then hips sink forward. Kneel on something soft'))).toBe(true)
+    expect(said.some((x) => x.startsWith('Low lunge. Left foot in front. Kneel, squeeze your butt, hips sink forward. Kneel on something soft'))).toBe(true)
     expect(said).toContain('Switch sides. Right foot in front.')
     // out of the jackknife first, then what comes next
     expect(said).toContain('Hands on your thighs, come up slowly.')
@@ -181,6 +181,32 @@ describe('what is said out loud', () => {
     expect(said.at(-1)).toBe('Done.')
     expect(moments(begin(all[3].items)).said.filter((x) => /^Relax, /.test(x)).length).toBeGreaterThan(0)
     for (const x of said) expect(words(x), x).toBeLessThanOrEqual(x.includes('?') ? 34 : 24)
+  })
+  it('what most people get wrong is said once for each side while it is new, later once, and never into another word', () => {
+    let met = 0
+    for (const p of all) for (const sessions of [3, 60]) {
+      const r = begin(p.items), { said } = moments(r, 0.25, sessions), tips = p.items.map((_, n) => tipOf(p.items, n, sessions))
+      for (const id of new Set(p.items.map((i) => i.ex.id))) {
+        const mine = p.items.flatMap((i, n) => (i.ex.id === id && tips[n] ? [n] : []))
+        expect(mine.length, id).toBeLessThanOrEqual(sessions < 10 && EX[id].sides ? 2 : 1)
+        expect(new Set(mine.map((n) => p.items[n].side)).size, id).toBe(mine.length)
+      }
+      p.items.forEach((i, n) => {
+        const tip = tips[n]
+        if (!tip) return
+        met++
+        expect(viewOf({ ...r, n, phase: 'work', t: tip.at }, sessions)).toMatchObject({ line: tip.text })
+        for (const b of [...i.beats, ...timesOf(i)]) expect(b.at <= tip.at - 5 || b.at >= tip.at + 6, `${i.ex.id} ${tip.at} ${b.at} ${b.text}`).toBe(true)
+        expect(viewOf({ ...r, n, phase: 'work', t: tip.at }).press).toBeUndefined()
+      })
+      for (const text of new Set(tips.flatMap((x) => (x ? [x.text] : [])))) expect(said.filter((x) => x === `${text}.`).length, text).toBe(tips.filter((x) => x?.text === text).length)
+    }
+    expect(met).toBeGreaterThan(200)
+  })
+  it('how hard to press is said once in a session, with the first press against the floor', () => {
+    let met = 0
+    for (const p of all) { const { said } = moments(begin(p.items)), n = said.filter((x) => x.includes(STRENGTH)); expect(n.length).toBe(p.items.some((i) => i.ex.press && i.beats.some((b) => b.text === i.ex.press![0])) ? 1 : 0); for (const x of n) { met++; expect(x).toMatch(/^(Press|Push|Pull) .*[.] Half strength[.]$/) } }
+    expect(met).toBeGreaterThan(5)
   })
   it('every hold begins with a word: nobody looks at the phone then', () => {
     for (const p of all) for (let n = 0; n < p.items.length; n++) {

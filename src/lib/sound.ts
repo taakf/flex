@@ -10,6 +10,10 @@ let bed = false
 let talks = false
 let own = false
 let toned = 0
+let cut: (() => void) | undefined
+
+/** What to do when the phone takes the sound away in the middle of it: a call, an alarm, Siri. */
+export const onCut = (f?: () => void) => { cut = f }
 
 type AudioSessionNav = Navigator & { audioSession?: { type: string } }
 
@@ -61,6 +65,14 @@ export function wakeSound() {
       soft.type = 'lowpass'
       soft.frequency.value = 2400
       out.connect(soft).connect(ctx.destination)
+      const mine = ctx
+      let ran = false
+      mine.onstatechange = () => {
+        if (mine !== ctx || document.visibilityState !== 'visible') return
+        if (mine.state === 'running') ran = true
+        // it does not come back by itself on every iPhone: a new one begins with the next tap
+        else if (ran) { sleepSound(); cut?.() }
+      }
     } catch { ctx = null; out = null; return }
   }
   if (ctx.state !== 'running') void ctx.resume().catch(() => {})

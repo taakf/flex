@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown } from 'lucide-react'
 import { EX } from '@/engine/exercises'
-import { depthName, depths, reaches, settled } from '@/engine/depth'
-import { exerciseOf, levelOf, nextRung, rungOf, trains, wayOf } from '@/engine/plan'
+import { depths, reaches } from '@/engine/depth'
+import { exerciseOf, lastPart, levelOf, nextRung, rungOf, trains, wayOf } from '@/engine/plan'
 import { GOALS, TRACKS } from '@/engine/program'
 import type { Goal as Aim, State } from '@/engine/types'
 import { stepName } from '@/engine/view'
-import { capital } from '@/app/words'
+import { capital, small, standOf } from '@/app/words'
 import { Painted, Pic } from '@/ui/bits'
 import { DepthCard } from '@/ui/Depth'
 import { SOFT } from '@/ui/ease'
@@ -26,17 +26,14 @@ export const pictureFor = (g: (typeof GOALS)[number]) => [g.picture, ...g.way.fl
 /** How much of the photograph is seen: from a little above her head to a little below her, where the floor is empty and dark. There stands the title: nothing ever lies on her. */
 const topOf = (id: string) => Math.max(boxOf(id)[1] - 0.05, 0.02), lowOf = (id: string) => Math.min(Math.max(boxOf(id)[3], 0.735) + 0.095, 0.925)
 
-/** The half circle of the session, small: one piece for every step, lit as far as one has got. */
-function Steps({ step, all, wide }: { step: number; all: number; wide: number }) {
+/** The half circle of the session, small: one piece for every step, lit as far as one has got; of the last one `part`, as long as the height still grows on it. */
+function Steps({ step, all, part, wide }: { step: number; all: number; part: number; wide: number }) {
   const w = wide / 11, r = (wide - w) / 2, gap = (w * 0.75) / r, one = Math.PI / all, c = w * 0.24, at = (a: number, x: number) => `${wide / 2 - x * Math.cos(a)} ${wide / 2 - x * Math.sin(a)}`
   // each piece is drawn a little smaller, with a round line of its own colour around it: so its corners are as round as those of the large ones
-  const piece = (i: number) => { const a = i * one + (i ? gap / 2 : 0), b = (i + 1) * one - (i < all - 1 ? gap / 2 : 0), o = r + w / 2 - c, n = r - w / 2 + c; return `M${at(a + c / o, o)}A${o} ${o} 0 0 1 ${at(b - c / o, o)}L${at(b - c / n, n)}A${n} ${n} 0 0 0 ${at(a + c / n, n)}Z` }
-  const light = (i: number) => ({ stroke: i < step ? 'var(--acc)' : 'var(--ink)', fill: i < step ? 'var(--acc)' : 'var(--ink)', opacity: i < step ? 1 : 0.3 })
-  return <svg aria-hidden width={wide} height={wide / 2 + 1} strokeWidth={2 * c} strokeLinejoin="round" className="shrink-0 overflow-visible">{Array.from({ length: all }, (_, i) => <path key={i} d={piece(i)} {...light(i)} />)}</svg>
+  const piece = (i: number, much = 1) => { const a = i * one + (i ? gap / 2 : 0), b = a + ((i + 1) * one - (i < all - 1 ? gap / 2 : 0) - a) * Math.max(much, 0.16), o = r + w / 2 - c, n = r - w / 2 + c; return `M${at(a + c / o, o)}A${o} ${o} 0 0 1 ${at(b - c / o, o)}L${at(b - c / n, n)}A${n} ${n} 0 0 0 ${at(a + c / n, n)}Z` }
+  const half = step >= all && part < 1, full = half ? all - 1 : step, color = (on: boolean) => ({ stroke: on ? 'var(--acc)' : 'var(--ink)', fill: on ? 'var(--acc)' : 'var(--ink)', opacity: on ? 1 : 0.3 })
+  return <svg aria-hidden width={wide} height={wide / 2 + 1} strokeWidth={2 * c} strokeLinejoin="round" className="shrink-0 overflow-visible">{Array.from({ length: all }, (_, i) => <path key={i} d={piece(i)} {...color(i < full)} />)}{half && <path d={piece(all - 1, part)} {...color(true)} />}</svg>
 }
-
-/** How much of a split is left to the floor, or how far past it one is. */
-const left = (s: State, id: string) => { const now = settled(depths(s, id)).at(-1); return now ? ` · ${depthName(now.cm)}` : '' }
 
 export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) => void }) {
   const s = useSize(), W = s.land ? (s.W - s.sl - s.sr - 84) / 4 : s.W
@@ -45,21 +42,21 @@ export function Goals({ state, onGoal }: { state: State; onGoal: (id: string) =>
       <h1 className="t34 px-6 pb-3" style={{ paddingTop: s.st + 4, ...(s.land ? { paddingLeft: s.sl + 24 } : {}) }}>Goals</h1>
       <div className={s.land ? 'grid grid-cols-4 gap-x-3 gap-y-4' : ''} style={s.land ? { paddingLeft: s.sl + 24, paddingRight: s.sr + 24 } : undefined}>
         {GOALS.map((g, i) => {
-          const [reached, all] = wayOf(state, g.id), id = pictureFor(g), step = Math.max(reached, 1), low = Math.min(lowOf(id) + 0.015, 0.94), top = topOf(id) + 0.025, high = (low - top) * 1.5 * W
+          const [reached, all] = wayOf(state, g.id), id = pictureFor(g), step = Math.max(reached, 1), part = lastPart(state, g.id), low = Math.min(lowOf(id) + 0.015, 0.94), top = topOf(id) + 0.025, high = (low - top) * 1.5 * W
           // on its side the four stand in one row, as small as in the lists: each of them whole
           if (s.land) return (
-            <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, step ${step} of ${all}`} className="press min-w-0 text-left" onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.pic'), id); onGoal(g.id) }}>
+            <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, ${small(standOf(state, g.id))}`} className="press min-w-0 text-left" onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.pic'), id); onGoal(g.id) }}>
               <Pic id={id} className="aspect-[4/3] h-auto w-full" />
-              <span className="mt-[9px] flex items-start justify-between gap-2"><span className="min-w-0"><b className={cn('block font-semibold whitespace-nowrap', W < 165 ? 'text-[13px] tracking-tight' : W < 200 && 'text-[15px]')}>{g.title}</b><span className="tn block text-ink2">Step {step} of {all}</span></span><span className="pt-[3px]"><Steps step={step} all={all} wide={34} /></span></span>
+              <span className="mt-[9px] flex items-start justify-between gap-2"><span className="min-w-0"><b className={cn('block font-semibold whitespace-nowrap', W < 165 ? 'text-[13px] tracking-tight' : W < 200 && 'text-[15px]')}>{g.title}</b><span className="tn block text-ink2">{standOf(state, g.id, true)}</span></span><span className="pt-[3px]"><Steps step={step} all={all} part={part} wide={34} /></span></span>
             </button>
           )
           return (
-            <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, step ${step} of ${all}`} className={cn('relative block w-full text-left', i && 'mt-1')} style={{ height: high }}
+            <button key={g.id} type="button" data-goal={g.id} aria-label={`${g.title}, ${small(standOf(state, g.id))}`} className={cn('relative block w-full text-left', i && 'mt-1')} style={{ height: high }}
               onPointerDown={() => ahead([id])} onClick={(e) => { openFrom(e.currentTarget.querySelector<HTMLElement>('.tall'), id, true); onGoal(g.id) }}>
               <span className="tall absolute inset-x-0 top-0 overflow-hidden" style={{ height: high }} data-top={top}><Painted id={id} rows={[top, low]} alt="" draggable={false} loading={i > 2 ? 'lazy' : undefined} decoding="async" className="absolute left-0 w-full" style={{ top: -top * 1.5 * W }} /></span>
               {/* out of the dark and into it again: no edges */}
               <i className="absolute inset-x-0 -top-px h-[22%] bg-linear-to-b from-bg from-[2px] to-transparent" /><i className="absolute inset-x-0 h-[24%] bg-linear-to-t from-bg from-[2px] to-transparent" style={{ bottom: -1 }} />
-              <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 px-6 pb-4"><span className="t28">{g.title}<span className="tn block text-[17px] leading-[22px] font-normal tracking-normal text-ink2">Step {step} of {all}{left(state, g.id)}</span></span><span className="pb-[7px]"><Steps step={step} all={all} wide={54} /></span></span>
+              <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 px-6 pb-4"><span className="t28">{g.title}<span className="tn block text-[17px] leading-[22px] font-normal tracking-normal text-ink2">{standOf(state, g.id)}</span></span><span className="pb-[7px]"><Steps step={step} all={all} part={part} wide={54} /></span></span>
             </button>
           )
         })}
@@ -77,7 +74,7 @@ export function Goal({ state, goal, today, grown, onBack, onStretch, onLook, onP
     <Over name={g.title} grown={grown} lift={lift} onBack={onBack}>
       <div data-goal={goal}>
         <h1 className="t34">{g.title}</h1>
-        <p className="tn mt-1 text-ink2">You are on step {Math.max(reached, 1)} of {all}</p>
+        <p className="tn mt-1 text-ink2">{reached < all || lastPart(state, goal) === 1 ? `You are on step ${Math.max(reached, 1)} of ${all}` : `Now: ${small(standOf(state, goal))}`}</p>
         {g.is && <p className="mt-4 text-pretty">{g.is}</p>}
         {low.length > 0 && <DepthCard all={low} today={today} w={s.bw - 48} />}
         {close.length > 0 && <DepthCard all={close} today={today} w={s.bw - 48} reach />}

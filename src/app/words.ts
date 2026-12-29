@@ -1,7 +1,8 @@
 import { EX } from '@/engine/exercises'
 import { ALSO, GOALS, TRACKS } from '@/engine/program'
 import type { Exercise, Hurt, Muscle, Need, PlayItem, Session, Spot, State } from '@/engine/types'
-import { levelOf, LONG, settle } from '@/engine/plan'
+import { depthName, depths, settled } from '@/engine/depth'
+import { levelOf, rungOf, settle, wayOf } from '@/engine/plan'
 import { homeOf } from '@/engine/single'
 import { NEEDS } from '@/engine/view'
 import { daysBetween } from '@/lib/day'
@@ -52,13 +53,20 @@ export function restOf({ spot, from, until }: Hurt, today: string): string {
 }
 export const QUIET = Object.fromEntries(Object.entries(PLACE).map(([k, x]) => [k, `Is ${small(x)} OK again?`])) as Record<Spot, string>
 
+/** Where one stands on the way to a goal: the step, and how much of a split is left to the floor. Past flat there is only one step left, on which the height grows: then it is the height that is said. */
+export function standOf(s: State, goal: string, brief = false): string {
+  const [n, all] = wayOf(s, goal), now = settled(depths(s, goal)).at(-1), step = `Step ${Math.max(n, 1)} of ${all}`, high = TRACKS[goal]?.levels.at(-1)?.higher
+  if (n < all || !high) return now && !brief ? `${step} · ${depthName(now.cm)}` : step
+  return now ? capital(depthName(now.cm)) : `${high.marks[rungOf(s, goal) - TRACKS[goal].levels.length + 1]} under each leg`
+}
+
 /** The first day after a longer break: what has changed by itself. */
 export function backOf(then: State, today: string): string | undefined {
   // it is lowered when a session begins: this is how it will be then
   const s = settle(then, today), last = s.log.at(-1)
   if (!s.back || !last || s.back <= last.d) return undefined
-  const lower = Object.values(s.tracks).some((t) => t.since === s.back && (t.best ?? 0) > t.lv), two = daysBetween(last.d, s.back) > 2 * LONG
-  return `Welcome back: one easy round${lower ? `, ${two ? 'two steps' : 'one step'} lower` : ''}`
+  const lower = Object.values(s.tracks).some((t) => t.since === s.back && (t.best ?? 0) > t.lv)
+  return `Welcome back: one easy round${lower ? ', a little lower' : ''}`
 }
 
 const OWN = { machine: 'your split machine' }
@@ -76,7 +84,7 @@ const EVERY = [...GOALS, ALSO]
 export const CATALOGUE: { goal: string; ids: string[] }[] = (() => {
   const had = new Set<string>()
   return EVERY.map((g) => {
-    const ids = [...g.way, ...g.help].flatMap((t) => [...TRACKS[t].levels.flatMap((l) => [l.ex, l.first, l.also?.ex, l.easy, l.rest, l.open, l.quiet?.ex, l.prep]), TRACKS[t].more]).filter((x): x is string => !!x && !!EX[x])
+    const ids = [...g.way, ...g.help].flatMap((t) => [...TRACKS[t].levels.flatMap((l) => [l.ex, l.later, l.first, l.also?.ex, l.easy, l.rest, l.open, l.quiet?.ex, l.prep]), TRACKS[t].more]).filter((x): x is string => !!x && !!EX[x])
     return { goal: g.id, ids: ids.filter((x) => { if (had.has(x)) return false; had.add(x); return true }) }
   }).map((c, _, all) => {
     // and what only stands in for one of them: on the blocks, on the machine, without the wall

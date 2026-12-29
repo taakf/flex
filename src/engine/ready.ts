@@ -15,6 +15,8 @@ const INTO: Record<string, number> = {
 }
 /** And so much more when something else was there before. */
 const MORE = 10
+/** Off the machine or the floor, the towels under both legs, and slowly in: nobody does that in half a minute. Once they lie there it goes as above. */
+const LAID = 75
 
 /** The setting: a third less, or two fifths more. */
 const PACE = { short: 0.7, long: 1.4 }
@@ -23,11 +25,11 @@ const paced = (seconds: number, pace?: Pace) => (pace ? Math.round(seconds * PAC
 export const roomFor = (pace?: Pace) => (pace === 'long' ? 5 : 0)
 
 /** `same`: the other side, or once more. `fresh`: never done before. */
-export function readyFor(e: Exercise, when: 'same' | 'next' | 'fresh', pace?: Pace): number {
+export function readyFor(e: Exercise, when: 'same' | 'next' | 'fresh', pace?: Pace, laid = false): number {
   const into = INTO[e.id] ?? READY.same
   if (when === 'same') return paced(into, pace)
   const usual = e.kit === 'machine' ? WHEEL : when === 'fresh' ? (e.care || e.kit || (e.need && e.need !== 'wall') ? READY.fetch : READY.fresh) : e.care ? READY.care : READY.next
-  return paced(Math.max(usual, INTO[e.id] ? into + MORE : 0), pace)
+  return paced(Math.max(usual, INTO[e.id] ? into + MORE : 0, e.need === 'lift' && !laid ? LAID : 0), pace)
 }
 
 /** The points in the pause: one only sits down and lets the feet go. */

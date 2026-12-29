@@ -4,8 +4,8 @@ vi.mock('react', () => import('./mini'))
 vi.mock('motion/react', () => ({ MotionGlobalConfig: {} }))
 const pic = { there: true }
 vi.mock('@/ui/Room', () => ({ there: () => pic.there }))
-const heard = { sounds: [] as string[], said: [] as string[] }
-vi.mock('@/lib/sound', () => ({ play: (x: string) => heard.sounds.push(x), sleepSound() {}, wakeSound() {}, setSound() {}, setTalk() {}, speaker: async () => null }))
+const heard = { sounds: [] as string[], said: [] as string[], cut: undefined as (() => void) | undefined }
+vi.mock('@/lib/sound', () => ({ play: (x: string) => heard.sounds.push(x), sleepSound() {}, wakeSound() {}, onCut: (f?: () => void) => { heard.cut = f }, setSound() {}, setTalk() {}, speaker: async () => null }))
 
 const box = new Map<string, string>()
 const g = globalThis as any
@@ -62,6 +62,22 @@ it('B. it hurt in the session; left, back after two hours: the warm-up is not wh
   a.act(() => a.f.now.goOn())
   p = a.play()
   expect(a.hurt.OUT.thigh).not.toContain(p.now.item.ex.id)
+})
+
+it('a call takes the sound away in the middle of a hold: the clock waits, and goes on after a tap', async () => {
+  const a = await app(nights('2027-03-01', 20))
+  a.act(() => a.f.now.start(false))
+  const p = a.play()
+  a.act(() => p.now.now()); pass(5)
+  expect(p.now.paused).toBe(false)
+  a.act(() => heard.cut!())
+  expect(p.now.paused).toBe(true)
+  const { t } = p.now.run; pass(20)
+  expect(p.now.run.t).toBe(t)
+  a.act(() => p.now.goOn()); pass(12)
+  expect(p.now.run.t).toBeGreaterThan(t)
+  p.off()
+  expect(heard.cut).toBeUndefined()
 })
 
 it('C. the clock waits three seconds at most for a picture that does not come', async () => {

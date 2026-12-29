@@ -36,11 +36,11 @@ describe('new rules', () => {
       expect(w.instep, TRACKS.instep.levels[lv].ex).toBeGreaterThanOrEqual(5)
     }
   })
-  it('never longer than 30 minutes in three years, also when a split stands still, and the split keeps its three sets', () => {
+  it('never longer than it may be in three years, four minutes more while a split stands still, and the split keeps its three sets', () => {
     const answers: [string, (q: Question, i: number) => boolean][] = [['always', () => true], ['never', never], ['every third', (_, i) => i % 3 === 0], ['every ninth', (_, i) => i % 9 === 0], ['no splits', (q) => !['front', 'middle'].includes(q.track)]]
     for (const [name, yes] of answers) for (const front of ['front', 'back'] as const) {
       const all = years(yes, { front, middle: 'inner' })
-      expect(Math.max(...all.map((x) => x.p.minutes)), name).toBeLessThanOrEqual(MOST)
+      for (const { p, i } of all) expect(p.minutes, `${name} day ${i}`).toBeLessThanOrEqual(MOST[p.session.hero] + 4)
       for (const { p, s, i } of all) {
         const t = p.session.hero, x = p.items.filter((k) => k.track === t && !k.prep)
         if (i < 60 || x[0].seconds !== 90 || s.stall && s.stall.track === t) continue
@@ -57,13 +57,20 @@ describe('new rules', () => {
     expect(p.items.filter((x) => x.track === 'frog').map((x) => [x.ex.id, x.seconds])).toEqual([['frog', 60], ['halffrog', 60], ['halffrog', 60]])
     // and what helps comes on top: the split keeps its time
     expect(hero(p.items, 'middle')).toBe(4)
-    expect(p.minutes).toBeLessThanOrEqual(MOST)
+    expect(p.minutes).toBeLessThanOrEqual(MOST.middle + 4)
   })
   it('after "not yet" for three weeks every ladder that can go on was asked about, and none is asked about in every session', () => {
     const all = years(never, { front: 'front', middle: 'inner' }, 22), n: Record<string, number> = {}
     for (const { p } of all) for (const q of p.asks) n[q.track] = (n[q.track] ?? 0) + 1
     for (const t of ['front', 'middle', 'fold', 'straddle', 'round', 'lying', 'hips', 'instep']) expect(n[t], t).toBeGreaterThan(0)
     for (const [t, k] of Object.entries(n)) expect(k, t).toBeLessThanOrEqual(7)
+  })
+  it('once the first pigeon is easy the foot goes further forward, on both days, and the first one is still there on a sore day', () => {
+    const { plans } = simulate({ count: 60 }), from = plans.findIndex((x) => levelOf(x.state, 'hips') > 0)
+    expect(from).toBeLessThan(12)
+    const had = (k: typeof plans) => new Set(k.flatMap((x) => x.plan.items.filter((i) => i.ex.id.startsWith('pigeon')).map((i) => `${x.plan.session.id} ${i.ex.id}`)))
+    expect([...had(plans.slice(0, from + 1))].sort()).toEqual(['A pigeon', 'B pigeon'])
+    expect([...had(plans.slice(from + 1))].sort()).toEqual(['A pigeonfar', 'B pigeonfar'])
   })
   it('the pigeon in the morning is no step toward a leg behind the head', () => {
     const { state, plans } = simulate({ count: 500, hour: 7 })
@@ -74,9 +81,9 @@ describe('new rules', () => {
     const base = simulate({ count: 21, yes: never }).state
     const s: State = { ...base, hurt: { spot: 'sitbone', from: addDays(START, 21), until: addDays(START, 28) } }
     const line = (x: State) => plan(x, at(21)).items.find((i) => i.track === 'middle')!.ex
-    expect(line(base).how).toMatch(/Butt back/)
-    expect(line(s).how).not.toMatch(/Butt back/)
-    expect(line(s).hold).not.toMatch(/Butt back/)
+    expect(line(base).tip).toBe('Back flat like a table')
+    expect(line(s).tip).toBeUndefined()
+    for (const x of [line(s).how, line(s).hold]) expect(x).not.toMatch(/back/i)
   })
   it('from the edge straight into the first bridge: no way out in between', () => {
     // the ladder starts with the edge now, so the first bridge is its second picture
@@ -103,7 +110,7 @@ describe('the deep ones', () => {
   it('nothing raised or behind the head when it is sore, hurts, in bed or in the short version', () => {
     for (const ex of ['oversplitboth', 'middleover', 'kneesears', 'knot']) {
       const { s, now } = last(ex), d = dayKey(now), ids = (x: State, short = false) => plan(x, now, short).items.map((i) => i.ex.id)
-      for (const x of [ids({ ...s, sore: d }), ids(hurts(s, 'groin', d)), ids(hurts(s, 'sitbone', d)), ids(s, true), ids({ ...s, bed: d })]) expect(x, ex).not.toContain(ex)
+      for (const x of [ids({ ...s, sore: d }), ids(hurts(s, 'hip', d)), ids(hurts(s, 'sitbone', d)), ids(hurts(s, 'neck', d)), ids(s, true), ids({ ...s, bed: d })]) expect(x, ex).not.toContain(ex)
     }
   })
   it('both legs behind the head or the back only right after each leg alone', () => {
