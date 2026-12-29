@@ -235,6 +235,8 @@ export interface PlayItem {
   prep?: boolean
   /** a softer version of the same picture, for today */
   soft?: boolean
+  /** once more for the stiffer side only */
+  stiff?: boolean
   /** the first times: the clock waits until somebody is there to help */
   helper?: boolean
 }
@@ -345,6 +347,8 @@ export interface State {
   way: Record<string, Kit | 'none'>
   /** a split that has not moved for four weeks: what stops it, and since when */
   stall?: { track: string; what?: 'front' | 'back' | 'inner' | 'pinch' | 'unsure'; from: string }
+  /** which front split is clearly higher, 0 with the left foot in front, and the day it was said; without a side both are about the same */
+  stiff?: { side?: 0 | 1; from: string }
   sound: SoundMode
   /** the user's own music goes on, whatever of Flex is heard */
   music?: true

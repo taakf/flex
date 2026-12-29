@@ -4,7 +4,7 @@ import { EX } from './exercises'
 import { CALM, OUT, SPOTS, STRICT } from './hurt'
 import {
   askQuiet, asksQuiet, asksLow, CLOSE, daysTrained, DEEPER, HOWLOW, LIGHTER, LOOKLOW, SQUARED, easier, exerciseOf, finish, higher, hurts, joins, levelOf, minutesOf, MOST, nextRung, nextSession, notHurt, open, pains, plan, practice, question, quiet, rebuilt,
-  reply, rungOf, setLevel, settle, stalled, stalls, takeOut, tooEasy, trains, wayOf, without, type Plan, type Question,
+  reply, rungOf, setLevel, settle, stalled, stalls, stiffer, takeOut, tooEasy, trains, wayOf, without, type Plan, type Question,
 } from './plan'
 import { GOALS, SESSIONS, TRACKS } from './program'
 import { simulate, weekly, type Did } from './simulate'
@@ -1099,10 +1099,13 @@ describe('places', () => {
       const x = of(p.plan, 'middle'), lv = k ? rungOf(B[k - 1].state, 'middle') : 0, machine = x.filter((i) => i.ex.id === 'machine')
       // past the first height the raised holds need the time: two flat ones are down to one, and that is the one on the machine
       expect(machine.map((i) => i.seconds), `day ${p.day}`).toEqual(k < 14 ? [120] : [120, 120])
-      // one hold to sink, one with presses, but not on the first day of a new picture
+      // one hold to sink, one with a press from its second time on, in the fifth week, however high one still is: but not on the first day of a new picture. Low down there are two, like on the floor
       expect(presses(machine[0]).length, `day ${p.day}`).toBe(0)
-      if (k >= 14 && k < 18) expect(presses(machine[1]).length, `day ${p.day}`).toBe(0)
-      if (k >= 18 && lv > 2 && lv === rungOf(B[k - 2].state, 'middle')) expect(presses(machine[1]).length, `day ${p.day}`).toBeGreaterThan(0)
+      if (k < 14) return
+      const n = presses(machine[1]).length, same = lv === rungOf(B[k - 2].state, 'middle')
+      if (k === 14) { expect(p.day).toBe(29); expect(n).toBe(0) } else if (!same) expect(n, `day ${p.day}`).toBe(0)
+      else if (lv < 3) { expect(n, `day ${p.day}`).toBe(1); expect(machine[1].beats[0]).toMatchObject({ at: 20, text: 'Press your legs inward' }); expect(machine[1].beats[1].at).toBe(30) }
+      else expect(n, `day ${p.day}`).toBeGreaterThan(0)
       expect(x.filter((i) => ['middlefloor', 'middlemid', 'middlehalf', 'middlelow', 'middle'].includes(i.ex.id)).length, `day ${p.day}`).toBe(lv < 4 ? 2 : lv === 4 ? 1 : 0)
       expect(of(p.plan, 'frog').length).toBeLessThanOrEqual(1)
       expect(p.plan.minutes).toBeLessThanOrEqual(MOST.middle)
@@ -1297,6 +1300,57 @@ describe('a split that does not move', () => {
     }
     expect(legs(stalled(base, 'front', 'pinch', day(50)))).toEqual([])
     expect(legs(stalled(base, 'front', 'front', day(22)))).toEqual([])
+  })
+})
+
+describe('the side that is behind', () => {
+  const days = climber.plans.filter((_, i) => i % 41 === 0 || i < 40).map((p) => ({ s: p.state, d: day(p.day + 1) })).map((x) => ({ ...x, usual: plan(x.s, at(x.d)) })).filter((x) => x.usual.session.id === 'A')
+  const front = (i: PlayItem) => i.ex.sides?.say[0] === 'Left foot in front'
+  it('goes first in the lunge, the half split and the split, and comes once more for 45 seconds after them, and nothing else changes', () => {
+    let more = 0
+    for (const { s, d, usual } of days) for (const side of [0, 1] as const) {
+      const p = plan(stiffer(s, side, d), at(d)), extra = p.items.filter((i) => i.stiff), rest = p.items.filter((i) => !i.stiff), say = `${d} ${side}`
+      expect(extra.length, say).toBeLessThanOrEqual(1)
+      more += extra.length
+      for (const i of extra) {
+        const n = p.items.indexOf(i), was = p.items[n - 1]
+        expect(i, say).toMatchObject({ track: 'front', side, seconds: 45, move: 0 })
+        expect([was.ex.id, was.side], say).toEqual([i.ex.id, 1 - side])
+        expect(p.items.slice(n + 1).some((x) => x.track === 'front'), say).toBe(false)
+        expect(presses(i), say).toEqual([])
+      }
+      // the same stretches for as long as ever, only the other side first where a leg is in front
+      const key = (i: PlayItem) => `${i.ex.id} ${i.set} ${i.seconds} ${i.track}`
+      // where the day was full, the room for it may bring back something that had given way
+      let k = 0
+      for (const i of rest) if (k < usual.items.length && key(i) === key(usual.items[k])) k++
+      expect(k, say).toBe(usual.items.length)
+      rest.forEach((i, n) => { if (i.side !== undefined && (!n || rest[n - 1].ex.id !== i.ex.id || rest[n - 1].set !== i.set)) expect(i.side, `${say} ${i.ex.id}`).toBe(front(i) ? side : 0) })
+      expect(p.minutes - usual.minutes, say).toBeLessThanOrEqual(2)
+      expect(p.minutes, say).toBeLessThanOrEqual(MOST.front + 2)
+    }
+    expect(more).toBeGreaterThan(40)
+  })
+  it('for four weeks; it stays first until something else is said, and where both are the same nothing changes', () => {
+    for (const { s, d, usual } of days.slice(0, 12)) {
+      expect(plan(stiffer(s, undefined, d), at(d)).items).toEqual(usual.items)
+      expect(plan(stiffer(s, 0, addDays(d, -28)), at(d)).items).toEqual(usual.items)
+      const later = plan(stiffer(s, 1, addDays(d, -28)), at(d))
+      expect(later.items.some((i) => i.stiff)).toBe(false)
+      expect(later.items.find(front)!.side).toBe(1)
+    }
+  })
+  it('not on a gentle day, nor in the short version, in bed or where it hurts', () => {
+    const { s, d } = days.at(-1)!, x = stiffer(s, 1, d)
+    expect(plan(x, at(d)).items.some((i) => i.stiff)).toBe(true)
+    for (const [y, short] of [[x, true], [{ ...x, sore: d }, false], [{ ...x, bed: d }, false], [hurts(x, 'thigh', d), false], [{ ...x, log: x.log.slice(0, -12) }, false]] as [State, boolean][]) expect(plan(y, at(d), short).items.some((i) => i.stiff)).toBe(false)
+  })
+  it('the depth is still felt for once on each side, at the end of its last hold', () => {
+    for (const { s, d } of days) { const p = plan(stiffer(s, 1, d), at(d)), low = p.items.filter(asksLow); if (low.length) expect(low.map((i) => i.side)).toEqual(p.items.some((i) => i.stiff) ? [0, 1] : [1, 0]) }
+  })
+  it('is saved and read again', () => {
+    for (const s of [stiffer(fresh(), 0, START), stiffer(fresh(), undefined, START)]) expect(parse(JSON.stringify(s))).toEqual(s)
+    for (const stiff of [{ side: 2, from: START }, { side: 1, from: 'x' }, { side: 1 }]) expect(parse(JSON.stringify({ ...fresh(), stiff }))!.stiff).toBeUndefined()
   })
 })
 

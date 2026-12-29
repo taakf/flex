@@ -95,8 +95,8 @@ export const GUIDE: Record<string, Guide> = {
   middlehalf: wide(['Stand with your legs very wide, toes and knees forward.', 'Go down onto your forearms.', TABLE, 'Slide your feet a little wider with every breath out.', 'Your butt stays back, your hips sink lower.']),
   middlelow: wide(['Go down on your forearms, feet very wide.', 'Move your hips forward, until both legs make one straight line.', 'Let your belly and your pelvis sink.'], 'Your butt is behind your legs. That is a straddle.', 'Come up a little and move your hips forward.'),
   middle: {
-    steps: ['Go down on your hands, both legs in one straight line.', 'Stop just above the floor.', 'Turn your legs out, until your kneecaps face the ceiling.', 'Walk your hands in and sit up slowly.', 'Breathe out and let your weight sink.'],
-    toes: 'Flex them on the way down. Point them once your kneecaps face the ceiling.', feel: 'Both inner thighs. Flat means: pelvis on the floor, legs in one line.', wrong: 'Your legs come forward when you sit up.', fix: 'Lean forward again and come up more slowly.',
+    steps: ['Sit, legs as wide as they go, kneecaps facing the ceiling.', 'Hands in front of you. Lean forward and lift your butt a little.', 'Move your hips forward, until both legs make one straight line.', 'Lean on your hands and let your pelvis sink slowly.', 'Once you are down, walk your hands in and sit up.'],
+    toes: 'Flex them while you lean in. Point them once you hold still.', feel: 'Both inner thighs. Flat means: pelvis on the floor, legs in one line.', wrong: 'You turn your legs out when you are nearly down.', fix: 'Come up, sit, and turn your kneecaps up first.',
   },
   middleover: {
     steps: ['Sit, legs wide. Equal piles under both calves: towels, later firm cushions.', 'The piles close to your knees, kneecaps up.', 'Hands in front of you. Lean forward and lift your butt.', 'Both legs in one straight line, squeeze your thighs.', 'Lean on your hands. Your pelvis sinks slowly to the floor.'],

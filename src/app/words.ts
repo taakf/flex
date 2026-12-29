@@ -24,10 +24,10 @@ export function rowsOf(items: PlayItem[]): Row[] {
 }
 
 const time = (s: number) => (s >= 60 && s % 60 === 0 ? `${s / 60} min` : s > 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min` : `${s} s`)
-/** "2 × 1 min a side": each round, or all of it together when they are not the same */
+/** "2 × 1 min a side": each round, or all of it together when they are not the same; "+ 45 s": once more for the stiffer side */
 export function doseOf({ items, ex }: Pick<Row, 'items' | 'ex'>): string {
-  const one = items.filter((i) => i.side !== 1).map((i) => i.seconds), same = one.length > 1 && one.every((s) => s === one[0])
-  return `${same ? `${one.length} × ${time(one[0])}` : time(one.reduce((t, s) => t + s, 0))}${ex.sides ? ' a side' : ''}`
+  const one = items.filter((i) => i.side !== 1 && !i.stiff).map((i) => i.seconds), same = one.length > 1 && one.every((s) => s === one[0]), more = items.find((i) => i.stiff)
+  return `${same ? `${one.length} × ${time(one[0])}` : time(one.reduce((t, s) => t + s, 0))}${ex.sides ? ' a side' : ''}${more ? ` + ${time(more.seconds)}` : ''}`
 }
 
 /** The picture of a day: the split itself, or what comes in its place. */

@@ -1,5 +1,5 @@
 import { addDays, dayKey, daysBetween, isMorning } from '@/lib/day'
-import { EX } from './exercises'
+import { EX, inFront } from './exercises'
 import { ACHE, APART, BRIEF, CALM, HIGHER, INSTEAD, LONGREST, MUSCLES, PARTS, REST, restsFor, SAY, STRICT, TWICE } from './hurt'
 import { GIVES, GOALS, liftOn, SESSIONS, STEP, TRACKS, growth } from './program'
 import { betweenFor, firstReady, readyFor, roomFor } from './ready'
@@ -47,7 +47,7 @@ const BORDERS = [3, 10]
 export const MOST: Record<string, number> = { front: 33, middle: 35 }
 /** Whoever takes more time to get into position gets it on top, and so does a split that stands still: what helps it takes nothing away. */
 const HELP = 4
-export const longest = (s: State, hero: string, today = dayKey()) => MOST[hero] + roomFor(s.pace) + (['front', 'back', 'inner'].includes(helps(s, hero, today) ?? '') ? HELP : 0)
+export const longest = (s: State, hero: string, today = dayKey()) => MOST[hero] + roomFor(s.pace) + (['front', 'back', 'inner'].includes(helps(s, hero, today) ?? '') ? HELP : 0) + (hero === 'front' && stiffNow(s, today) ? 2 : 0)
 /** Without its own number a picture is asked about from the third time on, and again after two more. */
 const ASK = 3
 const AGAIN = 2
@@ -60,7 +60,7 @@ const FEET = { seconds: 32, slow: { tempo: 8, stay: 3 }, quick: { tempo: 4, stay
 const ARCH = [27, 42]
 /** Strong points in the pause between the two holds that press the feet: three slow ones, three seconds each at the end. */
 const POINTS = 3
-/** Seconds of a hold on the split machine. It takes the place of the last one on the floor, and of the second frog. One step after the floor holds have their full length there are two, and one step later the second one has the presses. */
+/** Seconds of a hold on the split machine. It takes the place of the last one on the floor, and of the second frog. One step after the floor holds have their full length there are two, and from the next time on the second one has a press: sitting there nothing can slip, so it does not have to wait until one is low down like the ones on the floor. */
 const WHEEL = 120
 const wheelsOf = (c: Context) => (c.stage === 2 && steps(c.s, c.session, late(c, c.session.hero)) >= 2 ? 2 : 1)
 /** The last step of the front split with both legs on the floor. */
@@ -73,6 +73,8 @@ const BACK = 10
 /** A split that has not moved for eight weeks: a step takes six to fifteen of them, so after four nearly everybody would be asked who is doing fine. Whoever is faster is past the step before the question comes.
     What the answer changes lasts four weeks, then it is asked again; after an answer that changes nothing in eight. */
 const STALL = { after: 56, lasts: 28, again: 56 }
+/** The front split that is clearly higher comes first, and once more at the end: seconds, for so many days. Then it is asked again; where both are the same after so many. */
+const STIFF = { seconds: 45, lasts: 28, again: 56 }
 /** Presses join from the eighth session of a kind on. One thing grows at a time: first longer holds and more sets, then a stronger pull (GENTLE in view.ts), then the presses, then the full time. */
 const PRESS = 7
 
@@ -131,12 +133,13 @@ const justUp = (s: State, now: Date) => isMorning(now) && s.up !== dayKey(now) &
 const full = (s: State, session: Session) => s.log.filter((e) => e.s === session.id && !e.short && !e.part)
 const stageOf = (done: number) => BORDERS.filter((x) => done >= x).length as Stage
 
-/** From the eleventh session of a kind on the split stays longer after every four that went well. They are counted together, not in a row: a sore day is one that does not count, it takes nothing back.
-    How many of these steps are done? `less`: as it was so many sessions ago. */
-function steps(s: State, session: Session, less = 0): number {
+/** How many sessions since the seventh went well? They are counted together, not in a row: a sore day is one that does not count, it takes nothing back. `less`: as it was so many sessions ago. */
+function went(s: State, session: Session, less = 0): number {
   const all = full(s, session), mine = less ? all.slice(0, -less) : all
-  return Math.floor(mine.slice(BORDERS[1] - 4).filter((e) => !e.sore && !e.hurt && !e.eased?.length).length / 4)
+  return mine.slice(BORDERS[1] - 4).filter((e) => !e.sore && !e.hurt && !e.eased?.length).length
 }
+/** From the eleventh session of a kind on the split stays longer after every four of them. */
+const steps = (s: State, session: Session, less = 0) => Math.floor(went(s, session, less) / 4)
 /** The first day of a new position gets the time and the number of goes of the session before: never something new and more of it at once. */
 const late = (c: Context, track: string): 0 | 1 => { const t = at(c.s, track); return t.n === 0 && t.lv > 0 && c.used > 0 ? 1 : 0 }
 /** The time of the split of the day. */
@@ -406,23 +409,22 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
 
   // presses: never in the first set, never on the first day of a new picture
   const from = typeof slot.press === 'number' ? slot.press : slot.press ? 0 : 99
-  const push = c.used >= PRESS && lv >= from && !c.short && !gentle && !calmed(s, track.id, c.today) && (t.n > 0 || t.lv === 0)
-
-  const once = typeof slot.press === 'number' && lv === from && t.n < 5
+  const ripe = c.used >= PRESS && !c.short && !gentle && !calmed(s, track.id, c.today) && (t.n > 0 || t.lv === 0), push = ripe && lv >= from
+  const once = typeof slot.press === 'number' && (lv < from || (lv === from && t.n < 5))
 
   const wheel = hero && wheelOf(id, c)
   /** one hold and no more: then the press comes in that one */
   const lone = sets === 1 && !level.first && !hero
   const items: PlayItem[] = []
   let set = 0
-  const add = (e: Exercise, time: number, o: { prep?: boolean; standIn?: boolean } = {}) => {
+  const add = (e: Exercise, time: number, o: { prep?: boolean; standIn?: boolean; stiff?: boolean } = {}) => {
     const before = items.at(-1)?.ex.id === e.id
     const fresh = !before && !s.seen.includes(e.id)
-    for (const side of e.sides ? ([0, 1] as const) : [undefined]) {
+    for (const side of o.stiff ? [s.stiff!.side] : sidesOf(e, s)) {
       const same = items.at(-1)?.ex.id === e.id
       // every exercise starts with slow in-and-out, so the first hold is never cold; what comes cold gets more of it
       const nth = items.filter((i) => i.ex.id === e.id && i.side === side).length, feet = feetFor(e, time, nth, c), arch = nth ? [] : archFor(e, time, c)
-      const pushes = push && !!e.press && !e.tempo && time >= 60 && (e.kit === 'machine' ? nth > 0 && steps(s, c.session) >= 3 : set > 0 || lone)
+      const pushes = !!e.press && !e.tempo && time >= 60 && (e.kit === 'machine' ? ripe && nth > 0 && went(s, c.session) > 8 : push && (set > 0 || lone))
       const move = e.tempo ? time : feet ? FEET.seconds : set > 0 || e.still ? 0 : c.short ? 20 : time >= 60 ? 15 : 10
       items.push({
         ex: e, track: track.id, slot: index, side, set, seconds: time, move,
@@ -433,6 +435,7 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
         ...(fresh ? { fresh } : {}),
         ...(o.prep ? { prep: true } : {}),
         ...(o.standIn ? { standIn: true } : {}),
+        ...(o.stiff ? { stiff: true } : {}),
         ...(e.helper && !same && t.n < HELPED ? { helper: true } : {}),
       })
     }
@@ -462,6 +465,8 @@ function itemsFor(slot: Slot, index: number, c: Context): PlayItem[] {
   const last = wheel && !level.grow
   for (let k = 0; k < (last ? sets - 1 : sets); k++) add(ex, seconds, { standIn: !own })
   if (last) for (let k = 0; k < wheelsOf(c); k++) add(EX.machine, WHEEL, { standIn: true })
+  // and once more for the side that is clearly behind
+  if (hero && own && !floor && !gentle && !c.short && !strict(c.pains) && inFront(ex) && stiffNow(s, c.today)) add(ex, STIFF.seconds, { stiff: true })
   // the pause after the first hold: three slow ones by one's own strength, and the holds stay as long as they are
   const free = slot.between && !c.short && !gentle && items.length > 1 ? pick(slot.between, c)?.ex : undefined
   if (free && free.id === slot.between) {
@@ -478,6 +483,11 @@ const extra = (s: State, c: Context) => {
   return what && ['front', 'back', 'inner'].includes(what) ? what : undefined
 }
 
+/** Is there one more for the stiffer side these weeks? */
+const stiffNow = (s: State, today: string) => s.stiff?.side !== undefined && daysBetween(s.stiff.from, today) < STIFF.lasts
+/** Left first; where the leg in front names the side, the stiffer one: what comes first gets a little more. */
+const sidesOf = (e: Exercise, s: State): (0 | 1 | undefined)[] => (!e.sides ? [undefined] : s.stiff?.side === 1 && inFront(e) ? [1, 0] : [0, 1])
+
 /** The list for bed: always the same, no pressing, no ladder moves. */
 function bedItems(c: Context): PlayItem[] {
   return c.session.bed.flatMap((b, index) => {
@@ -488,15 +498,15 @@ function bedItems(c: Context): PlayItem[] {
     const sets = c.short ? b.short!.sets : c.light ? 1 : softer(ex, c) ? Math.max(1, Math.floor(b.sets[c.stage] / 2)) : b.sets[c.stage]
     const seconds = round(c.short ? b.short!.seconds : typeof b.seconds === 'number' ? b.seconds : b.seconds[c.stage], ex)
     const fresh = !c.s.seen.includes(ex.id)
-    return Array.from({ length: sets }, (_, set) => (ex.sides ? ([0, 1] as const) : [undefined]).map((side): PlayItem => {
+    return Array.from({ length: sets }, (_, set) => sidesOf(ex, c.s).map((side, k): PlayItem => {
       const feet = feetFor(ex, seconds, set, c)
       return {
         ex, track: b.track, slot: index, side, set, seconds, standIn: true,
         move: ex.tempo ? seconds : feet ? FEET.seconds : set > 0 || ex.still ? 0 : 15,
-        ready: readyFor(ex, set > 0 || side ? 'same' : fresh ? 'fresh' : 'next', c.s.pace),
+        ready: readyFor(ex, set > 0 || k ? 'same' : fresh ? 'fresh' : 'next', c.s.pace),
         beats: ex.back ? reps(ex, seconds) : deeper(ex, seconds, !!feet),
         ...(feet ? { feet } : {}),
-        ...(fresh && !set && !side ? { fresh } : {}),
+        ...(fresh && !set && !k ? { fresh } : {}),
       }
     })).flat()
   })
@@ -530,7 +540,7 @@ function warmed(items: PlayItem[], c: Context): PlayItem[] {
   const ex = WARM[hero]?.map((id) => ({ id, x: pick(id, c)?.ex })).find(({ id, x }) => x?.id === id)?.x
   if (!ex) return items
   const seconds = round(ex.sides ? 45 : 60, ex)
-  return [...(ex.sides ? ([0, 1] as const) : [undefined]).map((side): PlayItem => ({ ex, track: hero, slot: first.slot, side, set: 0, seconds, move: side ? 0 : 15, ready: readyFor(ex, side ? 'same' : 'next', c.s.pace), beats: deeper(ex, seconds), prep: true })), ...items]
+  return [...sidesOf(ex, c.s).map((side, k): PlayItem => ({ ex, track: hero, slot: first.slot, side, set: 0, seconds, move: k ? 0 : 15, ready: readyFor(ex, k ? 'same' : 'next', c.s.pace), beats: deeper(ex, seconds), prep: true })), ...items]
 }
 
 /** `from`: the places before that one are over already, and do not count when the same exercise would come twice. `only`: this session, whichever is next. */
@@ -548,7 +558,7 @@ export function plan(state: State, now = new Date(), short = false, from = 0, on
       const items = over ? [] : itemsFor(slot, index, c)
       if (more) {
         const it = pick(more, c)
-        if (it) items.push(...([0, 1] as const).map((side): PlayItem => ({ ex: it.ex, track: slot.track, slot: index, side, set: 9, seconds: 60, move: side ? 0 : 15, ready: readyFor(it.ex, side ? 'same' : 'next', s.pace), beats: deeper(it.ex, 60), prep: true })))
+        if (it) items.push(...sidesOf(it.ex, s).map((side, k): PlayItem => ({ ex: it.ex, track: slot.track, slot: index, side, set: 9, seconds: 60, move: k ? 0 : 15, ready: readyFor(it.ex, k ? 'same' : 'next', s.pace), beats: deeper(it.ex, 60), prep: true })))
       }
       return items
     }), c)
@@ -571,7 +581,7 @@ export function plan(state: State, now = new Date(), short = false, from = 0, on
   // so much hurts that nothing of it is left: a minute each of what hurts nowhere
   if (!items.length && c.hurt.length) items = CALM.flatMap(([id, track], slot): PlayItem[] => {
     const ex = pick(id, c)?.ex
-    return ex?.id !== id ? [] : (ex.sides ? ([0, 1] as const) : [undefined]).map((side) => ({ ex, track, slot, side, set: 0, seconds: 60, move: side ? 0 : 15, ready: readyFor(ex, side ? 'same' : 'next', s.pace), beats: deeper(ex, 60), prep: true }))
+    return ex?.id !== id ? [] : sidesOf(ex, s).map((side, k) => ({ ex, track, slot, side, set: 0, seconds: 60, move: k ? 0 : 15, ready: readyFor(ex, k ? 'same' : 'next', s.pace), beats: deeper(ex, 60), prep: true }))
   }).map((x, n) => (n ? x : { ...x, ready: firstReady(x.ready, s.pace) }))
   if (measured(c)) items = checks(items, session.hero, { hips: c.done < HIPS || c.done % 3 === 0, reach: session.id === 'A' && reachDue(s, c.today), lighter: ![undefined, 'pinch'].includes(helps(s, session.hero, c.today)) })
   const needs = [...new Set(items.map((i) => i.ex.need).filter((x): x is Need => !!x && x !== 'wall'))]
@@ -749,9 +759,10 @@ const WARMUP = 120
 /** "Only five more minutes": the split stays, at least its last hold on each side, warm like always. Then the round back, then the other holds of the split, then what comes next. */
 export function shortened(state: State, p: Plan, run: Run): PlayItem[] {
   const { items, n } = run, { hero } = p.session, split = (i: PlayItem) => i.track === hero && !i.prep
-  // both sides of one round belong together
+  // both sides of one round belong together; what is there for one side only is not needed now
+  const pair = (a: PlayItem | undefined, b: PlayItem) => !!a && a.side !== undefined && b.side !== undefined && a.side !== b.side && a.ex.id === b.ex.id && a.set === b.set
   const groups: { from: number; all: PlayItem[] }[] = []
-  for (let k = n; k < items.length; k++) { const i = items[k], g = groups.at(-1), was = g?.all.at(-1); if (g && was && i.side === 1 && was.side === 0 && was.ex.id === i.ex.id && was.set === i.set && was.slot === i.slot) g.all.push(i); else groups.push({ from: k, all: [i] }) }
+  for (let k = n; k < items.length; k++) { const i = items[k], g = groups.at(-1), was = g?.all.at(-1); if (i.stiff && k > n) continue; if (g && was && g.all.length < 2 && pair(was, i) && was.slot === i.slot) g.all.push(i); else groups.push({ from: k, all: [i] }) }
   const kept = new Set<(typeof groups)[number]>(), done = Object.values(run.work).reduce((a, b) => a + b, 0), before = items.slice(0, n)
   const made = (set = kept) => {
     const list = groups.filter((g) => set.has(g)).flatMap((g) => g.all)
@@ -766,7 +777,7 @@ export function shortened(state: State, p: Plan, run: Run): PlayItem[] {
   const add = (g: (typeof groups)[number] | undefined, must = false) => { if (g && !kept.has(g) && (must || secondsOf(made(new Set([...kept, g]))) <= FEW + OVER)) kept.add(g) }
   // what one is in is done to its end, the other side, too
   const here = items[n], last = before.at(-1)
-  if (run.phase === 'work' || (here.side === 1 && last?.side === 0 && last.ex.id === here.ex.id && last.set === here.set)) add(groups[0], true)
+  if (run.phase === 'work' || pair(last, here)) add(groups[0], true)
   const holds = groups.filter((g) => split(g.all[0]))
   if (holds.length) {
     add(holds.at(-1), true)
@@ -805,7 +816,8 @@ export function easier(state: State, p: Plan, n: number, now: Date, alone = fals
   const it = id ? pick(id, c) : null
   // a hold with a time of its own keeps it
   const own = id ? rung(id)?.grow : undefined
-  const rest = p.items.slice(n).filter((i) => i.slot === here.slot && (it || !alone || i.ex.id !== here.ex.id))
+  // the stiffer side once more is left out then
+  const rest = p.items.slice(n).filter((i, k) => i.slot === here.slot && (it || !alone || i.ex.id !== here.ex.id) && (!i.stiff || !k))
   const calm = (i: PlayItem): PlayItem => ({ ...i, beats: i.ex.back ? reps(i.ex, i.seconds) : i.soft ? [] : deeper(i.ex, i.seconds, !!i.feet) })
   const changed: PlayItem[] = []
   if (!it || it.ex.id === here.ex.id) for (const i of rest) changed.push(calm(i.ex.id === here.ex.id ? { ...i, helper: undefined, soft: true, ex: { ...i.ex, how: i.ex.ease ?? 'Come higher, softer', hold: i.ex.back ? i.ex.hold : 'Higher and softer' } } : i))
@@ -931,6 +943,10 @@ export function stalls(s: State, today: string): string | undefined {
 }
 
 export const stalled = (s: State, track: string, what: NonNullable<State['stall']>['what'], today: string): State => ({ ...s, stall: { track, what, from: today } })
+
+/** Which side is behind: asked after a front split day once the hips have learned to stay square. */
+export const asksSide = (s: State, today: string) => !s.stiff || daysBetween(s.stiff.from, today) >= (s.stiff.side === undefined ? STIFF.again : STIFF.lasts)
+export const stiffer = (s: State, side: 0 | 1 | undefined, today: string): State => ({ ...s, stiff: { ...(side === undefined ? {} : { side }), from: today } })
 
 // ── small things the screens ask for ─────────────────────────────────────────
 

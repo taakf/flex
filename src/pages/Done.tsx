@@ -38,6 +38,7 @@ const STOPS: Record<string, [What, string][]> = {
 }
 const LEGS = 'your legs hold you in the last 20 seconds of one round', MORE = `For four weeks: one more stretch for it, and ${LEGS}.`
 const HELP: Record<What, string> = { front: MORE, back: MORE, inner: MORE, pinch: 'Stay a little higher, just before it pinches.', unsure: `For four weeks ${LEGS}.` }
+const MOREFOR = 'It goes first now. For four weeks it gets 45 seconds more.'
 const helpFor = (track: string, w: What) => (track === 'middle' && w === 'pinch' ? 'Stay a little higher, turn your knees up a little.' : HELP[w])
 
 type Card = { kind: 'done' } | { kind: 'ask'; q: Q } | { kind: 'step'; track: string } | { kind: 'reach' } | { kind: 'small'; small: Small } | { kind: 'stops'; track: string }
@@ -112,6 +113,7 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
           ) : c.kind === 'step' ? <NewStep flex={flex} track={c.track} moved={moved} then={last1 ? 'Close' : 'Continue'} onNext={() => setAt(n + 1)} onUndo={() => { flex.takeBack(c.track); next(0.9) }} />
             : c.kind === 'ask' ? <Step flex={flex} before={ended.before} q={c.q} moved={moved} then={last1 ? 'Close' : 'Continue'} onNext={() => setAt(n + 1)} onSay={(yes) => { flex.say(c.q, yes); next(yes ? 2.6 : 1.5) }} onUndo={() => { flex.takeBack(c.q.track); next(0.9) }} />
             : c.kind === 'reach' ? <Reach flex={flex} onPick={(low) => { flex.near(low); next(reaches(ended.before).length ? 3.4 : 2.2) }} />
+            : c.kind === 'small' && c.small.kind === 'side' ? <Behind onPick={(side) => { flex.stiffer(side); next(side === undefined ? 1.8 : 3) }} />
             : c.kind === 'small' ? <Little flex={flex} small={c.small} onPhoto={onPhoto} onSaid={(track, seconds = 1) => { if (track) more({ kind: 'stops', track }); next(track ? 0.4 : seconds) }} />
               : <Stops track={c.track} onPick={(w) => { flex.stalled(w); next(3) }} />}
         </Awake></motion.div>
@@ -201,6 +203,18 @@ function Little({ flex, small: q, onPhoto, onSaid }: { flex: Flex; small: Small;
         : q.kind === 'copy' ? ['Save a copy of your progress?', ['Save', () => void shareCopy().then((ok) => { if (ok) flex.copied() })], ['Not now', flex.copied]] as const
           : ['Eight weeks on this step is still normal. More help?', ['Yes', () => {}], ['No', () => flex.stalled(undefined)]] as const
   return <div data-small={q.kind}><Question bar text={text} yes={yes[0]} no={no[0]} said={said} reply={rest && `${restOf(rest, flex.today)}.`} onAnswer={(x) => { setSaid(x); (x ? yes : no)[1](); if (q.kind === 'photo' && x) return; onSaid(q.kind === 'stall' && x ? q.track : undefined, q.kind === 'sit' && x ? 3 : undefined) }} /></div>
+}
+
+/** Which side is behind. It goes first from the next time on, and gets a little more for a while. */
+const BOTH: [0 | 1 | undefined, string, string][] = [[0, 'Left foot in front', MOREFOR], [1, 'Right foot in front', MOREFOR], [undefined, 'About the same', 'Good. Both sides get the same.']]
+function Behind({ onPick }: { onPick: (side?: 0 | 1) => void }) {
+  const [said, setSaid] = useState<number>()
+  return (
+    <>
+      <Top bar><h2 className="t28">{said === undefined ? 'Hips square: which split is clearly higher?' : BOTH[said][1]}</h2>{said !== undefined && <p aria-live="polite" className="mt-2 text-ink2">{BOTH[said][2]}</p>}</Top>
+      {said === undefined && <Low><div data-small="side" className="grid gap-2">{BOTH.map(([side, text], i) => <Cap key={text} data-side={side ?? 'same'} className="h-[52px]!" onClick={() => { setSaid(i); onPick(side) }}>{text}</Cap>)}</div></Low>}
+    </>
+  )
 }
 
 function Stops({ track, onPick }: { track: string; onPick: (w: What) => void }) {

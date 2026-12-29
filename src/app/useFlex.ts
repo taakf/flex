@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { found, hurts, minutesOf, missingOf, notHurt, placeOf, plan, quiet, setLevel, settle, stalled, takeOut, without, type Plan, type Question } from '@/engine/plan'
+import { found, hurts, minutesOf, missingOf, notHurt, placeOf, plan, quiet, setLevel, settle, stalled, stiffer, takeOut, without, type Plan, type Question } from '@/engine/plan'
 import { begin as clockOf } from '@/engine/run'
 import { single } from '@/engine/single'
 import { type Live, readLive, saveLive } from '@/engine/live'
@@ -63,6 +63,8 @@ export interface Flex {
   /** sitting does not hurt */
   sits: () => void
   stalled: (what: NonNullable<State['stall']>['what']) => void
+  /** which front split is clearly higher; without a side both are the same */
+  stiffer: (side?: 0 | 1) => void
   copied: () => void
   /** a photo for this goal: in the next hold that fits, or not in the next weeks */
   photo: (g: Goal, when: 'now' | 'later') => void
@@ -226,6 +228,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     quiet: (yes, spot) => update((s) => quiet(s, yes, today, spot)),
     sits: () => update(sits),
     stalled: (what) => { if (small?.kind === 'stall') update((s) => stalled(s, small.track, what, today)) },
+    stiffer: (side) => update((s) => stiffer(s, side, today)),
     copied: () => update((s) => copied(s, today)),
     photo: (g, when) => update((s) => (when === 'now' ? photoNow(s, g) : photoDone(s, g, today))),
     keep: (n) => {

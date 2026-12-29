@@ -1,7 +1,7 @@
 import { addDays, dayKey, daysBetween } from '@/lib/day'
 import { APART, restsFor } from './hurt'
 import { AWAY, counts, KEEP, leftover, readLive, saveLive, warmed, type Live } from './live'
-import { askQuiet, CLOSE, easier, exerciseOf, finish, fitted, higher, homeKey, hurts, longest, missingOf, pains, levelOf, lowered, plan, rebuilt, reply, sessionNow, shortened, settle, stalls, tooHigh, tooEasy, without, type Answer, type Plan, type Question } from './plan'
+import { askQuiet, asksSide, CLOSE, easier, exerciseOf, finish, fitted, higher, homeKey, hurts, longest, missingOf, pains, levelOf, lowered, plan, rebuilt, reply, sessionNow, shortened, settle, stalls, tooHigh, tooEasy, without, type Answer, type Plan, type Question } from './plan'
 import { photoDue } from './photo'
 import { TRACKS } from './program'
 import { again as once, back, begin, didOf, FAR, LEAD, share, toGo, waiting, withItems, type Run } from './run'
@@ -228,13 +228,15 @@ export function rescue() {
 
 /** quiet: does it still hurt there? sit: the one injury that can cost a year begins with pain while sitting. stall: what stops the split? copy: keep a copy of the progress, once a month.
     photo: feet and round back have no hold they could be photographed in. up: somebody who always trains right after getting up would never get to the deep ones */
-export type Small = { kind: 'quiet'; spot: Spot } | { kind: 'sit' } | { kind: 'stall'; track: string } | { kind: 'copy' } | { kind: 'up' } | { kind: 'photo'; goal: Goal }
+export type Small = { kind: 'quiet'; spot: Spot } | { kind: 'sit' } | { kind: 'stall'; track: string } | { kind: 'side' } | { kind: 'copy' } | { kind: 'up' } | { kind: 'photo'; goal: Goal }
 
 const COPY = 30
 /** So many mornings in a row. */
 const MORNINGS = 6
 /** After so many front split days the app asks about the sit bone. */
 const SIT = 8
+/** And after so many which side is behind: turned hips would answer that wrong. */
+const SQUARE = 6
 const fronts = (s: State) => s.log.filter((e) => e.s === 'A' && !e.short && !e.part).length
 
 export function smallQuestion(s: State, day: string): Small | undefined {
@@ -249,6 +251,8 @@ export function smallQuestion(s: State, day: string): Small | undefined {
   if (!s.up && !s.told.includes('up') && whole.length >= MORNINGS && whole.slice(-MORNINGS).every((e) => e.am)) return { kind: 'up' }
   const track = stalls(s, day)
   if (track) return { kind: 'stall', track }
+  // right after a front split, once the hips stay square
+  if (last?.s === 'A' && !last.bed && !last.short && !last.part && fronts(s) >= SQUARE && asksSide(s, day)) return { kind: 'side' }
   const seen = !last?.bed && !last?.short && (['feet', 'knot'] as const).find((g) => photoDue(s, g, day))
   if (seen) return { kind: 'photo', goal: seen }
   const first = s.log[0]?.d

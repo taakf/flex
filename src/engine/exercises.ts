@@ -49,6 +49,9 @@ const SPLIT = { say: FOOT }
 /* Only stretches: whatever does not add range is not in here. The exceptions prepare the wrists and the neck
    before they carry weight (look up, wrist rocks), the forearm stand leads to the chest stand, and the
    two drop-backs come only for those who say yes to them. All of them belong to the backbends, which are not in the sessions unless somebody adds them. */
+/** The leg in front names the side: the same one in the lunge, the half split and the split. */
+export const inFront = (ex: Exercise) => ex.sides?.say === FOOT
+
 const list: Exercise[] = [
   // ── front of the hips ──────────────────────────────────────────────────────
   { id: 'lungelong', name: 'Low lunge', how: 'Kneel, squeeze your butt, hips sink forward', ease: 'Come higher, both hands on your knee', hold: 'Butt tight, back flat', tip: 'Tuck your tailbone under, then sink', feel: 'Feel the front of your back hip', sides: KNEEL, arch: ARCH,
@@ -89,8 +92,8 @@ const list: Exercise[] = [
     risk: HIP, out: OUTMIDDLE, home: { machine: 'machine' }, works: { add: 1 } },
   { id: 'middlelow', name: 'Middle split', how: 'Legs straight to both sides, belly low', hold: 'Belly low, sink', tip: 'Hips forward, both legs in one line', feel: 'Feel it in your inner thighs, not knees',
     press: ['Press your feet down', 'Relax, sink'], risk: JOINT, out: OUTMIDDLE, home: { machine: 'machine' }, works: { add: 1 } },
-  { id: 'middle', name: 'Middle split', how: 'Legs in one line, sit up, kneecaps up', hold: 'Toes pointed, get heavy', tip: 'Hips forward, both legs in one line', feel: 'Feel it in your inner thighs, not knees',
-    press: ['Press your legs down', 'Relax, get heavy'], risk: JOINT, out: OUTMIDDLE, home: { machine: 'machine' }, works: { add: 1 } },
+  { id: 'middle', name: 'Middle split', how: 'Sit very wide, lean forward, then hips forward', hold: 'Toes pointed, get heavy', tip: 'Hips forward, both legs in one line', feel: 'Feel it in your inner thighs, not knees',
+    press: ['Press your legs down', 'Relax, get heavy'], risk: JOINT, first: 'Turn your legs out sitting, never low down.', out: OUTMIDDLE, home: { machine: 'machine' }, works: { add: 1 } },
   { id: 'middleover', name: 'Middle oversplit', how: 'Legs wide, both calves on towels, sink', hold: 'Legs tight, toes pointed', tip: 'Squeeze your thighs, kneecaps up',
     risk: JOINT, out: OUTMIDDLE, need: 'lift', pair: true, without: 'middle', home: { machine: 'machine' }, works: { add: 1 } },
 

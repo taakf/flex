@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { ABOVE, BUTTON, GUIDE, SQUARE, TUCK } from '@/engine/guide'
 import type { Exercise } from '@/engine/types'
+import { PRESSING } from '@/engine/view'
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer'
 import { Round } from './bits'
 import { SOFT } from './ease'
@@ -50,7 +51,7 @@ export function How({ ex, side, open, onOpen }: { ex: Exercise; /** which leg is
             <p data-line className="mt-2 text-pretty">{SQUARE.touch}</p>
           </motion.section>}
           <motion.dl className="mt-7" {...comes(n + 1)}>
-            {([['Toes', g.toes], ['Feel', g.feel], ['Mistake', g.wrong], ['Fix', g.fix]] as const).map(([k, x]) => <div key={k} data-line data-row={k} className={cn('grid grid-cols-[82px_1fr]', k === 'Fix' ? '-mt-[7px] pb-[13px]' : 'border-t-[0.5px] border-line py-[13px]')}><dt className="text-ink2">{k}</dt><dd className="text-pretty">{x}</dd></div>)}
+            {([['Toes', g.toes], ['Feel', g.feel], ...(ex.press ? [['Press', PRESSING]] : []), ['Mistake', g.wrong], ['Fix', g.fix]] as [string, string][]).map(([k, x]) => <div key={k} data-line data-row={k} className={cn('grid grid-cols-[82px_1fr]', k === 'Fix' ? '-mt-[7px] pb-[13px]' : 'border-t-[0.5px] border-line py-[13px]')}><dt className="text-ink2">{k}</dt><dd className="text-pretty">{x}</dd></div>)}
           </motion.dl>
         </div>
       </DrawerContent>

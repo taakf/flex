@@ -2,7 +2,7 @@ import { POSES } from '@/engine/photo'
 import { TRACKS } from '@/engine/program'
 import type { Exercise } from '@/engine/types'
 import { CLOSE, HOWLOW, LIGHTER, LOOKLOW, SQUARED } from '@/engine/plan'
-import { HALF, PULLS, STRENGTH, TEN } from '@/engine/view'
+import { BEHIND, HALF, PULLS, STRENGTH, TEN } from '@/engine/view'
 import list from './clips.json'
 
 /* The recorded voice: one small file for each sentence, made once with one and the same voice, Eve (scripts/voice.py).
@@ -39,7 +39,7 @@ export const wordsOf = (e: Exercise) =>
 /** What is said in every session, whatever is in it. */
 export const COMMON = [
   'Switch sides', 'Round 2', 'Round 3', 'Round 4', 'Round 5', 'Round 6', 'Rock slowly in and out', 'Now hold still', 'Now hold still, toes long', 'Now hold still, toes pointed', 'Now hold still, feet flexed', 'Point your toes', 'Flex your feet', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
-  'Come up a little, breathe, sink deeper', 'Come higher, softer', 'Higher and softer', 'Is somebody there to help you?', 'One question', 'Done', HOWLOW, LOOKLOW, LIGHTER, SQUARED, CLOSE, HALF, TEN, STRENGTH, ...PULLS,
+  'Come up a little, breathe, sink deeper', 'Come higher, softer', 'Higher and softer', 'Is somebody there to help you?', 'One question', 'Done', HOWLOW, LOOKLOW, LIGHTER, SQUARED, CLOSE, HALF, TEN, STRENGTH, BEHIND, ...PULLS,
 ]
 
 /** Before a photo that is taken on its own: how to stand or sit for it. */

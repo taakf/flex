@@ -69,6 +69,7 @@ export function parse(text: string | null): State | null {
     if (s.missing && !Array.isArray(s.missing.needs)) delete s.missing
     if (s.calm && !Array.isArray(s.calm.tracks)) delete s.calm
     if (s.stall && !TRACKS[s.stall.track]) delete s.stall
+    if (s.stiff && (!DAY.test(s.stiff.from) || ![0, 1, undefined].includes(s.stiff.side))) delete s.stiff
     return s
   } catch { return null }
 }

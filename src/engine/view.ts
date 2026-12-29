@@ -62,8 +62,12 @@ export const STILL = 'Now hold still'
 const still = (ex: Exercise) => { const c = /toes/i.test(ex.hold) ? undefined : cueOf(ex.id); return !c ? STILL : c.startsWith('Point') ? `${STILL}, toes pointed` : `${STILL}, feet flexed` }
 /** before what can hurt a neck or a spine */
 export const SOMEBODY = 'Is somebody there to help you?'
-/** How hard to press, said with the first press of a session: more brings nothing more. */
-export const STRENGTH = 'Half strength'
+/** How to press, said with the first press of a session: more brings nothing more, and a sudden one is what tears a groin. */
+export const STRENGTH = 'Build up slowly, half strength'
+/** And the same to read, for whoever has the voice off. */
+export const PRESSING = 'Only when it says so. Build up over three seconds, to half strength.'
+/** One more hold for the side that is behind. */
+export const BEHIND = 'Once more, your stiffer side'
 const presses = (i: PlayItem) => !!i.ex.press && i.beats.some((b) => b.text === i.ex.press![0])
 /** Is this the first one that presses against the floor? The arch only lifts, that is something else. */
 export const firstPress = (items: PlayItem[], n: number, at: number) => presses(items[n]) && items[n].beats.find((b) => b.text === items[n].ex.press![0])!.at === at && !items.slice(0, n).some(presses)
@@ -121,7 +125,7 @@ export function tipOf(items: PlayItem[], n: number, sessions = 99): { at: number
 export const mirrored = (i: PlayItem) => i.side !== undefined && (i.side === 1) !== !!i.ex.sides?.flip
 
 /** What comes after this hold. */
-const then = (item: PlayItem, next?: PlayItem) => (!next ? 'Almost done' : next.ex.id !== item.ex.id ? `Next: ${small(next.ex.name)}` : next.side !== item.side ? 'Next: the other side' : 'Next: once more')
+const then = (item: PlayItem, next?: PlayItem) => (!next ? 'Almost done' : next.ex.id !== item.ex.id ? `Next: ${small(next.ex.name)}` : next.stiff ? 'Next: your stiffer side' : next.side !== item.side ? 'Next: the other side' : 'Next: once more')
 
 /** `sessions` = trained so far: the first week stays gentle. */
 export function viewOf(r: Run, sessions = 99): View {
@@ -129,7 +133,7 @@ export function viewOf(r: Run, sessions = 99): View {
   const turns = !!before && before.side !== item.side, side = item.side === undefined ? undefined : ex.sides?.say[item.side]
   let gone = 0
   for (let k = r.n - 1; before && r.items[k]?.ex.id === ex.id; k--) if (r.items[k].side === item.side) gone++
-  const again = before && (turns && (item.side === 1 || !gone) ? 'Switch sides' : `Round ${gone + 1}`)
+  const again = before && (item.stiff ? BEHIND : turns && (before.set === item.set || !gone) ? 'Switch sides' : `Round ${gone + 1}`)
   const base = { ex, mirror: mirrored(item), name: ex.name, side, again, turns, seconds: left(r), head: turns ? side! : ex.name, sub: again ?? side ?? (tells(item, prior) ? whatFor(ex, item.track) : '') }
 
   if (r.phase !== 'work') {

@@ -7,7 +7,7 @@ import { TRACKS } from './program'
 import { advance, begin, comesOut, go, helped, left, OUT, waiting, type Run } from './run'
 import { simulate } from './simulate'
 import { fresh } from './store'
-import { SOMEBODY, answerText, asking, NEEDS, PULLS, ROCK, STILL, STRENGTH, timesOf, tipOf, viewOf, type View } from './view'
+import { BEHIND, SOMEBODY, answerText, asking, NEEDS, PULLS, ROCK, STILL, STRENGTH, timesOf, tipOf, viewOf, type View } from './view'
 
 const START = '2027-01-04'
 const evening = (key: string) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, 20) }
@@ -205,8 +205,16 @@ describe('what is said out loud', () => {
   })
   it('how hard to press is said once in a session, with the first press against the floor', () => {
     let met = 0
-    for (const p of all) { const { said } = moments(begin(p.items)), n = said.filter((x) => x.includes(STRENGTH)); expect(n.length).toBe(p.items.some((i) => i.ex.press && i.beats.some((b) => b.text === i.ex.press![0])) ? 1 : 0); for (const x of n) { met++; expect(x).toMatch(/^(Press|Push|Pull) .*[.] Half strength[.]$/) } }
+    for (const p of all) { const { said } = moments(begin(p.items)), n = said.filter((x) => x.includes(STRENGTH)); expect(n.length).toBe(p.items.some((i) => i.ex.press && i.beats.some((b) => b.text === i.ex.press![0])) ? 1 : 0); for (const x of n) { met++; expect(x).toMatch(/^(Press|Push|Pull) .*[.] Build up slowly, half strength[.]$/) } }
     expect(met).toBeGreaterThan(5)
+  })
+  it('says "Switch sides" inside a round and the round when a new one begins, whichever side comes first', () => {
+    for (const side of [0, 1] as const) {
+      const d = addDays(START, 20), items = plan({ ...fresh(), log: Array.from({ length: 20 }, (_, i) => ({ d: addDays(START, i), s: i % 2 ? 'B' : 'A', m: 25 })), stiff: { side, from: d } }, evening(d)).items
+      const said = items.flatMap((i, n) => (i.track === 'front' ? [viewOf({ ...begin(items), n, phase: 'ready' })] : []))
+      expect(said.map((v) => v.again)).toEqual([undefined, 'Switch sides', 'Round 2', 'Switch sides', 'Round 3', 'Switch sides', BEHIND])
+      expect(said.at(-1)!.head).toBe(['Left foot in front', 'Right foot in front'][side])
+    }
   })
   it('every hold begins with a word: nobody looks at the phone then', () => {
     for (const p of all) for (let n = 0; n < p.items.length; n++) {

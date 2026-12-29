@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { addDays } from '@/lib/day'
 import { EX } from './exercises'
 import { OUT, SPOTS } from './hurt'
-import { hurts, nextSession, plan, setLevel } from './plan'
+import { hurts, nextSession, plan, setLevel, stiffer } from './plan'
 import { TRACKS } from './program'
 import { advance, go, helped, LEAD, share, skip, type Run } from './run'
 import { answer, asked, canHarder, goBack, chooseWay, copied, end, harder, itHurts, makeEasier, notHere, onceLine, say, sits, smallQuestion, start, takeBack, tell, type Ended, type Now } from './session'
@@ -307,8 +307,18 @@ describe('small questions on the first screen', () => {
     // about a split that stands still, on a day when that split is on the page
     const both = (['A', 'B'] as const).map((last) => smallQuestion({ ...s, log: [...s.log, { d: today, s: last, m: 20 }] }, today))
     expect(both).toEqual([{ kind: 'stall', track: 'middle' }, { kind: 'stall', track: 'front' }])
-    const one = setLevel(s, 'middle', 1, addDays(START, 59))
+    const one: State = { ...setLevel(s, 'middle', 1, addDays(START, 59)), stiff: { from: addDays(START, 50) } }
     expect((['A', 'B'] as const).map((last) => smallQuestion({ ...one, log: [...s.log, { d: today, s: last, m: 20 }] }, today)?.kind)).toEqual(['copy', 'stall'])
+  })
+  it('which side is behind: after the sixth front split day, then every four weeks while one is, every eight while none is', () => {
+    const usual = { ...trained.state, told: ['intro', 'up', ...Array.from({ length: 9 }, (_, n) => `sit:${n}`), `copy:${addDays(START, 59)}`], photo: { feet: addDays(START, 59), knot: addDays(START, 59) } }
+    const after = (n: number, x: Partial<State> = {}, last: Partial<State['log'][number]> = {}): State => ({ ...usual, tracks: { ...usual.tracks, front: { lv: 1, n: 1 }, middle: { lv: 1, n: 1 } }, log: Array.from({ length: n * 2 - 1 }, (_, i) => ({ d: addDays(START, i), s: i % 2 ? 'B' : 'A', m: 25, ...(i === n * 2 - 2 ? last : {}) })), ...x }), on = (s: State) => smallQuestion(s, s.log.at(-1)!.d)?.kind
+    expect([4, 5, 6, 7].map((n) => on(after(n)))).toEqual([undefined, undefined, 'side', 'side'])
+    // not after the other split, nor after a day that says little about it
+    expect(on({ ...after(6), log: after(6).log.slice(0, -1).concat({ d: addDays(START, 10), s: 'B', m: 25 }) })).toBeUndefined()
+    for (const x of [{ bed: true as const }, { short: true as const }, { part: true as const }]) expect(on(after(8, {}, x)), JSON.stringify(x)).not.toBe('side')
+    const said = (side: 0 | 1 | undefined, days: number) => { const s = after(30), d = s.log.at(-1)!.d; return on(stiffer(s, side, addDays(d, -days))) }
+    expect([said(1, 27), said(1, 28), said(0, 28), said(undefined, 28), said(undefined, 55), said(undefined, 56)]).toEqual([undefined, 'side', 'side', undefined, undefined, 'side'])
   })
   it('a copy of the progress once a month, not before', () => {
     const s: State = { ...setLevel(setLevel(sits(trained.state), 'front', 1, addDays(START, 59)), 'middle', 1, addDays(START, 59)), photo: { feet: addDays(today, 10), knot: addDays(today, 10) } }
