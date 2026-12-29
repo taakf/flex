@@ -113,7 +113,7 @@ const list: Exercise[] = [
     risk: FOLD, out: 'Hands on your thighs, come up slowly.', am: 'halfsplit', works: { ham: 1, round: 0.8 } },
   { id: 'pikefold', name: 'Pike stretch', how: 'Sit, bend your knees, belly on your thighs', hold: 'Belly down, chest forward', tip: 'Slowly straighten your legs, belly stays on thighs', feel: 'Feel it behind your thighs, not your butt',
     press: ['Press your heels down', 'Relax, sink lower'], risk: FOLD, am: 'halfsplit', works: { round: 0.6, ham: 1 } },
-  { id: 'ploughbed', name: 'Plow, feet on bed', how: 'Shoulders on towels, lift feet onto the bed', hold: 'Neck still, breathe', tip: 'Weight on your shoulders, not your neck', still: true, care: true,
+  { id: 'ploughbed', name: 'Plow, feet on bed', how: 'Shoulders on towels, lift feet onto the bed', hold: 'Head still, breathe', tip: 'Weight on your shoulders, not your neck', still: true, care: true,
     risk: NECK, out: OUTNECK, need: 'bed', without: 'lyingcurl', am: '-', works: { round: 1, ham: 0.7, neck: 0.5 } },
   // ── the round back: the only thing that brings the face closer to the pelvis ─
   { id: 'roundsit', name: 'Butterfly fold', how: 'Sit, soles together, hold feet, round your back', ease: 'Come higher, pull less', hold: 'Face toward your pelvis', tip: 'Round your low back, pull your belly in', deeper: BREATH, feel: 'Feel it all along your back',
@@ -123,7 +123,7 @@ const list: Exercise[] = [
   // on the other day: the weight of the trunk does it, and the thighs get past the ribs at the same time, as the tortoise needs it
   { id: 'garland', name: 'Deep squat', how: 'Squat, knees wide, chest sinks between them', ease: 'Hold on to something, come higher', hold: 'Head heavy, back round', tip: 'Heels down, round your low back', deeper: 'Long breath out, let your chest sink', feel: 'Feel it in your back and hips',
     risk: 'Knee hurts or groin pinches? Come higher.', out: 'Hands behind you, sit down.', am: '-', works: { round: 0.8, hip: 0.5, add: 0.3 } },
-  { id: 'kneesears', name: 'Knees to ears', how: 'Shoulders on towels, knees down beside your ears', hold: 'Neck still, knees sink', tip: 'Weight on your shoulders, not your neck', deeper: 'Long breath out, let your knees sink', still: true, care: true,
+  { id: 'kneesears', name: 'Knees to ears', how: 'Shoulders on towels, knees down beside your ears', hold: 'Head still, knees sink', tip: 'Weight on your shoulders, not your neck', deeper: 'Long breath out, let your knees sink', still: true, care: true,
     risk: NECK, out: OUTNECK, need: 'towels', without: 'lyingcurl', am: '-', works: { round: 1, neck: 0.8 } },
 
   // ── legs behind the head and the back ──────────────────────────────────────

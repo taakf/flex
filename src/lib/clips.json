@@ -1,5 +1,5 @@
 {
-  "v": "3e2645b",
+  "v": "8f28e09",
   "have": [
     "10-cm-under-each-leg-sink-slowly",
     "13-cm-under-each-leg-sink-slowly",
@@ -160,6 +160,8 @@
     "head-back-breathe",
     "head-heavy-back-round",
     "head-off-the-floor",
+    "head-still-breathe",
+    "head-still-knees-sink",
     "heels-3-hand-widths-away-head-between-them",
     "heels-4-hand-widths-away-head-between-them",
     "heels-5-hand-widths-away-head-between-them",
@@ -291,8 +293,6 @@
     "neck-feels-it-q",
     "neck-pinches-or-arms-tingle-q",
     "neck-pinches-q",
-    "neck-still-breathe",
-    "neck-still-knees-sink",
     "needle",
     "never-turn-your-head",
     "now-hold-still",
