@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { fresh } from '@/engine/store'
+import { recorded } from './clips'
 import { needed, wanted } from './offline'
 import { GOALS } from '@/engine/program'
 import { cutFile as large, cutSmall as small, drawn, everything, files } from '@/ui/photos'
@@ -24,6 +25,10 @@ describe('pictures fetched ahead of time', () => {
   })
   it('only what is drawn is asked for', () => {
     for (const id of needed(fresh())) expect(drawn(id), id).toBe(true)
+  })
+  it('with the voice also what is said past the last picture, and while something hurts', () => {
+    const all = wanted({ ...fresh(), voice: true })
+    for (const x of ['5 cm under each leg, sink slowly', 'Heels 5 hand widths away, head between them', 'Slide a little wider']) expect(all, x).toContain(recorded(x))
   })
   it('today, then the small ones for the lists and the large ones of the goals, then the coming days, each file once', () => {
     const all = wanted(fresh()), place = (u: string) => all.indexOf(u)

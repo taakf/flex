@@ -301,3 +301,57 @@ it('S. after a session at two in the night "tomorrow" is the session of the day 
   expect(tomorrow(s, '2027-01-04', 2).id).toBe(sessionNow(s, new Date('2027-01-05T12:00')).id)
   expect(tomorrow(s, '2027-01-04', 20).id).toBe(sessionNow(s, new Date('2027-01-05T20:00')).id)
 })
+
+/** a session that waits after its first stretch */
+const waiting = async (skip = 0) => {
+  const a = await app(nights('2027-01-06', 20))
+  a.act(() => a.f.now.start(false))
+  const p = a.play()
+  a.act(() => p.now.now()); pass(40)
+  while (skip && p.now.run.n < p.now.run.items.length - skip) a.act(() => p.now.next())
+  a.act(() => p.now.leave()); p.off()
+  const l = a.f.now.live!
+  return { ...a, ids: () => a.f.now.live?.run.items.map((i: any) => `${i.ex.id} ${i.side} ${i.seconds}`), before: l.run.items.map((i: any) => `${i.ex.id} ${i.side} ${i.seconds}`) }
+}
+
+it('T. "My knee hurts" was a wrong tap: the session that waits is whole again, also on the shelf', async () => {
+  const a = await waiting()
+  a.act(() => a.f.now.hurts('knee', false))
+  expect(a.ids()!.length).toBeLessThan(a.before.length)
+  a.act(() => a.f.now.notHurt('knee'))
+  expect(a.ids()).toEqual(a.before)
+  expect(a.f.now.live!.hurt).toBeFalsy()
+  expect(a.live.readLive()!.run.items.length).toBe(a.before.length)
+  // two places, one of them wrong: only the other one rests
+  a.act(() => a.f.now.hurts('knee', false)); a.act(() => a.f.now.hurts('neck', false)); a.act(() => a.f.now.notHurt('knee'))
+  const both = a.ids()
+  a.act(() => a.f.now.notHurt('neck')); a.act(() => a.f.now.hurts('neck', false))
+  expect(a.ids()).toEqual(both)
+})
+
+it('U. sore, and then ready after all: nothing of it stays in the session that waits', async () => {
+  const a = await waiting()
+  a.act(() => a.f.now.sore(true, ['front']))
+  expect(a.f.now.live!.plan.sore).toBeTruthy()
+  a.act(() => a.f.now.sore(false))
+  expect(a.ids()).toEqual(a.before)
+  expect(a.f.now.live!.plan.sore).toBeFalsy()
+})
+
+it('V. the last stretch hurts, so the session that waited has ended: a wrong tap brings it back, and nothing was counted', async () => {
+  const a = await waiting(1), log = a.store.getState().log.length, before = JSON.stringify(a.store.getState())
+  expect(a.f.now.live!.run.items.at(-1).ex.id).toBe('heelsit')
+  a.act(() => a.f.now.hurts('foot', false))
+  expect(a.f.now.live).toBeNull()
+  expect(a.live.readLive()).toBeNull()
+  expect(a.store.getState().log.length).toBe(log + 1)
+  a.act(() => a.f.now.notHurt('foot'))
+  expect(a.ids()).toEqual(a.before)
+  expect(JSON.parse(JSON.stringify(a.store.getState()))).toEqual(JSON.parse(before))
+  // on the next day it is over for good
+  a.act(() => a.f.now.hurts('foot', false))
+  vi.setSystemTime(nights('2027-01-07', 20)); see('visible')
+  a.act(() => a.f.now.notHurt('foot'))
+  expect(a.f.now.live).toBeNull()
+  expect(a.store.getState().log.length).toBe(log + 1)
+})

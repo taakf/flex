@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EX } from '@/engine/exercises'
-import { plan } from '@/engine/plan'
+import { hurts, plan } from '@/engine/plan'
 import { fresh } from '@/engine/store'
 import { noted, stepAt } from '@/engine/steps'
 import { simulate } from '@/engine/simulate'
@@ -120,4 +120,19 @@ describe('the sentence of the day', () => {
       expect(Math.abs(g.reduce((n, x) => n + x.minutes, 0) - p.items.reduce((n, i) => n + i.seconds, 0) / 60)).toBeLessThanOrEqual(g.length)
     }
   })
+})
+
+it('of a session that waits the first page says what was done of that one, also of the short one', () => {
+  const now = new Date('2027-01-20T19:00:00'), today = '2027-01-20', s = simulate({ count: 16 }).state, p = plan(s, now), short = plan(s, now, true)
+  const text = (x: typeof p, total: number, n: number) => briefOf({ state: s, plan: p, live: { plan: x, run: { items: x.items, n, phase: 'work', t: 0, lead: 0, work: {}, total, over: false }, start: +now, at: +now } as never, done: false, today, now }).text
+  const [did, all] = text(short, 120, 1).match(/\d+/g)!.map(Number)
+  expect(did).toBe(2)
+  expect(all).toBeLessThanOrEqual(short.minutes + 2)
+  expect(text(p, 180, 1)).toMatch(/^3 of \d+ minutes are done\.$/)
+})
+it('a rest that is over is asked about, and never said to go on until tomorrow', () => {
+  const s = hurts(simulate({ count: 16 }).state, 'knee', '2027-01-10'), day = (d: string) => { const now = new Date(`${d}T19:00:00`); return briefOf({ state: s, plan: plan(s, now), live: null, done: false, today: d, now }) }
+  const until = s.hurt!.until
+  expect(day(until).kind).toBe('quiet')
+  expect(day(addDays(until, 3)).text).toBe('Is your knee OK again?')
 })

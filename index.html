@@ -34,6 +34,7 @@
       (function () {
         var r = document.documentElement, s = {}, d = new Date(), h = d.getHours(), two = function (n) { return (n < 10 ? '0' : '') + n }
         try { s = JSON.parse(localStorage.getItem('flex.v1')) || {} } catch (x) {}
+        if (h < 4) d.setDate(d.getDate() - 1)
         var night = (h >= 21 || h < 6) && s.bed === d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()), dark = night || (s.theme === 'dark' || s.theme === 'light' ? s.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
         r.dataset.theme = dark ? 'dark' : 'light'
         if (/^(glacier|lavender|citron|coral|rose|sand|mono)$/.test(s.colour)) r.dataset.color = s.colour

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { cn } from 'cn'
 import type { Flex } from '@/app/useFlex'
 import { THING } from '@/app/things'
-import { restOf } from '@/app/words'
+import { QUIET, restOf } from '@/app/words'
 import { pains } from '@/engine/plan'
 import type { Kit } from '@/engine/types'
 import { isMorning } from '@/lib/day'
@@ -33,7 +33,7 @@ function Now({ flex, onHurts, onEnd }: { flex: Flex; onHurts: (sore?: boolean) =
       <div className="grid gap-2">
         {!hurt && <Feel data-do="ready" title="Ready to train" sub="Your plan as it is" on={!sore} onClick={() => { if (sore) flex.sore(false); else onEnd() }} />}
         <Feel data-do="sore" title="Sore" sub={sore ? 'Softer today where you are sore' : 'It gets softer there today'} on={sore && !hurt} onClick={() => onHurts(true)} />
-        <Feel data-do="hurts" title="Something hurts" sub={hurt ? restOf(hurt, today) : 'What pulls there rests for some days'} on={!!hurt} onClick={() => onHurts()} />
+        <Feel data-do="hurts" title="Something hurts" sub={hurt ? (today >= hurt.until ? QUIET[hurt.spot] : restOf(hurt, today)) : 'What pulls there rests for some days'} on={!!hurt} onClick={() => onHurts()} />
         {free && !!flex.short.items.length && <Feel data-do="short-on" title="Short on time" sub={`${flex.short.minutes} minutes, starts right away`} onClick={() => { onEnd(); flex.start(true) }} />}
       </div>
       {free && some && <><h3 className="t-label pt-6 pb-2 text-muted">Where are you?</h3><Seg name="Where" all={places} on={place === 'bed' ? 'bed' : 'floor'} onPick={(x) => flex.setPlace(x === 'bed' ? 'bed' : state.place ?? 'anywhere')} /></>}

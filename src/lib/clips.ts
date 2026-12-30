@@ -1,3 +1,4 @@
+import { SAY } from '@/engine/hurt'
 import { POSES } from '@/engine/photo'
 import { TRACKS } from '@/engine/program'
 import type { Exercise } from '@/engine/types'
@@ -48,8 +49,11 @@ export const ACTS = [...new Set(Object.values(POSES).map((p) => p.act))]
 /** Past the last picture: how high the legs lie, how far away the heels are. */
 export const LAYERS = [...new Set(Object.values(TRACKS).flatMap((t) => t.levels.at(-1)!.higher ?? []).flatMap((h) => h.marks.slice(1).map((m) => h.how.replace('#', m))))]
 
+/** Said in place of the usual words while something hurts. */
+const OTHER = Object.values(SAY).flatMap((x) => Object.values(x)).flatMap((w) => [w.how, w.hold])
+
 const filesOf = (texts: string[]) => [...new Set(texts.flatMap(sentences).flatMap((x) => recorded(x) ?? []))]
 
 /** The files to fetch ahead of time for these exercises. */
-export const clipsFor = (exercises: Exercise[]) => filesOf([...COMMON, ...ACTS, ...exercises.flatMap(wordsOf)])
+export const clipsFor = (exercises: Exercise[]) => filesOf([...COMMON, ...ACTS, ...LAYERS, ...OTHER, ...exercises.flatMap(wordsOf)])
 export const everyClip = () => have.map(urlOf)

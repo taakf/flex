@@ -105,6 +105,12 @@ export interface Flex {
 /** A session carries the state it began with: what was switched on or off meanwhile stays as it is, and so does the list of the steps, which only the store keeps. */
 const MINE = ['steps', 'sound', 'voice', 'was', 'music', 'theme', 'colour', 'wall', 'view', 'card', 'brief', 'linen'] as const
 const heardNow = (next: State) => update((s) => ({ ...next, ...Object.fromEntries(MINE.map((k) => [k, s[k]])) }))
+/** What one step changed is as it was before it; what came after it stays. */
+const undo = (now: State, was: State, then: State): State => {
+  const back = { ...now } as Record<string, unknown>, [a, b, c] = [was, then, now] as unknown as Record<string, unknown>[]
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if (a[k] !== b[k] && c[k] === b[k]) { if (a[k] === undefined) delete back[k]; else back[k] = a[k] }
+  return back as unknown as State
+}
 /** The page at the end goes away by itself when nobody has looked at it for so long. */
 const STALE = 5 * 60_000
 
@@ -163,10 +169,23 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     setScreen('play')
   }, [])
 
+  /** The session that waited before something was said about the body, and what was made of it. Whatever is said next is said about that one: a wrong tap leaves no trace. */
+  const waited = useRef<{ live: Live; made: Live | null; /** nothing was left of it, so it ended: the store without that end, and with it */ was?: State; then?: State }>(undefined)
   /** Said outside of a session: the one that waits there goes on without it, and its list shows that at once. */
-  const told = (s: State) => {
-    const l = live && screen !== 'play' && resume({ state: s, live }, live.at)
-    if (live && l && l.run.over) { saveLive(null); setLive(null); update(() => stop({ state: s, live })); return }
+  const told = (say: (s: State) => State) => {
+    if (screen === 'play') { update(say); return }
+    const w = waited.current, ended = !live && w?.was && w.then?.log === state.log && dayKey(new Date(w.live.start)) === dayKey(new Date())
+    const from = w && live && w.made === live ? w.live : ended ? w.live : live
+    const s = say(ended ? undo(state, w.was!, w.then!) : state), l = from && resume({ state: s, live: from }, from.at)
+    if (from && l?.run.over) {
+      const then = stop({ state: s, live: from })
+      waited.current = { live: from, made: null, was: s, then }
+      saveLive(null)
+      setLive(null)
+      update(() => then)
+      return
+    }
+    waited.current = from && l ? { live: from, made: l } : undefined
     if (l) { setLive(l); saveLive(l) }
     update(() => s)
   }
@@ -231,9 +250,9 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     setPlace: (p) => update((s) => ({ ...s, bed: p === 'bed' ? today : undefined, place: p === 'bed' ? s.place : p })),
     early: (yes, always) => update((s) => ({ ...(always ? tell(s, 'up') : s), up: yes ? undefined : always ? 'always' : today })),
     notHere: (n, gone = true) => update((s) => (gone ? without(s, n, today) : found(s, n, today))),
-    sore: (yes, where) => told({ ...state, sore: yes ? today : undefined, soreAt: yes && where?.length ? where : undefined }),
-    hurts: (spot, kind) => told(hurts(state, spot, today, kind)),
-    notHurt: (spot) => update((s) => notHurt(s, spot)),
+    sore: (yes, where) => told((s) => ({ ...s, sore: yes ? today : undefined, soreAt: yes && where?.length ? where : undefined })),
+    hurts: (spot, kind) => told((s) => hurts(s, spot, today, kind)),
+    notHurt: (spot) => told((s) => notHurt(s, spot)),
     quiet: (yes, spot) => update((s) => quiet(s, yes, today, spot)),
     sits: () => update(sits),
     stalled: (what) => { if (small?.kind === 'stall') update((s) => stalled(s, small.track, what, today)) },

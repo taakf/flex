@@ -33,10 +33,11 @@ interface Day { state: State; plan: Plan; live: Live | null; done: boolean; toda
 export function briefOf({ state: s, plan, live, done, today, now }: Day): Brief {
   const { session, items } = plan, next = tomorrow(s, today, now.getHours()), then = `Tomorrow: ${small(next.title)}.`
   if (unread && !s.log.length) return { kind: 'unread', text: 'Your progress could not be read. Do you have a copy?', why: [], act: 'settings' }
-  if (live) { const all = plan.minutes, left = Math.max(1, Math.round(toGo(live.run) / 60)); return { kind: 'left', text: `${Math.max(all - left, 0)} of ${all} minutes are done.`, why: [] } }
+  // of the session that waits: it may be the short one, or have been made shorter
+  if (live) { const did = Math.round(live.run.total / 60), left = Math.max(1, Math.round(toGo(live.run) / 60)); return { kind: 'left', text: `${did} of ${did + left} minutes are done.`, why: [] } }
   const over = askQuiet(s, today), hurt = pains(s)[0]
-  if (!items.length) return { kind: 'none', text: hurt ? `${restOf(hurt, today)}.` : 'Too much hurts to stretch today.', why: [], act: 'hurts' }
   if (over) return { kind: 'quiet', text: QUIET[over.spot], why: [], act: 'hurts' }
+  if (!items.length) return { kind: 'none', text: hurt ? `${restOf(hurt, today)}.` : 'Too much hurts to stretch today.', why: [], act: 'hurts' }
   if (done) return { kind: 'done', text: then, why: [] }
   if (hurt) return { kind: 'hurt', text: `${restOf(hurt, today)}.`, why: [], act: 'hurts' }
   if (plan.light) return { kind: 'back', text: `${backOf(s, today) ?? 'One easy round of everything'}.`, why: ['After a longer break one round of everything is enough for the first day. From the next session on it goes on as before.'] }

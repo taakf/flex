@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { GUIDE } from '@/engine/guide'
 import type { Exercise } from '@/engine/types'
 import type { Facing } from '@/lib/camera'
+import { wakeSound } from '@/lib/sound'
 import { Main, Pic, Round } from './bits'
 import { fresh, SOFT } from './ease'
 import { footOf, frameOf, wordsOf } from './Frame'
@@ -28,6 +29,12 @@ export function Replay({ film, onOver }: { film: Film; onOver: () => void }) {
     const t = setTimeout(() => { if (left > 1) setLeft(left - 1); else over.current() }, 1000)
     return () => clearTimeout(t)
   }, [film.url, waits, left])
+  // the app was left: the sound of the phone sleeps now, and only a tap wakes it
+  useEffect(() => {
+    const away = () => { if (document.visibilityState === 'hidden') setStands(true) }
+    document.addEventListener('visibilitychange', away)
+    return () => document.removeEventListener('visibilitychange', away)
+  }, [])
   // a phone that saves power plays nothing by itself: then it waits for a tap
   const play = () => { const v = video.current; if (!v) return; v.currentTime = 0; v.play().then(() => setStands(false), () => setStands(true)) }
   return (
@@ -42,7 +49,7 @@ export function Replay({ film, onOver }: { film: Film; onOver: () => void }) {
       </div>
       <div className="absolute grid gap-2" style={footOf(s)}>
         <Main data-do="replay-on" right={waits || !film.url ? undefined : `${left} s`} onClick={() => over.current()}>{waits || !film.url ? 'Go on' : 'Goes on in'}</Main>
-        <Main data-do="replay-again" quiet disabled={!film.url} onClick={() => { setLeft(SEE); play() }}>{stands ? 'Play' : 'Once more'}</Main>
+        <Main data-do="replay-again" quiet disabled={!film.url} onClick={() => { wakeSound(); setLeft(SEE); play() }}>{stands ? 'Play' : 'Once more'}</Main>
       </div>
       <div className="at-top"><Round label="Close" data-do="replay-shut" className="-ml-[11px]" onClick={() => over.current()}><Close /></Round></div>
     </motion.div>

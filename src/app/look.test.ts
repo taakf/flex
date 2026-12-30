@@ -64,6 +64,9 @@ describe('the start page takes the same look as the app', () => {
       expect(r.bar).toBe(night ? '#000000' : l.dark ? '#131415' : '#ffffff')
     }
   })
+  it('after midnight the bed of the evening still counts, until four', () => {
+    for (const [day, hour, night] of [[4, 23, true], [5, 0, true], [5, 3, true], [5, 4, false], [5, 23, false]] as const) expect(run({ theme: 'light', bed: '2027-01-04' }, false, new Date(2027, 0, day, hour, 30)).night, `${day} ${hour}`).toBe(night)
+  })
   it('without anything kept, or with something broken: like the phone', () => { expect(run(undefined, true, new Date()).dark).toBe(true); expect(run('{broken', false, new Date()).dark).toBe(false); expect(run({ colour: '"><script>' }, false, new Date()).colour).toBe('mint') })
   it('a room of its own decides for itself whether it is dark', () => { expect(roomOf(lookOf({ wall: 'graphite' }, false)).dark).toBe(true); expect(roomOf(lookOf({ wall: 'sand', theme: 'dark' }, false)).dark).toBe(false); expect(roomOf(lookOf({ theme: 'dark' }, false)).dark).toBe(true); expect(roomOf(lookOf({ wall: 'white' }, false, true)).wall).toBeUndefined() })
 })
