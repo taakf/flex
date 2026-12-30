@@ -131,8 +131,9 @@ final class FlexOnIPhone: XCTestCase {
 
   /** the number of the clock */
   func number(_ app: XCUIApplication) -> String {
-    let n = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES '[0-9]+(:[0-9]+)?'")).firstMatch
-    return n.exists ? n.label : "none"
+    // "1 of 8" stands above it: the clock is the largest one
+    let all = app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+(:[0-9]+)?'")).allElementsBoundByIndex.filter { $0.exists }
+    return all.max { $0.frame.height < $1.frame.height }?.label ?? "none"
   }
 
   /** The app in Safari itself: the first day, one hold, a pause, the phone on its side, coming back to it, every exercise, the end, and every page. */
