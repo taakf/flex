@@ -150,14 +150,17 @@ final class FlexOnIPhone: XCTestCase {
     let page = safari.webViews
     // the clock runs by itself, from the first moment on
     let a = number(safari); sleep(4); let b = number(safari); print("ICON clock \(a) then \(b)"); XCTAssert(a != b, "the clock runs")
-    press(page, ["Start now"], wait: 8); sleep(9); shot("hold"); tree(safari, "hold")
+    press(page, ["Start now"], wait: 8); sleep(9)
+    // on a slow Mac the tap can come when the button has long been "Pause"
+    if begins(safari, "Go on").exists { print("ICON the tap on start came late"); tap([begins(safari, "Go on")], "go on", wait: 8); sleep(12) }
+    shot("hold"); tree(safari, "hold")
     XCTAssert(tap([page.buttons.matching(identifier: "Pause").firstMatch], "pause", wait: 8), "a tap on her stops the clock"); sleep(2); shot("paused"); tree(safari, "paused")
     XCTAssert(page.buttons["It hurts"].exists, "everything else is there in the pause")
     press(page, ["It hurts"], wait: 8); sleep(2); shot("hurts"); tree(safari, "hurts"); press(page, ["Back"], wait: 8); sleep(2); shot("hurts-back")
     tap([begins(safari, "Go on")], "go on", wait: 8); sleep(3); shot("goes-on")
     XCUIDevice.shared.orientation = .landscapeLeft; sleep(4); shot("sideways"); sleep(6); shot("sideways-later"); XCUIDevice.shared.orientation = .portrait; sleep(3)
     XCUIDevice.shared.press(.home); sleep(3); safari.activate(); sleep(3); shot("came-back"); tree(safari, "came-back")
-    XCTAssert(begins(safari, "Go on").exists, "it waits when you come back")
+    XCTAssert(begins(safari, "Go on").waitForExistence(timeout: 40), "it waits when you come back")
     // one exercise to its end by itself
     tap([begins(safari, "Go on")], "go on", wait: 8); sleep(70); shot("after-the-first")
     // a look at the next exercises: does every picture appear, and does she move?

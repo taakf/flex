@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { cn } from 'cn'
 import { roomOf, useLook } from '@/app/look'
@@ -192,11 +192,15 @@ function Time({ pl, is }: { pl: Clock; is: 'out' | 'ready' | 'lead' | 'hold' }) 
   const says = is === 'out' ? undefined : is === 'lead' ? view.lead! : view.press ?? view.seconds
   const face = <><span className="digits" data-long={(typeof says === 'number' && says >= 600) || undefined} data-wide={(typeof says === 'number' && says >= 60) || undefined}>{typeof says === 'number' && clock(says)}</span>{view.more !== undefined && hold && <span className="more" data-more={view.more}>{view.more} more</span>}</>
   const main = is === 'out' ? { name: 'Next', go: pl.next, sign: <Next /> } : hold ? { name: 'Pause', go: pl.pause, sign: <Pause /> } : { name: 'Start now', go: pl.now, sign: <Play /> }
+  // the button turns by itself when the time is up. A finger that was on its way means the one before: it runs already, or it should stop
+  const turned = useRef({ name: main.name, was: '', at: -1e9 })
+  useLayoutEffect(() => { if (turned.current.name !== main.name) turned.current = { name: main.name, was: turned.current.name, at: performance.now() } }, [main.name])
+  const tap = (e: MouseEvent) => { const { was, at } = turned.current; touch(); if (e.detail === 0 || e.timeStamp - at > 500) main.go(); else if (was === 'Pause') pl.pause() }
   return (
     <div className="clock" data-is={is} data-press={press || undefined} role="timer" aria-live="off">
       {hold ? <><span className="face">{face}</span><Drain pl={pl} key={`${run.n}${press ? `p${pressesOf(item).findIndex(([, z]) => run.t < z)}` : ''}`} press={press} all={sum}>{!press && <span className="face">{face}</span>}</Drain></>
         : <span className="face"><span className="starts">{is === 'out' ? <>Come out<small>{`Next: ${pl.run.items[run.n].ex.name}`}</small></> : is === 'lead' ? 'Goes on in' : 'Starts in'}</span>{is !== 'out' && face}</span>}
-      <button type="button" data-do={hold ? 'pause' : 'main'} aria-label={main.name} className="press square" onClick={() => { touch(); main.go() }}>{main.sign}</button>
+      <button type="button" data-do={hold ? 'pause' : 'main'} aria-label={main.name} className="press square" onClick={tap}>{main.sign}</button>
     </div>
   )
 }
