@@ -82,7 +82,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore:
                     </>
                   ) : says === 'sore' ? (
                     <>
-                      {title('Sore where?', 'It gets softer there today.')}
+                      {title('Sore where?', 'What pulls hard there gets softer today.')}
                       <div className="mt-5 grid grid-cols-2 gap-2">{PARTS.map((p) => <Cap key={p.id} on={soreAt.includes(p.id)} data-do={`sore-${p.id}`} className="min-h-[56px]!" onClick={() => { const at = soreAt.includes(p.id) ? soreAt.filter((x) => x !== p.id) : [...soreAt, p.id]; setSoft(true); onSore!(at.length > 0, at) }}>{p.name}</Cap>)}</div>
                       {(was || soreAt.length > 0) && <Main data-do="sore-done" className="mt-4" onClick={onBack}>Done</Main>}
                       <div className="mt-2 flex justify-between"><Word data-do="unsore" onClick={() => { setSoft(false); onSore!(false); onBack() }}>Not sore</Word><Word data-do="other" onClick={() => { setSoft(false); setAsks(true) }}>Something hurts</Word></div>

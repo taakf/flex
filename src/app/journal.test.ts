@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { EX } from '@/engine/exercises'
-import { hurts, plan } from '@/engine/plan'
+import { depths } from '@/engine/depth'
+import { PARTS } from '@/engine/hurt'
+import { finish, hurts, plan, rungOf, setLevel, settle } from '@/engine/plan'
 import { fresh } from '@/engine/store'
 import { noted, stepAt } from '@/engine/steps'
 import { simulate } from '@/engine/simulate'
 import { TRACKS } from '@/engine/program'
 import type { LogEntry, State } from '@/engine/types'
-import { addDays } from '@/lib/day'
+import { asking } from '@/engine/view'
+import { addDays, dayKey } from '@/lib/day'
 import { briefOf, goalsOf, insightOf, stiffFor } from './brief'
 import { agoOf, allOf, calendarOf, lengthOf, marksOf, monthFrom, restNoted, stepTitle, streakOf, sumOf, weekOf } from './journal'
 
@@ -117,8 +120,60 @@ describe('the sentence of the day', () => {
     for (const s of [fresh(), base, simulate({ count: 300 }).state]) for (const h of ['2027-01-20T19:00:00', '2027-01-21T19:00:00']) {
       const p = plan(s, new Date(h)), g = goalsOf(p), names = g.flatMap((x) => x.names)
       expect(new Set(names)).toEqual(new Set(p.items.map((i) => i.ex.name)))
-      expect(Math.abs(g.reduce((n, x) => n + x.minutes, 0) - p.items.reduce((n, i) => n + i.seconds, 0) / 60)).toBeLessThanOrEqual(g.length)
+      expect(g.reduce((n, x) => n + x.minutes, 0)).toBe(p.minutes)
+      expect(g.every((x) => x.minutes > 0)).toBe(true)
     }
+  })
+})
+
+describe('what a page says is so', () => {
+  const at = (d: string, h = 19) => new Date(`${d}T${String(h).padStart(2, '0')}:00:00`)
+  const brief = (s: State, now: Date, done = false) => briefOf({ state: s, plan: plan(s, now), live: null, done, today: dayKey(now), now })
+  it('tomorrow is what it says, also in bed, in the morning and in the short version', () => {
+    for (const h of [8, 19, 23]) for (const place of ['floor', 'bed'] as const) {
+      let s = simulate({ count: 21 }).state, d = addDays(s.log.at(-1)!.d, 1)
+      for (let i = 0; i < 8; i++, d = addDays(d, 1)) {
+        if (place === 'bed' && i % 2) s = { ...s, bed: d }
+        const now = at(d, h), p = plan(s, now), b = brief(s, now), after = finish(s, p, new Set(p.items.map((x) => x.track)), now), next = plan(after, at(addDays(d, 1), h)).session.title.toLowerCase()
+        if (b.kind === 'usual') expect(b.text, `${d} ${h} ${place}`).toBe(`Tomorrow: ${next}.`)
+        // and it still says so in the evening
+        expect(brief(after, now, true).text, `${d} ${h} ${place}`).toBe(`Tomorrow: ${next}.`)
+        if (h === 8) expect(brief(after, at(d, 20), true).text, `${d} evening ${place}`).toBe(`Tomorrow: ${next}.`)
+        s = after
+      }
+    }
+  })
+  it('a step one was brought back to is no new step', () => {
+    const s = simulate({ count: 40 }).state, last = s.log.at(-1)!.d, day = addDays(last, 16), now = at(day), p = plan(s, now), one = finish(s, p, new Set(p.items.map((x) => x.track)), now), next = at(addDays(day, 1))
+    expect(settle(s, day).tracks.front.lv).toBeLessThan(s.tracks.front.lv)
+    expect(brief(one, next).kind).not.toBe('step')
+    const up = noted(one, setLevel(one, 'front', rungOf(one, 'front') + 1, day), day), front = [next, at(addDays(day, 2))].map((x) => brief(up, x)).filter((b) => b.kind === 'step')
+    expect(front.length).toBeLessThanOrEqual(2)
+  })
+  it('after a break it says how it goes on', () => {
+    const s = simulate({ count: 60 }).state, last = s.log.at(-1)!.d, why = (n: number) => brief(s, at(addDays(last, n + 1))).why[0]
+    expect(why(8)).toMatch(/goes on as before/)
+    expect(why(16)).toMatch(/a little lower, and get back up/)
+    expect(why(30)).toMatch(/shorter holds/)
+  })
+  it('sore where the session does not work: nothing is said to be softer', () => {
+    // a front split day
+    const s = simulate({ count: 22 }).state, d = addDays(s.log.at(-1)!.d, 1), now = at(d)
+    for (const x of PARTS) {
+      const sore: State = { ...s, sore: d, soreAt: [x.id] }, same = plan(sore, now).items.reduce((n, i) => n + i.seconds, 0) === plan(s, now).items.reduce((n, i) => n + i.seconds, 0)
+      if (!same) expect(brief(sore, now).text, x.id).toBe('Softer today where you are sore.')
+    }
+    expect(brief({ ...s, sore: d }, now).text).toBe('Softer today where you are sore.')
+    expect(brief({ ...s, sore: d, soreAt: ['inner'] }, now).text).toBe('Gentle enough today where you are sore.')
+  })
+  it('the first flat split stands among the milestones on the day it was said', () => {
+    const s = simulate({ count: 200 }).state
+    for (const g of ['front', 'middle']) { const first = depths(s, g).find((x) => x.cm <= 0 && !x.turned); expect(first, g).toBeDefined(); expect(marksOf(s).all.find((x) => x.id === `flat${g}`)?.d).toBe(first!.d) }
+  })
+  it('past flat a step back is a lower height, and is called so', () => {
+    const s: State = { ...fresh(), tracks: { ...fresh().tracks, front: { ...fresh().tracks.front, lv: TRACKS.front.levels.length + 1 } } }
+    expect(asking(s, { kind: 'back', track: 'front', now: 'oversplitboth', next: 'oversplit', ready: '' }).text).toBe('Back to 5 cm under each leg?')
+    expect(asking(setLevel(s, 'front', TRACKS.front.levels.length - 1), { kind: 'back', track: 'front', now: 'oversplitboth', next: 'oversplit', ready: '' }).text).toBe('Back to front foot up?')
   })
 })
 

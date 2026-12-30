@@ -2,16 +2,17 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { cn } from 'cn'
 import { helpFor, MOREFOR, STOPS, type What } from '@/app/help'
-import { agoOf, allOf, marksOf, streakOf, weekOf } from '@/app/journal'
+import { agoOf, allOf, marksOf, stepTitle, streakOf, weekOf } from '@/app/journal'
 import { shareCopy, type Flex } from '@/app/useFlex'
-import { capital, QUIET, restOf } from '@/app/words'
+import { QUIET, restOf } from '@/app/words'
 import { depths, depthSaid, reaches, type Depth as Reading } from '@/engine/depth'
 import { EX } from '@/engine/exercises'
 import { exerciseOf, pains, rungOf, type Question as Q } from '@/engine/plan'
 import { dayOf, onceLine, sank, type Ended, type Small } from '@/engine/session'
+import { stepAt } from '@/engine/steps'
 import { unsaved } from '@/engine/store'
 import type { Goal, Low as Depth, State } from '@/engine/types'
-import { answerText, asking, stepName } from '@/engine/view'
+import { answerText, asking } from '@/engine/view'
 import { play, sleepSound, wakeSound } from '@/lib/sound'
 import { Badge, Cap, Checked, Fact, Main, Pic, Round, Tile, Word } from '@/ui/bits'
 import { DepthLine, Wide } from '@/ui/Depth'
@@ -152,7 +153,7 @@ function Reach({ flex, pic, onPick }: { flex: Flex; pic: string; onPick: (l: Dep
 
 /** She takes the new position, and its name is the title. */
 function NewStep({ flex, track, moved, pic, onNext, onUndo }: { flex: Flex; track: string; moved: boolean; pic: string; onNext: () => void; onUndo: () => void }) {
-  return <Poster pic={pic} head={moved ? 'New step' : 'It stays'} title={<span data-moved={track}>{capital(stepName(track, exerciseOf(flex.state, track)))}</span>} sub={moved ? 'From next time on.' : undefined}
+  return <Poster pic={pic} head={moved ? 'New step' : 'It stays'} title={<span data-moved={track}>{stepTitle(track, stepAt(track, rungOf(flex.state, track)))}</span>} sub={moved ? 'From next time on.' : undefined}
     foot={<Awake time={0.9} flow><Main data-do="next" onClick={onNext}>Continue</Main>{moved && <Word data-do="takeback" className="mt-1" onClick={onUndo}>Undo</Word>}</Awake>} />
 }
 

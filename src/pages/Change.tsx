@@ -32,7 +32,7 @@ function Now({ flex, onHurts, onEnd }: { flex: Flex; onHurts: (sore?: boolean) =
       <h3 className="t-label pb-2 text-muted">How do you feel?</h3>
       <div className="grid gap-2">
         {!hurt && <Feel data-do="ready" title="Ready to train" sub="Your plan as it is" on={!sore} onClick={() => { if (sore) flex.sore(false); else onEnd() }} />}
-        <Feel data-do="sore" title="Sore" sub={sore ? 'Softer today where you are sore' : 'It gets softer there today'} on={sore && !hurt} onClick={() => onHurts(true)} />
+        <Feel data-do="sore" title="Sore" sub={sore ? 'Gentle today where you are sore' : 'What pulls hard there gets softer'} on={sore && !hurt} onClick={() => onHurts(true)} />
         <Feel data-do="hurts" title="Something hurts" sub={hurt ? (today >= hurt.until ? QUIET[hurt.spot] : restOf(hurt, today)) : 'What pulls there rests for some days'} on={!!hurt} onClick={() => onHurts()} />
         {free && !!flex.short.items.length && <Feel data-do="short-on" title="Short on time" sub={`${flex.short.minutes} minutes, starts right away`} onClick={() => { onEnd(); flex.start(true) }} />}
       </div>

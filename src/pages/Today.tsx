@@ -113,12 +113,12 @@ export function PlanPage({ flex, onBack, onStretch, onStart }: { flex: Flex; onB
   const { live, done, state } = flex, { session, bed, rows, left, plan, needs } = dayOf(flex), brief = briefOf(flex), goals = goalsOf(live ? { ...plan, items: live.run.items } : plan), free = !live && !done
   return (
     <Page name={session.title} place="plan" onBack={onBack} foot={rows.length ? <Main data-do={live ? 'plan-goon' : 'plan-start'} quiet={done} right={`${left} min`} onClick={onStart}>{live ? 'Go on' : done ? `${session.title} now` : 'Start session'}</Main> : undefined}>
-      <h1 className="t-display">{done ? `Next: ${session.title.toLowerCase()}` : session.title}</h1>
-      <p className="tn mt-1 text-muted">{left} min{live ? ' left' : ''}, {countOf(rows, free ? needs : [], bed)}</p>
+      <h1 className="t-display">{session.title}</h1>
+      <p className="tn mt-1 text-muted">{done && 'Once more today: '}{left} min{live ? ' left' : ''}, {countOf(rows, free ? needs : [], bed)}</p>
       <section className="card tint mt-5" data-why>
         <h2 className="t-strong">Why this session?</h2>
         {!done && brief.why.map((x) => <p key={x} className="t-label mt-1 text-pretty">{x}</p>)}
-        <dl className="mt-1">{goals.map((g) => <div key={g.goal} className="pt-2" data-goal={g.goal}><dt className="t-label tn flex justify-between gap-3 font-semibold"><span>{g.text}</span><span>{g.minutes} min</span></dt><dd className="t-label text-pretty text-muted">{g.names.join(', ')}</dd></div>)}</dl>
+        <dl className="mt-1">{goals.map((g) => <div key={g.goal} className="pt-2" data-goal={g.goal}><dt className="t-label tn flex justify-between gap-3 font-semibold"><span>{g.text}</span>{!live && <span>{g.minutes} min</span>}</dt><dd className="t-label text-pretty text-muted">{g.names.join(', ')}</dd></div>)}</dl>
         {!pains(state).length && <p className="t-label mt-3 text-pretty text-muted">Front split and middle split take turns, day by day.</p>}
       </section>
       <h2 className="t-section mt-7 mb-1">{live ? 'Still to come' : 'In this order'}</h2>

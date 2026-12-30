@@ -97,11 +97,11 @@ export function Goal({ state, goal, today, onBack, onStretch, onLook, onPhoto }:
 type Is = 'ok' | 'now' | 'next' | 'far'
 /** One ladder as a path: what is behind one, folded, then where one is, what comes next and what comes later. */
 function Path({ state, track, today, title, first, onStretch }: { state: State; track: string; today: string; title: string; first?: boolean; onStretch: (id: string) => void }) {
-  const { levels } = TRACKS[track], on = trains(state, track), now = on ? levelOf(state, track) : -1, next = on ? nextRung(state, track) : 0, [open, setOpen] = useState(false)
+  const { levels } = TRACKS[track], on = trains(state, track), /* a ladder that is over leaves the sessions: then all of it is behind one */ now = on ? levelOf(state, track) : state.tracks[track] ? levelOf(state, track) + 1 : -1, next = on ? nextRung(state, track) : now < 0 ? 0 : undefined, [open, setOpen] = useState(false)
   // on the last step it is the height that grows, or the heels come closer
   const more = on ? rungOf(state, track) - now : 0, stands = levels[now]?.higher ? levels[now].higher!.marks[more] : undefined
   const row = (i: number) => {
-    const is: Is = i === now ? 'now' : i < now ? 'ok' : i === next ? 'next' : 'far', d = is === 'ok' || is === 'now' ? reachedOn(state, track, stepAt(track, i)) : undefined
+    const is: Is = i === now ? 'now' : i < now ? 'ok' : i === next ? 'next' : 'far', d = is === 'now' && state.tracks[track]?.since ? state.tracks[track].since : is === 'ok' || is === 'now' ? reachedOn(state, track, stepAt(track, i)) : undefined
     const sub = is === 'now' ? `You are here${stands ? `, ${stands}` : ''}${d ? `, since ${dateName(d, today)}` : ''}` : is === 'ok' ? (d ? `Reached ${dateName(d, today)}` : 'Done') : is === 'next' ? 'Next' : 'Later'
     return <Rung key={levels[i].ex} id={levels[i].ex} is={is} end={i === levels.length - 1} name={capital(stepName(track, EX[levels[i].ex]))} sub={sub} onClick={() => onStretch(levels[i].ex)} />
   }

@@ -2,6 +2,7 @@ import { EX } from '@/engine/exercises'
 import { plan, whereOf } from '@/engine/plan'
 import { SESSIONS, TRACKS } from '@/engine/program'
 import { stepName } from '@/engine/view'
+import { depths } from '@/engine/depth'
 import { stepAt } from '@/engine/steps'
 import type { LogEntry, State } from '@/engine/types'
 import { addDays, daysBetween, week } from '@/lib/day'
@@ -87,11 +88,9 @@ export function marksOf(s: State): { next?: Mark & { left: number }; all: Mark[]
   const days = [...new Set(s.log.map((e) => e.d))], all: Mark[] = []
   if (days.length) all.push({ id: 'first', title: 'First session', sub: titleOf(s.log[0]), d: days[0] })
   for (const n of DAYS) if (days.length >= n) all.push({ id: `days${n}`, title: `${n} days trained`, sub: 'In all, not in a row', d: days[n - 1] })
-  for (const [track, title] of FLAT) {
-    const day = SESSIONS.find((x) => x.hero === track)?.id, hit = s.log.find((e) => e.s === day && e.low === 'flat' && !e.turned && !e.up)
-    if (hit) all.push({ id: `flat${track}`, title, sub: 'You said: flat on the floor', d: hit.d })
-  }
   for (const x of s.steps ?? []) if (TRACKS[x.t].levels.some((l) => l.ex === x.ex.split('+')[0])) all.push({ id: `${x.t}${x.ex}`, title: stepTitle(x.t, x.ex), sub: `New step for ${TRACKS[x.t].goal}`, d: x.d, ex: x.ex.split('+')[0] })
+  // the same day on which the end of the session says so: with something under the feet the pelvis is as low as they are before it is on the floor
+  for (const [track, title] of FLAT) { const hit = depths(s, track).find((x) => !x.turned && x.cm <= 0); if (hit) all.push({ id: `flat${track}`, title, sub: 'Your hips as low as your feet', d: hit.d }) }
   // of one day the ones with the most behind them stand on top
   const order = all.map((x, i) => ({ x, i })).sort((a, b) => (a.x.d === b.x.d ? b.i - a.i : a.x.d! < b.x.d! ? 1 : -1)).map(({ x }) => x)
   const n = DAYS.find((k) => days.length < k)

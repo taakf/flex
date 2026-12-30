@@ -2,7 +2,7 @@ import { EX } from '@/engine/exercises'
 import { ALSO, GOALS, TRACKS } from '@/engine/program'
 import type { Exercise, Hurt, Muscle, Need, PlayItem, Session, Spot, State } from '@/engine/types'
 import { depthName, depths, settled } from '@/engine/depth'
-import { levelOf, rungOf, settle, wayOf } from '@/engine/plan'
+import { levelOf, regrows, rungOf, settle, wayOf } from '@/engine/plan'
 import { homeOf } from '@/engine/single'
 import { NEEDS } from '@/engine/view'
 import { daysBetween } from '@/lib/day'
@@ -60,13 +60,21 @@ export function standOf(s: State, goal: string, brief = false): string {
   return now ? capital(depthName(now.cm)) : `${high.marks[rungOf(s, goal) - TRACKS[goal].levels.length + 1]} under each leg`
 }
 
-/** The first day after a longer break: what has changed by itself. */
-export function backOf(then: State, today: string): string | undefined {
+/** After a longer break: does it begin lower? Nothing when it was not that long. */
+function lowerNow(then: State, today: string): boolean | undefined {
   // it is lowered when a session begins: this is how it will be then
   const s = settle(then, today), last = s.log.at(-1)
-  if (!s.back || !last || s.back <= last.d) return undefined
-  const lower = Object.values(s.tracks).some((t) => t.since === s.back && (t.best ?? 0) > t.lv)
-  return `Welcome back: one easy round${lower ? ', a little lower' : ''}`
+  return !s.back || !last || s.back <= last.d ? undefined : Object.values(s.tracks).some((t) => t.since === s.back && (t.best ?? 0) > t.lv)
+}
+/** The first day after a longer break: what has changed by itself. */
+export function backOf(then: State, today: string): string | undefined {
+  const lower = lowerNow(then, today)
+  return lower === undefined ? undefined : `Welcome back: one easy round${lower ? ', a little lower' : ''}`
+}
+/** And how it goes on from there. */
+export function backWhy(s: State, today: string, now: Date): string {
+  const lower = lowerNow(s, today), short = regrows(s, now), one = 'After a longer break one round of everything is enough for the first day.'
+  return `${one} ${lower && short ? 'You begin a little lower and with shorter holds, and get back up faster than the first time.' : lower ? 'You begin a little lower, and get back up faster than the first time.' : short ? 'The holds are shorter for a while, and grow again.' : 'From the next session on it goes on as before.'}`
 }
 
 const OWN = { machine: 'your split machine' }

@@ -1,6 +1,6 @@
 import { EX } from './exercises'
 import { cueOf } from './guide'
-import { exerciseOf, type Question } from './plan'
+import { exerciseOf, rungOf, whereOf, type Question } from './plan'
 import { TRACKS } from './program'
 import { beatNow, leaving, left, pressLeft, waiting, type Run } from './run'
 import type { Exercise, Need, PlayItem, State } from './types'
@@ -184,7 +184,7 @@ export interface Asking {
 }
 
 export function asking(s: State, q: Question): Asking {
-  const { levels } = TRACKS[q.track], now = exerciseOf(s, q.track), name = q.next ? small(levels.find((l) => l.ex === q.next)?.step ?? EX[q.next].name) : ''
+  const { levels } = TRACKS[q.track], now = exerciseOf(s, q.track), more = rungOf(s, q.track) - levels.length, name = q.next ? small(levels.find((l) => l.ex === q.next)?.step ?? EX[q.next].name) : ''
   // one leg after the other: the stiffer one decides
   const yes = now.sides ? 'Yes, both sides' : 'Yes'
   switch (q.kind) {
@@ -192,7 +192,9 @@ export function asking(s: State, q: Question): Asking {
     case 'next': return { ex: now, head: '', text: `${capital(stepName(q.track, now))}: ${small(q.ready)}`, yes, no: 'Not yet' }
     case 'higher': return { ex: now, head: levels.at(-1)!.higher!.ask, text: q.ready, yes, no: 'Not yet' }
     case 'choice': return { ex: EX[q.next!], head: levels.find((l) => l.ex === q.next)!.choice!, text: `Add ${name}?`, yes: 'Yes', no: 'No' }
-    case 'back': return { ex: EX[q.next!], head: q.ready, text: `Back to ${name}?`, yes: 'Yes', no: 'No, stay' }
+    // past the last picture it is the height that goes back, not the picture
+    case 'back': if (more >= 0 && q.now === now.id) return { ex: now, head: q.ready, text: `Back to ${small(whereOf(q.track, more))}?`, yes: 'Yes', no: 'No, stay' }
+      return { ex: EX[q.next!], head: q.ready, text: `Back to ${name}?`, yes: 'Yes', no: 'No, stay' }
   }
 }
 

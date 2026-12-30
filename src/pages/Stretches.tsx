@@ -56,7 +56,7 @@ export function Stretches({ state, onStretch, onSteps }: { state: State; onStret
           <section key={goal} data-goal={goal} className={n ? 'pt-9' : 'pt-2'}>
             {/* the first one stands right above, in the line that stays */}
             {n > 0 && <h2 className="t-section mb-3">{title}</h2>}
-            {goal === last?.id && <p className="-mt-2 mb-4 text-pretty text-muted">Not in your sessions. Open one to add it.</p>}
+            {goal === last?.id && <p className="-mt-2 mb-4 text-pretty text-muted">{last.way.concat(last.help).some((t) => state.tracks[t]) ? 'For none of your goals. Open one to add it, or to take it out.' : 'Not in your sessions. Open one to add it.'}</p>}
             {steps > 0 && <button type="button" data-steps={goal} className="press card tint mb-4 flex w-full items-center gap-4 p-[10px]! pr-4! text-left" onClick={() => onSteps(goal)}><Pic id={cover} className="h-[76px] w-[118px] bg-canvas!" /><span className="min-w-0"><b className="t-strong block">{title}</b><span className="t-label block text-muted">{steps} steps, one after the other</span></span></button>}
             <div className={cn('grid items-start gap-x-3 gap-y-5', s.land ? 'grid-cols-4' : 'grid-cols-2')}>
               {ids.map((id) => (

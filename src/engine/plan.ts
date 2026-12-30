@@ -527,6 +527,9 @@ function contextOf(state: State, now: Date, short: boolean, only?: Session): Con
   return { s, session, now, today, done, turn: full(s, session).filter((e) => whole(e) && !e.light && !e.sore && !e.hurt).length, all: s.log.filter((e) => !e.short && !e.part).length, stage: stageOf(used), used, place: placeOf(s, today), short, light: (!!last && missed(last.d, today) >= BREAK) || worn(s, today), sore: s.sore === today, hurt: pains(s).map((x) => x.spot), pains: pains(s), plain: 0, early: justUp(s, now), swapped: false }
 }
 
+/** After four weeks away: are the holds shorter than before, until they have grown again? */
+export const regrows = (s: State, now: Date) => SESSIONS.some((x) => { const c = contextOf(s, now, false, x); return c.used < c.done && c.used < 2 * BORDERS[1] })
+
 /** Has a place left the session? In the short version what opens the split stays. */
 const gone = (s: State, slot: Slot) => (!!slot.until && rungOf(s, slot.until[0]) >= slot.until[1]) || (!!slot.from && levelOf(s, slot.from[0]) < slot.from[1])
 
