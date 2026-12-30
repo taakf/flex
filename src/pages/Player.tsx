@@ -117,7 +117,7 @@ export function Player({ start, flex, place, first, solo, quiet, onQuiet, keep, 
         <div className="col">
           <header className="bar-top">
             <Round label="Leave" data-do="end" className="-ml-[11px]" onClick={pl.leave}><Close /></Round>
-            <p className="t-strong tn min-w-0 flex-1 truncate text-center">{solo ? 'One stretch' : tiles || asks ? <>{nameOf(start.live.plan.session, run.items)}<span className="font-medium text-muted" data-minutes={pl.minutes}>, {pl.minutes} min left</span></> : <>Stretch {pl.part + 1} of {pl.parts.length}{shown === 'usual' && s.land && !paused && <span className="font-medium text-muted">, {pl.minutes} min left</span>}</>}</p>
+            <p className="t-strong tn min-w-0 flex-1 truncate text-center">{solo ? 'One stretch' : tiles || asks ? <>{nameOf(start.live.plan.session, run.items)}<span className="font-medium text-muted" data-minutes={pl.minutes}>, {pl.minutes} min left</span></> : <>Stretch {pl.part + 1} of {pl.parts.length}{shown === 'usual' && s.land && s.W >= 640 && !paused && <span className="font-medium text-muted">, {pl.minutes} min left</span>}</>}</p>
             <Round label={quiet ? 'Sound on' : 'Sound off'} data-do="sound" className="-mr-[11px]" onClick={() => onQuiet(!quiet)}>{quiet ? <Mute /> : <Loud />}</Round>
           </header>
           {tiles && (
