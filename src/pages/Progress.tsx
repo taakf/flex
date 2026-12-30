@@ -2,12 +2,13 @@ import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { cn } from 'cn'
 import type { Flex } from '@/app/useFlex'
+import { FAR, wordsOf } from '@/app/ahead'
 import { insightOf } from '@/app/brief'
 import { agoOf, allOf, begunOn, calendarOf, dayOf, firstOf, lastOf, lengthOf, marksOf, monthFrom, monthOf, reachedOn, stepsIn, stepTitle, streakOf, sumOf, tagsOf, titleOf, weekOf } from '@/app/journal'
 import { capital, small, standOf } from '@/app/words'
 import { depthName, depthOf, depths, reaches } from '@/engine/depth'
 import { EX } from '@/engine/exercises'
-import { exerciseOf, lastPart, levelOf, nextRung, piecesOf, rungOf, trains, wayOf, whereOf } from '@/engine/plan'
+import { exerciseOf, lastPart, levelOf, nextRung, pains, piecesOf, rungOf, trains, wayOf, whereOf } from '@/engine/plan'
 import { GOALS, TRACKS } from '@/engine/program'
 import { stepAt } from '@/engine/steps'
 import type { Goal as Aim, LogEntry, State } from '@/engine/types'
@@ -21,7 +22,6 @@ import { Aim as Target, Back, Bars, Cal, Camera, Down, Go, Tick } from '@/ui/ico
 import { Cols, Page } from '@/ui/Page'
 import { drawn } from '@/ui/photos'
 import { useSize } from '@/ui/size'
-import { Box } from '@/ui/Week'
 import { Album } from './Photos'
 
 /* Where it all leads, and how far one is: days and sessions, the four goals, what was reached, and every day that was trained. Only what really happened stands here. */
@@ -34,7 +34,7 @@ export interface Ways { onGoal: (id: string) => void; onHistory: () => void; onP
 export function Progress({ flex: { state, today }, ...go }: { flex: Flex } & Ways) {
   const s = useSize(), streak = streakOf(state, today), all = allOf(state), album = useAlbum(), tip = insightOf(state, today), week = weekOf(state, today, today), now = sumOf(state, week[0].d, week[6].d), last = marksOf(state).all[0]
   return (
-    <Page root name="Progress" wide={s.land} right={<Round label="Training history" data-do="history" onClick={go.onHistory}><Cal /></Round>}>
+    <Page root name="Progress" wide={s.land} right={<Round label="Calendar" data-do="history" onClick={go.onHistory}><Cal /></Round>}>
       <div data-screen="progress">
         <h1 className="t-display">Your journey.</h1>
         <Cols className="mt-4">
@@ -161,28 +161,33 @@ const Turn = ({ title, onBack, onOn }: { title: ReactNode; onBack?: () => void; 
   <div className="flex items-center justify-between"><Round label="Earlier" data-do="earlier" className="-ml-[11px]" disabled={!onBack} style={{ opacity: onBack ? 1 : 0.25 }} onClick={onBack}><Back /></Round><h2 className="t-section tn" aria-live="polite">{title}</h2><Round label="Later" data-do="later" className="-mr-[11px]" disabled={!onOn} style={{ opacity: onOn ? 1 : 0.25 }} onClick={onOn}><Go /></Round></div>
 )
 
-export function History({ flex: { state, today }, onBack, onReview }: { flex: Flex; onBack: () => void; onReview: () => void }) {
-  const now = monthOf(today), first = monthOf(begunOn(state) ?? today), [month, setMonth] = useState(now), [day, setDay] = useState<string>()
+export function History({ flex, from, onBack, onReview, onPlan, onDay }: { flex: Flex; /** the day that was tapped */ from?: string; onBack: () => void; onReview: () => void; /** the session of today */ onPlan: () => void; /** the one of a coming day */ onDay: (d: string) => void }) {
+  const { state, today } = flex, words = wordsOf(flex, (flex.live?.plan ?? flex.plan).session.id), most = monthOf(addDays(today, FAR))
+  const now = monthOf(today), first = monthOf(begunOn(state) ?? today), [month, setMonth] = useState(from ? monthOf(from) : now), [day, setDay] = useState<string | undefined>(from)
   const list = state.log.filter((e) => (day ? e.d === day : monthOf(e.d) === month)).toReversed(), sum = sumOf(state, firstOf(month), lastOf(month)), turn = (n: number) => { setDay(undefined); setMonth(monthFrom(month, n)) }
   const rested = calendarOf(month).flat().some((d) => d && state.rested?.includes(d))
   return (
-    <Page name="Training history" onBack={onBack}>
+    <Page name="Calendar" onBack={onBack}>
       <div data-screen="history" data-month={month}>
-        <h1 className="t-display">Training history</h1>
-        <div className="mt-3"><Turn title={monthName(month, monthOf(today).slice(0, 4) !== month.slice(0, 4))} onBack={month > first ? () => turn(-1) : undefined} onOn={month < now ? () => turn(1) : undefined} /></div>
+        <h1 className="t-display">Calendar</h1>
+        <div className="mt-3"><Turn title={monthName(month, monthOf(today).slice(0, 4) !== month.slice(0, 4))} onBack={month > first ? () => turn(-1) : undefined} onOn={month < most ? () => turn(1) : undefined} /></div>
         <div aria-hidden className="t-cap mt-2 grid grid-cols-7 gap-[6px] text-center text-muted">{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => <span key={i}>{x}</span>)}</div>
         <div className="mt-2 grid gap-[6px]">
-          {calendarOf(month).map((w, k) => <div key={k} className="grid grid-cols-7 gap-[6px]">{w.map((d, i) => { if (!d) return <i key={i} />; const x = dayOf(state, d, today); return x.is === 'done' ? <button key={i} type="button" data-day={d} data-is={x.is} aria-pressed={day === d} aria-label={`${dayName(d, today)}, ${x.minutes} minutes`} className={cn('press rounded-[10px]', day === d && 'outline-2 outline-offset-2 outline-ink')} onClick={() => setDay(day === d ? undefined : d)}><Day d={d} done now={d === today} /></button> : <span key={i} data-day={d} data-is={x.is}>{x.is === 'rest' ? <Box is="rest" now={d === today}>–</Box> : <Day d={d} now={d === today} />}</span> })}</div>)}
+          {calendarOf(month).map((w, k) => <div key={k} className="grid grid-cols-7 gap-[6px]">{w.map((d, i) => { if (!d) return <i key={i} />; const x = dayOf(state, d, today), word = words[d]; return x.is === 'done' ? <button key={i} type="button" data-day={d} data-is={x.is} aria-pressed={day === d} aria-label={`${dayName(d, today)}, ${word} split, ${x.minutes} minutes`} className={cn('press rounded-[10px]', day === d && 'outline-2 outline-offset-2 outline-ink')} onClick={() => setDay(day === d ? undefined : d)}><Cell d={d} word={word} done now={d === today} /></button>
+            : (x.is === 'ahead' || x.is === 'today') && word ? <button key={i} type="button" data-day={d} data-is={x.is} data-do="day" aria-label={`${dayName(d, today)}, ${word} split, ${x.is === 'today' ? 'today' : 'to come'}`} className="press rounded-[10px]" onClick={() => (x.is === 'today' ? onPlan() : onDay(d))}><Cell d={d} word={word} now={d === today} /></button>
+              : <span key={i} data-day={d} data-is={x.is}><Cell d={d} rest={x.is === 'rest'} now={d === today} /></span> })}</div>)}
         </div>
+        {month >= now && <p data-tap className="t-label mt-3 text-pretty text-muted">{pains(state).length ? '' : 'Every day also trains the knot and your feet. '}Tap a day to see its session.</p>}
         {rested && <p className="t-label mt-3 text-muted">– means: rested because of pain. Your streak goes on.</p>}
-        <div className="mt-7 flex items-baseline justify-between gap-3"><h2 className="t-section">{day ? dayName(day, today) : sum.sessions ? `${sum.sessions} ${sum.sessions === 1 ? 'session' : 'sessions'}` : 'Sessions'}</h2>{!day && sum.sessions > 0 && <span className="t-label tn text-muted">{lengthOf(sum.minutes)}</span>}{day && <Word data-do="all-days" className="-my-3" onClick={() => setDay(undefined)}>Whole month</Word>}</div>
-        {list.length ? <Sessions list={list} today={today} /> : <p className="mt-2 text-muted">{state.log.length ? 'No session in this month.' : 'Your sessions will appear here.'}</p>}
-        {state.log.length > 0 && <Row data-do="review" pic={<Badge><Bars /></Badge>} title="Week and month" sub="Minutes and days at a glance" className="border-t border-line" onClick={onReview} />}
+        {(month <= now || day) && <><div className="mt-7 flex items-baseline justify-between gap-3"><h2 className="t-section">{day ? dayName(day, today) : sum.sessions ? `${sum.sessions} ${sum.sessions === 1 ? 'session' : 'sessions'}` : 'Sessions'}</h2>{!day && sum.sessions > 0 && <span className="t-label tn text-muted">{lengthOf(sum.minutes)}</span>}{day && <Word data-do="all-days" className="-my-3" onClick={() => setDay(undefined)}>Whole month</Word>}</div>
+        {list.length ? <Sessions list={list} today={today} /> : <p className="mt-2 text-muted">{state.log.length ? 'No session in this month.' : 'Your sessions will appear here.'}</p>}</>}
+        {state.log.length > 0 && <Row data-do="review" pic={<Badge><Bars /></Badge>} title="Week and month" sub="Minutes and days at a glance" className={month > now ? 'mt-5' : 'border-t border-line'} onClick={onReview} />}
       </div>
     </Page>
   )
 }
-const Day = ({ d, done, now }: { d: string; done?: boolean; now?: boolean }) => <span aria-hidden className={cn('tn grid h-11 w-full place-items-center rounded-[10px] text-[15px] font-medium', done ? 'bg-accent font-semibold text-on-accent' : 'text-muted', now && 'shadow-[inset_0_0_0_1.5px_var(--focus)]')}>{Number(d.slice(8))}</span>
+/** One day of the month: its number, and below it which split it is about. */
+const Cell = ({ d, word, done, rest, now }: { d: string; word?: string; done?: boolean; rest?: boolean; now?: boolean }) => <span aria-hidden className={cn('tn grid h-[50px] w-full content-center justify-items-center rounded-[10px] text-[15px] leading-[19px] font-medium', done ? 'bg-accent font-semibold text-on-accent' : word ? 'bg-surface' : 'text-muted', now && 'shadow-[inset_0_0_0_1.5px_var(--focus)]')}>{rest ? '–' : Number(d.slice(8))}{word && <span className={cn('week-word', !done && 'text-muted')}>{word}</span>}</span>
 
 // ── a week, a month ──────────────────────────────────────────────────────────
 

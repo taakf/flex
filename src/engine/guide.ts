@@ -51,8 +51,8 @@ const HAM = 'Behind your front thigh, in the middle. Not under your butt, not be
 /** a pull behind the knee is mostly the nerve, not the muscle: a little bend, and it goes to the middle of the thigh. Not where the legs are meant to be straight */
 const HAMKNEE = 'Behind your front thigh, in the middle. Behind your knee? Bend it a little.', BOTHKNEE = 'Front of your back hip, behind your front thigh. Behind your knee? Bend it a little.'
 const LONGFEET = 'Point both feet softly. The back foot lies on its top.', HEEL = 'Slide on your heel. Then point both feet softly, back foot on its top.'
-const DOWN = 'Flex: pull your toes toward your knees. They look forward, weight on the inner edge.', WHEEL = 'First point and flex slowly. Then leave them long and loose, kneecaps up.'
-const HANDS = 'Loose. Your hands hold them.', FLAT = 'Feet flat, toes forward.', TOPS = 'The tops of your feet lie on the floor.', LONG = 'Long, heels together, never curled.', FIRM = 'Flex that foot, so the ankle stays firm.'
+const DOWN = 'Flex: pull your toes toward your knees. They look forward, weight on the inner edge.', WHEEL = 'First point and flex slowly. Then leave them loose, kneecaps up.'
+const HANDS = 'Loose. Your hands hold them.', FLAT = 'Feet flat, toes forward.', TOPS = 'The tops of your feet lie on the floor.', LONG = 'Straight, heels together, never curled.', FIRM = 'Flex that foot, so the ankle stays firm.'
 const INNER = 'Both inner thighs the same, nothing at your knees.', MID = 'Behind your thighs, in the middle.', DEEP = 'Deep in your hip, not in your knee.', FACE = 'Let your head sink, face toward your pelvis.'
 
 const split = (steps: string[], toes: string, feel: string, wrong = 'Your hips turn to the side of your back leg.', fix = 'Come up a little, turn the button forward, then sink again.'): Guide => ({ steps, toes, feel, wrong, fix, cue: POINT, square: true })
@@ -72,7 +72,7 @@ export const GUIDE: Record<string, Guide> = {
   // ── front split ──
   halfsplit: {
     steps: ['Kneel, then put one leg out straight in front.', 'Hands on the floor, beside your front leg.', 'Slide your hips back, until they are above your back knee.', 'Keep your back flat like a table.', 'Move your chest toward your front foot, your head last.'],
-    toes: 'Long and loose. Do not pull them toward you.', feel: HAMKNEE, wrong: 'Your back rounds and your head drops.', fix: 'Come up, make your back flat, go less deep.', square: true,
+    toes: 'Loose. Do not pull them toward you.', feel: HAMKNEE, wrong: 'Your back rounds and your head drops.', fix: 'Come up, make your back flat, go less deep.', square: true,
   },
   splitfloor: split(['Kneel, one hand on each side: floor, blocks or thick books.', 'Put one heel out in front. Your back knee stays.', BUTTON, 'Slide your front heel away slowly. Your hips sink.', STOP], HEEL, HAMKNEE),
   splitmid: split([KNEEL, BUTTON, LIFT, LAY, 'Lift your chest, breathe out, and sink a little more.'], HEEL, BOTHKNEE),
@@ -85,7 +85,7 @@ export const GUIDE: Record<string, Guide> = {
 
   // ── middle split ──
   frog: {
-    steps: ['Kneel on something soft, forearms on the floor.', 'Slide your knees apart.', 'Feet straight behind your knees, as far apart as they are.', 'Push your hips back toward your heels.', 'Breathe out and let them sink.'],
+    steps: ['Kneel on something soft, forearms on the floor.', 'Slide your knees apart.', 'Feet straight behind your knees, just as wide apart.', 'Push your hips back toward your heels.', 'Breathe out and let them sink.'],
     toes: 'Flex: pull your toes toward your knees. They look out to the sides.', cue: FLEX, feel: 'Both inner thighs the same, not your knees.', wrong: 'Your feet come together behind you.', fix: 'Move them as wide as your knees.',
   },
   halffrog: {
@@ -170,15 +170,15 @@ export const GUIDE: Record<string, Guide> = {
   // ── legs behind the head and the back ──
   figure4: {
     steps: ['Lie on your back, knees bent, feet on the floor.', 'Put one ankle just above the other knee, foot past it.', 'Hold the crossed leg at its knee and its shin.', 'Pull its knee toward your other shoulder.'],
-    toes: 'Long and loose, not flexed: flexing can twist your knee.', feel: 'The side of your butt, not your knee.', wrong: 'You pull on the foot.', fix: 'Pull at the knee and the shin instead.',
+    toes: 'Loose, not flexed: flexing can twist your knee.', feel: 'The side of your butt, not your knee.', wrong: 'You pull on the foot.', fix: 'Pull at the knee and the shin instead.',
   },
   pigeon: {
     steps: ['On hands and knees, bring one knee forward, behind that hand.', 'Lay its foot across, in front of your other hip.', 'Slide your back leg straight behind you.', 'Front hip in the air? Put a pillow under it.', 'Hips face forward. Walk your hands out, chest down on your leg.'],
-    toes: 'Front foot long, not flexed: flexing can twist your knee. Back foot straight, on its top.', feel: 'Deep in your butt, on the side of your front leg.', wrong: 'You roll over onto the hip of your front leg.', fix: 'Pull that foot closer, or push a pillow under that hip.',
+    toes: 'Front foot loose, not flexed: flexing can twist your knee. Back foot straight, on its top.', feel: 'Deep in your butt, on the side of your front leg.', wrong: 'You roll over onto the hip of your front leg.', fix: 'Pull that foot closer, or push a pillow under that hip.',
   },
   pigeonfar: {
     steps: ['Start in your pigeon, hands on the floor.', 'Move your front foot forward, one hand width at a time.', 'At most until your shin lies straight across in front of you.', 'Hips level. Walk your hands out, chest down on your leg.'],
-    toes: 'Front foot long, not flexed: flexing can twist your knee. Back foot straight, on its top.', feel: 'Deep in your butt, on the side of your front leg.', wrong: 'Your hip lifts, or it pulls in your knee.', fix: 'Move your foot one hand width back toward your hip.',
+    toes: 'Front foot loose, not flexed: flexing can twist your knee. Back foot straight, on its top.', feel: 'Deep in your butt, on the side of your front leg.', wrong: 'Your hip lifts, or it pulls in your knee.', fix: 'Move your foot one hand width back toward your hip.',
   },
   foottoface: {
     steps: ['Sit tall, one leg bent on the floor.', 'Hold the other leg above the ankle, with both hands.', 'Move its knee out and back first.', 'Then bring the foot toward your face.'],
@@ -215,8 +215,8 @@ export const GUIDE: Record<string, Guide> = {
     toes: 'They point straight behind you, never curled under.', feel: 'The tops of your feet and ankles.', wrong: 'Your heels fall apart.', fix: 'Press them together, even if you sit higher.',
   },
   airpoint: {
-    steps: ['Sit down, legs long, hands behind you.', 'Point your ankles first, then make your toes long.', 'Point as hard as you can for three seconds.', 'Let go slowly, until your feet are loose.', 'Then point again. Do not pull your feet up in between.'],
-    toes: 'They point, long and never curled.', feel: 'Your calves and the soles of your feet work.', wrong: 'Your toes curl under.', fix: 'Point a little softer and make your toes long.',
+    steps: ['Sit down, legs long, hands behind you.', 'Point your ankles first, then straighten your toes.', 'Point as hard as you can for three seconds.', 'Let go slowly, until your feet are loose.', 'Then point again. Do not pull your feet up in between.'],
+    toes: 'They point, straight and never curled.', feel: 'Your calves and the soles of your feet work.', wrong: 'Your toes curl under.', fix: 'Point a little softer and straighten your toes.',
   },
   insteplift: {
     steps: ['Sit on your heels, the tops of your feet on the floor.', 'Hands on the floor behind you.', 'Lean back and lift your knees.', 'Your weight goes onto the tops of your feet.'],
@@ -224,7 +224,7 @@ export const GUIDE: Record<string, Guide> = {
   },
   instephigh: {
     steps: ['Sit on your heels, the tops of your feet on the floor.', 'Hands behind you. Lean back and lift your knees.', 'Lift your knees as high as you can.', 'Take weight off your hands, little by little.'],
-    toes: LONG, feel: 'The top of your foot, in the middle. Nothing pinches behind your ankles.', wrong: 'Your toes curl under.', fix: 'Lower your knees and make them long again.',
+    toes: LONG, feel: 'The top of your foot, in the middle. Nothing pinches behind your ankles.', wrong: 'Your toes curl under.', fix: 'Lower your knees and straighten them again.',
   },
 
   // ── backbends ──
@@ -332,3 +332,28 @@ export const GUIDE: Record<string, Guide> = {
 
 /** The three words about the feet for this exercise, where they matter. */
 export const cueOf = (id: string): string | undefined => GUIDE[id]?.cue
+
+/** The sign for the feet: where they go, and in a few words which ones. */
+export interface Sign { is: 'point' | 'flex' | 'loose'; say: string; /** the voice needs a few more words than the sign, or it is not understood from two metres away */ aloud?: string }
+const s = (is: Sign['is'], say: string, aloud?: string): Sign => ({ is, say, aloud }), PT = s('point', POINT), FX = s('flex', FLEX), THAT = s('flex', 'Flex that foot'), UPPER = s('point', 'Point that foot'), LOOSE = s('loose', 'Front foot loose', 'Keep your front foot loose'), FREE = s('loose', 'Feet loose')
+/** Where the feet make a difference beyond what is said aloud: while one gets into it, and in the hold. The same as in "Toes" above, never something new. */
+const SIGNS: Record<string, { get?: Sign; hold?: Sign }> = {
+  // flexed on the way in, where the knees carry; pointed once one is there
+  middle: { get: FX, hold: PT }, middleover: { get: FX, hold: PT }, knot: { hold: PT },
+  halfsplit: { get: LOOSE, hold: LOOSE }, pigeon: { get: LOOSE, hold: LOOSE }, pigeonfar: { get: LOOSE, hold: LOOSE }, figure4: { get: s('loose', 'Top foot loose', 'Keep your top foot loose'), hold: s('loose', 'Top foot loose') },
+  // the first round begins with moving feet: only after that they rest
+  straddle: { hold: FREE }, machine: { hold: FREE },
+  foottoface: { get: THAT, hold: THAT }, legtoshoulder: { get: THAT, hold: THAT }, lbhlying: { get: THAT, hold: THAT }, lbh2: { get: FX, hold: FX },
+  airpoint: { hold: PT }, standscorpion: { hold: UPPER }, needle: { hold: UPPER }, forearmstand: { hold: PT }, cheststand: { hold: PT }, cheststandfloor: { hold: PT },
+}
+/** What is said about the feet on the way in. */
+export const FEET = [...new Set(Object.values(SIGNS).flatMap((x) => x.get?.aloud ?? x.get?.say ?? []))]
+/** Is there a sign for the feet of this one, at any time? Asked with the name of the picture. */
+export const signed = (picture: string) => { const id = picture.replace('_bed', '').replace(/feet$/, ''); return !!cueOf(id) || id in SIGNS }
+/** How the voice says it. */
+export const toldOf = (id: string): string | undefined => { const x = signOf(id, false); return x?.aloud ?? x?.say }
+/** What the feet do now. */
+export function signOf(id: string, hold: boolean): Sign | undefined {
+  const c = cueOf(id)
+  return c ? (c === FLEX ? FX : PT) : SIGNS[id]?.[hold ? 'hold' : 'get']
+}

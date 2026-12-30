@@ -140,12 +140,12 @@ describe('what the screen says', () => {
       expect(first.length).toBeGreaterThan(0)
       for (const { r, v } of first) {
         if (r.t < 32) expect([v.line, v.doing]).toEqual([line, 'feet'])
-        else if (r.t < 36) expect(v.line).toBe('Now hold still, toes long')
+        else if (r.t < 36) expect(v.line).toBe('Now hold still, feet loose')
         else { expect(v.doing).not.toBe('feet'); expect(v.line).not.toMatch(/feet|flex/i) }
       }
       for (const { v } of mine.filter(({ r }) => r.items[r.n].set)) { expect(v.doing).not.toBe('feet'); expect(v.line).not.toMatch(/feet|flex/i) }
       // both are said, once
-      for (const x of [`${line}.`, 'Now hold still, toes long.']) expect(said.filter((s) => s === x), x).toHaveLength(1)
+      for (const x of [`${line}.`, 'Now hold still, feet loose.']) expect(said.filter((s) => s === x), x).toHaveLength(1)
       // also for somebody who taps to begin sooner
       const at = p.items.findIndex((i) => i.ex.id === 'straddle'), r = { ...begin(p.items), n: at, phase: 'ready' as const, t: 9 }
       expect(news(r, go(r))).toBe(`${line}.`)

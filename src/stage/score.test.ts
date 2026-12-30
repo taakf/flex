@@ -14,11 +14,26 @@ describe('which picture is seen when', () => {
       expect(pose(f, ready(f, T - 2.5, T, again))).toBeLessThan(0.7)
     }
   })
-  it('first the finished position is shown, then she waits at the start', () => {
+  it('first the finished position is shown, then she comes out of it and waits at the start', () => {
     for (const f of F) for (const T of [15, 25, 30, 45]) {
-      expect(ready(f, 0.5, T)).toEqual({})
+      expect(ready(f, 0.5, T).at).toBeUndefined()
       const go = T - (f.in - 1) / f.fps
       expect(pose(f, ready(f, go - 0.7, T))).toBe(0)
+    }
+  })
+  it('she never cuts from one place to another: every way is one movement, also with little time', () => {
+    for (const f of F) for (const low of [false, true]) for (const T of [6, 8, 9.5, 10.5, 12, 14, 15, 20, 21, 25, 30, 32, 42, 45, 63]) {
+      const w = Array.from({ length: T / DT }, (_, i) => pose(f, ready(f, i * DT, T, false, low)))
+      expect(Math.max(...w.slice(1).map((p, i) => Math.abs(p - w[i]))), `${T} ${low}`).toBeLessThan(0.03)
+      if (low) expect(w.at(-1)).toBe(0)
+    }
+  })
+  it('with time enough she shows the way once before it counts, and stays there for a while', () => {
+    for (const f of F) for (const [T, ways] of [[20, 1], [30, 2], [45, 2]]) {
+      const w = Array.from({ length: T / DT }, (_, i) => pose(f, ready(f, i * DT, T)))
+      // so often she goes in from the start
+      expect(w.filter((p, i) => p > 0 && w[i - 1] === 0).length, `${T}`).toBe(ways)
+      if (ways > 1) expect(w.filter((p) => p === 1).length * DT).toBeGreaterThan(5)
     }
   })
   it('for the other side she comes out of the first one: still the old side until she is at the start', () => {
@@ -68,9 +83,9 @@ describe('which picture is seen when', () => {
       const ways: [string, (t: number) => Act, number][] = [['ready', (t) => ready(f, t, 30), 30], ['again', (t) => ready(f, t, 15, true), 15], ['rock', (t) => rock(f, t, 7.5, 0.42), 15], ['reps', (t) => reps(f, t, 8, 3), 16], ['leave', (t) => leave(f, t), 6]]
       for (const [name, way, T] of ways) for (let t = 0, last: Act | undefined; t < T; t += DT) {
         const a = way(t)
-        if (a.at !== undefined) { expect(Number.isInteger(a.at), name).toBe(true); expect(a.at, name).toBeGreaterThanOrEqual(0); expect(a.at, name).toBeLessThan(total(f)) }
-        // from one picture to the next she moves only a little: a jump is allowed only between "shown" and "at the start"
-        if (last && last.at !== undefined && a.at !== undefined && !!last.old === !!a.old) expect(Math.abs(pose(f, a) - pose(f, last)), `${name} ${t}`).toBeLessThan(0.05)
+        if (a.at !== undefined) { expect(a.at, name).toBeGreaterThanOrEqual(0); expect(a.at, name).toBeLessThanOrEqual(total(f) - 1) }
+        // the photograph is the position itself: she gets there and away from it without a jump
+        if (last && !!last.old === !!a.old) expect(Math.abs(pose(f, a) - pose(f, last)), `${name} ${t}`).toBeLessThan(0.05)
         last = a
       }
     }

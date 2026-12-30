@@ -22,7 +22,11 @@ uniform float dark;
 uniform float bed;
 uniform vec4 room;
 uniform vec3 cloth;
-uniform sampler2D photo, maps, reel, linen;
+// the film: its picture, the one before that, and how much of the newer one is seen
+uniform float blend;
+// how much light is taken away or given, so she stays as bright as in the photograph all the way
+uniform float tone;
+uniform sampler2D photo, maps, reel, linen, past;
 out vec4 color;
 
 // the picture beside a photograph: how much of each point is she, and below it six small ones: shade, muscle, the light around it, her breath across and down, her outline
@@ -30,7 +34,8 @@ const float HIGH = 1872. / 2184.;
 float still(vec2 q, float i) { return textureLod(maps, vec2((i + clamp(q.x, .006, .994)) / 6., HIGH + clamp(q.y, .004, .996) * (1. - HIGH)), 0.).r; }
 // a picture of a film: her colours, how much of each point is she, and four small ones: shade, muscle, light, outline
 const float ONE = 1088. / 2448.;
-float film(vec2 q, float i) { return textureLod(reel, vec2((i + clamp(q.x, .006, .994)) / 4., 2. * ONE + clamp(q.y, .004, .996) * (1. - 2. * ONE)), 0.).r; }
+float film(vec2 q, float i) { vec2 k = vec2((i + clamp(q.x, .006, .994)) / 4., 2. * ONE + clamp(q.y, .004, .996) * (1. - 2. * ONE)); float a = textureLod(reel, k, 0.).r; return blend >= 1. ? a : mix(textureLod(past, k, 0.).r, a, blend); }
+vec4 cut(sampler2D t, vec2 q, float v) { float a = smoothstep(.02, .98, textureLod(t, vec2(q.x, ONE + v), 0.).r); return vec4(textureLod(t, vec2(q.x, v), 0.).rgb * a, a); }
 float both(vec2 q, float i) { return moving <= 0. ? still(q, i) : moving >= 1. ? film(q, i) : mix(still(q, i), film(q, i), moving); }
 
 const vec3 L = vec3(.3, .59, .11);
@@ -74,9 +79,11 @@ void main() {
     vec3 c = vec3(0.); float a = 0.;
     if (moving < 1.) { a = texture(maps, vec2(k.x, clamp(k.y, .001, .999) * HIGH)).r; c = texture(photo, k).rgb * a; }
     if (moving > 0.) {
-      float v = clamp(q.y, .0006, .9994) * ONE, fa = smoothstep(.02, .98, textureLod(reel, vec2(q.x, ONE + v), 0.).r);
-      vec3 fc = textureLod(reel, vec2(q.x, v), 0.).rgb * fa;
-      c = mix(c, fc, moving); a = mix(a, fa, moving);
+      float v = clamp(q.y, .0006, .9994) * ONE;
+      vec4 f = cut(reel, q, v);
+      if (blend < 1.) f = mix(cut(past, q, v), f, blend);
+      f.rgb = min(f.rgb * tone, vec3(f.a));
+      c = mix(c, f.rgb, moving); a = mix(a, f.a, moving);
     }
     // a file never says exactly nothing
     a = clamp((a - .012) / .976, 0., 1.);

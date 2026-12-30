@@ -1,5 +1,5 @@
 import { EX } from './exercises'
-import { cueOf } from './guide'
+import { cueOf, toldOf } from './guide'
 import { exerciseOf, rungOf, whereOf, type Question } from './plan'
 import { TRACKS } from './program'
 import { beatNow, leaving, left, pressLeft, waiting, type Run } from './run'
@@ -146,7 +146,7 @@ export function viewOf(r: Run, sessions = 99): View {
     // read already, while it stood still for a helper
     const note = item.soft && !ex.care ? undefined : ex.care ? (before || (item.helper && !r.waits) ? undefined : warning) : !before && item.fresh ? ex.first ?? warning : second && ex.first ? warning : undefined
     if (waiting(r)) return { ...base, line: SOMEBODY, note, care: true, waits: true, doing: 'get' }
-    return { ...base, line, feet: cueOf(ex.id), note, ...(note && ex.care ? { care: true } : {}), doing: 'get' }
+    return { ...base, line, feet: toldOf(ex.id), note, ...(note && ex.care ? { care: true } : {}), doing: 'get' }
   }
 
   const count = r.lead > 0 ? { lead: Math.ceil(r.lead) } : {}, usual = item.set > 0 && ex.mind && !ex.still && !item.soft ? ex.mind : ex.hold
@@ -163,7 +163,7 @@ export function viewOf(r: Run, sessions = 99): View {
   if (beat && r.t < beat.at + SAID) return { ...base, ...count, line: beat.text, doing }
   const tip = tipOf(r.items, r.n, sessions)
   if (tip && r.t >= tip.at && r.t < tip.at + SAID) return { ...base, ...count, line: tip.text, doing }
-  if (item.move && r.t < item.move + 4) return { ...base, ...count, line: item.feet ? `${STILL}, toes long` : still(ex), doing }
+  if (item.move && r.t < item.move + 4) return { ...base, ...count, line: item.feet ? `${STILL}, feet loose` : still(ex), doing }
   // early in the first real hold: how strong it should pull, and from the next one on where
   if (item.move && r.t < item.move + 4 + SAID) {
     const line = opens(r.items, r.n) ? PULL[sessions < GENTLE ? 0 : 1] : item.soft ? undefined : smiles(item, sessions) ? SMILE : ex.feel

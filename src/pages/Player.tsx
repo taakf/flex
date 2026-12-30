@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { cn } from 'cn'
 import { roomOf, useLook } from '@/app/look'
@@ -8,7 +8,7 @@ import { NONE_WORDS } from '@/app/things'
 import { doseOf, nameOf, rowsOf, small } from '@/app/words'
 import type { Now } from '@/engine/session'
 import { EX } from '@/engine/exercises'
-import { cueOf } from '@/engine/guide'
+import { signed, signOf, type Sign } from '@/engine/guide'
 import { kneels } from '@/engine/hurt'
 import { exerciseOf, kitOf } from '@/engine/plan'
 import { photoDone, photoDue, photoHold, photoLater, POSES, photoSoon, type Pose } from '@/engine/photo'
@@ -20,12 +20,13 @@ import { dayKey } from '@/lib/day'
 import { filmOf, loadTape } from '@/stage/film'
 import { pressesOf } from '@/stage/moment'
 import { flips } from '@/stage/score'
-import { calm } from '@/stage/stage'
+import { calm, rightIsFree } from '@/stage/stage'
 import { Badge, Cap, Fact, Main, Pic, Round, Seg } from '@/ui/bits'
 import { fresh, SOFT } from '@/ui/ease'
 import { footOf, Frame, SetUp, type Eye } from '@/ui/Frame'
+import { ToeSign } from '@/ui/ToeSign'
 import { How } from '@/ui/How'
-import { Ask, Camera, Close, Flexed, Letters, Loud, Mute, Next, Pause, Plan, Play, Pointed, Prev, Tick, Turn } from '@/ui/icons'
+import { Ask, Camera, Close, Letters, Loud, Mute, Next, Pause, Plan, Play, Prev, Tick, Turn } from '@/ui/icons'
 import { Panel } from '@/ui/Panel'
 import { feetOf, pictureOf } from '@/ui/photos'
 import { Replay, type Film } from '@/ui/Replay'
@@ -83,7 +84,9 @@ export function Player({ start, flex, place, first, solo, quiet, onQuiet, keep, 
   const holds = !get && !paused && !asks && view.lead === undefined
   const shot = useShots(pl, cam, setCam, setFilm, { solo: solo || bed || start.live.plan.short, get, holds, free: !paused && !asks && !waits && !out }), sets = cam === 'set', aside = hurting || sets || !!film
   const alone = !!film || (!!shot.pose && cam !== 'off')
-  const scene = useMemo(() => (alone ? {} : pl.ask ? { id: pictureOf(pl.ask.ex.id, bed), bed: linen } : { run: pl.moment, bed: linen }), [alone, pl.ask?.ex.id, pl.moment, bed, linen]) // eslint-disable-line react-hooks/exhaustive-deps
+  /** the sign for her feet has its own room: never on the very foot it is about */
+  const corner = useCallback((id: string, mirror: boolean) => { const k = Math.max(s.k, 0.82); return signed(id) ? { w: 156 * k, h: 66 * k + 12, right: rightIsFree(id, mirror) } : undefined }, [s.k])
+  const scene = useMemo(() => (alone ? {} : pl.ask ? { id: pictureOf(pl.ask.ex.id, bed), bed: linen, sign: corner } : { run: pl.moment, bed: linen, sign: corner }), [alone, pl.ask?.ex.id, pl.moment, bed, linen, corner]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // the next ones are there before they are called
   const next = run.items[run.n + 1], near = [item.ex, next?.ex, ...pl.later.slice(0, 2).map((id) => ({ id }))].flatMap((e) => (e ? [pictureOf(e.id, bed)] : []))
@@ -99,11 +102,15 @@ export function Player({ start, flex, place, first, solo, quiet, onQuiet, keep, 
   const told = !first || !holds || run.t >= 8 ? undefined : run.n === 0 ? 'Tap anywhere to pause' : run.n === 1 ? 'Swipe up: how to do it' : undefined
   // the other side: first only that, while she comes out of the old one; then she lies the other way round, and with her comes what to do
   const turning = get && !!view.turns && !paused && !run.clear && run.t < Math.max(flips(filmOf(pictureOf(ex.id, bed)), item.ready), TURN)
+  const { clock: now } = pl, beats = useCallback(() => now().t, [now])
   const phase = paused ? 'paused' : asks ? 'ask' : waits ? 'wait' : view.lead ? 'lead' : view.press ? 'press' : get ? 'ready' : 'work'
-  const lead = view.lead !== undefined && !paused, line = turning ? 'Switch sides' : lead ? ex.how : view.line, cue = lead ? cueOf(ex.id) : get ? view.feet : undefined
+  const lead = view.lead !== undefined && !paused, line = turning ? 'Switch sides' : lead ? ex.how : view.line
+  // the feet: while one gets into it, and as long as one is there. Where they move in the pace of the clock the sign moves with them
+  const moves = view.doing === 'feet' && item.feet ? { tempo: item.feet.tempo, stay: item.feet.stay, from: -1 } : ex.id === 'airpoint' && !get ? { tempo: ex.tempo!, stay: ex.stay ?? 0, from: 0 } : undefined
+  const sign: Sign | undefined = moves ? (view.doing === 'feet' ? { is: 'point', say: 'Point and flex' } : signOf(ex.id, true)) : signOf(ex.id, !get)
   // one line for each stretch: which one, of how many; and which go of this one
   const go = Math.round((pl.parts[pl.part] ?? 0) * pl.within) + 1, tiles = shown === 'usual' && cam === 'off' && !s.land && !asks
-  const note = !paused && !asks && !turning && !lead ? view.note : undefined, points = !!cue && !turning && !paused && !asks && !out, hint = shot.said ?? told ?? (get && view.again && !/^(Round|Switch)/.test(view.again) && !paused ? view.again : undefined)
+  const note = !paused && !asks && !turning && !lead ? view.note : undefined, points = !!sign && !turning && !paused && !asks && !out, hint = shot.said ?? told ?? (get && view.again && !/^(Round|Switch)/.test(view.again) && !paused ? view.again : undefined)
   const low = paused ? 'paused' : asks ? 'ask' : 'words'
   return (
     <div className="training absolute inset-0 overflow-hidden" data-screen="play" data-theme={room.dark ? 'dark' : 'light'} data-room={room.wall} data-view={shown} data-tiles={tiles || undefined} data-ex={ex.id} data-phase={phase} data-doing={view.doing} data-side={item.side} data-left={view.seconds} data-n={run.n}>
@@ -134,7 +141,7 @@ export function Player({ start, flex, place, first, solo, quiet, onQuiet, keep, 
             {hint && <motion.p key="said" role="status" className="hint t-strong" {...rises}>{hint}</motion.p>}
           </AnimatePresence></div>
           {/* the room that is hers */}
-          <div ref={slot} className="slot">{points && <motion.p className="feet" data-feet={cue!.startsWith('Point') ? 'point' : 'flex'} {...fresh(0.15)}>{cue!.startsWith('Point') ? <Pointed /> : <Flexed />}{cue}</motion.p>}</div>
+          <div ref={slot} className="slot"><AnimatePresence>{points && <motion.div key={`${ex.id} ${item.side}`} className="signs" data-right={rightIsFree(pictureOf(ex.id, bed), view.mirror) || undefined} {...fresh(0.2)}><ToeSign sign={sign!} pace={moves} clock={beats} /></motion.div>}</AnimatePresence></div>
           {low === 'paused' ? <Stopped s={s} pl={pl} solo={solo} left={!tiles} lacks={lacks} onHurts={() => setHurting(true)} onRead={read} onOpen={opens} />
             : low === 'ask' && pl.ask ? (
               <motion.section key="ask" data-ask={pl.ask.ex.id} className="lower" {...comes}>

@@ -1,3 +1,4 @@
+import { FEET } from '@/engine/guide'
 import { SAY } from '@/engine/hurt'
 import { POSES } from '@/engine/photo'
 import { TRACKS } from '@/engine/program'
@@ -39,7 +40,7 @@ export const wordsOf = (e: Exercise) =>
 
 /** What is said in every session, whatever is in it. */
 export const COMMON = [
-  'Switch sides', 'Round 2', 'Round 3', 'Round 4', 'Round 5', 'Round 6', 'Rock slowly in and out', 'Now hold still', 'Now hold still, toes long', 'Now hold still, toes pointed', 'Now hold still, feet flexed', 'Point your toes', 'Flex your feet', 'Point, hold three seconds, flex', 'Point and flex, keep moving',
+  'Switch sides', 'Round 2', 'Round 3', 'Round 4', 'Round 5', 'Round 6', 'Rock slowly in and out', 'Now hold still', 'Now hold still, feet loose', 'Now hold still, toes pointed', 'Now hold still, feet flexed', 'Point your toes', 'Flex your feet', 'Point, hold three seconds, flex', 'Point and flex, keep moving', ...FEET,
   'Come up a little, breathe, sink deeper', 'Come higher, softer', 'Higher and softer', 'Is somebody there to help you?', 'One question', 'Done', HOWLOW, LOOKLOW, LIGHTER, SQUARED, CLOSE, HALF, TEN, STRENGTH, BEHIND, ...PULLS,
 ]
 

@@ -36,7 +36,7 @@ const cloth = (dark: boolean, l: Look): [number, number, number] => (l.night ? [
 /** `place`: the part of the stage that is free for her; else all of it. */
 export function Stage({ scene, place, training, className }: { scene: Scene; place?: RefObject<HTMLElement | null>; /** on the training page the wall that was chosen counts */ training?: boolean; className?: string }) {
   const box = useRef<HTMLDivElement>(null), machine = useRef<Machine | undefined>(undefined), here = useIsPresent()
-  const look = useLook(), dark = training ? roomOf(look).dark : look.dark, [plain, setPlain] = useState(none), { id, mirror, run, bed, lit } = scene
+  const look = useLook(), dark = training ? roomOf(look).dark : look.dark, [plain, setPlain] = useState(none), { id, mirror, run, bed, lit, sign } = scene
   useLayoutEffect(() => {
     const el = box.current!, m = machine.current = take()
     if (!m) { setPlain(true); return }
@@ -60,7 +60,7 @@ export function Stage({ scene, place, training, className }: { scene: Scene; pla
   const seen = useSeen()
   useLayoutEffect(() => { machine.current?.rest(!seen) }, [seen])
   // a page that goes keeps its last picture
-  useLayoutEffect(() => { if (here) machine.current?.show({ id, mirror, run, bed, lit }) }, [here, id, mirror, run, bed, lit])
+  useLayoutEffect(() => { if (here) machine.current?.show({ id, mirror, run, bed, lit, sign }) }, [here, id, mirror, run, bed, lit, sign])
   return <div ref={box} aria-hidden className={cn('stage', className)}>{plain && <Plain scene={scene} box={box} place={place} />}</div>
 }
 
@@ -83,6 +83,6 @@ function Plain({ scene, box, place }: { scene: Scene; box: RefObject<HTMLDivElem
     return () => { gone = true; watch.disconnect() }
   }, [box, place])
   if (!on.id || !drawn(on.id) || !rect) return null
-  const [x, y, w, h] = fitOf(on.id, rect, on.mirror), [l, t, cw, ch] = cutOf(on.id)
+  const [x, y, w, h] = fitOf(on.id, rect, on.mirror, undefined, scene.sign?.(on.id, on.mirror)), [l, t, cw, ch] = cutOf(on.id)
   return <img src={cutFile(on.id)} alt="" style={{ left: x + (on.mirror ? 1 - l - cw : l) * w, top: y + t * h, width: cw * w, height: ch * h, transform: on.mirror ? 'scaleX(-1)' : undefined }} />
 }

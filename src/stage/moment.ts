@@ -22,21 +22,21 @@ const LESS: Record<string, number> = { lungelong: 0 }
 /** The page of one stretch: how one gets there. Its clock begins when the page is there. */
 export function tourOf(id: string, now = () => performance.now(), film = filmOf): () => Moment {
   let from: number | undefined
-  return () => { const t = now(); from ??= t; return { id, mirror: false, film: tour(film(id), (t - from) / 1000).at } }
+  return () => { const t = now(); from ??= t; const a = tour(film(id), (t - from) / 1000); return { id, mirror: false, film: a.at, soon: a.next } }
 }
 
 export function momentOf(r: Run, bed: boolean, paused: boolean, film = filmOf): Moment {
   const item = r.items[r.n], prior = r.items[r.n - 1], { ex } = item, id = pictureOf(ex.id, bed), f = film(id), mirror = mirrored(item)
   const far = (i: PlayItem, g: typeof f, a: Act): Act => (i.soft && !i.ex.tempo ? eased(g, a, LESS[i.ex.id]) : a)
   if (r.phase === 'ready') {
-    if (leaving(r)) { const was = pictureOf(prior.ex.id, bed); return { id: was, mirror: mirrored(prior), film: far(prior, film(was), leave(film(was), r.t + OUT)).at } }
+    if (leaving(r)) { const was = pictureOf(prior.ex.id, bed); return { id: was, mirror: mirrored(prior), n: r.n - 1, film: far(prior, film(was), leave(film(was), r.t + OUT)).at } }
     const again = prior?.ex.id === ex.id && !r.clear && !comesOut(r.items, r.n), a = far(item, f, ready(f, r.t, item.ready, again, !!ex.tempo))
-    return { id, mirror: a.old ? mirrored(prior) : mirror, film: a.at, soon: 0 }
+    return { id, mirror: a.old ? mirrored(prior) : mirror, n: r.n, film: a.at, soon: a.next ?? 0 }
   }
   const { t } = r, hold = !paused && r.phase !== 'ask' && r.lead <= 0 || undefined, press = hold && !ex.back && pressLeft(r) !== undefined || undefined
-  if (ex.tempo) return { id, mirror, hold, film: (ex.stay ? reps(f, t, ex.tempo, ex.stay) : rock(f, t, ex.tempo)).at }
-  if (t < item.move) return item.feet ? { id: feetOf(ex, bed) ?? id, mirror, hold } : { id, mirror, hold, film: far(item, f, rock(f, t, item.move / Math.max(Math.round(item.move / ROCK), 1), FAR)).at }
+  if (ex.tempo) { const a = ex.stay ? reps(f, t, ex.tempo, ex.stay) : rock(f, t, ex.tempo); return { id, mirror, n: r.n, hold, film: a.at, soon: a.next } }
+  if (t < item.move) return item.feet ? { id: feetOf(ex, bed) ?? id, mirror, n: r.n, hold } : { id, mirror, n: r.n, hold, film: far(item, f, rock(f, t, item.move / Math.max(Math.round(item.move / ROCK), 1), FAR)).at }
   const deeper = item.beats.findLast((b) => b.at <= t)
-  if (deeper?.sound === 'deeper' && !ex.still && t < deeper.at + DIP) return { id, mirror, hold, film: far(item, f, rock(f, t - deeper.at, DIP, LITTLE)).at }
-  return { id, mirror, hold, press, ...(item.soft && f ? { film: far(item, f, {}).at } : {}) }
+  if (deeper?.sound === 'deeper' && !ex.still && t < deeper.at + DIP) return { id, mirror, n: r.n, hold, film: far(item, f, rock(f, t - deeper.at, DIP, LITTLE)).at }
+  return { id, mirror, n: r.n, hold, press, ...(item.soft && f ? { film: far(item, f, {}).at } : {}) }
 }

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { ALL, EX } from './exercises'
-import { ABOVE, GUIDE, SQUARE } from './guide'
+import { ABOVE, FEET, GUIDE, signed, signOf, SQUARE, toldOf } from './guide'
 
 const words = (x: string) => x.split(/\s+/).filter(Boolean).length
 
@@ -36,3 +36,18 @@ it('the picture from above says one thing in a few words, and nothing against th
   for (const id of ['splitfloor', 'split', 'oversplitboth', 'frog', 'middlefloor', 'middlelow', 'middle', 'middleover']) expect(ABOVE[id], id).toBeDefined()
 })
 it('square hips fit on a few lines', () => { for (const x of [SQUARE.what, SQUARE.check, SQUARE.fix]) expect(words(x)).toBeLessThanOrEqual(22) })
+it('the sign for the feet never says anything else than "How to do it", and there are only three of them', () => {
+  const KIND = { point: /\bpoint/i, flex: /\bflex/i, loose: /\bloose\b/i }
+  for (const { id } of ALL) for (const hold of [false, true]) {
+    const x = signOf(id, hold)
+    if (!x) continue
+    expect(GUIDE[id].toes, `${id}: ${x.say}`).toMatch(KIND[x.is])
+    expect(x.say, id).toMatch(KIND[x.is])
+    expect(words(x.say), id).toBeLessThanOrEqual(4)
+    expect(signed(id), id).toBe(true)
+    if (!hold) expect([...FEET, 'Point your toes', 'Flex your feet'], id).toContain(toldOf(id))
+  }
+  // the machine is no picture of its own feet: it begins with moving ones
+  expect(signOf('straddle', false)).toBeUndefined()
+  expect(signOf('straddle', true)?.is).toBe('loose')
+})

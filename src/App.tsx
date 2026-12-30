@@ -15,7 +15,7 @@ import { Goal, History, Milestones, Progress, Review } from '@/pages/Progress'
 import { Install, Intro } from '@/pages/Rare'
 import { Settings } from '@/pages/Settings'
 import { Stretch, Stretches } from '@/pages/Stretches'
-import { PlanPage, Today } from '@/pages/Today'
+import { DayPage, PlanPage, Today } from '@/pages/Today'
 import { glide, SOFT } from '@/ui/ease'
 import { Nav, type Tab } from '@/ui/Nav'
 import { Layer, Seen } from '@/ui/Page'
@@ -30,7 +30,7 @@ const STAYS = 'flex.here'
 const stays = (() => { try { return !!localStorage.getItem(STAYS) } catch { return false } })()
 
 /** Pages that were opened from others; the last one is seen. */
-interface Open { page: 'goal' | 'stretch' | 'hurts' | 'camera' | 'look' | 'plan' | 'history' | 'marks' | 'review' | 'photos'; id?: string; /** which one it is, counted: the same page opened again while it still leaves is a new one */ k?: number }
+interface Open { page: 'goal' | 'stretch' | 'hurts' | 'camera' | 'look' | 'plan' | 'day' | 'history' | 'marks' | 'review' | 'photos'; id?: string; /** which one it is, counted: the same page opened again while it still leaves is a new one */ k?: number }
 let opened = 0
 
 /** One stretch on its own is not kept: a session that was left in the middle still waits there. */
@@ -70,7 +70,7 @@ export default function App() {
   const hurts = (sore?: boolean) => { setSheet(false); push('hurts', sore === undefined ? undefined : sore ? 'sore' : 'pain') }
   /** taking a photo: a split has its hold in a session, everything else is taken right here */
   const photo = (id: Aim, off?: boolean) => { if (id === 'front' || id === 'middle') flex.photo(id, off ? 'off' : 'now'); else push('camera', id) }
-  const ways = { onPlan: () => push('plan'), onChange: () => setSheet(true), onHurts: () => hurts(), onHistory: () => push('history'), onSettings: () => setTab('settings'), onMarks: () => push('marks') }
+  const ways = { onPlan: () => push('plan'), onChange: () => setSheet(true), onHurts: () => hurts(), onHistory: (day?: string) => push('history', day), onDay: (d: string) => push('day', d), onSettings: () => setTab('settings'), onMarks: () => push('marks') }
 
   const plays = !!solo || (screen === 'play' && !!live)
   // one stretch on its own began on its page: there one is again afterwards
@@ -89,7 +89,8 @@ export default function App() {
         : p === 'photos' ? <Shots state={state} today={today} onBack={back} onLook={(x) => push('look', x)} onPhoto={photo} />
           : p === 'stretch' ? <Stretch id={id!} state={steps} onBack={back} onDo={() => flex.alone(id!)} onLevel={flex.choose} onOut={flex.takeOut} />
             : p === 'plan' ? <PlanPage flex={flex} onBack={back} onStretch={stretch} onStart={() => { if (live) flex.goOn(); else flex.start(false) }} />
-              : p === 'history' ? <History flex={flex} onBack={back} onReview={() => push('review')} />
+              : p === 'day' ? <DayPage flex={flex} d={id!} onBack={back} onStretch={stretch} />
+                : p === 'history' ? <History flex={flex} from={id} onBack={back} onReview={() => push('review')} onPlan={ways.onPlan} onDay={ways.onDay} />
                 : p === 'marks' ? <Milestones flex={flex} onBack={back} />
                   : p === 'review' ? <Review flex={flex} onBack={back} />
                     : <Hurts soft={id === 'sore'} pain={id === 'pain'} hurt={pains(state)} sore={state.sore === today} soreAt={state.sore === today ? state.soreAt : undefined} onBack={back} onPick={flex.hurts} onSore={flex.sore} onGone={(spot, yes) => flex.quiet(yes, spot)} onWrong={flex.notHurt} /> }
