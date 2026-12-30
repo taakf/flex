@@ -229,7 +229,7 @@ const speed = () => (import.meta.env.DEV ? ((window as { flex?: { clock?: { spee
 // ── the words ────────────────────────────────────────────────────────────────
 
 /** the sizes of what is read from the mat, from the largest down */
-const LENS = ['a', 'b', 'c', 'd']
+const LENS = ['a', 'b', 'c', 'd', 'e']
 /** As large as it fits into the room that is kept for it. */
 function useFit(box: RefObject<HTMLElement | null>, key: string) {
   const s = useSize(), [size, setSize] = useState({ s, key, n: 0 }), n = size.s === s && size.key === key ? size.n : 0

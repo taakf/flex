@@ -133,7 +133,7 @@ function Heights({ of, low, all, today, reach, turn, onPick, onNext }: { of: typ
     <AnimatePresence mode="wait" initial={false}>
       {low && all.length > 1 ? <motion.div key="line" className="card p-4!" {...fresh(0.3, 0.3)}><Wide>{(w) => <DepthLine all={all} today={today} w={w} h={left - 32} reach={reach} drop />}</Wide></motion.div>
         : <motion.div key="heights" className="heights flex" {...fresh(0)}>{of.map(([id, text, tall]) => (
-          <button key={id} type="button" data-low={id} aria-label={text} aria-pressed={low === id} disabled={!!low} className="press flex min-w-0 flex-col justify-end opacity-100!" style={{ flex: `${ROOM[id] ?? 1} 1 0`, height: left }} onClick={() => onPick(id)}>
+          <button key={id} type="button" data-low={id} aria-label={text} aria-pressed={low === id} disabled={!!low} className="press flex min-w-0 flex-col justify-end opacity-100!" style={{ flex: `${(s.W > 340 && ROOM[id]) || 1} 1 0`, height: left }} onClick={() => onPick(id)}>
             <i className={cn('mx-[2px] block rounded-t-[8px] transition-[height,background-color] duration-200', low === id ? 'bg-focus' : 'bg-accent', low && low !== id && 'opacity-45')} style={{ height: Math.round(tall * k), ...(id === 'higher' ? { maskImage: 'linear-gradient(transparent, #000 70%)', WebkitMaskImage: 'linear-gradient(transparent, #000 70%)' } : {}) }} />
             <i className="block h-[2px] bg-ink" />
             <span className={cn('name mt-2 block h-[32px] text-center font-semibold whitespace-pre', low && low !== id && 'text-muted')}>{text.replace(/ (?=\+|fingers)/, '\n')}</span>
