@@ -132,7 +132,7 @@ describe('what the screen says', () => {
     const line = (n: number) => { const i = all[0].items.find((x) => x.track === 'front')!; return viewOf({ ...begin(all[0].items), n: all[0].items.indexOf(i), phase: 'work', t: i.move + 6 }, n).line }
     expect([line(9), line(10)]).toEqual([EX.splitfloor.feel, 'Strong pull, you could still smile'])
   })
-  it('the wide sit: first the feet, with a stop at the full point for two months, then hold still with loose feet', () => {
+  it('the wide sit: first the feet, with a stop at the full point for two months, then hold still with pointed toes', () => {
     const years = simulate({ count: 63, yes: () => false, place: 'anywhere', start: setLevel(fresh(), 'straddle', 1) }).plans
     for (const [n, line] of [[20, 'Point, hold three seconds, flex'], [60, 'Point and flex, keep moving']] as const) {
       const p = plan(years[n].state, evening(addDays(START, n + 1))), { seen, said } = moments(begin(p.items))
@@ -140,12 +140,13 @@ describe('what the screen says', () => {
       expect(first.length).toBeGreaterThan(0)
       for (const { r, v } of first) {
         if (r.t < 32) expect([v.line, v.doing]).toEqual([line, 'feet'])
-        else if (r.t < 36) expect(v.line).toBe('Now hold still, feet loose')
+        else if (r.t < 36) expect(v.line).toBe('Now hold still, toes pointed')
         else { expect(v.doing).not.toBe('feet'); expect(v.line).not.toMatch(/feet|flex/i) }
       }
       for (const { v } of mine.filter(({ r }) => r.items[r.n].set)) { expect(v.doing).not.toBe('feet'); expect(v.line).not.toMatch(/feet|flex/i) }
-      // both are said, once
-      for (const x of [`${line}.`, 'Now hold still, feet loose.']) expect(said.filter((s) => s === x), x).toHaveLength(1)
+      // both are said, the first one once
+      expect(said.filter((s) => s === `${line}.`)).toHaveLength(1)
+      expect(said[said.indexOf(`${line}.`) + 1]).toBe('Now hold still, toes pointed.')
       // also for somebody who taps to begin sooner
       const at = p.items.findIndex((i) => i.ex.id === 'straddle'), r = { ...begin(p.items), n: at, phase: 'ready' as const, t: 9 }
       expect(news(r, go(r))).toBe(`${line}.`)

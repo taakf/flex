@@ -134,7 +134,7 @@ const list: Exercise[] = [
   // ── legs behind the head and the back ──────────────────────────────────────
   // stands in when a knee hurts: nothing bends or twists it here
   { id: 'figure4', name: 'Figure four', how: 'Lie down, ankle on knee, pull knee across', hold: 'Knee to other shoulder', tip: 'Pull at the knee, not the foot', deeper: BREATH, feel: 'Feel it at the side of your butt', sides: { say: ['Left ankle on top', 'Right ankle on top'] },
-    press: ['Push your knee away', 'Relax, pull closer'], risk: 'Knee hurts or groin pinches? Pull less, foot loose.', works: { hip: 1 } },
+    press: ['Push your knee away', 'Relax, pull closer'], risk: 'Knee hurts or groin pinches? Pull less.', works: { hip: 1 } },
   // the shin across and the chest down on it: the weight of the trunk does the work, nobody has to pull. What turns the hip out is longest when the thigh is bent up and lies across
   { id: 'pigeon', name: 'Pigeon', first: 'Front hip in the air? Pillow under it.', how: 'Front leg folded, back leg long, chest down', ease: 'Stay up on your hands', hold: 'Chest heavy, hips level', tip: 'Press your back hip toward the floor', feel: 'Feel it deep in your butt, not knee', sides: { say: ['Left leg in front', 'Right leg in front'] },
     press: ['Press your front leg down', 'Let go, chest lower'], risk: 'Knee hurts? Front foot closer to your hip.', works: { hip: 1 } },

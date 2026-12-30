@@ -43,11 +43,14 @@ it('the sign for the feet never says anything else than "How to do it", and ther
     if (!x) continue
     expect(GUIDE[id].toes, `${id}: ${x.say}`).toMatch(KIND[x.is])
     expect(x.say, id).toMatch(KIND[x.is])
-    expect(words(x.say), id).toBeLessThanOrEqual(4)
+    // it is three lines high, one word each
+      expect(words(x.say), id).toBeLessThanOrEqual(3)
     expect(signed(id), id).toBe(true)
     if (!hold) expect([...FEET, 'Point your toes', 'Flex your feet'], id).toContain(toldOf(id))
   }
   // the machine is no picture of its own feet: it begins with moving ones
   expect(signOf('straddle', false)).toBeUndefined()
-  expect(signOf('straddle', true)?.is).toBe('loose')
+  expect(signOf('straddle', true)?.is).toBe('point')
+  // a loose foot trains nothing: only where the hands pull on them
+  expect(Object.keys(GUIDE).filter((id) => signOf(id, true)?.is === 'loose')).toEqual(['roundsit'])
 })

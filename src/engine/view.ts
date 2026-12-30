@@ -1,5 +1,5 @@
 import { EX } from './exercises'
-import { cueOf, toldOf } from './guide'
+import { signOf, toldOf } from './guide'
 import { exerciseOf, rungOf, whereOf, type Question } from './plan'
 import { TRACKS } from './program'
 import { beatNow, leaving, left, pressLeft, waiting, type Run } from './run'
@@ -59,7 +59,7 @@ export const GENTLE = 10
 export const ROCK = 'Rock slowly in and out'
 export const STILL = 'Now hold still'
 /** And once in the hold what the feet do, where they matter and the line of the hold does not say it anyway. */
-const still = (ex: Exercise) => { const c = /toes/i.test(ex.hold) ? undefined : cueOf(ex.id); return !c ? STILL : c.startsWith('Point') ? `${STILL}, toes pointed` : `${STILL}, feet flexed` }
+const still = (ex: Exercise) => { const c = /toes/i.test(ex.hold) ? undefined : signOf(ex.id, true)?.say; return c === 'Point your toes' ? `${STILL}, toes pointed` : c === 'Flex your feet' ? `${STILL}, feet flexed` : STILL }
 /** before what can hurt a neck or a spine */
 export const SOMEBODY = 'Is somebody there to help you?'
 /** How to press, said with the first press of a session: more brings nothing more, and a sudden one is what tears a groin. */
@@ -163,7 +163,7 @@ export function viewOf(r: Run, sessions = 99): View {
   if (beat && r.t < beat.at + SAID) return { ...base, ...count, line: beat.text, doing }
   const tip = tipOf(r.items, r.n, sessions)
   if (tip && r.t >= tip.at && r.t < tip.at + SAID) return { ...base, ...count, line: tip.text, doing }
-  if (item.move && r.t < item.move + 4) return { ...base, ...count, line: item.feet ? `${STILL}, feet loose` : still(ex), doing }
+  if (item.move && r.t < item.move + 4) return { ...base, ...count, line: still(ex), doing }
   // early in the first real hold: how strong it should pull, and from the next one on where
   if (item.move && r.t < item.move + 4 + SAID) {
     const line = opens(r.items, r.n) ? PULL[sessions < GENTLE ? 0 : 1] : item.soft ? undefined : smiles(item, sessions) ? SMILE : ex.feel
