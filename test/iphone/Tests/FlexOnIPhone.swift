@@ -203,7 +203,7 @@ final class FlexOnIPhone: XCTestCase {
     web.terminate(); sleep(2); XCUIDevice.shared.press(.home); sleep(3)
     XCTAssert(openIcon("second start"), "the icon opens the app again"); shot("opened-again")
     XCTAssert(begins(web, "Go on").waitForExistence(timeout: 40), "it goes on where it stopped"); sleep(1); shot("goes-on"); tree(web, "goes-on")
-    press(web, ["Go on"], wait: 8); sleep(4); shot("went-on")
+    tap([begins(web, "Go on")], "go on", wait: 8); sleep(4); shot("went-on")
     XCTAssert(runs(web, wait: 6) || begins(web, "Go on").exists, "and the session is there again")
     XCTAssert(press(web, ["Leave"], wait: 8), "it can be left"); sleep(2); shot("left")
     XCTAssert(press(web, ["Settings"], wait: 12), "the settings open"); sleep(2)

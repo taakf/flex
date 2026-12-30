@@ -30,7 +30,7 @@ export function Settings({ flex, onInstall }: { flex: Flex; onInstall?: () => vo
   useEffect(() => () => sleepSound(1200), [])
   return (
     <Page root name="Settings" wide={s.land}>
-      <h1 className="t-display">Settings</h1>
+      <h1 className="t-display">Make it yours.</h1>
       <div className={s.land ? 'mt-4 grid grid-cols-2 items-start gap-x-8' : 'mt-4'}>
         <div>
           <Sample flex={flex} />

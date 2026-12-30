@@ -127,7 +127,7 @@
   /* behind the clock of the phone: its words are always white, so on a light page it is black there, and the page below it has round corners */
   .strip-top { position: absolute; z-index: 60; left: 0; right: 0; top: 0; height: var(--st); background: var(--canvas); pointer-events: none; }
   .strip-top[data-tone='black'] { background: #111313; }
-  .strip-top[data-tone='black']::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 0.5px); height: 22px; background: radial-gradient(circle at 22px 22px, transparent 21.6px, #111313 22.2px) 0 0 / 22px 22px no-repeat, radial-gradient(circle at 0 22px, transparent 21.6px, #111313 22.2px) 100% 0 / 22px 22px no-repeat; }
+  .strip-top[data-tone='black']::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 23px; background: radial-gradient(circle at 22px 23px, transparent 21.6px, #111313 22.2px) 0 0 / 22px 23px no-repeat, radial-gradient(circle at 0 23px, transparent 21.6px, #111313 22.2px) 100% 0 / 22px 23px no-repeat; }
   .strip-top[data-tone='none'], [data-bar] .strip-top, [data-lies='side'] .strip-top { display: none; }
   .top { position: absolute; z-index: 10; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px; height: calc(var(--st) + 56px); padding: calc(var(--st) + 8px) calc(var(--gut) + var(--sr)) 0 calc(var(--gut) + var(--sl)); background: var(--canvas); }
   .top::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); opacity: 0; transition: opacity 0.2s; }
