@@ -30,7 +30,9 @@ import { Ask, Camera, Close, Letters, Loud, Mute, Next, Pause, Plan, Play, Prev,
 import { Panel } from '@/ui/Panel'
 import { feetOf, pictureOf } from '@/ui/photos'
 import { Replay, type Film } from '@/ui/Replay'
+import { Seen, useSeen } from '@/ui/Page'
 import { ahead, Stage } from '@/ui/Stage'
+import { walks } from '@/ui/Steps'
 import { useSize, type Size } from '@/ui/size'
 import { touch } from '@/ui/touch'
 import { Hurts } from './Hurts'
@@ -72,7 +74,7 @@ export function Player({ start, flex, place, first, solo, quiet, onQuiet, keep, 
   /** how it is done, read in peace: the clock stands as long, and goes on by itself if it ran before */
   const [reads, setReads] = useState<'no' | 'ran' | 'stood'>('no'), [sheet, setSheet] = useState<Sheet>()
   const s = useSize(), bed = place === 'bed', pl = usePlayer({ start, bed, keep: solo ? nothing : keep, onOver, onLeave, late: flex.late, awake: cam === 'set' || !!film || reads !== 'no' || !!sheet })
-  const { run, item, view, paused } = pl, { ex } = view, [hurting, setHurting] = useState(false), slot = useRef<HTMLDivElement>(null)
+  const { run, item, view, paused } = pl, { ex } = view, [hurting, setHurting] = useState(false), slot = useRef<HTMLDivElement>(null), seen = useSeen()
   const look = useLook(), room = roomOf(look), linen = bed || !!flex.state.linen, shown = flex.state.view ?? 'usual'
   const read = () => { if ((asks && !paused) || hurting || out || film) return; touch(); setReads(paused ? 'stood' : 'ran'); if (!paused) pl.pause() }
   const shut = () => { const ran = reads === 'ran'; setReads('no'); if (ran && paused) pl.goOn() }
@@ -114,7 +116,7 @@ export function Player({ start, flex, place, first, solo, quiet, onQuiet, keep, 
   const low = paused ? 'paused' : asks ? 'ask' : 'words'
   return (
     <div className="training absolute inset-0 overflow-hidden" data-screen="play" data-theme={room.dark ? 'dark' : 'light'} data-room={room.wall} data-view={shown} data-tiles={tiles || undefined} data-ex={ex.id} data-phase={phase} data-doing={view.doing} data-side={item.side} data-left={view.seconds} data-n={run.n}>
-      <Stage scene={scene} place={slot} training className="her" />
+      <Seen value={seen && !(reads !== 'no' && walks(ex.id))}><Stage scene={scene} place={slot} training className="her" /></Seen>
       {shot.frame && <Frame {...shot.frame} hidden={hurting || asks || !!film} size={s} />}
       <div className="absolute inset-0" inert={aside} style={{ opacity: sets || film ? 0 : 1, transition: 'opacity 0.16s' }}>
         {/* the whole page is the largest button */}

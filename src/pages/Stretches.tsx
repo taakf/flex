@@ -11,9 +11,10 @@ import { Cap, Main, Pic, Row } from '@/ui/bits'
 import { glide } from '@/ui/ease'
 import { How } from '@/ui/How'
 import { Ask } from '@/ui/icons'
-import { Cols, Page } from '@/ui/Page'
+import { Cols, Page, Seen, useSeen } from '@/ui/Page'
 import { drawn } from '@/ui/photos'
 import { soon, Stage } from '@/ui/Stage'
+import { walks } from '@/ui/Steps'
 import { useSize } from '@/ui/size'
 import { tourOf } from '@/stage/moment'
 import { pictureFor } from './Progress'
@@ -96,7 +97,7 @@ const end = (x: string) => (/[.?!]$/.test(x) ? x : `${x}.`)
 export function Stretch({ id, state, onBack, onDo, onLevel, onOut }: { id: string; state: State; onBack: () => void; onDo: () => void; onLevel: (track: string, lv: number, was?: State['tracks'][string]) => void; onOut: (track: string) => void }) {
   const ex = EX[id], may = mayDo(state, id), home = homeOf(id)
   const run = useMemo(() => tourOf(id), [id])
-  const later = laterOf(state, id), s = useSize(), [reads, setReads] = useState(false)
+  const later = laterOf(state, id), s = useSize(), [reads, setReads] = useState(false), seen = useSeen()
   // large: how it is done. Below it, just as bright: what one needs, unless that was just said, what to watch out for, and how one gets out. Then where one feels it
   const said = (...xs: (string | false | undefined)[]) => xs.flatMap((x) => (x ? [end(capital(x))] : [])).join(' ')
   const thing = ex.need && NEEDS[ex.need].split(' ').at(-1)!, care = said(thing && !ex.how.toLowerCase().includes(thing) && `You need ${NEEDS[ex.need!]}`, ex.risk), out = said(ex.out && LOCKED.test(ex.out) && `Getting out: ${small(ex.out)}`), more = said(ex.feel)
@@ -105,7 +106,7 @@ export function Stretch({ id, state, onBack, onDo, onLevel, onOut }: { id: strin
   return (
     <Page name={ex.name} place={`stretch ${id}`} onBack={onBack} wide={s.land} foot={may ? <Main data-do="alone" right={doseOf({ items: single(id, state.pace), ex })} onClick={onDo}>Start</Main> : undefined}>
       <Cols data-ex={id}>
-        <div className="relative h-[300px] overflow-hidden rounded-[24px] bg-tint" style={s.land ? { height: Math.min(s.H - s.st - 90, 300) } : undefined}><Stage scene={{ id, run, lit: 0.85, bed: !!state.linen }} /></div>
+        <div className="relative h-[300px] overflow-hidden rounded-[24px] bg-tint" style={s.land ? { height: Math.min(s.H - s.st - 90, 300) } : undefined}><Seen value={seen && !(reads && walks(id))}><Stage scene={{ id, run, lit: 0.85, bed: !!state.linen }} /></Seen></div>
         <div className={s.land ? '' : 'mt-5'}>
           <h1 className="t-display">{ex.name}</h1>
           <p className="mt-1 text-muted">{step && step !== ex.name ? capital(step) : home && !ex.why && ex.name.toLowerCase().includes(TRACKS[home.track].goal.replace(/^(the|a) /, '')) ? (home.lv === undefined ? 'All the way down' : `Step ${home.lv + 1} of ${TRACKS[home.track].levels.length}`) : home ? whatFor(ex, home.track) : muscleOf(ex)}</p>
