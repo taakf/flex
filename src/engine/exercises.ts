@@ -38,6 +38,8 @@ const OUTBRIDGE = 'Chin to your chest, lower slowly.'
 const ARCH: [string, string] = ['Lift your front arch, toes long', 'Let go, hips forward']
 const BREATH = 'Long breath out, pull a little closer'
 
+/** The towels lift the lower leg, but only a lifted thigh opens the hip: with the pile at the ankle a knee that gives way a little puts the thigh back on the floor. Our own geometry, no coach says it like this */
+const PILE = 'Place towels a hand below your back knee.'
 const HEELS = 'Imagine your heels sliding apart'
 
 // ── which side: the same one always goes first ───────────────────────────────
@@ -60,7 +62,7 @@ const list: Exercise[] = [
     risk: 'Knee hurts? Stay up on your elbows.', out: 'Roll to the other side, free your foot.', works: { quad: 1, hipflex: 0.7 } },
 
   // ── front split ────────────────────────────────────────────────────────────
-  { id: 'halfsplit', name: 'Half split', how: 'Kneel, one leg straight, push your hips back', hold: 'Long back, chest forward', tip: 'Tip from your hips, back stays flat', feel: 'Feel it behind your thigh, not your knee', sides: SPLIT,
+  { id: 'halfsplit', name: 'Half split', how: 'Kneel, one leg straight, push your hips back', hold: 'Long back, chest forward', tip: 'Tip from your hips, back stays flat', feel: 'Feel it behind your knee? Bend it slightly', sides: SPLIT,
     press: ['Press your heel down', 'Relax, chest forward'], risk: UNDERBUTT, works: { ham: 1, calf: 0.3 } },
   { id: 'splitfloor', name: 'Front split', how: 'Kneel, hips face forward, slide your heel out', ease: 'Come up, more weight on your hands', hold: 'Chest up, sink', tip: 'Push the hip of your back leg forward', feel: 'Feel it behind your front thigh', sides: SPLIT, mind: HEELS,
     press: ['Press both legs down', 'Relax, sink'], risk: UNDERBUTT, first: SLIDE, out: OUTSPLIT, works: { ham: 1, hipflex: 0.7 } },
@@ -73,11 +75,11 @@ const list: Exercise[] = [
   { id: 'split', name: 'Front split', how: 'Hands beside you, sit tall, slide out', hold: 'Toes pointed, grow tall', tip: 'Push the hip of your back leg forward', feel: 'Feel it behind your front thigh', sides: SPLIT, mind: HEELS,
     press: ['Press both legs down', 'Relax, grow tall'], risk: DEEP, out: OUTSPLIT, works: { ham: 1, hipflex: 1 } },
   { id: 'oversplitback', name: 'Oversplit, back foot up', how: 'Front split, back lower leg on towels', hold: 'Legs tight, toes pointed', tip: 'Squeeze your butt, low back long', sides: SPLIT, mind: HEELS,
-    risk: DEEP, out: OUTSPLIT, need: 'lift', without: 'splitlow', works: { ham: 0.8, hipflex: 1 } },
+    risk: DEEP, first: PILE, out: OUTSPLIT, need: 'lift', without: 'splitlow', works: { ham: 0.8, hipflex: 1 } },
   { id: 'oversplit', name: 'Oversplit, front foot up', how: 'Front split, front lower leg on towels', hold: 'Legs tight, toes pointed', tip: 'Squeeze your butt, low back long', sides: SPLIT, mind: HEELS,
     risk: DEEP, out: OUTSPLIT, need: 'lift', without: 'split', works: { ham: 1, hipflex: 1 } },
   { id: 'oversplitboth', name: 'Front oversplit', how: 'Front split, both lower legs on towels', hold: 'Legs tight, toes pointed', tip: 'Squeeze your butt, low back long', sides: SPLIT, mind: HEELS,
-    risk: DEEP, out: OUTSPLIT, need: 'lift', pair: true, without: 'split', works: { ham: 1, hipflex: 1 } },
+    risk: DEEP, first: PILE, out: OUTSPLIT, need: 'lift', pair: true, without: 'split', works: { ham: 1, hipflex: 1 } },
 
   // ── middle split ───────────────────────────────────────────────────────────
   { id: 'frog', name: 'Frog', how: 'On your forearms, knees wide, hips back', ease: 'Knees closer, hips a little forward', hold: 'Hips back, sink', tip: 'Feet as wide as your knees', feel: 'Feel it in your inner thighs, not knees',
@@ -103,7 +105,7 @@ const list: Exercise[] = [
     arch: ['Lift your arches, toes long', 'Let go, butt back'],
     risk: 'Back rounds? Come higher, hands on your thighs.', out: 'Hands on your thighs, come up slowly.', works: { add: 0.8, ham: 0.9 } },
   { id: 'straddle', name: 'Seated straddle', how: 'Sit, legs wide, kneecaps up, belly forward', hold: 'Kneecaps up, belly forward', tip: 'Sit tall, tip your hips forward', feet: 'straddlefeet', feel: 'Feel it in your inner thighs',
-    risk: 'Back rounds? Sit on something higher.', works: { add: 0.9, ham: 0.7 } },
+    risk: 'Pull your butt cheeks back. Back still round? Sit on something higher.', works: { add: 0.9, ham: 0.7 } },
   { id: 'machine', name: 'Split machine', how: 'Sit tall, turn the wheel until it pulls', hold: 'Sit tall, kneecaps up', tip: 'Sit tall, tip your hips forward', still: true, kit: 'machine', feet: 'machinefeet',
     deeper: 'Pull got weaker? Turn the wheel a little', press: ['Press your legs inward', 'Relax, turn it a little'],
     risk: 'Numb, tingling, knee pulls or hip pinches? Turn it back now.', out: 'Wheel back first, then lift your legs.', works: { add: 1 } },

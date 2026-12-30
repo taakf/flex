@@ -126,7 +126,7 @@ describe('what the screen says', () => {
   })
   it('where it should pull is said early in the first hold, and in the very first one how strong', () => {
     const { seen } = moments(begin(all[0].items))
-    const said = new Set(seen.filter((x) => x.v.line.startsWith('Feel ')).map((x) => x.v.ex.id))
+    const said = new Set(seen.filter((x) => x.v.line === x.v.ex.feel).map((x) => x.v.ex.id))
     expect([...said].sort()).toEqual(['halfsplit', 'heelsit', 'lungelong', 'lyingcurl', 'pigeon', 'roundsit'])
     // in the split it is known after three times: from then on it says how strong
     const line = (n: number) => { const i = all[0].items.find((x) => x.track === 'front')!; return viewOf({ ...begin(all[0].items), n: all[0].items.indexOf(i), phase: 'work', t: i.move + 6 }, n).line }
