@@ -98,7 +98,8 @@ export function news(before: Run | null, now: Run, sessions = 99, few = brief): 
   if (now.phase !== 'work') return was.waits && !v.waits ? sentence(v.line) : ''
   // nobody looks at the phone when the hold begins
   if (before!.phase !== 'work') return sentence(v.line)
-  const beat = beatNow(now), said = timesOf(item).find((x) => before!.t < x.at && now.t >= x.at)?.text, time = few && said === HALF ? undefined : said
+  // "Half way" is the first to go: with few words, and where it would cut off how strong it should pull
+  const beat = beatNow(now), said = timesOf(item).find((x) => before!.t < x.at && now.t >= x.at)?.text, pull = !!item.move && now.t < item.move + 8 && spoken(now.items, now.n, sessions), time = said === HALF && (few || pull) ? undefined : said
   // it goes on in the middle of a press: what to press was said before the pause
   if (before!.lead > 0 && !now.lead && beat && (pressLeft(now) ?? 0) >= 4) return sentence(beat.text)
   if (beat && beat !== beatNow(before!)) return few && beat.sound === 'deeper' ? sentence(time) : sentence(beat.text, beat.sound === 'press' && firstPress(now.items, now.n, beat.at) ? STRENGTH : time)

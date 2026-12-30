@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
-import { addDays } from '@/lib/day'
+import { addDays, dayKey } from '@/lib/day'
 import { news } from '@/lib/voice'
-import { plan } from './plan'
-import { again, back, begin, LEAD, pressLeft, skip, type Run } from './run'
+import { hurts, plan } from './plan'
+import { advance, again, back, begin, LEAD, pressLeft, skip, type Run } from './run'
 import { makeEasier, start } from './session'
 import { simulate } from './simulate'
 import { viewOf } from './view'
@@ -70,5 +70,20 @@ it('going on in the middle of a press says what to press, as long as there is ti
     })
   }
   expect(LEAD).toBeGreaterThan(0)
+  expect(met).toBeGreaterThan(0)
+})
+
+it('"Half way" never cuts off how strong it should pull', () => {
+  let met = 0
+  for (const spot of ['hip', 'knee'] as const) for (const n of [9, 10, 11, 12]) {
+    const s = hurts(all.plans[n].state, spot, dayKey(at(n)), false), sessions = s.log.length
+    let r = begin(plan(s, at(n)).items), said = -9, what = ''
+    for (let t = 0; t < 2400 && !r.over; t += 0.1) {
+      const now = advance(r, 0.1).run, text = news(r, now, sessions)
+      if (text && /pull, no pain/.test(what)) { met++; expect(t - said, `${spot} ${n} ${what} ${text}`).toBeGreaterThan(2.5) }
+      if (text) { said = t; what = text }
+      r = now
+    }
+  }
   expect(met).toBeGreaterThan(0)
 })
