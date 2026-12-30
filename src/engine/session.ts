@@ -123,15 +123,16 @@ const asOf = (s: State, l: Live): State => onDay(s, today(l), dayKey())
     after a long one something easy comes first. Nothing left: then it is over. `here`: the day it is now. */
 export function resume({ state: is, live }: Now, now = Date.now(), here = dayKey(new Date(now))): Live {
   const day = today(live), state = onDay(is, day, here)
-  const away = now - live.at, missing = missingOf(state, day), rests = (i: PlayItem) => !!restsFor(pains(state), i.ex.id) || (!!i.ex.need && missing.includes(i.ex.need))
-  const hurt = live.run.items.slice(live.run.n).some(rests), sore = state.sore === day && (!live.plan.sore || String(state.soreAt ?? '') !== String(live.plan.soreAt ?? ''))
+  const away = now - live.at, missing = missingOf(state, day), pulls = (i: PlayItem) => !!restsFor(pains(state), i.ex.id), rests = (i: PlayItem) => pulls(i) || (!!i.ex.need && missing.includes(i.ex.need)), left_ = live.run.items.slice(live.run.n)
+  // what is only not here is no pain: the day does not say so later
+  const hurt = left_.some(pulls), lacks = left_.some(rests), sore = state.sore === day && (!live.plan.sore || String(state.soreAt ?? '') !== String(live.plan.soreAt ?? ''))
   // one of the places the list was made around hurts no more, or that was a wrong tap: what is still to come is whole again, with its questions. What still hurts keeps its rest
   const now_ = spots(state), known = live.around, gone = known ? known.some((x) => !now_.includes(x)) : (!!live.hurt || !!live.plan.hurt) && !now_.length, well = gone && !hurt
   const said = [...(live.said ?? []), ...(hurt && known ? now_.filter((x) => !known.includes(x)) : [])].filter((x, i, all) => now_.includes(x) && all.indexOf(x) === i)
   // it began sore, and that was a slip, too, or is over
   const fit = !!live.plan.sore && state.sore !== day, better = well || fit
-  const l = live.alone || (!hurt && !sore && !better) ? live
-    : again(state, { ...live, early: undefined, ...(hurt || well ? { hurt: hurt || said.length > 0 || undefined, around: now_, said: said.length ? said : undefined } : {}), plan: { ...live.plan, ...(well ? { hurt: now_[0] } : {}), ...(fit ? { sore: undefined, soreAt: undefined } : {}), asks: better && !hurt && !sore && !(well && said.length) ? plan(state, new Date(live.start), live.plan.short, 0, live.plan.session).asks.filter((q) => !live.eased?.includes(q.track)) : [], ...(sore ? { sore: true, soreAt: state.soreAt?.length ? state.soreAt : undefined } : {}) } }, better || gone)
+  const l = live.alone || (!lacks && !sore && !better) ? live
+    : again(state, { ...live, early: undefined, ...(hurt || well ? { hurt: hurt || said.length > 0 || undefined, around: now_, said: said.length ? said : undefined } : {}), plan: { ...live.plan, ...(well ? { hurt: now_[0] } : {}), ...(fit ? { sore: undefined, soreAt: undefined } : {}), asks: !hurt && !sore && !better ? live.plan.asks : better && !hurt && !sore && !(well && said.length) ? plan(state, new Date(live.start), live.plan.short, 0, live.plan.session).asks.filter((q) => !live.eased?.includes(q.track)) : [], ...(sore ? { sore: true, soreAt: state.soreAt?.length ? state.soreAt : undefined } : {}) } }, better || gone)
   if (l.run.over) return l
   if (away > KEEP) return warmed(l, (i) => !rests(i))
   const inside = l.run.phase === 'work'

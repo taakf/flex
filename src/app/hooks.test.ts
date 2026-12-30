@@ -670,3 +670,19 @@ it('AQ. "not here" and "sore", said after four in the morning, are still known w
     p.off()
   }
 })
+
+it('AR. "not here", said while a session waits: its list shows it at once, and the day does not say that something hurt', async () => {
+  const a = await app(nights('2027-03-01', 20), { log: Array.from({ length: 12 }, (_, k) => ({ d: `2027-02-${String(17 + k).padStart(2, '0')}`, s: k % 2 ? 'B' : 'A', m: 25 })), place: 'home', kit: [], tracks: { round: { lv: 2, n: 5 }, instep: { lv: 1, n: 5 }, hips: { lv: 3, n: 1 }, front: { lv: 5, n: 1 }, middle: { lv: 4, n: 1 }, straddle: { lv: 2, n: 3 } } })
+  a.act(() => a.f.now.start(false)); let p = a.play(); a.act(() => p.now.now()); pass(9); a.act(() => p.now.leave()); p.off()
+  const left = () => { const l = a.f.now.live!; return l.run.items.slice(l.run.n) }, list = () => left().map((i: any) => i.ex.id + (i.side ?? '')).join(' '), whole = list(), asks = a.f.now.live!.plan.asks.length, need = left().find((i: any) => i.ex.need)!.ex.need!
+  a.act(() => a.f.now.notHere(need))
+  expect(left().some((i: any) => i.ex.need === need)).toBe(false)
+  expect(a.f.now.live!.hurt).toBeUndefined(); expect(a.f.now.live!.plan.asks).toHaveLength(asks)
+  // it is here after all
+  a.act(() => a.f.now.notHere(need, false)); expect(list()).toBe(whole)
+  a.act(() => a.f.now.notHere(need)); a.act(() => a.f.now.goOn()); p = a.play()
+  for (let k = 0; k < 90 && a.f.now.screen === 'play'; k++) { a.act(() => p.now.now()); pass(p.now.item.seconds + 1) }
+  expect(a.f.now.screen).toBe('done')
+  const e = a.store.getState().log.at(-1)!; expect(e.d).toBe('2027-03-01'); expect(e.hurt).toBeUndefined()
+  p.off()
+})

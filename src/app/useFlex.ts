@@ -271,7 +271,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     setPlace: (p) => update((s) => ({ ...s, bed: p === 'bed' ? today : undefined, place: p === 'bed' ? s.place : p })),
     // "just got up" is said for today: whoever is always up for an hour stays that
     early: (yes, always) => update((s) => (always ? { ...tell(s, 'up'), up: yes ? undefined : 'always', woke: undefined } : s.up === 'always' ? { ...s, woke: yes ? today : undefined } : { ...s, up: yes ? undefined : today })),
-    notHere: (n, gone = true) => update((s) => (gone ? without(s, n, today) : found(s, n, today))),
+    notHere: (n, gone = true) => told((s) => (gone ? without(s, n, today) : found(s, n, today))),
     sore: (yes, where) => told((s) => ({ ...s, sore: yes ? today : undefined, soreAt: yes && where?.length ? where : undefined })),
     hurts: (spot, kind) => told((s) => hurts(s, spot, today, kind)),
     notHurt: (spot) => told((s) => restUndone(notHurt(s, spot), today)),
