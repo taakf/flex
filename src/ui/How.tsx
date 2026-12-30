@@ -21,7 +21,7 @@ export function How({ ex, side, open, onOpen }: { ex: Exercise; /** which leg is
   return (
     <Panel name="how" title={ex.name} about="How to do it right, step by step" open={open} onOpen={onOpen} tall>
       <div data-how={ex.id} className="pb-4">
-        {!s.land && <Pic id={ex.id} large eager className="h-[190px] rounded-[20px]!" data-flip={side === 'right' && !ex.sides?.flip ? '' : undefined} />}
+        {!s.land && <Pic id={ex.id} large eager className="h-[190px] rounded-[20px]!" mirror={!!ex.sides && !!side && (side === 'right') !== !!ex.sides.flip} />}
         <ol className="mt-5 grid gap-[14px]">
           {g.steps.map((x, i) => <motion.li key={x} data-line className="grid grid-cols-[38px_1fr] text-[18px] leading-[25px] font-medium text-pretty" {...comes(i)}><span aria-hidden className="tn grid size-[26px] place-items-center rounded-full bg-accent text-[14px] font-semibold text-on-accent">{i + 1}</span><span>{x}</span>{x === BUTTON && <Hips side={side} />}{x === TUCK && <Tuck />}</motion.li>)}
         </ol>

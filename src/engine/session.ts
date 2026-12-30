@@ -158,7 +158,7 @@ export interface Ended {
 }
 
 /** What comes the day after, at the same hour: in the morning another one may be due than in the evening. */
-export const tomorrow = (s: State, day: string, hour: number) => sessionNow(s, new Date(`${addDays(day, 1)}T${String(hour).padStart(2, '0')}:00`))
+export const tomorrow = (s: State, day: string, hour: number) => sessionNow(s, /* before four it is still the day before */ new Date(`${addDays(day, hour < 4 ? 2 : 1)}T${String(hour).padStart(2, '0')}:00`))
 
 /** Over, or left early. One finished exercise is enough for the day to count. */
 export function end({ state, live }: Now): Ended {
@@ -187,6 +187,9 @@ export function stop(n: Now): State {
 
 /** Trained today? One that was left after a few minutes and forgotten is offered again. */
 export const isDone = (s: State, day: string) => s.log.some((e) => e.d === day && (!e.part || !!e.enough))
+
+/** The day this session belongs to: the answers count for it, also when it is four in the morning by then. */
+export const dayOf = (e: Ended) => e.before.log.at(-1)!.d
 
 /** What the answers change comes after everything that was done. */
 function after(x: Ended, answers: Answer[], day: string): Ended {

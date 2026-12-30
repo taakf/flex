@@ -3,7 +3,7 @@ import { found, hurts, minutesOf, missingOf, notHurt, placeOf, plan, quiet, setL
 import { begin as clockOf } from '@/engine/run'
 import { single } from '@/engine/single'
 import { type Live, readLive, saveLive } from '@/engine/live'
-import { copied, countLeft, end, isDone, near, resume, sank, say, sits, smallQuestion, start, stop, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
+import { copied, countLeft, dayOf, end, type Ended, isDone, near, type Now, resume, sank, say, sits, type Small, smallQuestion, start, stop, takeBack, tell } from '@/engine/session'
 import { photoDone, photoNow } from '@/engine/photo'
 import { exportText, getState, keepData, parse, update, useStore } from '@/engine/store'
 import type { Goal, Kit, Low, Need, Pace, Pain, Part, Place, SoundMode, Spot, State } from '@/engine/types'
@@ -82,6 +82,8 @@ export interface Flex {
   near: (reach: Low) => void
   /** the answer to a question about the next step */
   say: (q: Question, yes: boolean) => void
+  /** a photo of the session was written only after its end */
+  late: (f: (s: State) => State) => void
   /** `read`: a line that is said only once was on the page */
   close: (read?: string) => void
   choose: (track: string, lv: number) => void
@@ -259,28 +261,29 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     },
     takeBack: (track) => {
       if (!ended) return
-      const e = takeBack(ended, track, today)
+      const e = takeBack(ended, track, dayOf(ended))
       heardNow(e.state)
       setEnded(e)
     },
     sank: (low, turned) => {
       if (!ended) return
-      const e = sank(ended, low, today, turned)
+      const e = sank(ended, low, dayOf(ended), turned)
       heardNow(e.state)
       setEnded(e)
     },
     near: (reach) => {
       if (!ended) return
-      const e = near(ended, reach, today)
+      const e = near(ended, reach, dayOf(ended))
       heardNow(e.state)
       setEnded(e)
     },
     say: (q, yes) => {
       if (!ended) return
-      const e = say(ended, q, yes, today)
+      const e = say(ended, q, yes, dayOf(ended))
       heardNow(e.state)
       setEnded(e)
     },
+    late: (f) => { update(f); setEnded((e) => e && { ...e, before: f(e.before), state: f(e.state) }) },
     close: (read) => { if (read) update((s) => tell(s, read)); setNow(new Date()); setScreen('today') },
     choose: (track, lv) => update((s) => setLevel(settle(s, today), track, lv, today)),
     takeOut: (track) => update((s) => takeOut(s, track)),
@@ -303,6 +306,9 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     load: (text) => {
       const s = parse(text)
       if (!s) return false
+      // a session that was left belongs to the progress that goes
+      saveLive(null)
+      setLive(null)
       update(() => s, true)
       // the photos are not in the file: on a new phone the first ones are offered again
       if (s.photo) void albumEmpty().then((none) => { if (none) update((x) => ({ ...x, photo: undefined })) })

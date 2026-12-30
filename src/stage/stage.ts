@@ -123,7 +123,7 @@ export class Stage {
     this.set('place', 1)
     this.begin()
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true })
-    this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.pictures.clear(); this.strip = this.linen = undefined; this.made = false; this.on = undefined; this.set('her', 0); this.stop(); this.begin(); this.wake() })
+    this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.pictures.clear(); this.strip = this.linen = undefined; this.made = false; this.on = undefined; this.set('her', 0); this.set('bed', 0); this.stop(); this.begin(); this.wake() })
   }
 
   // ── the chip ───────────────────────────────────────────────────────────────

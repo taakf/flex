@@ -14,6 +14,9 @@ import { calm } from '@/stage/stage'
 export const Seen = createContext(true)
 export const useSeen = () => use(Seen)
 
+/** The way back of the page that lies on a layer: the finger from the edge does the same as the button. `inner`: it only leads to what was on this page before. */
+const Way = createContext<{ current: { back: () => void; inner: boolean } | undefined }>({ current: undefined })
+
 /** how far a finger has pulled the page on top away: the one below comes along */
 const pulled = motionValue(0)
 const PUSH = { duration: calm ? 0.12 : 0.34, ease: SOFT }, AWAY = calm ? 'translateX(0%)' : 'translateX(100%)', UNDER = calm ? 'translateX(0%)' : 'translateX(-24%)', HERE = 'translateX(0%)'
@@ -21,7 +24,7 @@ const PUSH = { duration: calm ? 0.12 : 0.34, ease: SOFT }, AWAY = calm ? 'transl
 /** `covered`: how many pages lie over this one. `onBack`: it was opened from another one. */
 export function Layer({ covered, onBack, z, children }: { covered: number; onBack?: () => void; z: number; children: ReactNode }) {
   // under a session nothing on any page moves, also not on the one on top of them
-  const seen = useSeen()
+  const seen = useSeen(), own = useRef<{ back: () => void; inner: boolean } | undefined>(undefined)
   const s = useSize(), way = useMotionValue(0), below = useTransform(pulled, (p) => (covered === 1 ? p * 0.24 * s.W : 0)), at = useRef<{ x: number; t: number } | undefined>(undefined)
   // what is covered completely is not drawn; it is there again before the page over it leaves
   const [away, setAway] = useState(false), [peeks, setPeeks] = useState(false), hidden = away && covered > 0 && !peeks
@@ -33,15 +36,16 @@ export function Layer({ covered, onBack, z, children }: { covered: number; onBac
     const d = far(e), quick = d / Math.max((e.timeStamp - at.current.t) / 1000, 0.05) > 1.2
     at.current = undefined
     void animate(pulled, 0, PUSH)
-    if (d > 0.33 || (quick && d > 0.05)) onBack!()
-    else void animate(way, 0, PUSH)
+    const goes = d > 0.33 || (quick && d > 0.05), inner = !!own.current?.inner
+    if (goes) (own.current?.back ?? onBack!)()
+    if (!goes || inner) void animate(way, 0, PUSH)
   }
   return (
     <motion.div className="absolute inset-0" inert={covered > 0} style={{ zIndex: z, visibility: hidden ? 'hidden' : undefined }} initial={onBack ? { transform: AWAY, opacity: calm ? 0 : 1 } : false} animate={{ transform: covered ? UNDER : HERE, opacity: 1 }} exit={{ transform: AWAY, opacity: calm ? 0 : 1, pointerEvents: 'none' }} transition={PUSH}>
       <motion.div className="absolute inset-0" style={{ x: onBack ? way : below }}>
-        <motion.div className="absolute inset-0" style={{ x: onBack ? below : 0 }}><Seen value={seen && !covered}>{children}</Seen></motion.div>
+        <motion.div className="absolute inset-0" style={{ x: onBack ? below : 0 }}><Seen value={seen && !covered}><Way value={own}>{children}</Way></Seen></motion.div>
         <motion.i aria-hidden className="pointer-events-none absolute inset-0 z-40 bg-black" initial={false} animate={{ opacity: covered ? 0.12 : 0 }} transition={PUSH} />
-        {onBack && <i aria-hidden data-do="edge" className="absolute inset-y-0 left-0 z-50 w-5 touch-none" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); at.current = { x: e.clientX, t: e.timeStamp } }} onPointerMove={(e) => { if (!at.current) return; way.set(far(e) * s.W); pulled.set(far(e)) }} onPointerUp={end} onPointerCancel={end} />}
+        {onBack && <i aria-hidden data-do="edge" className="absolute inset-y-0 left-0 z-50 w-5 touch-none" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); at.current = { x: e.clientX, t: e.timeStamp } }} onPointerMove={(e) => { if (!at.current) return; /* one step back on the same page: it only gives way a little */ if (own.current?.inner) { way.set(far(e) * s.W * 0.2); return } way.set(far(e) * s.W); pulled.set(far(e)) }} onPointerUp={end} onPointerCancel={end} />}
       </motion.div>
     </motion.div>
   )
@@ -57,6 +61,8 @@ interface Props {
   /** where one scrolled to is kept under this */
   place?: string
   onBack?: () => void
+  /** back leads to what was on this same page before, not to the one below */
+  inner?: boolean
   /** at the top in place of the name */
   left?: ReactNode
   right?: ReactNode
@@ -72,16 +78,18 @@ interface Props {
   children: ReactNode
 }
 
-export function Page({ name, place = name, onBack, left, right, foot, root, top, wide, className, children }: Props) {
+export function Page({ name, place = name, onBack, inner = false, left, right, foot, root, top, wide, className, children }: Props) {
   const box = useRef<HTMLDivElement>(null), [past, setPast] = useState(false)
   useLayoutEffect(() => { const y = places[place] ?? 0; box.current!.scrollTop = y; setPast(y > 34) }, [place])
+  const own = use(Way), back = onBack && (() => { delete places[place]; onBack() })
+  useLayoutEffect(() => { own.current = back && { back, inner }; return () => { own.current = undefined } })
   return (
     <section aria-label={name} data-page={name} className={cn('page', className)}>
       <div ref={box} className="scroll" onScroll={(e) => { const y = e.currentTarget.scrollTop; places[place] = y; if (y > 34 !== past) setPast(y > 34) }}>
         <div className="sheet-of" data-root={root || undefined} data-foot={!!foot || undefined}>{top}<div className={cn('wrap', !wide && 'narrow')}>{children}</div></div>
       </div>
       <header className="top" data-past={past || undefined}>
-        {onBack && <Round label="Back" data-do="back" className="-ml-[11px]" onClick={() => { delete places[place]; onBack() }}><Back /></Round>}
+        {back && <Round label="Back" data-do="back" className="-ml-[11px]" onClick={back}><Back /></Round>}
         {left ?? <p className={cn('t-strong min-w-0 flex-1 truncate', onBack && 'text-center transition-opacity duration-200', onBack && !past && 'opacity-0')}>{name}</p>}
         {right ?? (onBack && <i className="w-[33px]" />)}
       </header>

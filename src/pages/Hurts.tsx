@@ -55,7 +55,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore:
   const title = (x: ReactNode, sub?: ReactNode, head?: ReactNode) => <>{head && <p className="t-label mb-1 text-muted">{head}</p>}<h1 className="t-display">{x}</h1>{sub && <p className="mt-2 text-pretty text-muted">{sub}</p>}</>
   const other = <div className="mt-4 grid gap-2"><Cap data-do="other" onClick={() => setAsks(true)}>{all.length ? 'Something else hurts' : 'Something hurts'}</Cap>{!sore && onSore && <Cap data-do="sore" onClick={() => setSoft(true)}>I’m only sore</Cap>}</div>
   return (
-    <Page name="Something hurts" place={`hurts ${says}${spot ?? ''}`} onBack={back} wide={s.land && says === 'where'}>
+    <Page name="Something hurts" place={`hurts ${says}${spot ?? ''}`} onBack={back} inner={!!rest || kneel === 'yes' || !!spot || asks} wide={s.land && says === 'where'}>
       <div data-screen="hurts" data-chosen={spot}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={`${says}${spot ?? ''}`} data-says={says} {...(rest ? { 'data-rest': rest.hurt.spot, 'data-days': rest.hurt.until } : {})} {...fresh(0.04, 0.24)}>

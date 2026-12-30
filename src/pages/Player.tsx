@@ -68,7 +68,7 @@ export function Player({ start, flex, place, first, solo, quiet, onQuiet, keep, 
   const [cam, setCam] = useState<'off' | 'set' | 'on'>('off')
   /** the last seconds of this split, seen once right after it: the clock stands as long */
   const [film, setFilm] = useState<Film>()
-  const s = useSize(), bed = place === 'bed', pl = usePlayer({ start, bed, keep: solo ? nothing : keep, onOver, onLeave, awake: cam === 'set' || !!film })
+  const s = useSize(), bed = place === 'bed', pl = usePlayer({ start, bed, keep: solo ? nothing : keep, onOver, onLeave, late: flex.late, awake: cam === 'set' || !!film })
   const { run, item, view, paused } = pl, { ex } = view, [hurting, setHurting] = useState(false), slot = useRef<HTMLDivElement>(null)
   const look = useLook(), room = roomOf(look), linen = bed || !!flex.state.linen, shown = flex.state.view ?? 'usual'
   /** how it is done, read in peace: the clock stands as long, and goes on by itself if it ran before */

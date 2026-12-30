@@ -32,7 +32,7 @@ async function app(when: Date, state?: any) {
   x.live.saveLive(null)
   x.store.update(() => ({ ...x.store.fresh(), told: ['intro'], ...state }))
   const f = x.mini.mount(() => x.flex.useFlex(true, true))
-  const play = () => x.mini.mount(() => x.player.usePlayer({ start: { state: f.now.state, live: f.now.live }, bed: false, keep: f.now.keep, onOver: f.now.finish, onLeave: f.now.leave }))
+  const play = () => x.mini.mount(() => x.player.usePlayer({ start: { state: f.now.state, live: f.now.live }, bed: false, keep: f.now.keep, onOver: f.now.finish, onLeave: f.now.leave, late: f.now.late }))
   return { ...x, f, play, act: x.mini.act }
 }
 
@@ -248,4 +248,56 @@ it('O. "Too easy" and then "Not yet" right before a hold begins: it does not beg
   expect(p.now.run.phase).toBe('ready')
   expect(p.now.run.items[p.now.run.n].ready - p.now.run.t).toBeGreaterThanOrEqual(Math.min(10, p.now.item.ready))
   p.off()
+})
+
+/** to the end of the session that runs, every hold in full */
+const finish = (a: any, p: any) => { for (let k = 0; !a.f.now.ended && k < 90; k++) { if (p.now.run.phase === 'ready') a.act(() => p.now.now()); a.act(() => pass(30)) } expect(a.f.now.ended).toBeTruthy() }
+
+it('P. another progress is loaded while a session waits: that session goes with the old one', async () => {
+  const a = await app(nights('2027-01-04', 20))
+  a.act(() => a.f.now.start(false))
+  const p = a.play()
+  a.act(() => p.now.now()); pass(20); a.act(() => p.now.leave()); p.off()
+  expect(a.f.now.live).toBeTruthy()
+  const copy = JSON.stringify({ ...a.store.fresh(), told: ['intro'] })
+  a.act(() => { expect(a.f.now.load(copy)).toBe(true) })
+  expect(a.f.now.live).toBeNull()
+  expect(a.live.readLive()).toBeNull()
+})
+
+it('Q. the photo of a session is written after its end: it is noted, and the answers stay', async () => {
+  const a = await app(nights('2027-01-04', 20))
+  a.act(() => a.f.now.start(false))
+  const p = a.play()
+  finish(a, p)
+  expect(a.f.now.ended.hero).toBe('front')
+  a.act(() => a.f.now.sank('flat'))
+  expect(a.store.getState().tracks.front.lv).toBeGreaterThan(0)
+  const before = JSON.stringify(a.store.getState().tracks), log = JSON.stringify(a.store.getState().log)
+  a.act(() => p.now.note((s: any) => ({ ...s, photo: { ...s.photo, front: '2027-01-04' } })))
+  expect(a.store.getState().photo?.front).toBe('2027-01-04')
+  expect(JSON.stringify(a.store.getState().tracks)).toBe(before)
+  expect(JSON.stringify(a.store.getState().log)).toBe(log)
+  for (const q of a.f.now.ended.asks) a.act(() => a.f.now.say(q, false))
+  expect(a.store.getState().photo?.front).toBe('2027-01-04')
+  p.off()
+})
+
+it('R. begun before four in the morning, answered after it: the answer counts for the day of the session', async () => {
+  const a = await app(new Date('2027-01-05T03:40:00'))
+  a.act(() => a.f.now.start(false))
+  const p = a.play()
+  finish(a, p)
+  vi.setSystemTime(new Date('2027-01-05T04:10:00')); see('visible')
+  expect(a.f.now.today).toBe('2027-01-05')
+  a.act(() => a.f.now.sank('flat'))
+  expect(a.store.getState().tracks[a.f.now.ended.hero].since).toBe('2027-01-04')
+  p.off()
+})
+
+it('S. after a session at two in the night "tomorrow" is the session of the day that begins', async () => {
+  const { tomorrow } = (await all()).sess, { sessionNow } = await import('@/engine/plan'), { fresh } = (await all()).store
+  const s = { ...fresh(), log: [{ d: '2027-01-03', s: 'B', m: 20 }, { d: '2027-01-04', s: 'A', m: 20 }] } as any
+  expect(tomorrow(s, '2027-01-04', 2).id).toBe(sessionNow(s, new Date('2027-01-05T12:00')).id)
+  expect(tomorrow(s, '2027-01-04', 20).id).toBe(sessionNow(s, new Date('2027-01-05T20:00')).id)
 })

@@ -127,7 +127,7 @@ function Measure({ photos, today, onDone }: { photos: Photo[]; today: string; on
   const sure = !!(set[p.id] ?? p.marks)
   const back = () => (n ? setN(n - 1) : onDone())
   return (
-    <Page name="Measure" place={`measure${p.id}`} onBack={back} wide={s.land} foot={s.land ? undefined : <Go />}>
+    <Page name="Measure" place={`measure${p.id}`} onBack={back} inner wide={s.land} foot={s.land ? undefined : <Go />}>
       <div data-measure={p.id} className={s.land ? 'grid grid-cols-2 items-start gap-x-8' : ''}>
         <div className={s.land ? 'order-2' : ''}>
           {!s.land && <h1 className="t-title mb-4">{info.dots}</h1>}

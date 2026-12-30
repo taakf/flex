@@ -83,6 +83,8 @@ interface Props {
   keep: (n: Now) => void
   onOver: (n: Now) => void
   onLeave: (n: Now) => void
+  /** a photo that is written only after the end */
+  late?: (f: (s: State) => State) => void
   /** something is read or put up while the clock stands: the screen stays on */
   awake?: boolean
 }
@@ -95,27 +97,29 @@ const minutesLeft = (r: Run) => Math.max(1, Math.round(toGo(r) / 60))
 /** Minutes the screen stays on while something waits for an answer. */
 const PATIENCE = 5
 
-export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): Player {
+export function usePlayer({ start, bed, keep, onOver, onLeave, late, awake }: Props): Player {
   const at = useRef<Now>(start)
   const [shown, setShown] = useState<Now>(start)
   const [paused, setPaused] = useState(false)
   const [beat, setBeat] = useState(0)
   const stands = useRef(false), since = useRef(0)
-  const calls = useRef({ keep, onOver })
+  const calls = useRef({ keep, onOver, late }), gone = useRef(false)
+  /** the end comes once */
+  const over = useCallback((n: Now) => { gone.current = true; calls.current.onOver(n) }, [])
   /** the whole session, from before it was made shorter */
   const [whole, setWhole] = useState<Now>()
   /** something was said to hurt, and it is not decided yet how it goes on */
   const after = useRef<Now>(undefined)
-  useEffect(() => { calls.current = { keep, onOver }; stands.current = paused })
+  useEffect(() => { calls.current = { keep, onOver, late }; stands.current = paused })
   const sessions = useMemo(() => practice(start.state), [start])
 
   const set = useCallback((n: Now, store = true) => {
     at.current = n
     // over: the page that goes keeps showing what stood there
-    if (n.live.run.over) { calls.current.onOver(n); return }
+    if (n.live.run.over) { over(n); return }
     setShown(n)
     if (store) calls.current.keep(n)
-  }, [])
+  }, [over])
 
   const put = useCallback((run: Run) => ({ state: at.current.state, live: { ...at.current.live, run } }), [])
   // for the tests: any moment of a session at once
@@ -127,21 +131,21 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
     if (paused || asks) return
     let raf = 0
     let last = performance.now()
-    let kept = last, late = 0, waited = -1
+    let kept = last, slow = 0, waited = -1
     const tick = (now: number) => {
       // the time of the first picture can lie before the start of the clock
       const dt = Math.max(0, Math.min((now - last) / 1000, 1)) * clock.speed
       last = Math.max(now, last)
       const before = at.current.live.run
       // so long for one exercise, and not once more for every picture of the screen
-      if (before.n !== waited) { waited = before.n; late = 0 }
-      if (before.phase === 'ready' && before.t < 0.5 && late < LATE && !there(pictureOf(before.items[before.n].ex.id, bed))) { late += dt; raf = requestAnimationFrame(tick); return }
+      if (before.n !== waited) { waited = before.n; slow = 0 }
+      if (before.phase === 'ready' && before.t < 0.5 && slow < LATE && !there(pictureOf(before.items[before.n].ex.id, bed))) { slow += dt; raf = requestAnimationFrame(tick); return }
       const { run: r, sound } = advance(before, dt)
       if (r !== before) {
         at.current = put(r)
         if (sound) { play(sound); if (sound !== 'deeper') setBeat((b) => b + 1) }
         say(news(before, r, sessions))
-        if (r.over) { calls.current.onOver(at.current); return }
+        if (r.over) { over(at.current); return }
         if (r.n !== before.n || r.phase !== before.phase || left(r) !== left(before) || r.t < 0 !== before.t < 0 || Math.ceil(r.lead) !== Math.ceil(before.lead)) setShown(at.current)
         if (r.n !== before.n || now - kept > 5000) { kept = now; calls.current.keep(at.current) }
       }
@@ -149,7 +153,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [paused, asks, put, bed])
+  }, [paused, asks, put, over, bed])
 
   /** Whoever is in pain may put the phone away right there: what was said is kept, even when nothing is left to do. */
   const store = useCallback(() => {
@@ -244,11 +248,11 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
       after.current = undefined
       if (then === 'undo' || !n) store()
       else if (then === 'on' && !n.live.run.over) on(n)
-      else { hush(); calls.current.onOver(n) }
+      else { hush(); over(n) }
     },
     leave: () => { hush(); onLeave(at.current) },
     state: shown.state,
     shoot: (seconds) => on(put(room(at.current.live.run, seconds))),
-    note: (f) => set({ ...at.current, state: f(at.current.state) }),
+    note: (f) => gone.current ? calls.current.late?.(f) : set({ ...at.current, state: f(at.current.state) }),
   }
 }

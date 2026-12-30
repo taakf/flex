@@ -8,7 +8,7 @@ import { capital, QUIET, restOf } from '@/app/words'
 import { depths, depthSaid, reaches, type Depth as Reading } from '@/engine/depth'
 import { EX } from '@/engine/exercises'
 import { exerciseOf, pains, rungOf, type Question as Q } from '@/engine/plan'
-import { onceLine, sank, type Ended, type Small } from '@/engine/session'
+import { dayOf, onceLine, sank, type Ended, type Small } from '@/engine/session'
 import { unsaved } from '@/engine/store'
 import type { Goal, Low as Depth, State } from '@/engine/types'
 import { answerText, asking, stepName } from '@/engine/view'
@@ -51,7 +51,7 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
   const rises = () => { wakeSound(); play('step'); sleepSound(1600) }
   /** How low it got is said: what it has answered is not asked any more, and a new step shows itself. */
   const sink = (low: Depth, turned: boolean) => {
-    const { hero } = ended, e = sank(ended, low, flex.today, turned), up = !!hero && rungOf(e.state, hero) > rungOf(ended.before, hero)
+    const { hero } = ended, e = sank(ended, low, dayOf(ended), turned), up = !!hero && rungOf(e.state, hero) > rungOf(ended.before, hero)
     flex.sank(low, turned)
     if (up) rises()
     setCards(cardsOf(e, up ? hero : undefined))
