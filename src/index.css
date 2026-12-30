@@ -347,9 +347,9 @@
   [data-lies='side'] .cue:is([data-len='d'], [data-len='e']) { font-size: calc(var(--u) * 23.6); }
   [data-lies='side'] .training[data-view='distance'] .clock { height: calc(var(--u) * 142); }
   /* a long name with its side takes two lines: then the clock gives a little of its height, not the buttons below it */
-  [data-lies='side'] .training[data-view='distance'] .lower:has(> .clock) { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
-  [data-lies='side'] .training[data-view='distance'] .lower:has(> .clock) > * { flex: none; }
-  [data-lies='side'] .training[data-view='distance'] .lower > .clock.clock { flex: 0 1 auto; min-height: calc(var(--u) * 106); container-type: size; }
+  [data-lies='side'] .training .lower:has(> .clock) { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
+  [data-lies='side'] .training .lower:has(> .clock) > * { flex: none; }
+  [data-lies='side'] .training .lower > .clock.clock { flex: 0 1 auto; min-height: calc(var(--u) * 100); container-type: size; }
   [data-lies='side'] .training[data-view='distance'] .clock .digits { font-size: min(calc(var(--u) * 132), 94cqh); }
   [data-lies='side'] .training[data-view='distance'] .clock .digits[data-wide] { font-size: calc(var(--u) * 100); }
   [data-lies='side'] .training[data-view='distance'] .clock:is([data-is='ready'], [data-is='lead']) .digits { font-size: calc(var(--u) * 100); }
