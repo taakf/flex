@@ -9,7 +9,7 @@ import { Pic } from './bits'
 import { SOFT } from './ease'
 import { Close, Tick } from './icons'
 import { Panel } from './Panel'
-import { aboveOf, cutFile, cutOf, wrongOf } from './photos'
+import { aboveOf, wrongOf } from './photos'
 import { useSize } from './size'
 import { warm } from './Stage'
 import { comes, Steps, walks } from './Steps'
@@ -45,9 +45,9 @@ export function How({ ex, side, open, onOpen }: { ex: Exercise; /** which leg is
 
 /** The mistake most people make and how it should be, next to each other: taken by the same camera, so both are shown just as large, and what differs is only what she does. */
 function Beside({ id, name, mirror, wrong, fix }: { id: string; name: string; mirror: boolean; wrong: string; fix: string }) {
-  const bad = wrongOf(id), good = { src: cutFile(id), cut: cutOf(id) }
+  const bad = wrongOf(id)
   if (!bad) return null
-  const l = Math.min(bad.cut[0], good.cut[0]), t = Math.min(bad.cut[1], good.cut[1]), w = Math.max(...[bad, good].map(({ cut }) => cut[0] + cut[2])) - l, h = Math.max(...[bad, good].map(({ cut }) => cut[1] + cut[3])) - t
+  const good = bad.like, l = Math.min(bad.cut[0], good.cut[0]), t = Math.min(bad.cut[1], good.cut[1]), w = Math.max(...[bad, good].map(({ cut }) => cut[0] + cut[2])) - l, h = Math.max(...[bad, good].map(({ cut }) => cut[1] + cut[3])) - t
   return (
     <motion.dl key={her().id} data-pair={id} className="grid grid-cols-2 gap-x-3 border-t border-line pt-[18px]" {...comes(4)}>
       {([[bad, 'Mistake', 'Not like this', wrong], [good, 'Fix', 'Like this', fix]] as const).map(([{ src, cut: [x, y, cw, ch] }, k, title, words]) => (

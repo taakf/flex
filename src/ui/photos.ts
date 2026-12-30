@@ -20,9 +20,15 @@ export interface Photo {
   reach?: number
   /** the standing body: where one can point at, as shares */
   spots?: Record<Spot, [number, number]>
-  /** the mistake most people make, taken by the same camera: only where a picture says it better than words */
-  wrong?: Pick<Photo, 'v' | 'cut'>
+  /** the mistake most people make: only where a picture says it better than words */
+  wrong?: Cut & {
+    /** how it should be from the same side, where the mistake shows only from another one than in her photograph. Without it, that photograph is taken */
+    like?: Cut
+    /** the stretch whose pictures these are, where several make the same mistake */
+    of?: string
+  }
 }
+type Cut = Pick<Photo, 'v' | 'cut'>
 
 const all = each((w) => shared(w.photos as Record<string, Photo>))
 const file = (folder: string, id: string, part = '') => `${import.meta.env.BASE_URL}${her().folder}${folder}/${SAME[id] ?? id}${part}.webp?v=${all()[id]?.v ?? 0}`
@@ -48,8 +54,11 @@ export const photoOf = (id: string) => file('stage', id)
 export const mapsOf = (id: string) => file('stage', id, '-m')
 export const cutFile = (id: string) => file('cut', id)
 export const cutSmall = (id: string) => file('cut', id, '-s')
-/** The mistake beside it: she alone, too, and where that lies in the photograph. */
-export const wrongOf = (id: string) => { const x = all()[id]?.wrong; return x && { cut: x.cut, src: `${import.meta.env.BASE_URL}${her().folder}cut/${SAME[id] ?? id}-w.webp?v=${x.v}` } }
+/** The mistake and how it should be: she alone in both, seen by the same camera, and where she is in its picture. */
+export function wrongOf(id: string) {
+  const x = all()[id]?.wrong, at = ({ cut, v }: Cut, part: string) => ({ cut, src: `${import.meta.env.BASE_URL}${her().folder}cut/${x?.of ?? SAME[id] ?? id}-${part}.webp?v=${v}` })
+  return x && { ...at(x, 'w'), like: x.like ? at(x.like, 'r') : { cut: cutOf(id), src: cutFile(id) } }
+}
 /** What there is a photograph of the first one for, and none of her. */
 export const lacksOf = (w: Woman) => as(WOMEN[0], everything).filter((id) => !as(w, () => drawn(id)))
 /** Whom one can choose: nobody who would leave a page empty. */
@@ -72,4 +81,4 @@ export const aboveOf = (id: string): (Above & { src: string }) | undefined => {
   return a && { ...a, src: `${import.meta.env.BASE_URL}${her().folder}above/${id}.webp?v=${a.v}` }
 }
 /** what the stage needs for it, and what the pages with words show */
-export const files = (id: string) => [photoOf(id), mapsOf(id), cutSmall(id), cutFile(id), ...(aboveOf(id) ? [aboveOf(id)!.src] : []), ...(wrongOf(id) ? [wrongOf(id)!.src] : [])]
+export const files = (id: string) => [photoOf(id), mapsOf(id), cutSmall(id), cutFile(id), ...(aboveOf(id) ? [aboveOf(id)!.src] : []), ...(wrongOf(id) ? [wrongOf(id)!.src, wrongOf(id)!.like.src] : [])].filter((u, i, a) => a.indexOf(u) === i)

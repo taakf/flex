@@ -9,7 +9,7 @@ import { filmFile, filmOf } from './film'
 import { arrives, begins, comesOutAt, total } from './score'
 import { fitOf, nearOf, rightIsFree } from './stage'
 import { as, her, isHers, wear, WOMEN } from './women'
-import { aboveOf, cutFile, drawn, everything, files, lacksOf, offered, photoOf, portraitOf, wrongOf } from '@/ui/photos'
+import { aboveOf, cutFile, cutOf, drawn, everything, files, lacksOf, offered, photoOf, portraitOf, wrongOf } from '@/ui/photos'
 import { wanted } from '@/lib/offline'
 
 const there = (url: string) => existsSync(`public/${url.replace(/^.*?\/flex\//, '').replace(/^\//, '').replace(/\?.*/, '')}`)
@@ -96,6 +96,13 @@ describe('two of them', () => {
     expect(wrongOf('frog')).toMatchObject({ cut: [0.1, 0.4, 0.8, 0.3] })
     expect(wrongOf('frog')!.src).toMatch(/\/women\/other\/cut\/frog-w\.webp\?v=c/)
     expect(files('frog')).toContain(wrongOf('frog')!.src)
+    // how it should be: her photograph, or a picture of its own from the side the mistake is seen from
+    expect(wrongOf('frog')!.like).toEqual({ cut: cutOf('frog'), src: cutFile('frog') })
+    expect(new Set(files('frog')).size).toBe(files('frog').length)
+    expect(wrongOf('split')).toMatchObject({ cut: [0.2, 0.2, 0.5, 0.4], like: { cut: [0.2, 0.25, 0.5, 0.35] } })
+    expect(wrongOf('split')!.src).toMatch(/\/women\/other\/cut\/splitmid-w\.webp\?v=d/)
+    expect(wrongOf('split')!.like.src).toMatch(/\/women\/other\/cut\/splitmid-r\.webp\?v=e/)
+    expect(files('split')).toEqual(expect.arrayContaining([wrongOf('split')!.src, wrongOf('split')!.like.src]))
     expect(wrongOf('halfsplit')).toBeUndefined()
     expect(own ?? '').not.toContain('/women/')
     expect(aboveOf('frog')?.src ?? '/women/other/').toContain('/women/other/')

@@ -10,6 +10,7 @@ export function second(): Woman {
   Object.assign(films.frog, { pre: 90, preBox: [0.3, 0.1, 0.7, 0.73], steps: undefined })
   for (const p of Object.values(photos)) delete p.wrong
   photos.frog.wrong = { v: 'c', cut: [0.1, 0.4, 0.8, 0.3] }
+  photos.split.wrong = { v: 'd', cut: [0.2, 0.2, 0.5, 0.4], like: { v: 'e', cut: [0.2, 0.25, 0.5, 0.35] }, of: 'splitmid' }
   return w
 }
 /** Every address once, and none that is empty. */
