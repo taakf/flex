@@ -30,7 +30,7 @@ final class FlexOnIPhone: XCTestCase {
     print("NOT FOUND: \(what)"); return false
   }
   /** The last one of this name that can be tapped: while a page lies on top the one below still has its buttons, and some of them are named the same. */
-  @discardableResult func press(_ app: XCUIElement, _ names: [String], wait: TimeInterval = 10) -> Bool {
+  @discardableResult func press(_ app: XCUIElementTypeQueryProvider, _ names: [String], wait: TimeInterval = 10) -> Bool {
     let end = Date().addingTimeInterval(wait)
     repeat {
       for n in names {
@@ -185,7 +185,7 @@ final class FlexOnIPhone: XCTestCase {
     XCTAssert(press(page, ["Change today"], wait: 12), "the panel opens"); sleep(2); shot("change"); tree(safari, "change")
     XCTAssert(press(page, ["Close"], wait: 12), "and closes"); sleep(2)
     XCTAssert(press(page, ["Settings"], wait: 12), "the settings open"); sleep(2); shot("settings"); tree(safari, "settings")
-    XCTAssert(choose(page, "Light"), "light"); sleep(1); shot("settings-light"); XCTAssert(choose(page, "Lavender"), "another colour"); sleep(1); shot("settings-lavender")
+    XCTAssert(choose(safari, "Light"), "light"); sleep(1); shot("settings-light"); XCTAssert(choose(safari, "Lavender"), "another colour"); sleep(1); shot("settings-lavender")
     XCTAssert(press(page, ["Today"], wait: 12), "today"); sleep(2); shot("today-lavender")
   }
 
