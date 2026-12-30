@@ -252,6 +252,8 @@ export type Wall = 'white' | 'graphite' | 'sand' | 'glacier'
 export type Look = 'focus' | 'distance'
 /** the card of one's own on the first page */
 export type Card = 'minutes' | 'steps' | 'history' | 'none'
+/** who shows the stretches: everybody in stage/women.ts */
+export type Who = 'first'
 export type SoundMode = 'on' | 'music' | 'off'
 export type Spot = 'sitbone' | 'hip' | 'groin' | 'knee' | 'back' | 'neck' | 'shoulder' | 'wrist' | 'foot' | 'thigh' | 'quad' | 'calf'
 
@@ -385,6 +387,8 @@ export interface State {
   brief?: true
   /** she is shown on a bed instead of the floor */
   linen?: boolean
+  /** the first one when left out */
+  who?: Who
   /** time to get into position; left out: the usual one */
   pace?: Pace
   /** the day of the last photos for a goal, or on which they were not wanted; now: the next hold that fits */

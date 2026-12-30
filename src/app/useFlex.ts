@@ -15,6 +15,7 @@ import { albumEmpty } from '@/lib/album'
 import { fetchFilms } from '@/lib/films'
 import { warmUp } from '@/lib/offline'
 import { mayUpdate } from '@/lib/update'
+import { wear } from '@/stage/women'
 import { restNoted, restUndone } from './journal'
 
 /* Everything the app knows and everything one can do in it, without a word about how it looks. */
@@ -99,7 +100,7 @@ export interface Flex {
   /** everything quiet at once, and back to how it was */
   mute: (yes: boolean) => void
   /** how it looks, how a session is shown, what stands on the first page, and how much is said: nothing the program knows of */
-  set: (x: Partial<Pick<State, 'theme' | 'colour' | 'wall' | 'view' | 'card' | 'brief'>>) => void
+  set: (x: Partial<Pick<State, 'theme' | 'colour' | 'wall' | 'view' | 'card' | 'brief' | 'who'>>) => void
   setLinen: (yes: boolean) => void
   setPace: (p: Pace | undefined) => void
   setKit: (k: Kit, on: boolean) => void
@@ -107,7 +108,7 @@ export interface Flex {
 }
 
 /** A session carries the state it began with: what was switched on or off meanwhile stays as it is, and so does the list of the steps, which only the store keeps. */
-const MINE = ['steps', 'sound', 'voice', 'was', 'music', 'theme', 'colour', 'wall', 'view', 'card', 'brief', 'linen'] as const
+const MINE = ['steps', 'sound', 'voice', 'was', 'music', 'theme', 'colour', 'wall', 'view', 'card', 'brief', 'linen', 'who'] as const
 const heardNow = (next: State) => update((s) => ({ ...next, ...Object.fromEntries(MINE.map((k) => [k, s[k]])) }))
 /** What one step changed is as it was before it; what came after it stays. */
 const undo = (now: State, was: State, then: State): State => {
@@ -120,6 +121,8 @@ const STALE = 5 * 60_000
 
 export function useFlex(ready: boolean, calm: boolean): Flex {
   const state = useStore()
+  // before anything asks for a picture of her
+  wear(state.who)
   const [now, setNow] = useState(() => new Date())
   const [screen, setScreen] = useState<Screen>('today')
   const [live, setLive] = useState<Live | null>(() => readLive())
@@ -351,7 +354,8 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       // a session that was left belongs to the progress that goes
       saveLive(null)
       setLive(null)
-      update(() => s, true)
+      // without a network she who stands in the file may never have been on this phone
+      update((now) => (navigator.onLine === false ? { ...s, who: now.who } : s), true)
       // the photos are not in the file: on a new phone the first ones are offered again
       if (s.photo) void albumEmpty().then((none) => { if (none) update((x) => ({ ...x, photo: undefined, photoWas: undefined })) })
       return true

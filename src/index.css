@@ -209,7 +209,14 @@
   .swatch.on { box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus); }
   .swatch.wall { height: 60px; color: var(--ink); }
   .swatch.wall.text-white { color: #fff; }
-  .sample { position: relative; height: 292px; border-radius: 24px; overflow: hidden; --u: 0.62px; }
+  .above { position: sticky; z-index: 5; top: 0; margin: 0 -20px; padding: 0 20px 14px; background: linear-gradient(var(--canvas) calc(100% - 12px), transparent); }
+.step { border-radius: 14px; transition: background-color 0.3s var(--ease); }
+.step[data-now] { background: var(--tint); }
+.portrait { position: relative; display: block; height: 168px; overflow: hidden; border-radius: 20px; background: var(--tint); }
+.portrait > img { width: 100%; height: 100%; padding: 14px 10px 0; object-fit: cover; object-position: 50% 0; }
+.portrait > i { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #111313; font-size: 16px; }
+.portrait.on { box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--focus); }
+.sample { position: relative; height: 292px; border-radius: 24px; overflow: hidden; --u: 0.62px; }
   .sample > img { position: absolute; left: 16px; right: 16px; top: 18px; width: calc(100% - 32px); height: 142px; object-fit: contain; object-position: 50% 100%; transition: height 0.26s var(--ease); }
   .sample .clock { padding: 0 calc(var(--u) * 14) 0 calc(var(--u) * 18); justify-content: space-between; border-radius: 16px; }
   .sample .square { border-radius: 12px; }

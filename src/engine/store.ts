@@ -3,7 +3,7 @@ import { EX } from './exercises'
 import { OUT, PARTS } from './hurt'
 import { LOWS, TRACKS } from './program'
 import { noted, stepAt as nameOf } from './steps'
-import type { Card, Colour, Goal, Hurt, Kit, LogEntry, Look, Part, State, StepOn, TrackState, Wall } from './types'
+import type { Card, Colour, Goal, Hurt, Kit, LogEntry, Look, Part, State, StepOn, TrackState, Wall, Who } from './types'
 import { dayKey } from '@/lib/day'
 
 const KEY = 'flex.v1'
@@ -15,7 +15,7 @@ export const fresh = (): State => ({ v: 1, program: PROGRAM, log: [], tracks: {}
 
 const DAY = /^\d{4}-\d\d-\d\d$/
 /** what can be chosen, for reading what was saved */
-export const LOOKS: { theme: string[]; colour: Colour[]; wall: Wall[]; view: Look[]; card: Card[] } = { theme: ['light', 'dark'], colour: ['mint', 'glacier', 'lavender', 'citron', 'coral', 'rose', 'sand', 'mono'], wall: ['white', 'graphite', 'sand', 'glacier'], view: ['focus', 'distance'], card: ['minutes', 'steps', 'history', 'none'] }
+export const LOOKS: { theme: string[]; colour: Colour[]; wall: Wall[]; view: Look[]; card: Card[]; who: Who[] } = { theme: ['light', 'dark'], colour: ['mint', 'glacier', 'lavender', 'citron', 'coral', 'rose', 'sand', 'mono'], wall: ['white', 'graphite', 'sand', 'glacier'], view: ['focus', 'distance'], card: ['minutes', 'steps', 'history', 'none'], who: ['first'] }
 const KITS: Kit[] = ['machine']
 const GOALS = new Set<Goal>(['front', 'middle', 'knot', 'feet'])
 

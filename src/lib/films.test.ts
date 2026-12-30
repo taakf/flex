@@ -8,7 +8,7 @@ const { soon } = await import('./films'), { filmed } = await import('@/stage/fil
 describe('films fetched ahead', () => {
   const now = new Date(2027, 0, 4, 20)
   it('the coming session first, then the one after it, and nothing that is far away', () => {
-    expect(filmed.length).toBe(5)
+    expect(filmed().length).toBe(5)
     const ids = soon(fresh(), now), today = plan(fresh(), now).items.map((i) => i.ex.id)
     expect(ids).toContain('splitfloor')
     expect(ids).not.toContain('needle')

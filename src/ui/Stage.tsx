@@ -3,7 +3,9 @@ import { useIsPresent } from 'motion/react'
 import { cn } from 'cn'
 import { roomOf, useLook, type Look } from '@/app/look'
 import type { Colour } from '@/engine/types'
-import { Stage as Machine, fitOf, type Rect, type Scene } from '@/stage/stage'
+import { canPlay } from '@/stage/reel'
+import { calm, Stage as Machine, fitOf, type Rect, type Scene } from '@/stage/stage'
+import { her } from '@/stage/women'
 import { useSeen } from './Page'
 import { cutFile, cutOf, drawn, mapsOf, photoOf } from './photos'
 
@@ -16,8 +18,10 @@ function take(): Machine | undefined {
   if (none) return undefined
   try { const m = free.pop() ?? new Machine(); busy.push(m); return m } catch { none = true; return undefined }
 }
-/** Made while nothing moves, so that the tap that needs it does not wait for it. */
-export function warm() { if (!none && !free.length && !busy.length) try { free.push(new Machine()) } catch { none = true } }
+/** Can she move at all on this phone, and may she? */
+export const plays = () => !none && canPlay() && !calm
+/** Made while nothing moves, so that the tap that needs it does not wait for it. `more`: also while there is one on the page. */
+export function warm(more = false) { if (!none && !free.length && (more || !busy.length)) try { free.push(new Machine()) } catch { none = true } }
 function give(m: Machine) { m.show(undefined); m.canvas.remove(); busy.splice(busy.indexOf(m), 1); free.push(m) }
 
 const at = () => busy.at(-1)
@@ -25,7 +29,7 @@ const at = () => busy.at(-1)
 export const ahead = (ids: string[]) => at()?.ahead(ids.filter(drawn))
 /** The same from a page without a stage: they come over the network now, and are only taken off the shelf later. */
 const asked = new Set<string>()
-export const soon = (ids: string[]) => { for (const id of ids.filter(drawn)) if (!asked.has(id)) { asked.add(id); for (const url of [photoOf(id), mapsOf(id)]) new Image().src = url } }
+export const soon = (ids: string[]) => { for (const id of ids.filter(drawn)) if (!asked.has(photoOf(id))) { asked.add(photoOf(id)); for (const url of [photoOf(id), mapsOf(id)]) new Image().src = url } }
 /** Is she there, or is there nothing to wait for? */
 export const there = (id: string) => at()?.there(id) ?? true
 
@@ -36,7 +40,7 @@ const cloth = (dark: boolean, l: Look): [number, number, number] => (l.night ? [
 /** `place`: the part of the stage that is free for her; else all of it. */
 export function Stage({ scene, place, training, className }: { scene: Scene; place?: RefObject<HTMLElement | null>; /** on the training page the wall that was chosen counts */ training?: boolean; className?: string }) {
   const box = useRef<HTMLDivElement>(null), machine = useRef<Machine | undefined>(undefined), here = useIsPresent()
-  const look = useLook(), dark = training ? roomOf(look).dark : look.dark, [plain, setPlain] = useState(none), { id, mirror, run, bed, lit, sign } = scene
+  const look = useLook(), dark = training ? roomOf(look).dark : look.dark, [plain, setPlain] = useState(none), { id, mirror, run, bed, lit, sign } = scene, who = her().id
   useLayoutEffect(() => {
     const el = box.current!, m = machine.current = take()
     if (!m) { setPlain(true); return }
@@ -60,7 +64,7 @@ export function Stage({ scene, place, training, className }: { scene: Scene; pla
   const seen = useSeen()
   useLayoutEffect(() => { machine.current?.rest(!seen) }, [seen])
   // a page that goes keeps its last picture
-  useLayoutEffect(() => { if (here) machine.current?.show({ id, mirror, run, bed, lit, sign }) }, [here, id, mirror, run, bed, lit, sign])
+  useLayoutEffect(() => { if (here) machine.current?.show({ id, mirror, run, bed, lit, sign }) }, [here, id, mirror, run, bed, lit, sign, who])
   return <div ref={box} aria-hidden className={cn('stage', className)}>{plain && <Plain scene={scene} box={box} place={place} />}</div>
 }
 
@@ -84,5 +88,5 @@ function Plain({ scene, box, place }: { scene: Scene; box: RefObject<HTMLDivElem
   }, [box, place])
   if (!on.id || !drawn(on.id) || !rect) return null
   const [x, y, w, h] = fitOf(on.id, rect, on.mirror, undefined, scene.sign?.(on.id, on.mirror)), [l, t, cw, ch] = cutOf(on.id)
-  return <img src={cutFile(on.id)} alt="" style={{ left: x + (on.mirror ? 1 - l - cw : l) * w, top: y + t * h, width: cw * w, height: ch * h, transform: on.mirror ? 'scaleX(-1)' : undefined }} />
+  return <img key={her().id} src={cutFile(on.id)} alt="" style={{ left: x + (on.mirror ? 1 - l - cw : l) * w, top: y + t * h, width: cw * w, height: ch * h, transform: on.mirror ? 'scaleX(-1)' : undefined }} />
 }

@@ -3,7 +3,8 @@ import { levelOf, plan, trains } from '@/engine/plan'
 import { INSTEAD } from '@/engine/hurt'
 import { SESSIONS, TRACKS } from '@/engine/program'
 import type { Kit, State } from '@/engine/types'
-import { cutFile, cutSmall, drawn, everything, feetOf, files, pictureOf } from '@/ui/photos'
+import { cutFile, cutSmall, drawn, everything, feetOf, files, offered, pictureOf, portraitOf } from '@/ui/photos'
+import { as, her, type Woman } from '@/stage/women'
 import { GOALS } from '@/engine/program'
 import { clipsFor, everyClip } from './clips'
 import { comes } from './update'
@@ -43,25 +44,39 @@ export function wanted(s: State, there = drawn): string[] {
   const ids = needed(s), now = new Set(plan(s).items.flatMap((i) => [i.ex.id, i.ex.feet ?? '']))
   // the voice only for those who listen to it: today first here, too
   const heard = (xs: string[]) => (s.voice ? clipsFor(xs.flatMap((id) => EX[id.replace('_bed', '')] ?? [])) : [])
-  return [...new Set([...ids.filter((id) => now.has(id)).flatMap(files), ...heard([...now]), ...everything.map(cutSmall), ...GOALS.map((g) => g.picture).filter((id) => there(id)).map(cutFile), ...ids.flatMap(files), ...heard(ids)])]
+  return [...new Set([...ids.filter((id) => now.has(id)).flatMap(files), ...heard([...now]), ...faces(), ...everything().map(cutSmall), ...GOALS.map((g) => g.picture).filter((id) => there(id)).map(cutFile), ...ids.flatMap(files), ...heard(ids)])]
 }
 
-let running = false
+/** Everybody one can choose: also without a network one sees between whom. */
+const faces = () => { const all = offered(); return all.length > 1 ? all.map(portraitOf) : [] }
+
+const full = (url: string) => new URL(url, location.href).href
+/** Can she be shown now? What the coming days need is on the phone, or it can be fetched: one picture is asked for, because a phone often only believes that it has a network. */
+export async function within(w: Woman, s: State): Promise<boolean> {
+  const c = await globalThis.caches?.open('flex-pictures').catch(() => undefined), have = new Set((await c?.keys())?.map((r) => r.url)), lacks = as(w, () => wanted({ ...s, voice: undefined })).find((u) => !have.has(full(u)))
+  if (!lacks) return true
+  if (navigator.onLine === false) return false
+  try { return (await fetch(lacks, { signal: AbortSignal.timeout(8000) })).ok } catch { return false }
+}
+
+let running: Woman | undefined, then: State | undefined
 
 export function warmUp(s: State) {
-  if (running || !import.meta.env.PROD || !('serviceWorker' in navigator)) return
-  running = true
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+  // somebody else was chosen meanwhile: what runs stops, and then it is her turn
+  if (running) { then = running === her() ? undefined : s; return }
+  const w = running = her()
   void (async () => {
     await navigator.serviceWorker.ready
     const store = await caches.open('flex-pictures')
-    const full = (url: string) => new URL(url, location.href).href
     const have = new Set((await store.keys()).map((r) => r.url))
+    if (her() !== w) return
     // pictures that were redrawn since: the old ones are not needed any more
-    const current = new Set([...everything.flatMap(files), ...everyClip()].map(full))
+    const current = new Set([...everything().flatMap(files), ...faces(), ...everyClip()].map(full))
     // only what is missing: asking for everything again after each session would cost battery
     for (const url of wanted(s)) {
       if (have.has(full(url))) continue
-      if (!navigator.onLine || comes()) return
+      if (!navigator.onLine || comes() || her() !== w) return
       try {
         const r = await fetch(url, { priority: 'low' } as RequestInit)
         // on the very first visit the service worker may not be in charge yet, so the page stores them itself
@@ -69,6 +84,7 @@ export function warmUp(s: State) {
         else await r.arrayBuffer()
       } catch { return }
     }
-    for (const url of have) if (!current.has(url) && !/\/stage\/[^/]+\.mp4/.test(url)) await store.delete(url)
-  })().catch(() => { /* no storage in private mode */ }).finally(() => { running = false })
+    // what is not needed any more goes only now: also all of somebody else
+    for (const url of have) if (her() === w && !current.has(url) && !/\/stage\/[^/]+\.mp4/.test(url)) await store.delete(url)
+  })().catch(() => { /* no storage in private mode */ }).finally(() => { running = undefined; const s = then; then = undefined; if (s) warmUp(s) })
 }

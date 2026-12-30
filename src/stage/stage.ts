@@ -1,12 +1,11 @@
 import { boxOf, drawn, lies, mapsOf, metreOf, photoOf, reachOf } from '@/ui/photos'
 import { filmOf, loadTape } from './film'
 import linen from './linen.webp'
-import skyline from './skyline.json'
-import tones from './tones.json'
 import { breath } from './move'
 import { canPlay, Reel } from './reel'
-import { poseOf } from './score'
+import { arrives, begins, poseOf } from './score'
 import { FRAG, VERT } from './shader'
+import { her as who, type Woman } from './women'
 
 /* The stage: she on the ground of the page, and nothing else. Pages say who is on it and where she may stand. Two rules hold everywhere:
    - never two of her at once: she goes, and then she comes as somebody else, or the other way round
@@ -21,6 +20,8 @@ export interface Moment {
   soon?: number
   /** which one of the session it is: what comes later comes from the right */
   n?: number
+  /** goes up when she is wanted somewhere else at once: then she goes and comes again, also when it is close by */
+  leap?: number
   /** a hold runs, and something is pressed in it */
   hold?: boolean
   press?: boolean
@@ -74,13 +75,23 @@ export async function decode(url: string): Promise<ImageBitmap | HTMLImageElemen
     Not all of it, or a leg behind the head would be too small to read. */
 const METRE = 200, BACK = 0.45
 const SIDE = 8, ABOVE = 6, FOOT = 16, BED = 58
-/** Where the whole photograph lies, so that all of her is in the place that is free for her, also while she moves. `mirror`: the picture is turned round where it lies. */
-export function fitOf(id: string, [x, y, w, h]: Rect, mirror = false, /** room below her: more of it where a bed stands */ foot = FOOT, /** she never reaches under it */ sign?: Corner): Rect {
-  const a = boxOf(id), f = filmOf(id)?.box ?? a, l = Math.min(a[0], f[0]), t = Math.min(a[1], f[1]), r = Math.max(a[2], f[2]), b = Math.max(a[3], f[3])
-  const most = Math.min((w - 2 * SIDE) / (r - l), (h - ABOVE - foot) / ((b - t) * 1.5)), m = (metreOf(id) / 393) * most, limit = METRE * Math.min(w / 393, h / 330)
+/** So much stays free above her head while she still stands: standing she is as high as her place, and a head at the edge looks cut off. */
+const HEAD = 18
+/** Where the whole photograph lies, so that all of her is in the place that is free for her, also while she moves. `mirror`: the picture is turned round where it lies.
+    `near`: 1 as close as the stretch itself allows, 0 so far away that she is seen as a whole while she still stands or sits on the way there, and all between the two. */
+export function fitOf(id: string, slot: Rect, mirror = false, /** room below her: more of it where a bed stands */ foot = FOOT, /** she never reaches under it */ sign?: Corner, near = 1): Rect {
+  const a = boxOf(id), film = filmOf(id), f = film?.box ?? a, [l, t, r, b] = [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], pre = film?.preBox
+  const at = near > 0 || !pre ? lay(id, slot, mirror, foot, [l, t, r, b], sign, who().skyline[id]) : undefined
+  if (near >= 1 || !pre) return at!
+  // on the way there nobody has measured how high she reaches where: over her whole width as high as she stands
+  const far = lay(id, slot, mirror, foot, pre, sign, Array.from({ length: 24 }, (_, i) => ((i + 1) / 24 < pre[0] || i / 24 > pre[2] ? 1 : pre[1])), HEAD)
+  return at ? (far.map((v, i) => v + (at[i] - v) * near) as Rect) : far
+}
+function lay(id: string, [x, y, w, h]: Rect, mirror: boolean, foot: number, [l, t, r, b]: number[], sign: Corner | undefined, sky: number[] | undefined, above = ABOVE): Rect {
+  const most = Math.min((w - 2 * SIDE) / (r - l), (h - above - foot) / ((b - t) * 1.5)), m = (metreOf(id) / 393) * most, limit = METRE * Math.min(w / 393, h / 330)
   const wide = m > limit ? most * (limit / m) ** BACK : most, high = wide * 1.5, over = h - foot - (b - t) * high
-  const mid = mirror ? 1 - (l + r) / 2 : (l + r) / 2, gap = foot > FOOT ? 0 : Math.min(over * 0.3, 44), sky = sign && SKY[id]
-  if (!sky) return [x + w / 2 - mid * wide, y + h - foot - gap - b * high, wide, high]
+  const mid = mirror ? 1 - (l + r) / 2 : (l + r) / 2, gap = foot > FOOT ? 0 : Math.min(over * 0.3, 44)
+  if (!sky || !sign) return [x + w / 2 - mid * wide, y + h - foot - gap - b * high, wide, high]
   // lower first, and only then smaller: as little as it takes
   let at = wide, up = gap
   for (let k = 1; k > 0.7; k -= 0.02) {
@@ -94,12 +105,17 @@ export function fitOf(id: string, [x, y, w, h]: Rect, mirror = false, /** room b
 }
 /** Something that lies in the upper left or the upper right of her place. */
 export interface Corner { w: number; h: number; right?: boolean }
-/** how high she reaches in each piece of the width of her picture, at any time: made by a script from her films */
-const SKY = skyline as Record<string, number[]>
+/** So many seconds before the stretch itself begins one comes closer to her. */
+const CLOSER = 1.6
+/** How close one is to her at this picture of a film. */
+export function nearOf(id: string, film: number | undefined): number {
+  const f = filmOf(id)
+  return !f?.preBox || film === undefined ? 1 : both(Math.min(Math.max(1 - (begins(f) - film) / f.fps / CLOSER, 0), 1))
+}
 /** In which corner it takes the least away from her: the left one, if it makes no difference. */
 const sides = new Map<string, boolean>()
 export function rightIsFree(id: string, mirror: boolean): boolean {
-  const key = `${id} ${mirror}`, known = sides.get(key)
+  const key = `${who().id} ${id} ${mirror}`, known = sides.get(key)
   if (known !== undefined) return known
   const [a, b] = [false, true].map((right) => fitOf(id, [0, 0, 353, 318], mirror, FOOT, { w: 156, h: 78, right })), is = b[2] > a[2] * 1.03 || (b[2] > a[2] * 0.99 && a[1] - b[1] > 14)
   sides.set(key, is)
@@ -113,11 +129,9 @@ function bedFor(id: string, [, y, w, h]: Rect, [sx, , sw]: Rect): Rect {
   return [sx + sw / 2 - wide / 2, y + FLOOR * h - FLOOR * wide * 1.5, wide, wide * 1.5]
 }
 
-/** Inside some films the light wanders: she is brighter at the beginning than in the photograph the film ends with.
-    What takes that away again, in thousandths, at places spread evenly over the film: made by a script. */
-const TONES = tones as Record<string, { n: number; at: number[] } | undefined>
+/** Inside some films the light wanders: she is brighter at the beginning than in the photograph the film ends with. This takes it away again. */
 export function toneOf(id: string, place: number): number {
-  const t = TONES[id]
+  const t = who().tones[id]
   if (!t) return 1
   const x = Math.min(Math.max(place / (t.n - 1), 0), 1) * (t.at.length - 1), i = Math.min(Math.floor(x), t.at.length - 2), k = x - i
   return (t.at[i] + (t.at[i + 1] - t.at[i]) * k) / 1000
@@ -151,7 +165,9 @@ export class Stage {
   /** where the bed stands: it glides along when somebody else lies on it */
   private room?: Rect
   /** who is on the screen: also while somebody else is wanted already */
-  private on?: { id?: string; mirror: boolean; pose: number; n?: number }
+  private on?: { id?: string; mirror: boolean; pose: number; n?: number; /** the place in her film */ film?: number; leap?: number }
+  /** whose pictures these are */
+  private woman: Woman = who()
   private waits = 0
   private reel?: Reel
   private reelId?: string
@@ -223,9 +239,9 @@ export class Stage {
   }
 
   /** Have it ready before it is called. */
-  ahead(ids: string[]) { ids.forEach((id) => this.picture(id)); this.tidy() }
+  ahead(ids: string[]) { if (this.woman !== who()) this.change(); ids.forEach((id) => this.picture(id)); this.tidy() }
   /** it is loaded, or it never will be */
-  there(id: string) { return this.picture(id).state !== 'comes' }
+  there(id: string) { if (this.woman !== who()) this.change(); return this.picture(id).state !== 'comes' }
 
   private picture(id: string): Picture {
     const old = this.pictures.get(id)
@@ -245,6 +261,20 @@ export class Stage {
       // no network and never loaded: the words guide alone, and it is asked for again a little later
     }).catch(() => { p.state = 'none'; setTimeout(() => { if (this.pictures.get(id) === p) { this.pictures.delete(id); this.wake() } }, 4000); this.wake() })
     return p
+  }
+
+  /** Somebody else was chosen: nothing of the one before is seen again, and nothing of hers that is still on its way counts. */
+  private change() {
+    this.woman = who()
+    this.stop()
+    for (const p of this.pictures.values()) { if (p.photo) this.gl.deleteTexture(p.photo); if (p.maps) this.gl.deleteTexture(p.maps) }
+    this.pictures.clear()
+    this.on = undefined
+    this.waits = 0
+    this.set('her', 0)
+    this.set('moving', 0)
+    // under another page nothing would wipe her away
+    if (this.rests) this.draw()
   }
 
   private tidy() {
@@ -280,6 +310,7 @@ export class Stage {
 
   show(scene: Scene | undefined) {
     const { scene: was } = this
+    if (this.woman !== who()) this.change()
     this.scene = scene
     if (!scene) this.rests = false
     if (scene && !was) { this.on = undefined; this.set('her', 0); this.set('glow', 0) }
@@ -334,6 +365,7 @@ export class Stage {
 
   /** Lets time pass; true while something moves that needs every picture. */
   private step(dt: number): boolean {
+    if (this.woman !== who()) this.change()
     const m = this.scene?.run?.()
     let moves = this.follow(m, dt)
     this.makeBed(!!this.scene?.bed && (!this.on?.id || lies(this.on.id)))
@@ -358,7 +390,7 @@ export class Stage {
   private bedGoes(dt: number): boolean {
     const id = this.on?.id, slot = this.now()
     if (!id || !drawn(id)) { this.room ??= bedFor('', [slot[0], slot[1] + slot[3] - 1.1 * slot[2], slot[2], slot[2] * 1.5], slot); return false }
-    const to = bedFor(id, fitOf(id, slot, this.on!.mirror, this.foot(), this.scene?.sign?.(id, this.on!.mirror)), slot), k = this.room && this.values.place.t >= 1 ? 1 - Math.exp(-dt * 9) : 1
+    const to = bedFor(id, fitOf(id, slot, this.on!.mirror, this.foot(), this.scene?.sign?.(id, this.on!.mirror), nearOf(id, this.on!.film)), slot), k = this.room && this.values.place.t >= 1 ? 1 - Math.exp(-dt * 9) : 1
     const far = this.room ? Math.max(...to.map((v, i) => Math.abs(v - this.room![i]))) : 0
     this.room = this.room && far > 0.3 ? (this.room.map((v, i) => v + (to[i] - v) * k) as Rect) : to
     return far > 0.3
@@ -373,7 +405,8 @@ export class Stage {
       this.reelId = id
       this.late = false
       this.comes = !!id && !!filmOf(id) && canPlay() && !calm
-      if (id && this.comes) loadTape(id).finally(() => { if (this.reelId === id) this.comes = false }).then((tape) => { if (this.reelId === id && !this.reel) { this.reel = new Reel(tape); this.sure = false; this.wake() } }).catch(() => { /* never loaded and no network: the photograph guides */ })
+      const mine = this.woman, still = () => this.reelId === id && this.woman === mine
+      if (id && this.comes) loadTape(id).finally(() => { if (still()) this.comes = false }).then((tape) => { if (still() && !this.reel) { this.reel = new Reel(tape); this.sure = false; this.wake() } }).catch(() => { /* never loaded and no network: the photograph guides */ })
     }
     return this.reel
   }
@@ -385,16 +418,18 @@ export class Stage {
     const reel = this.on?.id === id || !this.on?.id || her.v <= GONE ? this.filmFor(m ? id : undefined) : undefined
     let film = reel && !reel.gone && wants !== undefined ? wants : undefined
     /** the picture that is loaded for a place: the one after it, never over the end of the way in or out */
-    const due = film === undefined ? -1 : film <= f!.in - 1 ? Math.min(Math.ceil(film), f!.in - 1) : Math.ceil(film)
+    const due = film === undefined ? -1 : film <= arrives(f!) ? Math.min(Math.ceil(film), arrives(f!)) : Math.ceil(film)
     if (film !== undefined && reel!.shown < 0 && (this.late || (this.on?.id === id && her.v > 0.5 && !this.values.moving.to))) {
       this.roll(reel!, due, film)
       this.late = reel!.shown < 0
       if (this.late) film = undefined
     }
-    const pose = film === undefined ? 1 : poseOf(f!, film), { on } = this
+    const pose = film === undefined ? 1 : poseOf(f!, film), { on } = this, leaps = !!f && !!on && on.leap !== m?.leap && Math.abs((film ?? arrives(f)) - (on.film ?? arrives(f))) > 3
 
-    if (on && on.id === id && on.mirror === mirror && Math.abs(on.pose - pose) < 0.14) {
+    if (on && on.id === id && on.mirror === mirror && Math.abs(on.pose - pose) < 0.14 && !leaps) {
       on.pose = pose
+      on.film = film
+      on.leap = m?.leap
       on.n = m?.n
       this.waits = 0
       if (id && this.picture(id).state === 'there') this.to('her', 1, 0.3, soft)
@@ -426,7 +461,7 @@ export class Stage {
     this.waits = 0
     this.late = film !== undefined && reel!.shown < 0
     const plays = film !== undefined && !this.late
-    this.on = { id, mirror, pose: this.late ? 1 : pose, n: m?.n }
+    this.on = { id, mirror, pose: this.late ? 1 : pose, n: m?.n, film: this.late ? undefined : film, leap: m?.leap }
     this.set('side', next)
     this.to('side', 0, 0.5, soft)
     this.set('moving', plays ? 1 : 0)
@@ -448,7 +483,7 @@ export class Stage {
     }
     this.tone = toneOf(this.reelId!, at)
     const gap = this.stripAt - this.pastAt
-    this.blend = this.past && gap > 0 && gap < 4 ? Math.min(Math.max((at - this.pastAt) / gap, 0), 1) : 1
+    this.blend = this.past && this.pastAt >= 0 && gap > 0 && gap < 4 ? Math.min(Math.max((at - this.pastAt) / gap, 0), 1) : 1
   }
 
   private strike(frame: VideoFrame) {
@@ -468,7 +503,7 @@ export class Stage {
   draw() {
     const { gl, at, values: v, size: [w, h] } = this
     if (!w || !h || this.lost) return
-    const { on } = this, slot = this.now(), fit = on?.id && drawn(on.id) ? fitOf(on.id, slot, on.mirror, this.foot(), this.scene?.sign?.(on.id, on.mirror)) : ([0, 0, 1, 1] as Rect), pic: Rect = [fit[0] + (calm ? 0 : v.side.v * STEP), fit[1], fit[2], fit[3]], p = on?.id ? this.pictures.get(on.id) : undefined
+    const { on } = this, slot = this.now(), fit = on?.id && drawn(on.id) ? fitOf(on.id, slot, on.mirror, this.foot(), this.scene?.sign?.(on.id, on.mirror), nearOf(on.id, on.film)) : ([0, 0, 1, 1] as Rect), pic: Rect = [fit[0] + (calm ? 0 : v.side.v * STEP), fit[1], fit[2], fit[3]], p = on?.id ? this.pictures.get(on.id) : undefined
     this.count++
     gl.viewport(0, 0, this.canvas.width, this.canvas.height)
     ;[p?.photo, p?.maps, this.strip, this.linen, this.past].forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex ?? null) })

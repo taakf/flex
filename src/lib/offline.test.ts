@@ -33,7 +33,7 @@ describe('pictures fetched ahead of time', () => {
   it('today, then the small ones for the lists and the large ones of the goals, then the coming days, each file once', () => {
     const all = wanted(fresh()), place = (u: string) => all.indexOf(u)
     expect(new Set(all).size).toBe(all.length)
-    for (const id of everything) expect(place(small(id)), id).toBeGreaterThanOrEqual(0)
+    for (const id of everything()) expect(place(small(id)), id).toBeGreaterThanOrEqual(0)
     for (const u of files('jackknife')) expect(place(u)).toBeLessThan(place(small('oversplit')))
     for (const g of GOALS) { expect(place(large(g.picture)), g.id).toBeGreaterThan(place(small('oversplit'))); expect(place(large(g.picture)), g.id).toBeLessThan(place(large('frog'))) }
   })

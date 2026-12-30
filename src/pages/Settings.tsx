@@ -2,15 +2,17 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from 'cn'
 import { COLOURS, roomOf, useLook, WALLS } from '@/app/look'
 import { shareCopy, type Flex } from '@/app/useFlex'
-import type { Card, Look, Pace, Theme, Wall } from '@/engine/types'
+import type { Card, Look, Pace, Theme, Wall, Who } from '@/engine/types'
 import { useAlbum } from '@/lib/album'
+import { within } from '@/lib/offline'
 import { momentsOfSound, play, sleepSound, wakeSound } from '@/lib/sound'
 import { say } from '@/lib/voice'
+import { her, WOMEN, type Woman } from '@/stage/women'
 import { Switch } from '@/components/ui/switch'
 import { Seg } from '@/ui/bits'
 import { Go, Load, Pause, Play, Tick, Up } from '@/ui/icons'
 import { Cols, Page } from '@/ui/Page'
-import { cutFile, pictureOf } from '@/ui/photos'
+import { cutFile, offered, pictureOf, portraitOf } from '@/ui/photos'
 import { useSize } from '@/ui/size'
 import { Line } from './Change'
 
@@ -35,6 +37,7 @@ export function Settings({ flex, onInstall }: { flex: Flex; onInstall?: () => vo
         <div>
           {/* it stays in sight while one chooses */}
           <div className={s.land ? undefined : 'stays'}><Sample flex={flex} /></div>
+          <Instructor flex={flex} />
           <Part title="Look">
             <Seg name="Light or dark" all={THEMES} on={state.theme ?? 'phone'} onPick={(x) => flex.set({ theme: x === 'phone' ? undefined : x })} />
             <div role="radiogroup" aria-label="Color" className="swatches mt-3 grid grid-cols-4 gap-x-2 gap-y-3">
@@ -84,6 +87,31 @@ export function Settings({ flex, onInstall }: { flex: Flex; onInstall?: () => vo
 const Part = ({ title, children }: { title: string; children: ReactNode }) => <section className="part"><h2 className="t-section mb-3">{title}</h2>{children}</section>
 const Link = ({ name, children, ...p }: { name: string; children?: ReactNode; onClick: () => void; [k: `data-${string}`]: unknown }) => <button type="button" className="press" {...p}><span>{name}</span><span className="text-[20px] text-muted">{children}</span></button>
 
+/** Who shows the stretches: only where there is somebody to choose between. */
+function Instructor({ flex }: { flex: Flex }) {
+  const all = offered(), [asks, setAsks] = useState<Who>(), [no, setNo] = useState(false), taps = useRef(0), at = asks ?? her().id
+  if (all.length < 2) return null
+  const pick = async (w: Woman) => {
+    const tap = ++taps.current, same = w.id === her().id
+    setNo(false)
+    setAsks(same ? undefined : w.id)
+    if (same) return
+    const yes = await within(w, flex.state)
+    // only the last tap counts
+    if (tap !== taps.current) return
+    setAsks(undefined)
+    if (yes) flex.set({ who: w.id === WOMEN[0].id ? undefined : w.id }); else setNo(true)
+  }
+  return (
+    <Part title="Instructor">
+      <div role="radiogroup" aria-label="Instructor" className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(all.length, 3)}, 1fr)` }}>
+        {all.map((w) => { const on = w.id === at; return <button key={w.id} type="button" role="radio" aria-checked={on} data-who={w.id} className="press min-w-0" onClick={() => void pick(w)}><span className={cn('portrait', on && 'on')}><img className="cut" src={portraitOf(w)} alt="" draggable={false} />{on && <i><Tick /></i>}</span><span className={cn('t-strong mt-[10px] block truncate text-center', !on && 'text-muted')}>{w.name}</span></button> })}
+      </div>
+      <p aria-live="polite" className="t-label text-muted not-empty:mt-2">{no && 'Needs internet the first time.'}</p>
+    </Part>
+  )
+}
+
 /** In the pause of a session: what the page shows and how it looks. */
 export function Display({ flex }: { flex: Flex }) {
   const { state } = flex, talk = !state.voice ? 'off' : state.brief ? 'brief' : 'all'
@@ -115,7 +143,7 @@ function Sample({ flex: { state } }: { flex: Flex }) {
   const look = useLook(), { dark, wall } = roomOf(look), view = state.view
   return (
     <div aria-hidden className="training sample" data-theme={dark ? 'dark' : 'light'} data-room={wall} data-view={view} data-linen={state.linen || undefined}>
-      <img className="cut" src={cutFile(pictureOf('lungelong', state.linen))} alt="" draggable={false} />
+      <img key={her().id} className="cut" src={cutFile(pictureOf('lungelong', state.linen))} alt="" draggable={false} />
       <div className="absolute inset-x-4 bottom-4"><p className="t-strong pb-2">Low lunge</p><div className="clock"><i className="fill" style={{ transform: 'scaleX(0.7)' }} /><span className="digits text-on-accent">42</span><span className="square"><Pause /></span></div></div>
     </div>
   )

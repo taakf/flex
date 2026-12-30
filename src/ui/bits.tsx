@@ -4,6 +4,7 @@ import { cn } from 'cn'
 import type { Piece } from '@/engine/plan'
 import { SOFT } from './ease'
 import { Go, Tick } from './icons'
+import { her } from '@/stage/women'
 import { cutFile, cutSmall, drawn } from './photos'
 
 /* The few things everything is made of. */
@@ -41,7 +42,7 @@ export function Seg<T extends string>({ name, all, on, onPick, className }: { na
 
 /** She in one exercise, cut out, on a soft ground: as large as she fits. */
 export function Pic({ id, large, eager, mirror, className, ...p }: { id: string; /** the sharp one */ large?: boolean; eager?: boolean; /** her other side */ mirror?: boolean; className?: string; [k: `data-${string}`]: unknown }) {
-  return <span className={cn('frame-pic', className)} data-large={large || undefined} {...p}>{drawn(id) && <img className="cut" src={large ? cutFile(id) : cutSmall(id)} alt="" loading={eager ? undefined : 'lazy'} decoding="async" draggable={false} style={mirror ? { transform: 'scaleX(-1)' } : undefined} />}</span>
+  return <span className={cn('frame-pic', className)} data-large={large || undefined} {...p}>{drawn(id) && <img key={her().id} className="cut" src={large ? cutFile(id) : cutSmall(id)} alt="" loading={eager ? undefined : 'lazy'} decoding="async" draggable={false} style={mirror ? { transform: 'scaleX(-1)' } : undefined} />}</span>
 }
 
 /** A line of a list: a sign or a picture, what it is, and a word about it. */

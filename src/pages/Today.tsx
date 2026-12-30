@@ -14,6 +14,7 @@ import { cn } from 'cn'
 import { Badge, Cap, Fact, Main, Pic, Row, Tile } from '@/ui/bits'
 import { Aim, Bolt, Cal, Go, Plan as Lines, Play, Tick, Tune } from '@/ui/icons'
 import { Page } from '@/ui/Page'
+import { her } from '@/stage/women'
 import { cutFile, drawn, LIGHT, pictureOf } from '@/ui/photos'
 import { soon, warm } from '@/ui/Stage'
 import { useSize } from '@/ui/size'
@@ -48,7 +49,7 @@ export function Today({ flex, ...go }: { flex: Flex } & Ways) {
   const hero = (
     <button type="button" data-do="hero" aria-label={`${title}. ${kicker}`} className="press hero" onClick={none ? go.onHurts : go.onPlan}>
       <span className="t-label block text-muted">{kicker}</span><span className="t-display block">{title}.</span>
-      {drawn(picture) && <img className="cut" src={cutFile(picture)} alt="" draggable={false} />}
+      {drawn(picture) && <img key={her().id} className="cut" src={cutFile(picture)} alt="" draggable={false} />}
     </button>
   )
   const tiles = (

@@ -1,11 +1,12 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import films from './films.json'
-import { total } from './score'
+import { filmed, filmOf } from './film'
+import { begins, total } from './score'
 import { keyOf, readTape } from './tape'
+import { as, WOMEN } from './women'
 
-const all = Object.entries(films).map(([id, f]) => { const a = readFileSync(`public/stage/${id}.mp4`); return { id, f, t: readTape(a.buffer.slice(a.byteOffset, a.byteOffset + a.byteLength) as ArrayBuffer) } })
+const all = WOMEN.flatMap((w) => as(w, () => filmed().map((id) => { const a = readFileSync(`public/${w.folder}stage/${id}.mp4`); return { id: w.folder + id, f: filmOf(id)!, t: readTape(a.buffer.slice(a.byteOffset, a.byteOffset + a.byteLength) as ArrayBuffer) } })))
 
 describe('the film files', () => {
   it('have every picture, one after the other, inside the file', () => {
@@ -20,7 +21,7 @@ describe('the film files', () => {
   })
   it('can begin where the way in and the way out begin, and nearly everywhere', () => {
     for (const { id, f, t } of all) {
-      for (const i of [0, f.in + f.hold]) expect(t.key[i], `${id} ${i}`).toBe(1)
+      for (const i of [0, begins(f), total(f) - f.out]) expect(t.key[i], `${id} ${i}`).toBe(1)
       expect(Math.max(...t.at.map((_, i) => i - keyOf(t, i))), id).toBeLessThan(24)
     }
   })
