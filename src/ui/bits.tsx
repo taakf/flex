@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { cn } from 'cn'
 import { SOFT } from './ease'
@@ -24,11 +24,13 @@ export const Word = ({ className, ...p }: Button) => <button type="button" class
 
 /** One of a few: the black behind the chosen one slides over. */
 export function Seg<T extends string>({ name, all, on, onPick, className }: { name: string; all: [T, string][]; on: T; onPick: (x: T) => void; className?: string }) {
+  // two of them with the same name can stand on one page, and each has its own black
+  const own = useId()
   return (
     <div role="radiogroup" aria-label={name} className={cn('seg', className)}>
       {all.map(([id, text]) => (
         <button key={id} type="button" role="radio" aria-checked={id === on} data-pick={id} onClick={() => onPick(id)}>
-          {id === on && <motion.i layoutId={`seg-${name}`} transition={{ duration: 0.24, ease: SOFT }} />}
+          {id === on && <motion.i layoutId={own} transition={{ duration: 0.24, ease: SOFT }} />}
           <span>{text}</span>
         </button>
       ))}

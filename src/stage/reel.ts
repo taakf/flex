@@ -16,6 +16,8 @@ export class Reel {
   shown = -1
   /** times it had nothing new to show although a picture was due */
   late = 0
+  /** this phone does not play it, whatever is tried: the photograph guides */
+  gone = false
   private readonly tape: Tape
   private decoder?: VideoDecoder
   private seq = 0
@@ -62,6 +64,7 @@ export class Reel {
     // twice at once, then with more and more time in between; meanwhile the photograph guides
     if (++this.tries < 3) this.open()
     else if (this.tries <= 6) this.soon = setTimeout(() => this.open(), 200 * 2 ** (this.tries - 3))
+    else this.gone = true
   }
 
   private empty() {

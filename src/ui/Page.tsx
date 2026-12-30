@@ -25,7 +25,10 @@ const PUSH = { duration: calm ? 0.12 : 0.34, ease: SOFT }, AWAY = calm ? 'transl
 export function Layer({ covered, onBack, z, children }: { covered: number; onBack?: () => void; z: number; children: ReactNode }) {
   // under a session nothing on any page moves, also not on the one on top of them
   const seen = useSeen(), own = useRef<{ back: () => void; inner: boolean } | undefined>(undefined)
-  const s = useSize(), way = useMotionValue(0), below = useTransform(pulled, (p) => (covered === 1 ? p * 0.24 * s.W : 0)), at = useRef<{ x: number; t: number } | undefined>(undefined)
+  const s = useSize(), way = useMotionValue(0), under = useRef(false), at = useRef<{ x: number; t: number } | undefined>(undefined)
+  // the one right below comes along, also after the finger has let go and it is the one on top already
+  useLayoutEffect(() => { if (covered === 1) under.current = true }, [covered])
+  const below = useTransform(pulled, (p) => (under.current && covered < 2 ? p * 0.24 * s.W : 0))
   // what is covered completely is not drawn; it is there again before the page over it leaves
   const [away, setAway] = useState(false), [peeks, setPeeks] = useState(false), hidden = away && covered > 0 && !peeks
   useMotionValueEvent(pulled, 'change', (p) => setPeeks(covered === 1 && p > 0))
@@ -45,7 +48,7 @@ export function Layer({ covered, onBack, z, children }: { covered: number; onBac
       <motion.div className="absolute inset-0" style={{ x: onBack ? way : below }}>
         <motion.div className="absolute inset-0" style={{ x: onBack ? below : 0 }}><Seen value={seen && !covered}><Way value={own}>{children}</Way></Seen></motion.div>
         <motion.i aria-hidden className="pointer-events-none absolute inset-0 z-40 bg-black" initial={false} animate={{ opacity: covered ? 0.12 : 0 }} transition={PUSH} />
-        {onBack && <i aria-hidden data-do="edge" className="absolute inset-y-0 left-0 z-50 w-5 touch-none" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); at.current = { x: e.clientX, t: e.timeStamp } }} onPointerMove={(e) => { if (!at.current) return; /* one step back on the same page: it only gives way a little */ if (own.current?.inner) { way.set(far(e) * s.W * 0.2); return } way.set(far(e) * s.W); pulled.set(far(e)) }} onPointerUp={end} onPointerCancel={end} />}
+        {onBack && <i aria-hidden data-do="edge" className="absolute bottom-0 left-0 z-50 w-5 touch-none" style={{ top: 'calc(var(--st) + 56px)' }} onPointerDown={(e) => { under.current = false; e.currentTarget.setPointerCapture(e.pointerId); at.current = { x: e.clientX, t: e.timeStamp } }} onPointerMove={(e) => { if (!at.current) return; /* one step back on the same page: it only gives way a little */ if (own.current?.inner) { way.set(far(e) * s.W * 0.2); return } way.set(far(e) * s.W); pulled.set(far(e)) }} onPointerUp={end} onPointerCancel={end} />}
       </motion.div>
     </motion.div>
   )

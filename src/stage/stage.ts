@@ -43,8 +43,10 @@ type Name = (typeof NAMES)[number]
 interface Picture { photo?: WebGLTexture; maps?: WebGLTexture; state: 'comes' | 'there' | 'none' }
 
 export const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
-/** pictures that stay on the graphics chip: the one that is seen, the one before, and what comes next */
-const KEEP = 4
+/** pictures that stay on the graphics chip: the one that is seen, the one with moving feet, and what comes next. One less, and what was just prepared would go again */
+const KEEP = 5
+/** so faint nobody sees her any more */
+const GONE = 0.004
 
 export async function decode(url: string): Promise<ImageBitmap | HTMLImageElement> {
   const r = await fetch(url)
@@ -105,6 +107,8 @@ export class Stage {
   private waits = 0
   private reel?: Reel
   private reelId?: string
+  /** her film is on its way */
+  private comes = false
   /** her film did not come in time: the photograph stands in until its first picture is there */
   private late = false
   private values = Object.fromEntries(NAMES.map((n) => [n, { v: 0, from: 0, to: 0, t: 1, time: 1, ease: even }])) as Record<Name, Value>
@@ -313,14 +317,15 @@ export class Stage {
   }
 
   /** the film goes back on the shelf; a phone has only a few decoders */
-  private stop() { this.reel?.close(); this.reel = undefined; this.reelId = undefined }
+  private stop() { this.reel?.close(); this.reel = undefined; this.reelId = undefined; this.comes = false }
 
   private filmFor(id: string | undefined) {
     if (id !== this.reelId) {
       this.stop()
       this.reelId = id
       this.late = false
-      if (id && filmOf(id) && canPlay() && !calm) loadTape(id).then((tape) => { if (this.reelId === id && !this.reel) { this.reel = new Reel(tape); this.sure = false; this.wake() } }).catch(() => { /* never loaded and no network: the photograph guides */ })
+      this.comes = !!id && !!filmOf(id) && canPlay() && !calm
+      if (id && this.comes) loadTape(id).finally(() => { if (this.reelId === id) this.comes = false }).then((tape) => { if (this.reelId === id && !this.reel) { this.reel = new Reel(tape); this.sure = false; this.wake() } }).catch(() => { /* never loaded and no network: the photograph guides */ })
     }
     return this.reel
   }
@@ -329,8 +334,8 @@ export class Stage {
   private follow(m: Moment | undefined, dt: number): boolean {
     const id = m ? m.id : this.scene?.id, mirror = !!(m ? m.mirror : this.scene?.mirror), { her } = this.values
     const f = id ? filmOf(id) : undefined, wants = f && m?.film !== undefined ? m.film : undefined
-    const reel = this.on?.id === id || !this.on?.id || her.v === 0 ? this.filmFor(m ? id : undefined) : undefined
-    let film = reel && wants !== undefined ? wants : undefined
+    const reel = this.on?.id === id || !this.on?.id || her.v <= GONE ? this.filmFor(m ? id : undefined) : undefined
+    let film = reel && !reel.gone && wants !== undefined ? wants : undefined
     if (film !== undefined && reel!.shown < 0 && (this.late || (this.on?.id === id && her.v > 0.5 && !this.values.moving.to))) {
       const frame = reel!.want(film)
       if (frame) this.strike(frame)
@@ -360,12 +365,12 @@ export class Stage {
     // somebody else, or she herself somewhere else: first she goes
     if (on?.id && her.v > 0) {
       this.to('her', 0, 0.14, soft)
-      if (her.v > 0.004) return true
+      if (her.v > GONE) return true
     }
     // then she is looked for, but nobody waits for a film that does not come
     const p = id ? this.picture(id) : undefined
     this.waits += dt
-    if (p?.state === 'comes') return true
+    if (p?.state === 'comes' || (wants !== undefined && this.comes && this.waits < 0.6)) return true
     if (film !== undefined && this.waits < 1.2) { const frame = reel!.want(film); if (frame) this.strike(frame); if (reel!.shown < 0) return true }
     this.waits = 0
     this.late = film !== undefined && reel!.shown < 0
