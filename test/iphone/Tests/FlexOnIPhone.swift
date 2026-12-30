@@ -325,7 +325,7 @@ final class FlexOnIPhone: XCTestCase {
     open("http://localhost:4173/flex/"); sleep(5); closeTip(wait: 3)
     for _ in 0..<4 where !begins(safari, "Start").exists { tap([safari.buttons["Use it here instead"]], "use it here", wait: 15); sleep(3); closeTip(wait: 1) }
     tap([begins(safari, "Start")], "start", wait: 20); XCTAssert(runs(safari), "the session has begun")
-    let film = page.buttons["Watch yourself"], split = safari.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'slide your heel out'")).firstMatch
+    let film = page.buttons["Watch yourself"], split = safari.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'slide front heel out'")).firstMatch
     // to the split, and there only the waiting is cut short: its last hold is the one that is filmed
     for i in 1...16 where !split.exists && !film.exists {
       press(page, ["Next"], wait: 6); sleep(2); if i == 1 { shot("shorter") }
