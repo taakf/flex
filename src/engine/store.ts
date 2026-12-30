@@ -55,6 +55,7 @@ export function parse(text: string | null): State | null {
       sound: x.sound === 'off' || x.sound === 'music' ? x.sound : 'on',
     }
     if (s.hurt && (!OUT[s.hurt.spot] || !DAY.test(s.hurt.until))) delete s.hurt
+    for (const h of [s.hurt, ...(Array.isArray(s.others) ? s.others : [])]) if (h?.before && (h.before.spot !== h.spot || !DAY.test(h.before.from) || !DAY.test(h.before.until))) delete h.before
     if (s.sound === 'music') s.music = true
     if (s.music !== true) delete s.music
     // the colours of the rooms there were before are gone

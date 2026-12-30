@@ -118,9 +118,11 @@ export function resume({ state, live }: Now, now = Date.now()): Live {
   const day = today(live), away = now - live.at, missing = missingOf(state, day), rests = (i: PlayItem) => !!restsFor(pains(state), i.ex.id) || (!!i.ex.need && missing.includes(i.ex.need))
   const hurt = live.run.items.slice(live.run.n).some(rests), sore = state.sore === day && (!live.plan.sore || String(state.soreAt ?? '') !== String(live.plan.soreAt ?? ''))
   // it was said to hurt, and that was a wrong tap: what is still to come is whole again, with its questions
-  const well = !!live.hurt && !hurt && !pains(state).length
-  const l = live.alone || (!hurt && !sore && !well) ? live
-    : again(state, { ...live, early: undefined, ...(hurt || well ? { hurt: hurt || undefined } : {}), plan: { ...live.plan, asks: well && !sore ? plan(state, new Date(live.start), live.plan.short, 0, live.plan.session).asks.filter((q) => !live.eased?.includes(q.track)) : [], ...(sore ? { sore: true, soreAt: state.soreAt?.length ? state.soreAt : undefined } : {}) } }, well)
+  const well = (!!live.hurt || !!live.plan.hurt) && !hurt && !pains(state).length
+  // it began sore, and that was a slip, too, or is over
+  const fit = !!live.plan.sore && state.sore !== day, better = well || fit
+  const l = live.alone || (!hurt && !sore && !better) ? live
+    : again(state, { ...live, early: undefined, ...(hurt || well ? { hurt: hurt || undefined } : {}), plan: { ...live.plan, ...(well ? { hurt: undefined } : {}), ...(fit ? { sore: undefined, soreAt: undefined } : {}), asks: better && !hurt && !sore ? plan(state, new Date(live.start), live.plan.short, 0, live.plan.session).asks.filter((q) => !live.eased?.includes(q.track)) : [], ...(sore ? { sore: true, soreAt: state.soreAt?.length ? state.soreAt : undefined } : {}) } }, better)
   if (l.run.over) return l
   if (away > KEEP) return warmed(l, (i) => !rests(i))
   const inside = l.run.phase === 'work'
@@ -194,7 +196,7 @@ export function end({ state, live }: Now): Ended {
   const before = saved ? finish(state, little ? { ...p, short: true } : p, did, new Date(live.start), o) : state
   const { hero } = live.plan.session, last = before.log.at(-1)
   const real = saved && did.has(hero) && !!last && (!last.short || little) && !last.light && !last.bed && !last.sore && !last.hurt && !last.part && !live.eased?.includes(hero) && run.items.some((i) => i.track === hero && !i.standIn && !i.prep)
-  const hour = new Date(live.start).getHours(), next = tomorrow(before, today(live), hour), e: Ended = { hour, saved, state: before, next, picture: exerciseOf(before, next.hero), answers: [], before, minutes, asks, ...(saved && part ? { share: share(run) } : {}), ...(saved && !live.hurt && did.has('round') && run.items.some((i) => i.beats.some((b) => b.text === CLOSE)) ? { reach: true } : {}) }
+  const hour = new Date(live.start).getHours(), next = tomorrow(before, today(live), hour), e: Ended = { hour, saved, state: before, next, picture: exerciseOf(before, next.hero), answers: [], before, minutes, asks, /* the second one of a day takes nothing from the first */ ...(saved && part && !isDone(state, today(live)) ? { share: share(run) } : {}), ...(saved && !live.hurt && did.has('round') && run.items.some((i) => i.beats.some((b) => b.text === CLOSE)) ? { reach: true } : {}) }
   if (!real) return e
   // how low it got answers the question about its next step, too. Only on the first one it cannot tell: higher than a forearm is a wide field
   return { ...e, hero, asks: asks.filter((q) => q.track !== hero || q.kind === 'back' || levelOf(before, hero) === 0) }

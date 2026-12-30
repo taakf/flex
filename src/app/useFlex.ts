@@ -268,7 +268,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     sore: (yes, where) => told((s) => ({ ...s, sore: yes ? today : undefined, soreAt: yes && where?.length ? where : undefined })),
     hurts: (spot, kind) => told((s) => hurts(s, spot, today, kind)),
     notHurt: (spot) => told((s) => notHurt(s, spot)),
-    quiet: (yes, spot) => update((s) => quiet(s, yes, today, spot)),
+    quiet: (yes, spot) => told((s) => quiet(s, yes, today, spot)),
     sits: () => update(sits),
     stalled: (what) => { if (small?.kind === 'stall') update((s) => stalled(s, small.track, what, today)) },
     stiffer: (side) => update((s) => stiffer(s, side, today)),

@@ -1,5 +1,5 @@
 import { SESSIONS } from './program'
-import type { Low, State } from './types'
+import type { LogEntry, Low, State } from './types'
 
 /* How low a split got, day by day, and how close the mouth got to the pelvis: the same measure, a hand between two places. In centimetres under the pelvis, about: a hand is not the same on everybody, but it is the same one every time.
    Below zero: past flat, by as much as lies under the feet. */
@@ -8,10 +8,12 @@ export interface Depth { d: string; cm: number; /** the hips were not square: it
 
 const CM: Record<Low, number> = { higher: 55, forearm: 40, handfist: 28, hand: 18, fist: 10, fingers: 5, flat: 0 }
 
+/** The reading of one session, if there is one. */
+export const depthOf = (e: LogEntry): Depth | undefined => (e.low ? { d: e.d, cm: CM[e.low] - (e.up ?? 0), ...(e.turned ? { turned: true as const } : {}) } : undefined)
 /** Every reading of a split, the oldest first. */
 export function depths(s: State, track: string): Depth[] {
   const day = SESSIONS.find((x) => x.hero === track)?.id
-  return s.log.flatMap((e) => (e.low && e.s === day ? [{ d: e.d, cm: CM[e.low] - (e.up ?? 0), ...(e.turned ? { turned: true as const } : {}) }] : []))
+  return s.log.flatMap((e) => (e.s === day ? depthOf(e) ?? [] : []))
 }
 /** And how close the mouth got to the pelvis. */
 export const reaches = (s: State): Depth[] => s.log.flatMap((e) => (e.reach ? [{ d: e.d, cm: CM[e.reach] }] : []))
@@ -48,7 +50,7 @@ export function depthName(cm: number, reach = false): string {
 export function depthSaid(all: Depth[], reach = false): string {
   const now = all.at(-1)!, before = square(all.slice(0, -1)), was = settled(before).at(-1)
   if (now.turned) return 'Noted. First square, then low.'
-  if (!was) return reach ? 'From here on you see it get closer.' : 'From here on you see it sink.'
+  if (!was) return 'Saved. Your line starts here.'
   if (!reach && now.cm <= 0 && before.every((x) => x.cm > 0)) return 'Flat. Your first full split.'
   if (now.cm < Math.min(...before.map((x) => x.cm))) return reach ? 'Your closest so far.' : 'Your lowest so far.'
   return now.cm > was.cm + 6 ? `Less ${reach ? 'close' : 'deep'} some days is normal.` : 'Noted. The line counts, not the day.'

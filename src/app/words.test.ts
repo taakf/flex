@@ -49,10 +49,11 @@ describe('where one stands', () => {
     expect(standOf(at(99), 'front')).toBe(standOf(at(top + 15), 'front'))
     expect(standOf(at(99), 'front')).toMatch(/^40.cm under each leg$/)
   })
-  it('the half circle is only whole when the last height is reached', () => {
+  it('the last piece is only full when the last height is reached', () => {
     const marks = TRACKS.front.levels[top].higher!.marks.length
     expect([top - 1, top, top + 1, top + marks - 1].map((lv) => lastPart(at(lv), 'front'))).toEqual([0, 1 / marks, 2 / marks, 1])
-    expect(lastPart(base, 'feet')).toBe(1)
-    expect(lastPart(base, 'knot')).toBe(1)
+    // without a height there is nothing that fills up
+    expect(lastPart(base, 'feet')).toBe(0)
+    expect(lastPart(base, 'knot')).toBe(0)
   })
 })

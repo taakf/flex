@@ -21,7 +21,7 @@ export function frameOf(s: Size): CSSProperties {
 export function wordsOf(s: Size): CSSProperties { const f = frameOf(s); return s.land ? { left: s.sl + s.gut, width: Number(f.left) - s.sl - 2 * s.gut, top: 64 } : { left: s.gut, width: s.W - 2 * s.gut, top: Number(f.top) + Number(f.height) + 20 } }
 /** The buttons at the foot, and those at the top. */
 export function footOf(s: Size): CSSProperties { return { ...(({ left, width }) => ({ left, width }))(wordsOf(s)), bottom: Math.max(s.sb, 16) + 4 } }
-export const NO_CAMERA: Record<Trouble, string> = { denied: 'Flex may not use the camera. Close Flex, open it again and tap Allow.', none: 'The camera does not answer. Close other apps that use it.' }
+export const NO_CAMERA: Record<Trouble, string> = { denied: 'Flex may not use the camera. Close Flex, open it again and tap Allow.', none: 'The camera isn’t available. Close other apps that use it.' }
 
 /** Where the phone stands and where one lies; or why there is no picture. */
 export function SetUp({ pose, trouble, first, children }: { pose: Pose; trouble?: Trouble; /** the very first one: where the photos go */ first: boolean; children?: ReactNode }) {

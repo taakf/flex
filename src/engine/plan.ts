@@ -87,7 +87,6 @@ const past = (track: string) => (TRACKS[track].levels[end(track)].higher?.marks.
 /** The rung on a ladder. Past the last picture there are more of them. Never past the last one: a later version of the program may have fewer than the one that saved the progress. */
 export const rungOf = (s: State, track: string) => Math.min(at(s, track).lv, end(track) + past(track))
 export const levelOf = (s: State, track: string) => Math.min(at(s, track).lv, end(track))
-export const isTop = (s: State, track: string) => levelOf(s, track) === end(track) && !TRACKS[track].levels[end(track)].higher
 /** What a ladder shows now. More than the first height is said in words. */
 export function exerciseOf(s: State, track: string): Exercise {
   const { ex, higher } = TRACKS[track].levels[levelOf(s, track)]
@@ -181,11 +180,14 @@ const lower = (s: State, k: string, by: number, today: string): TrackState => {
   return lv < best ? again(lv, best, today) : { lv, n: 0, since: today }
 }
 
+/** The day of the last session. Not the one that was written down last: a phone whose date was wrong for an evening has put it into last month, or into the next one. */
+export const lastDay = (s: State, today: string) => s.log.reduce<string | undefined>((d, e) => (e.d <= today && (!d || e.d > d) ? e.d : d), undefined)
+
 /** After two weeks without training every ladder starts a picture lower, after four weeks two. */
 export function settle(s: State, today: string): State {
-  const last = s.log.at(-1)
+  const last = lastDay(s, today)
   if (!last) return s
-  const off = missed(s.back && s.back > last.d ? s.back : last.d, today)
+  const off = missed(s.back && s.back > last ? s.back : last, today)
   if (off < LONG) return s
   const tracks = Object.fromEntries(Object.keys(s.tracks).map((k) => [k, lower(s, k, off >= 2 * LONG ? 2 : 1, today)]))
   return grounded({ ...s, back: today, tracks })
@@ -520,11 +522,11 @@ function contextOf(state: State, now: Date, short: boolean, only?: Session): Con
   const today = dayKey(now)
   const s = settle(state, today)
   const session = only ?? sessionNow(s, now)
-  const last = state.log.at(-1)
+  const last = lastDay(state, today)
   const done = full(s, session).length
   // after four weeks away the dose climbs once more, only faster
   const n = since(s, today, (e) => e.s === session.id && !e.short && !e.part), used = n === undefined ? done : Math.min(done, BORDERS[1] - BACK + n)
-  return { s, session, now, today, done, turn: full(s, session).filter((e) => whole(e) && !e.light && !e.sore && !e.hurt).length, all: s.log.filter((e) => !e.short && !e.part).length, stage: stageOf(used), used, place: placeOf(s, today), short, light: (!!last && missed(last.d, today) >= BREAK) || worn(s, today), sore: s.sore === today, hurt: pains(s).map((x) => x.spot), pains: pains(s), plain: 0, early: justUp(s, now), swapped: false }
+  return { s, session, now, today, done, turn: full(s, session).filter((e) => whole(e) && !e.light && !e.sore && !e.hurt).length, all: s.log.filter((e) => !e.short && !e.part).length, stage: stageOf(used), used, place: placeOf(s, today), short, light: (!!last && missed(last, today) >= BREAK) || worn(s, today), sore: s.sore === today, hurt: pains(s).map((x) => x.spot), pains: pains(s), plain: 0, early: justUp(s, now), swapped: false }
 }
 
 /** After four weeks away: are the holds shorter than before, until they have grown again? */
@@ -921,7 +923,9 @@ export const hurts = (s: State, spot: Spot, today: string, kind: Pain = false, d
   const twice = s.healed?.some((x) => x.spot === spot && daysBetween(x.d, today) < TWICE.within)
   const until = addDays(today, kind === true ? LONGREST : twice ? TWICE.rest : MUSCLES.includes(spot) && !kind ? ACHE : REST), was = pains(s).find((x) => x.spot === spot), old = was?.until ?? ''
   const not = [...new Set([...(was?.not ?? []), ...during])]
-  return withPains(s, [{ spot, from: today, until: old > until ? old : until, ...(twice || was?.again ? { again: true as const } : {}), ...(not.length ? { not } : {}) }, ...pains(s).filter((x) => x.spot !== spot)])
+  // it rested already: a wrong tap today leads back to that, and not to nothing
+  const { before: first, ...own } = was ?? {}, before = was && was.from !== today ? own as Hurt : first
+  return withPains(s, [{ ...(before ? { before } : {}), spot, from: today, until: old > until ? old : until, ...(twice || was?.again ? { again: true as const } : {}), ...(not.length ? { not } : {}) }, ...pains(s).filter((x) => x.spot !== spot)])
 }
 
 /** The place to ask about: the one whose rest ended first. */
@@ -948,7 +952,7 @@ export function quiet(s: State, yes: boolean, today: string, which?: Spot): Stat
 }
 
 /** It was a wrong tap: as if nothing had been said. */
-export const notHurt = (s: State, spot = s.hurt?.spot): State => withPains(s, pains(s).filter((x) => x.spot !== spot))
+export const notHurt = (s: State, spot = s.hurt?.spot): State => withPains(s, pains(s).flatMap((x) => (x.spot !== spot ? [x] : x.before ? [x.before] : [])))
 
 // ── a split that does not move ───────────────────────────────────────────────
 
@@ -956,7 +960,7 @@ export const notHurt = (s: State, spot = s.hurt?.spot): State => withPains(s, pa
 export function stalls(s: State, today: string): string | undefined {
   if (s.stall && daysBetween(s.stall.from, today) < (['front', 'back', 'inner'].includes(s.stall.what ?? '') ? STALL.lasts : STALL.again)) return undefined
   const id = nextSession(s).hero, t = s.tracks[id]
-  return t && (t.no ?? 0) >= 2 && t.since && daysBetween(t.since, today) >= STALL.after && !isTop(s, id) ? id : undefined
+  return t && (t.no ?? 0) >= 2 && t.since && daysBetween(t.since, today) >= STALL.after && nextRung(s, id) !== undefined ? id : undefined
 }
 
 export const stalled = (s: State, track: string, what: NonNullable<State['stall']>['what'], today: string): State => ({ ...s, stall: { track, what, from: today } })
@@ -973,7 +977,7 @@ export const daysTrained = (s: State) => new Set(s.log.map((e) => e.d)).size
 /** How much of the last step is behind one. Past flat it is the height that grows, one towel at a time: the first of them is not the end of the way. */
 export function lastPart(s: State, goal: string): number {
   const high = TRACKS[goal]?.levels.at(-1)?.higher
-  return high ? Math.max(rungOf(s, goal) - TRACKS[goal].levels.length + 2, 0) / high.marks.length : 1
+  return high ? Math.max(rungOf(s, goal) - TRACKS[goal].levels.length + 2, 0) / high.marks.length : 0
 }
 
 /** How far a goal is: pictures reached of all pictures. The first one counts only once it was trained. */

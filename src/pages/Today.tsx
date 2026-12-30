@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
 import type { Flex } from '@/app/useFlex'
-import { briefOf, goalsOf } from '@/app/brief'
+import { briefOf, goalsOf, nextOf } from '@/app/brief'
 import { agoOf, allOf, lengthOf, marksOf, monthOf, firstOf, lastOf, streakOf, sumOf, tagsOf, titleOf, weekOf } from '@/app/journal'
 import { useMissing } from '@/app/check'
-import { countOf, coverOf, doseOf, rowsOf } from '@/app/words'
+import { countOf, coverOf, doseOf, nameOf, rowsOf } from '@/app/words'
 import { WITH } from '@/app/things'
 import { exerciseOf, pains } from '@/engine/plan'
 import { SESSIONS } from '@/engine/program'
@@ -29,18 +29,18 @@ function dayOf(flex: Flex) {
   const was = done && !live ? SESSIONS.find((x) => x.id === state.log.at(-1)?.s) : undefined, soft = plan.light || plan.sore
   const ex = was ? exerciseOf(state, was.hero) : (soft ? plan.items[0]?.ex : coverOf(session, plan.items)) ?? exerciseOf(state, session.hero)
   const rows = rowsOf(live ? live.run.items.slice(live.run.n) : plan.items), none = !live && !plan.items.length
-  return { plan, session, bed, ex, rows, none, picture: none ? 'body' : pictureOf(ex.id, bed), left: live ? Math.max(1, Math.round(toGo(live.run) / 60)) : plan.minutes, needs: live || done ? [] : flex.needs.filter((x) => !flex.missing.includes(x)) }
+  return { plan, session, name: nameOf(session, live ? live.run.items : plan.items), bed, ex, rows, none, picture: none ? 'body' : pictureOf(ex.id, bed), left: live ? Math.max(1, Math.round(toGo(live.run) / 60)) : plan.minutes, needs: live || done ? [] : flex.needs.filter((x) => !flex.missing.includes(x)) }
 }
 
 export function Today({ flex, ...go }: { flex: Flex } & Ways) {
-  const s = useSize(), { live, done, state, today } = flex, { session, bed, rows, none, picture, left, needs, plan } = dayOf(flex)
-  const plainly = !none && !live && !done, short = plainly && flex.short.items.length ? flex.short.minutes : undefined
+  const s = useSize(), { live, done, state, today } = flex, { session, name, bed, rows, none, picture, left, needs, plan } = dayOf(flex)
+  const plainly = !none && !live && !done, /* only where it really saves time */ short = plainly && flex.short.items.length && left - flex.short.minutes >= 4 ? flex.short.minutes : undefined
   // the first two are there before one starts, and before the very first session the page about the muscle
   const first = (state.told.includes('intro') ? [] : [LIGHT]).concat(plan.items.slice(0, 1).concat(plan.items.find((i) => i.ex.id !== plan.items[0]?.ex.id) ?? []).map((i) => pictureOf(i.ex.id, bed))).join(' ')
   useEffect(() => { soon(first.split(' ')) }, [first])
   useEffect(() => { const t = setTimeout(warm, 900); return () => clearTimeout(t) }, [])
-  const brief = briefOf(flex), missing = useMissing(plan.items, bed), last = state.log.at(-1), streak = streakOf(state, today)
-  const title = none ? 'Rest today' : done ? 'Done for today' : session.title
+  const brief = briefOf(flex), next = nextOf(flex), missing = useMissing(plan.items, bed), last = state.log.at(-1), streak = streakOf(state, today)
+  const title = none ? 'Rest today' : done ? 'Done for today' : name
   const kicker = none ? 'Too much hurts to stretch' : live ? 'Pick up where you left off' : done ? titleOf(last!) : bed ? 'Today’s practice, in bed' : 'Today’s practice'
   const act = brief.act === 'hurts' ? go.onHurts : brief.act === 'settings' ? go.onSettings : go.onPlan
 
@@ -52,7 +52,7 @@ export function Today({ flex, ...go }: { flex: Flex } & Ways) {
   )
   const tiles = (
     <div className="grid grid-cols-3 gap-2">
-      {done ? <><Tile tone="inverse" n={state.log.filter((e) => e.d === today).reduce((n, e) => n + e.m, 0)} text="min today" /><Tile tone="accent" n={allOf(state).sessions} text={allOf(state).sessions === 1 ? 'session in all' : 'sessions in all'} /></>
+      {done ? <><Tile tone="inverse" n={state.log.filter((e) => e.d === today).reduce((n, e) => n + e.m, 0)} text="min today" /><Tile tone="accent" n={allOf(state).sessions} text={allOf(state).sessions === 1 ? 'session' : 'sessions'} /></>
         : <><Tile tone="inverse" n={none ? 0 : left} text={live ? 'min left' : 'min'} /><Tile tone="accent" n={rows.length} text={`${rows.length === 1 ? 'stretch' : 'stretches'}${live ? ' left' : ''}`} /></>}
       <Tile n={streak} text="day streak" data-streak={streak} />
     </div>
@@ -61,21 +61,21 @@ export function Today({ flex, ...go }: { flex: Flex } & Ways) {
     <div className="grid gap-2">
       {none ? <Main data-do="rests" onClick={go.onHurts}>Something is OK again</Main>
         // done: nothing asks for more, but one can
-        : done ? <Main data-do="start" quiet right={`${left} min`} onClick={() => flex.start(false)}>{session.title} now</Main>
+        : done ? <Main data-do="start" quiet right={`${left} min`} onClick={() => flex.start(false)}>{name} now</Main>
           : <Main data-do={live ? 'goon' : 'start'} right={live ? `${left} min` : undefined} onClick={() => (live ? flex.goOn() : flex.start(false))}><span className="text-[17px]"><Play /></span>{live ? 'Go on' : 'Start session'}</Main>}
-      <div className={cn('grid gap-2', short && 'grid-cols-2')}>
+      {!done && <div className={cn('grid gap-2', short && 'grid-cols-2')}>
         {short !== undefined && <Cap data-do="short" onClick={() => flex.start(true)}><span className="text-[18px]"><Bolt /></span><span className="tn">{short} min version</span></Cap>}
         <Cap data-do="sheet" onClick={go.onChange}><span className="text-[18px]"><Tune /></span>Change today</Cap>
-      </div>
+      </div>}
     </div>
   )
   const about = (
     <div className="mt-2">
       {missing && <p role="status" data-missing={missing} className="card t-label mb-2 bg-warn-bg text-warn">{missing === 'full' ? 'The storage of your phone is full: Flex cannot save your progress.' : 'You are offline, and some pictures of today are not on this phone yet. The words guide you.'}</p>}
-      <button type="button" data-do="brief" data-brief={brief.kind} className="press card tint flex w-full items-center justify-between gap-3 text-left" onClick={act}>
+      {done && brief.kind === 'done' ? <Fact pic={<Pic id={pictureOf(exerciseOf(state, next.hero).id)} className="h-[60px] w-[88px]" />} title="Tomorrow" sub={next.title} /> : <button type="button" data-do="brief" data-brief={brief.kind} className="press card tint flex w-full items-center justify-between gap-3 text-left" onClick={act}>
         <span className="t-label min-w-0 text-pretty text-ink">{brief.text}</span><span className="t-label flex flex-none items-center gap-1 text-muted">{brief.act ? '' : live ? 'Plan' : 'Why?'}<span className="text-[16px]"><Go /></span></span>
-      </button>
-      {!none && <Row data-do="plan" className="mt-1" pic={<Badge><Lines /></Badge>} title="Session plan" sub={countOf(rows, needs, bed)} onClick={go.onPlan} />}
+      </button>}
+      {done ? <Row data-do="sheet" className="border-t border-line" pic={<Badge><Tune /></Badge>} title="Change today" sub="Something hurts, or you train once more" onClick={go.onChange} /> : !none && <Row data-do="plan" className="mt-1" pic={<Badge><Lines /></Badge>} title="Session plan" sub={countOf(rows, needs, bed)} onClick={go.onPlan} />}
     </div>
   )
   return (
@@ -99,7 +99,7 @@ function Own({ flex: { state, today }, onHistory, onMarks }: { flex: Flex } & Wa
   }
   if (state.card === 'steps') {
     const { all, next } = marksOf(state), now = all[0]
-    return <section data-own="steps">{head('Milestones', 'All', onMarks)}{now && <Fact pic={now.ex ? <Pic id={now.ex} className="h-12 w-16" /> : <Badge tone="accent"><Tick /></Badge>} title={now.title} sub={`${now.sub}, ${agoOf(now.d!, today)}`} />}{next && <Fact pic={<Badge><Aim /></Badge>} title={next.title} sub={next.sub} />}</section>
+    return <section data-own="steps">{head('Milestones', 'All', onMarks)}{now && <Fact pic={now.ex ? <Pic id={now.ex} className="h-12 w-16" /> : <Badge tone="accent"><Tick /></Badge>} title={now.title} sub={[now.sub, agoOf(now.d!, today)].filter(Boolean).join(', ')} />}{next && <Fact pic={<Badge><Aim /></Badge>} title={next.title} sub={next.sub} />}</section>
   }
   if (state.card === 'history') {
     const all = state.log.slice(-3).reverse()
@@ -110,10 +110,10 @@ function Own({ flex: { state, today }, onHistory, onMarks }: { flex: Flex } & Wa
 
 /** What the session is made of, and why. */
 export function PlanPage({ flex, onBack, onStretch, onStart }: { flex: Flex; onBack: () => void; onStretch: (id: string) => void; onStart: () => void }) {
-  const { live, done, state } = flex, { session, bed, rows, left, plan, needs } = dayOf(flex), brief = briefOf(flex), goals = goalsOf(live ? { ...plan, items: live.run.items } : plan), free = !live && !done
+  const { live, done, state } = flex, { name, bed, rows, left, plan, needs } = dayOf(flex), brief = briefOf(flex), goals = goalsOf(live ? { ...plan, items: live.run.items } : plan), free = !live && !done
   return (
-    <Page name={session.title} place="plan" onBack={onBack} foot={rows.length ? <Main data-do={live ? 'plan-goon' : 'plan-start'} quiet={done} right={`${left} min`} onClick={onStart}>{live ? 'Go on' : done ? `${session.title} now` : 'Start session'}</Main> : undefined}>
-      <h1 className="t-display">{session.title}</h1>
+    <Page name={name} place="plan" onBack={onBack} foot={rows.length ? <Main data-do={live ? 'plan-goon' : 'plan-start'} quiet={done} right={`${left} min`} onClick={onStart}>{live ? 'Go on' : done ? `${name} now` : 'Start session'}</Main> : undefined}>
+      <h1 className="t-display">{name}</h1>
       <p className="tn mt-1 text-muted">{done && 'Once more today: '}{left} min{live ? ' left' : ''}, {countOf(rows, free ? needs : [], bed)}</p>
       <section className="card tint mt-5" data-why>
         <h2 className="t-strong">Why this session?</h2>

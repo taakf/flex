@@ -21,7 +21,7 @@ const VIEWS: [Look | 'usual', string][] = [['usual', 'Standard'], ['focus', 'Foc
 const VIEW_SAYS: Record<Look | 'usual', string> = { usual: 'Everything on one page.', focus: 'She is larger, with less around her.', distance: 'Clock and instruction as large as they go.' }
 const PACES: [Pace | 'usual', string][] = [['short', 'Short'], ['usual', 'Normal'], ['long', 'Long']]
 const TALKS: ['all' | 'brief' | 'off', string][] = [['all', 'Detailed'], ['brief', 'Essential'], ['off', 'Off']]
-const TALK_SAYS = { all: 'What to do, how it should feel, and tips on the way.', brief: 'Only what to do, when, and what to watch out for.', off: 'Everything stands on the screen, too.' }
+const TALK_SAYS = { all: 'What to do, how it should feel, and tips on the way.', brief: 'Only what to do, when, and what to watch out for.', off: 'Everything is also shown on screen.' }
 const CARDS: [Card | 'week', string][] = [['week', 'This week'], ['minutes', 'Minutes'], ['steps', 'Milestones'], ['history', 'Last sessions'], ['none', 'Nothing']]
 
 export function Settings({ flex, onInstall }: { flex: Flex; onInstall?: () => void }) {
@@ -33,7 +33,8 @@ export function Settings({ flex, onInstall }: { flex: Flex; onInstall?: () => vo
       <h1 className="t-display">Make it yours.</h1>
       <div className={s.land ? 'mt-4 grid grid-cols-2 items-start gap-x-8' : 'mt-4'}>
         <div>
-          <Sample flex={flex} />
+          {/* it stays in sight while one chooses */}
+          <div className={s.land ? undefined : 'stays'}><Sample flex={flex} /></div>
           <Part title="Look">
             <Seg name="Light or dark" all={THEMES} on={state.theme ?? 'phone'} onPick={(x) => flex.set({ theme: x === 'phone' ? undefined : x })} />
             <div role="radiogroup" aria-label="Colour" className="swatches mt-3 grid grid-cols-4 gap-x-2 gap-y-3">
@@ -115,7 +116,7 @@ function Sample({ flex: { state } }: { flex: Flex }) {
   return (
     <div aria-hidden className="training sample" data-theme={dark ? 'dark' : 'light'} data-room={wall} data-view={view} data-linen={state.linen || undefined}>
       <img className="cut" src={cutFile(pictureOf('lungelong', state.linen))} alt="" draggable={false} />
-      <div className="absolute inset-x-4 bottom-4"><p className="t-strong pb-2">Low lunge</p><div className="clock"><i className="fill" style={{ transform: 'scaleX(0.7)' }} /><span className="digits text-on-accent">0:42</span><span className="square"><Pause /></span></div></div>
+      <div className="absolute inset-x-4 bottom-4"><p className="t-strong pb-2">Low lunge</p><div className="clock"><i className="fill" style={{ transform: 'scaleX(0.7)' }} /><span className="digits text-on-accent">42</span><span className="square"><Pause /></span></div></div>
     </div>
   )
 }

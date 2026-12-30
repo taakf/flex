@@ -106,7 +106,7 @@ describe('the reach', () => {
     const r = reaches(s)
     expect(r.length).toBeGreaterThanOrEqual(6)
     expect(r[0].cm).toBe(18); expect(r.at(-1)!.cm).toBe(10)
-    expect(depthSaid(r.slice(0, 1), true)).toBe('From here on you see it get closer.')
+    expect(depthSaid(r.slice(0, 1), true)).toBe('Saved. Your line starts here.')
     expect(parse(JSON.stringify(s))!.log.filter((e) => e.reach)).toHaveLength(r.length)
     expect(reachDue(s, addDays(r.at(-1)!.d, 6))).toBe(false)
     expect(reachDue(s, addDays(r.at(-1)!.d, 7))).toBe(true)

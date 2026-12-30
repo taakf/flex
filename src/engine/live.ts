@@ -65,7 +65,8 @@ export function readLive(old = false, now = Date.now()): Live | null {
 /** Cold again after a long break: the first exercise of the day comes once more, one round, and then it goes on where it was. `may`: not when it hurts by now. */
 export function warmed(l: Live, may: (i: PlayItem) => boolean = () => true): Live {
   const { items, n } = l.run, here = items[n], [first] = items
-  if (here.slot === first.slot || !may(first)) return { ...l, run: again(l.run) }
+  // one is in it already, or in the one that was put in after the last break: that one begins again
+  if (here.slot === first.slot || (here.prep && here.ex.id === first.ex.id) || !may(first)) return { ...l, run: again(l.run) }
   const warm = items.filter((i) => i.slot === first.slot && i.set === first.set).map((i) => ({ ...i, slot: here.slot - 0.5, prep: true, fresh: undefined })), all = [...items.slice(0, n), ...warm, ...items.slice(n)]
   return { ...l, plan: { ...l.plan, items: all }, run: { ...again(l.run), items: all } }
 }

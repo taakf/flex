@@ -56,7 +56,7 @@ describe('weeks and months', () => {
     for (let m = '2026-11', n = 0; n < 30; n++, m = monthFrom(m, 1)) { const all = calendarOf(m).flat().filter(Boolean) as string[]; expect(new Set(all).size).toBe(all.length); expect(all[0]).toBe(`${m}-01`); expect(all.length).toBe(new Date(+m.slice(0, 4), +m.slice(5), 0).getDate()); expect(calendarOf(m).every((w) => w.length === 7)).toBe(true) }
     expect(monthFrom('2027-01', -1)).toBe('2026-12')
   })
-  it('lengths and days ago in words', () => { expect([lengthOf(5), lengthOf(119), lengthOf(120), lengthOf(161)]).toEqual(['5 min', '119 min', '2 h', '2 h 41 min']); expect([agoOf('2027-01-10', '2027-01-10'), agoOf('2027-01-09', '2027-01-10'), agoOf('2026-12-28', '2027-01-10'), agoOf('2026-12-06', '2027-01-10')]).toEqual(['today', 'yesterday', '13 days ago', '5 weeks ago']) })
+  it('lengths and days ago in words', () => { expect([lengthOf(5), lengthOf(119), lengthOf(120), lengthOf(161)]).toEqual(['5 min', '1 h 59 min', '2 h', '2 h 41 min']); expect([agoOf('2027-01-10', '2027-01-10'), agoOf('2027-01-09', '2027-01-10'), agoOf('2026-12-28', '2027-01-10'), agoOf('2026-12-06', '2027-01-10')]).toEqual(['today', 'yesterday', '13 days ago', '5 weeks ago']) })
 })
 
 describe('milestones', () => {
@@ -108,7 +108,7 @@ it('through two years of training every number fits the log, and every milestone
 
 describe('the sentence of the day', () => {
   const now = new Date('2027-01-20T19:00:00'), today = '2027-01-20', say = (s: State, more: object = {}) => briefOf({ state: s, plan: plan(s, now), live: null, done: false, today, now, ...more }), base = simulate({ count: 16 }).state
-  it('says what comes tomorrow as if today were done', () => { const s = { ...base, steps: [] }, hero = plan(s, now).session.id, b = say(s); if (b.kind === 'usual') expect(b.text).toBe(hero === 'A' ? 'Tomorrow: middle split.' : 'Tomorrow: front split.'); expect(say(fresh()).kind).toBe('first') })
+  it('says what comes tomorrow as if today were done', () => { const s = { ...base, steps: [] }, hero = plan(s, now).session.id, b = say(s); if (b.kind === 'usual') expect(b.text).toBe(hero === 'A' ? 'Front split today, middle split tomorrow.' : 'Middle split today, front split tomorrow.'); expect(say(fresh()).kind).toBe('first') })
   it('pain comes before everything else, and leads to its page', () => { const b = say({ ...base, hurt: { spot: 'knee', from: today, until: '2027-01-27' } }); expect(b).toMatchObject({ kind: 'hurt', act: 'hurts' }) })
   it('the stiffer side is said only while it gets more', () => {
     expect(stiffFor({ ...base, stiff: { side: 0, from: '2027-01-10' } }, today)).toMatchObject({ side: 0 })
@@ -135,7 +135,7 @@ describe('what a page says is so', () => {
       for (let i = 0; i < 8; i++, d = addDays(d, 1)) {
         if (place === 'bed' && i % 2) s = { ...s, bed: d }
         const now = at(d, h), p = plan(s, now), b = brief(s, now), after = finish(s, p, new Set(p.items.map((x) => x.track)), now), next = plan(after, at(addDays(d, 1), h)).session.title.toLowerCase()
-        if (b.kind === 'usual') expect(b.text, `${d} ${h} ${place}`).toBe(`Tomorrow: ${next}.`)
+        if (b.kind === 'usual') expect(b.text, `${d} ${h} ${place}`).toMatch(new RegExp(`^(Front|Middle) split today, ${next} tomorrow\\.$`))
         // and it still says so in the evening
         expect(brief(after, now, true).text, `${d} ${h} ${place}`).toBe(`Tomorrow: ${next}.`)
         if (h === 8) expect(brief(after, at(d, 20), true).text, `${d} evening ${place}`).toBe(`Tomorrow: ${next}.`)

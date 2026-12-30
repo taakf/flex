@@ -5,10 +5,10 @@ import type { Flex } from '@/app/useFlex'
 import { insightOf } from '@/app/brief'
 import { agoOf, allOf, calendarOf, dayOf, firstOf, lastOf, lengthOf, marksOf, monthFrom, monthOf, reachedOn, stepsIn, stepTitle, streakOf, sumOf, tagsOf, titleOf, weekOf } from '@/app/journal'
 import { capital, small, standOf } from '@/app/words'
-import { depthName, depths, reaches } from '@/engine/depth'
+import { depthName, depthOf, depths, reaches } from '@/engine/depth'
 import { EX } from '@/engine/exercises'
 import { exerciseOf, lastPart, levelOf, nextRung, rungOf, trains, wayOf } from '@/engine/plan'
-import { GOALS, SESSIONS, TRACKS } from '@/engine/program'
+import { GOALS, TRACKS } from '@/engine/program'
 import { stepAt } from '@/engine/steps'
 import type { Goal as Aim, LogEntry, State } from '@/engine/types'
 import { stepName } from '@/engine/view'
@@ -75,7 +75,7 @@ export function Goal({ state, goal, today, onBack, onStretch, onLook, onPhoto }:
       <div data-goal={goal} className={s.land ? 'grid grid-cols-2 items-start gap-x-8' : ''}>
         <div>
           <h1 className="t-display">{g.title}</h1>
-          <p className="tn mt-1 text-muted">{reached < all || lastPart(state, goal) === 1 ? `You are on step ${Math.max(reached, 1)} of ${all}` : `Now: ${small(standOf(state, goal))}`}</p>
+          <p className="tn mt-1 text-muted">{reached < all || !lastPart(state, goal) ? `You are on step ${Math.max(reached, 1)} of ${all}` : `Now: ${small(standOf(state, goal))}`}</p>
           <Pic id={pictureFor(g)} large eager className="mt-4 h-[210px] rounded-[24px]!" data-end />
           <Steps step={Math.max(reached, 1)} all={all} part={lastPart(state, goal)} className="mt-4 h-[6px]!" />
           {g.is && <p className="mt-4 text-pretty">{g.is}</p>}
@@ -102,7 +102,7 @@ function Path({ state, track, today, title, first, onStretch }: { state: State; 
   const more = on ? rungOf(state, track) - now : 0, stands = levels[now]?.higher ? levels[now].higher!.marks[more] : undefined
   const row = (i: number) => {
     const is: Is = i === now ? 'now' : i < now ? 'ok' : i === next ? 'next' : 'far', d = is === 'now' && state.tracks[track]?.since ? state.tracks[track].since : is === 'ok' || is === 'now' ? reachedOn(state, track, stepAt(track, i)) : undefined
-    const sub = is === 'now' ? `You are here${stands ? `, ${stands}` : ''}${d ? `, since ${dateName(d, today)}` : ''}` : is === 'ok' ? (d ? `Reached ${dateName(d, today)}` : 'Done') : is === 'next' ? 'Next' : 'Later'
+    const sub = is === 'now' ? `You are here${stands ? `, ${stands}` : ''}${d ? `, since ${dateName(d, today).replaceAll(' ', '\u00a0')}` : ''}` : is === 'ok' ? (d ? `Reached ${dateName(d, today)}` : 'Done') : is === 'next' ? 'Next' : 'Later'
     return <Rung key={levels[i].ex} id={levels[i].ex} is={is} end={i === levels.length - 1} name={capital(stepName(track, EX[levels[i].ex]))} sub={sub} onClick={() => onStretch(levels[i].ex)} />
   }
   return (
@@ -139,8 +139,8 @@ export function Milestones({ flex: { state, today }, onBack }: { flex: Flex; onB
     <Page name="Milestones" onBack={onBack}>
       <div data-screen="marks">
         <h1 className="t-display">Milestones</h1>
-        {next && <div className="card tint mt-4 flex items-center gap-[14px]" data-mark={next.id} data-next><span className="grid w-[56px] flex-none place-items-center"><Badge tone="inverse"><Target /></Badge></span><span className="min-w-0"><b className="t-strong block">{next.title}</b><span className="t-label tn block text-muted">{next.sub}</span></span></div>}
-        {all.length ? <ol className="mt-3">{all.map((x) => <li key={`${x.id}${x.d}`} data-mark={x.id} className="border-t border-line first:border-0"><Fact pic={x.ex ? <Pic id={x.ex} className="h-[52px] w-[72px]" /> : <span className="grid w-[72px] flex-none place-items-center"><Badge tone="accent"><Tick /></Badge></span>} title={x.title} sub={`${dateName(x.d!, today, true)}. ${x.sub}`} /></li>)}</ol>
+        {next && <div className="card tint mt-4 flex items-center gap-[14px]" data-mark={next.id} data-next><Badge tone="inverse" className="h-[52px]! w-[72px]!"><Target /></Badge><span className="min-w-0"><b className="t-strong block">{next.title}</b><span className="t-label tn block text-muted">{next.sub}</span></span></div>}
+        {all.length ? <ol className="mt-3">{all.map((x) => <li key={`${x.id}${x.d}`} data-mark={x.id} className="border-t border-line first:border-0"><Fact pic={x.ex ? <Pic id={x.ex} className="h-[52px] w-[72px]" /> : <Badge tone="accent" className="h-[52px]! w-[72px]!"><Tick /></Badge>} title={x.title} sub={[dateName(x.d!, today, true), x.sub].filter(Boolean).join('. ')} /></li>)}</ol>
           : <p className="mt-5 text-pretty text-muted">New steps, days trained and your first flat split will stand here, each with its day.</p>}
       </div>
     </Page>
@@ -150,10 +150,10 @@ export function Milestones({ flex: { state, today }, onBack }: { flex: Flex; onB
 // ── every day that was trained ───────────────────────────────────────────────
 
 /** How low the split got that day, if it was said. */
-const lowOf = (s: State, e: LogEntry) => { const hero = SESSIONS.find((x) => x.id === e.s)?.hero, x = e.low && hero ? depths(s, hero).find((y) => y.d === e.d) : undefined; return x ? `${depthName(x.cm)}${x.turned ? ', hips turned' : ''}` : undefined }
+const lowOf = (e: LogEntry) => { const x = depthOf(e); return x && `${depthName(x.cm)}${x.turned ? ', hips turned' : ''}` }
 
-export function Sessions({ state, list, today }: { state: State; list: LogEntry[]; today: string }) {
-  return <ol>{list.map((e, i) => { const low = lowOf(state, e); return <li key={`${e.d}${i}`} data-log={e.d} className="border-t border-line first:border-0"><Fact pic={<Badge tone="accent"><Tick /></Badge>} title={titleOf(e)} sub={<>{[dateName(e.d, today, true), ...tagsOf(e)].join(', ')}{low && <><br />{capital(low)}</>}</>} /></li> })}</ol>
+export function Sessions({ list, today }: { list: LogEntry[]; today: string }) {
+  return <ol>{list.map((e, i) => { const low = lowOf(e); return <li key={`${e.d}${i}`} data-log={e.d} className="border-t border-line first:border-0"><Fact pic={<Badge tone="accent"><Tick /></Badge>} title={titleOf(e)} sub={<>{[dateName(e.d, today, true), ...tagsOf(e)].join(', ')}{low && <><br />{capital(low)}</>}</>} /></li> })}</ol>
 }
 
 /** Back and forth between months or weeks. */
@@ -168,15 +168,15 @@ export function History({ flex: { state, today }, onBack, onReview }: { flex: Fl
   return (
     <Page name="Training history" onBack={onBack}>
       <div data-screen="history" data-month={month}>
-        <h1 className="t-display">History</h1>
+        <h1 className="t-display">Training history</h1>
         <div className="mt-3"><Turn title={monthName(month, monthOf(today).slice(0, 4) !== month.slice(0, 4))} onBack={month > first ? () => turn(-1) : undefined} onOn={month < now ? () => turn(1) : undefined} /></div>
         <div aria-hidden className="t-cap mt-2 grid grid-cols-7 gap-[6px] text-center text-muted">{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => <span key={i}>{x}</span>)}</div>
         <div className="mt-2 grid gap-[6px]">
           {calendarOf(month).map((w, k) => <div key={k} className="grid grid-cols-7 gap-[6px]">{w.map((d, i) => { if (!d) return <i key={i} />; const x = dayOf(state, d, today); return x.is === 'done' ? <button key={i} type="button" data-day={d} data-is={x.is} aria-pressed={day === d} aria-label={`${dayName(d, today)}, ${x.minutes} minutes`} className={cn('press rounded-[10px]', day === d && 'outline-2 outline-offset-2 outline-ink')} onClick={() => setDay(day === d ? undefined : d)}><Day d={d} done now={d === today} /></button> : <span key={i} data-day={d} data-is={x.is}>{x.is === 'rest' ? <Box is="rest" now={d === today}>–</Box> : <Day d={d} now={d === today} />}</span> })}</div>)}
         </div>
         {rested && <p className="t-label mt-3 text-muted">– means: rested because of pain. Your streak goes on.</p>}
-        <div className="mt-7 flex items-baseline justify-between gap-3"><h2 className="t-section">{day ? dayName(day, today) : 'Sessions'}</h2>{!day && sum.sessions > 0 && <span className="t-label tn text-muted">{sum.sessions}, {lengthOf(sum.minutes)}</span>}{day && <Word data-do="all-days" className="-my-3" onClick={() => setDay(undefined)}>Whole month</Word>}</div>
-        {list.length ? <Sessions state={state} list={list} today={today} /> : <p className="mt-2 text-muted">{state.log.length ? 'No session in this month.' : 'Your sessions stand here once you have trained.'}</p>}
+        <div className="mt-7 flex items-baseline justify-between gap-3"><h2 className="t-section">{day ? dayName(day, today) : monthName(month)}</h2>{!day && sum.sessions > 0 && <span className="t-label tn text-muted">{sum.sessions} {sum.sessions === 1 ? 'session' : 'sessions'}, {lengthOf(sum.minutes)}</span>}{day && <Word data-do="all-days" className="-my-3" onClick={() => setDay(undefined)}>Whole month</Word>}</div>
+        {list.length ? <Sessions list={list} today={today} /> : <p className="mt-2 text-muted">{state.log.length ? 'No session in this month.' : 'Your sessions stand here once you have trained.'}</p>}
         {state.log.length > 0 && <Row data-do="review" pic={<Badge><Bars /></Badge>} title="Week and month" sub="Minutes and days at a glance" className="border-t border-line" onClick={onReview} />}
       </div>
     </Page>

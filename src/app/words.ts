@@ -2,7 +2,7 @@ import { EX } from '@/engine/exercises'
 import { ALSO, GOALS, TRACKS } from '@/engine/program'
 import type { Exercise, Hurt, Muscle, Need, PlayItem, Session, Spot, State } from '@/engine/types'
 import { depthName, depths, settled } from '@/engine/depth'
-import { levelOf, regrows, rungOf, settle, wayOf } from '@/engine/plan'
+import { lastDay, levelOf, regrows, rungOf, settle, wayOf } from '@/engine/plan'
 import { homeOf } from '@/engine/single'
 import { NEEDS } from '@/engine/view'
 import { daysBetween } from '@/lib/day'
@@ -36,6 +36,12 @@ export function coverOf(s: Session, items: PlayItem[]): Exercise | undefined {
   return [s.hero, ...help].map((t) => items.find((i) => i.track === t && !i.prep)?.ex).find(Boolean) ?? items[0]?.ex
 }
 
+/** What a session is called: after its split, as long as anything of it is left in there. */
+export function nameOf(s: Session, items: PlayItem[]): string {
+  const g = GOALS.find((x) => x.way.includes(s.hero)), mine = g ? [...g.way, ...g.help] : [s.hero]
+  return !items.length || items.some((i) => mine.includes(i.track)) ? s.title : 'Gentle day'
+}
+
 const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)
 const MUSCLES: Record<Muscle, string> = {
   ham: 'Back of the thigh', hipflex: 'Front of the hip', quad: 'Front of the thigh', add: 'Inner thigh', hip: 'Outer hip', round: 'Whole back', instep: 'Top of the foot', calf: 'Calf',
@@ -65,8 +71,8 @@ export function standOf(s: State, goal: string, brief = false): string {
 /** After a longer break: does it begin lower? Nothing when it was not that long. */
 function lowerNow(then: State, today: string): boolean | undefined {
   // it is lowered when a session begins: this is how it will be then
-  const s = settle(then, today), last = s.log.at(-1)
-  return !s.back || !last || s.back <= last.d ? undefined : Object.values(s.tracks).some((t) => t.since === s.back && (t.best ?? 0) > t.lv)
+  const s = settle(then, today), last = lastDay(s, today)
+  return !s.back || !last || s.back <= last ? undefined : Object.values(s.tracks).some((t) => t.since === s.back && (t.best ?? 0) > t.lv)
 }
 /** The first day after a longer break: what has changed by itself. */
 export function backOf(then: State, today: string): string | undefined {

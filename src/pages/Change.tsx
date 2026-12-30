@@ -33,7 +33,7 @@ function Now({ flex, onHurts, onEnd }: { flex: Flex; onHurts: (sore?: boolean) =
       <div className="grid gap-2">
         {!hurt && <Feel data-do="ready" title="Ready to train" sub="Your plan as it is" on={!sore} onClick={() => { if (sore) flex.sore(false); else onEnd() }} />}
         <Feel data-do="sore" title="Sore" sub={sore ? 'Gentle today where you are sore' : 'What pulls hard there gets softer'} on={sore && !hurt} onClick={() => onHurts(true)} />
-        <Feel data-do="hurts" title="Something hurts" sub={hurt ? (today >= hurt.until ? QUIET[hurt.spot] : restOf(hurt, today)) : 'What pulls there rests for some days'} on={!!hurt} onClick={() => onHurts()} />
+        <Feel data-do="hurts" title="Something hurts" sub={hurt ? (today >= hurt.until ? QUIET[hurt.spot] : restOf(hurt, today)) : 'What pulls there rests for some days'} on={!!hurt} onClick={() => onHurts(false)} />
         {free && !!flex.short.items.length && <Feel data-do="short-on" title="Short on time" sub={`${flex.short.minutes} minutes, starts right away`} onClick={() => { onEnd(); flex.start(true) }} />}
       </div>
       {free && some && <><h3 className="t-label pt-6 pb-2 text-muted">Where are you?</h3><Seg name="Where" all={places} on={place === 'bed' ? 'bed' : 'floor'} onPick={(x) => flex.setPlace(x === 'bed' ? 'bed' : state.place ?? 'anywhere')} /></>}

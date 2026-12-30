@@ -33,6 +33,8 @@ interface Props {
   soreAt?: Part[]
   /** it was opened to say where one is sore */
   soft?: boolean
+  /** or to say that something hurts: also when one is sore already */
+  pain?: boolean
   onSore?: (yes: boolean, where?: Part[]) => void
   /** its rest is over, or it feels fine earlier; or it does not yet */
   onGone?: (spot: Spot, yes: boolean) => void
@@ -40,22 +42,22 @@ interface Props {
   onWrong?: (spot: Spot) => void
 }
 
-export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore: was, soreAt = [], soft: opened, onSore, onGone, onWrong }: Props) {
-  const s = useSize(), today = dayKey(), [spot, setSpot] = useState<Spot>(), [asks, setAsks] = useState(false)
+export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore: was, soreAt = [], soft: opened, pain, onSore, onGone, onWrong }: Props) {
+  const s = useSize(), today = dayKey(), [spot, setSpot] = useState<Spot>(), [first, setFirst] = useState(!!pain && !all.length), [asks, setAsks] = useState(first)
   // only sore: first it is asked where, and until something is tapped nothing changes
   const [soft, setSoft] = useState(!!opened), sore = (was || soft) && !asks && !!onSore
   const [rest, setRest] = useState<Rested & { kind: Pain }>(), [floor, setFloor] = useState<'ask' | 'yes' | 'no'>('ask')
   const name = (id: Spot) => SPOTS.find((x) => x.id === id)!.name
   const kneel = spot === 'knee' && !!onKneel && floor !== 'no' ? floor : undefined
   const says = rest ? 'rest' : kneel ? `floor-${kneel}` : spot ? 'how' : soft && sore ? 'sore' : all.length && onGone && !asks ? 'known' : sore ? 'sore' : 'where'
-  const settle = (kind: Pain) => { const r = onPick(spot!, kind); if (r) { setRest({ ...r, kind }); return } setSpot(undefined); setAsks(false); setSoft(false) }
+  const settle = (kind: Pain) => { const r = onPick(spot!, kind); if (r) { setRest({ ...r, kind }); return } setSpot(undefined); setAsks(false); setFirst(false); setSoft(false) }
   // one step back each time; what was said to hurt is taken back, too
-  const back = () => { if (rest) { setRest(undefined); onRested?.('undo') } else if (kneel === 'yes') setFloor('ask'); else if (spot) { setSpot(undefined); setFloor('ask') } else if (asks) setAsks(false); else onBack() }
+  const back = () => { if (rest) { setRest(undefined); onRested?.('undo') } else if (kneel === 'yes') setFloor('ask'); else if (spot) { setSpot(undefined); setFloor('ask') } else if (asks && !first) setAsks(false); else onBack() }
   const pick = (id: Spot) => { setFloor('ask'); setSpot(id) }
   const title = (x: ReactNode, sub?: ReactNode, head?: ReactNode) => <>{head && <p className="t-label mb-1 text-muted">{head}</p>}<h1 className="t-display">{x}</h1>{sub && <p className="mt-2 text-pretty text-muted">{sub}</p>}</>
   const other = <div className="mt-4 grid gap-2"><Cap data-do="other" onClick={() => setAsks(true)}>{all.length ? 'Something else hurts' : 'Something hurts'}</Cap>{!sore && onSore && <Cap data-do="sore" onClick={() => setSoft(true)}>I’m only sore</Cap>}</div>
   return (
-    <Page name="Something hurts" place={`hurts ${says}${spot ?? ''}`} onBack={back} inner={!!rest || kneel === 'yes' || !!spot || asks} wide={s.land && says === 'where'}>
+    <Page name="Something hurts" place={`hurts ${says}${spot ?? ''}`} onBack={back} inner={!!rest || kneel === 'yes' || !!spot || (asks && !first)} wide={s.land && says === 'where'}>
       <div data-screen="hurts" data-chosen={spot}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={`${says}${spot ?? ''}`} data-says={says} {...(rest ? { 'data-rest': rest.hurt.spot, 'data-days': rest.hurt.until } : {})} {...fresh(0.04, 0.24)}>
@@ -70,13 +72,13 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore:
                 : spot ? <>{title('What kind of pain?', undefined, name(spot))}<div className="mt-5 grid gap-2">{KINDS.map(([kind, id, t, sub]) => <button key={id} type="button" data-do={id} className="press feel" onClick={() => settle(kind)}><span className="min-w-0 flex-1"><b className="t-strong block">{t}</b><span className="t-label block text-muted">{sub}</span></span><span className="text-[18px] text-muted"><Go /></span></button>)}</div></>
                   : says === 'known' ? (
                     <>
-                      {title(all.length > 1 ? 'What rests now' : 'It rests now')}
+                      {title(all.some((x) => today >= x.until) ? 'How is it now?' : all.length > 1 ? 'What rests now' : 'It rests now')}
                       <div className="mt-5 grid gap-2">{all.map((x) => { const over = today >= x.until, long = x.again || (over && daysBetween(x.from, today) >= 14); return (
                         <section key={x.spot} className="card tint" data-says={`${over ? 'quiet' : 'rests'}-${x.spot}`}>
                           <h2 className="t-section">{over ? QUIET[x.spot] : `${restOf(x, today)}.`}</h2>
                           {x.yes && !over ? <p className="t-label mt-1 text-pretty">{SURE}</p> : null}
                           {long && <p className="t-label mt-1 text-pretty">{x.again && !over ? 'It came back.' : 'Still there?'} Let a physio look at it.</p>}
-                          <div className="mt-3 flex gap-2 *:flex-1 *:bg-canvas!">{over ? <><Cap data-do="gone" onClick={() => onGone!(x.spot, true)}>Yes</Cap><Cap data-do="stays" onClick={() => onGone!(x.spot, false)}>Not yet</Cap></> : x.from === today && onWrong ? <Cap data-do="wrong" onClick={() => onWrong(x.spot)}>Wrong tap</Cap> : <Cap data-do="gone" onClick={() => onGone!(x.spot, true)}>It’s OK again</Cap>}</div>
+                          <div className="mt-3 flex gap-2 *:flex-1 *:bg-canvas!">{over ? <><Cap data-do="gone" onClick={() => onGone!(x.spot, true)}>Yes</Cap><Cap data-do="stays" onClick={() => onGone!(x.spot, false)}>Not yet</Cap></> : x.from === today && onWrong ? <Cap data-do="wrong" onClick={() => onWrong(x.spot)}>Undo</Cap> : <Cap data-do="gone" onClick={() => onGone!(x.spot, true)}>It’s OK again</Cap>}</div>
                         </section>
                       ) })}</div>
                       {other}

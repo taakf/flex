@@ -88,7 +88,7 @@ function Hips({ side = 'left' }: { side?: 'left' | 'right' }) {
 function Tuck() {
   return (
     <figure data-line className="col-span-2 mt-3 mb-1 font-normal">
-      <svg viewBox="0 0 330 206" className="block w-full" role="img" aria-label="A lunge from the side. Hollow: the low back bends in and nothing pulls. Flat: the butt is tight, the low back is flat, and it pulls at the front of the hip.">
+      <svg viewBox="-7 0 340 206" className="block w-full" role="img" aria-label="A lunge from the side. Hollow: the low back bends in and nothing pulls. Flat: the butt is tight, the low back is flat, and it pulls at the front of the hip.">
         <defs><radialGradient id="pull"><stop offset="0" stopColor="var(--focus)" stopOpacity="0.95" /><stop offset="0.45" stopColor="var(--focus)" stopOpacity="0.45" /><stop offset="1" stopColor="var(--focus)" stopOpacity="0" /></radialGradient></defs>
         <Lunge x={0} />
         <Lunge x={168} good />
@@ -105,14 +105,15 @@ function Lunge({ x, good }: { x: number; good?: boolean }) {
   return (
     <g transform={`translate(${x} 0)`}>
       <path d="M4 176H156" stroke="var(--ink)" strokeOpacity="0.14" strokeWidth="1.500" />
-      <g fill="none" stroke="var(--ink)" strokeOpacity="0.17" strokeLinecap="round" strokeLinejoin="round">
+      {/* one body, not limbs that lie over each other */}
+      <g opacity="0.17" fill="none" stroke="var(--ink)" strokeLinecap="round" strokeLinejoin="round">
         <path d="M76 112L32 164L8 168" strokeWidth="17" />
         <path d="M78 112L124 116L120 166" strokeWidth="17" />
         <path d={trunk} strokeWidth="25" />
+        <circle cx={good ? 84 : 66} cy="17" r="11.500" fill="var(--ink)" stroke="none" />
       </g>
-      <circle cx={good ? 84 : 66} cy="17" r="11.500" fill="var(--ink)" fillOpacity="0.17" />
       {good && <circle cx="84" cy="122" r="27" fill="url(#pull)" />}
-      <motion.path d={back} fill="none" stroke={good ? 'var(--ink)' : 'var(--muted)'} strokeWidth="3.500" strokeLinecap="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, amount: 0.45 }} transition={{ duration: 0.8, delay: 0.45, ease: SOFT }} />
+      <motion.path d={back} fill="none" stroke={good ? 'var(--ink)' : 'var(--muted)'} strokeWidth="3.500" strokeLinecap="round" initial={{ pathLength: 0, opacity: 0 }} whileInView={{ pathLength: 1, opacity: 1 }} viewport={{ once: true, amount: 0.45 }} transition={{ duration: 0.8, delay: 0.45, ease: SOFT, opacity: { duration: 0.1, delay: 0.45 } }} />
     </g>
   )
 }
@@ -122,7 +123,7 @@ function Body({ x, good, flip }: { x: number; good?: boolean; flip?: boolean }) 
   const y = 98, w = 26, turn = good ? 0 : -42, a = (turn * Math.PI) / 180, end = (k: number) => [x + k * w * Math.cos(a), y + k * w * Math.sin(a)] as const, [fx, fy] = end(1), [bx, by] = end(-1)
   return (
     <g transform={flip ? `translate(${2 * x} 0) scale(-1 1)` : undefined}>
-      <g fill="none" stroke="var(--ink)" strokeOpacity="0.17" strokeWidth="19" strokeLinecap="round"><path d={`M${fx} ${fy}L${x + w + 1} 14`} /><path d={`M${bx} ${by}L${x - w - 1} 156`} /></g>
+      <g opacity="0.17" fill="none" stroke="var(--ink)" strokeWidth="19" strokeLinecap="round"><path d={`M${fx} ${fy}L${x + w + 1} 14`} /><path d={`M${bx} ${by}L${x - w - 1} 156`} /></g>
       <motion.g initial={{ rotate: good ? -42 : turn }} whileInView={{ rotate: turn }} viewport={{ once: true, amount: 0.45 }} transition={{ duration: 0.9, delay: 0.5, ease: SOFT }}>
         {/* it turns around the middle of its box: this makes that the middle of the hips */}
         <rect x={x - 100} y={y - 100} width="200" height="200" fill="none" />

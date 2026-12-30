@@ -58,10 +58,10 @@ export const Badge = ({ tone, className, children }: { tone?: 'accent' | 'invers
 /** A number, and what it counts. */
 export const Tile = ({ n, text, tone, className, children, ...p }: { n: ReactNode; text: ReactNode; tone?: 'inverse' | 'accent'; className?: string; children?: ReactNode; [k: `data-${string}`]: unknown }) => <div className={cn('tile', tone, className)} {...p}><span className="t-metric">{n}</span><span className="t-cap">{text}</span>{children}</div>
 
-/** The way to a goal: one piece for every step, filled as far as one has got; the last one only as far as its height has grown. */
-export const Steps = ({ step, all, part = 1, className }: { step: number; all: number; part?: number; className?: string }) => (
-  <span aria-hidden className={cn('steps', className)}>{Array.from({ length: all }, (_, i) => { const full = i < step - 1 || (i === step - 1 && (step < all || part >= 1)), share = full ? 1 : i === step - 1 ? Math.max(part, 0.16) : 0; return <i key={i}>{share > 0 && <b style={share < 1 ? { width: `${share * 100}%` } : undefined} />}</i> })}</span>
+/** The way to a goal: one piece for every step. What is behind one is full, the one one is on is paler; on the last one of a split it fills up as its height grows. */
+export const Steps = ({ step, all, part = 0, className }: { step: number; all: number; part?: number; className?: string }) => (
+  <span aria-hidden className={cn('steps', className)}>{Array.from({ length: all }, (_, i) => { const now = i === step - 1, share = i < step - 1 ? 1 : now && step === all ? Math.min(part, 1) : 0; return <i key={i} data-is={now ? 'now' : undefined}>{share > 0 && <b style={share < 1 ? { width: `${share * 100}%` } : undefined} />}</i> })}</span>
 )
 
 /** Done. */
-export const Checked = ({ large }: { large?: boolean }) => <span aria-hidden className={cn('grid flex-none place-items-center bg-accent text-on-accent', large ? 'size-[76px] rounded-[24px] text-[38px]' : 'size-7 rounded-[9px] text-[16px]')}><Tick /></span>
+export const Checked = ({ large, className }: { large?: boolean; className?: string }) => <span aria-hidden className={cn('grid flex-none place-items-center bg-accent text-on-accent', large ? 'size-[76px] rounded-[24px] text-[38px]' : 'size-7 rounded-[9px] text-[16px]', className)}><Tick /></span>

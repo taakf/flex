@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { MotionConfig } from 'motion/react'
 import { LookIs, roomOf, useApply } from '@/app/look'
 import { useFlex } from '@/app/useFlex'
-import { daysTrained, pains } from '@/engine/plan'
+import { daysTrained, pains, settle } from '@/engine/plan'
 import type { Goal as Aim } from '@/engine/types'
 import { Camera } from '@/pages/Camera'
 import { Change } from '@/pages/Change'
@@ -61,9 +61,12 @@ export default function App() {
     else last.current = { t: e.timeStamp, x: e.clientX, y: e.clientY, keys }
   }
 
-  const push = (page: Open['page'], id?: string) => setOpen((x) => [...x, { page, id }]), back = () => setOpen((x) => x.slice(0, -1))
+  const push = (page: Open['page'], id?: string) => setOpen((x) => [...x, { page, id }])
+  /** Back from this page, once: while it leaves it may still say so itself, and that must not close the one below it. */
+  const backFrom = (o: Open) => () => setOpen((x) => (x.includes(o) ? x.slice(0, x.indexOf(o)) : x))
   const stretch = (id: string) => push('stretch', id), goal = (id: string) => push('goal', id)
-  const hurts = (sore?: boolean) => { setSheet(false); push('hurts', sore ? 'sore' : undefined) }
+  /** true: to say where one is sore. false: to say that something hurts. Nothing: what is known already */
+  const hurts = (sore?: boolean) => { setSheet(false); push('hurts', sore === undefined ? undefined : sore ? 'sore' : 'pain') }
   /** taking a photo: a split has its hold in a session, everything else is taken right here */
   const photo = (id: Aim, off?: boolean) => { if (id === 'front' || id === 'middle') flex.photo(id, off ? 'later' : 'now'); else push('camera', id) }
   const ways = { onPlan: () => push('plan'), onChange: () => setSheet(true), onHurts: () => hurts(), onHistory: () => push('history'), onSettings: () => setTab('settings'), onMarks: () => push('marks') }
@@ -77,16 +80,18 @@ export default function App() {
           : screen === 'done' && flex.ended ? ['done', <Done flex={flex} onPhoto={(id) => { flex.close(); setTab('progress'); setOpen([{ page: 'goal', id }, { page: 'camera', id }]) }} onClose={(read) => { setTab('today'); setOpen([]); flex.close(read) }} />]
             : flex.intro ? ['intro', <Intro onStart={flex.introduced} onBack={flex.leaveIntro} />] : undefined
 
-  const page = ({ page: p, id }: Open) => p === 'goal' ? <Goal state={state} goal={id!} today={today} onBack={back} onStretch={stretch} onLook={(x) => push('look', x)} onPhoto={photo} />
+  // after a long break every step is a little lower: the pages about the steps show what the next session will do, and not where one was
+  const steps = useMemo(() => settle(state, today), [state, today])
+  const page = (o: Open) => { const { page: p, id } = o, back = backFrom(o); return p === 'goal' ? <Goal state={steps} goal={id!} today={today} onBack={back} onStretch={stretch} onLook={(x) => push('look', x)} onPhoto={photo} />
     : p === 'camera' ? <Camera goal={id as Aim} onClose={back} />
       : p === 'look' ? <Look of={id!} today={today} onBack={back} />
         : p === 'photos' ? <Shots state={state} today={today} onBack={back} onLook={(x) => push('look', x)} onPhoto={photo} />
-          : p === 'stretch' ? <Stretch id={id!} state={state} onBack={back} onDo={() => flex.alone(id!)} onLevel={flex.choose} onOut={flex.takeOut} />
+          : p === 'stretch' ? <Stretch id={id!} state={steps} onBack={back} onDo={() => flex.alone(id!)} onLevel={flex.choose} onOut={flex.takeOut} />
             : p === 'plan' ? <PlanPage flex={flex} onBack={back} onStretch={stretch} onStart={() => { if (live) flex.goOn(); else flex.start(false) }} />
               : p === 'history' ? <History flex={flex} onBack={back} onReview={() => push('review')} />
                 : p === 'marks' ? <Milestones flex={flex} onBack={back} />
                   : p === 'review' ? <Review flex={flex} onBack={back} />
-                    : <Hurts soft={id === 'sore'} hurt={pains(state)} sore={state.sore === today} soreAt={state.sore === today ? state.soreAt : undefined} onBack={back} onPick={flex.hurts} onSore={flex.sore} onGone={(spot, yes) => flex.quiet(yes, spot)} onWrong={flex.notHurt} />
+                    : <Hurts soft={id === 'sore'} pain={id === 'pain'} hurt={pains(state)} sore={state.sore === today} soreAt={state.sore === today ? state.soreAt : undefined} onBack={back} onPick={flex.hurts} onSore={flex.sore} onGone={(spot, yes) => flex.quiet(yes, spot)} onWrong={flex.notHurt} /> }
 
   // what lies under a session is not drawn: it is there again when that goes
   const [away, setAway] = useState(false), covers = !!over
@@ -99,13 +104,13 @@ export default function App() {
           <Layer covered={open.length} z={0}>
             <AnimatePresence initial={false}>
               <motion.div key={tab} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: 'none' }} transition={{ duration: 0.18, ease: SOFT }}>
-                {tab === 'today' ? <Today flex={flex} {...ways} /> : tab === 'progress' ? <Progress flex={flex} onGoal={goal} onHistory={() => push('history')} onPhotos={() => push('photos')} onMarks={() => push('marks')} onReview={() => push('review')} />
-                  : tab === 'stretches' ? <Stretches state={state} onStretch={stretch} onSteps={goal} /> : <Settings flex={flex} onInstall={inTab ? () => setHere(false) : undefined} />}
+                {tab === 'today' ? <Today flex={flex} {...ways} /> : tab === 'progress' ? <Progress flex={{ ...flex, state: steps }} onGoal={goal} onHistory={() => push('history')} onPhotos={() => push('photos')} onMarks={() => push('marks')} onReview={() => push('review')} />
+                  : tab === 'stretches' ? <Stretches state={steps} onStretch={stretch} onSteps={goal} /> : <Settings flex={flex} onInstall={inTab ? () => setHere(false) : undefined} />}
               </motion.div>
             </AnimatePresence>
             <Nav at={tab} onGo={(t) => { if (t !== tab) setTab(t); else document.querySelector('[data-root]')?.parentElement?.scrollTo({ top: 0, behavior: glide() }) }} />
           </Layer>
-          <AnimatePresence initial={false}>{open.map((o, i) => <Layer key={`${i}${o.page}${o.id ?? ''}`} covered={open.length - 1 - i} z={i + 1} onBack={back}>{page(o)}</Layer>)}</AnimatePresence>
+          <AnimatePresence initial={false}>{open.map((o, i) => <Layer key={`${i}${o.page}${o.id ?? ''}`} covered={open.length - 1 - i} z={i + 1} onBack={backFrom(o)}>{page(o)}</Layer>)}</AnimatePresence>
         </div></Seen>
         <AnimatePresence initial={false}>{over && <motion.div key={over[0]} className="absolute inset-0 z-50" {...full}>{over[1]}</motion.div>}</AnimatePresence>
         <i aria-hidden className="strip-top" data-tone={dark ? 'none' : 'black'} />

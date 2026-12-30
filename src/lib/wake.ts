@@ -1,14 +1,20 @@
 /* Keep the screen on during a session. */
 let lock: WakeLockSentinel | null = null
 let wanted = false
+/** the phone has not answered yet */
+let asks = false
 
 async function take() {
-  if (!wanted || lock || document.visibilityState !== 'visible') return
+  if (!wanted || lock || asks || document.visibilityState !== 'visible') return
+  asks = true
   try {
-    lock = await navigator.wakeLock.request('screen')
+    const l = await navigator.wakeLock.request('screen')
+    // meanwhile one has left: then the screen may go dark
+    if (!wanted) { void l.release(); return }
+    lock = l
     // the system can take it back while one still trains: then it is asked for once more
-    lock.addEventListener('release', () => { lock = null; if (wanted && document.visibilityState === 'visible') setTimeout(() => void take(), 2000) })
-  } catch { /* low battery or an old phone: the session still works */ }
+    l.addEventListener('release', () => { if (lock === l) lock = null; if (wanted && document.visibilityState === 'visible') setTimeout(() => void take(), 2000) })
+  } catch { /* low battery or an old phone: the session still works */ } finally { asks = false }
 }
 
 export function keepAwake(on: boolean) {

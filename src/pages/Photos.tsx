@@ -2,11 +2,12 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { cn } from 'cn'
 import { changeOf, ENOUGH, fits, isFoot, marksOf, measureOf, nextIn, POSES, posesOf, titleOf, unitOf, type Marks, type Pose } from '@/engine/photo'
+import { pictureFor } from './Progress'
 import { GOALS } from '@/engine/program'
 import type { Goal, State } from '@/engine/types'
 import { dropPhoto, keyOf, markPhoto, pictureData, useAlbum, usePicture, type Photo } from '@/lib/album'
 import { dateName, dayName } from '@/lib/day'
-import { Cap, Main, Seg, Word } from '@/ui/bits'
+import { Cap, Main, Pic, Row, Seg, Word } from '@/ui/bits'
 import { fresh } from '@/ui/ease'
 import { Page } from '@/ui/Page'
 import { Slides } from '@/ui/Slides'
@@ -21,12 +22,17 @@ function Shot({ p, className }: { p: Photo; className?: string }) { return <img 
 
 /** The photos of all goals, one goal after the other. */
 export function Shots({ state, today, onBack, ...go }: { state: State; today: string; onBack: () => void; onLook: (of: string) => void; onPhoto: (g: Goal, off?: boolean) => void }) {
+  const album = useAlbum(), when = (g: string) => (state.photo?.[g as Goal] === 'now' ? `Comes at your next ${g} split` : g === 'front' || g === 'middle' ? `In your next ${g} split` : g === 'feet' ? 'Point, flex and standing, any time' : 'Sitting, any time')
   return (
     <Page name="Progress photos" onBack={onBack}>
       <div data-screen="photos">
         <h1 className="t-display">Then and now.</h1>
         <p className="mt-2 text-pretty text-muted">The same position every four weeks. Your photos stay on this phone.</p>
-        {GOALS.map((g) => <Album key={g.id} at="all" title={g.title} goal={g.id} today={today} asked={state.photo?.[g.id as Goal] === 'now'} {...go} />)}
+        {album && !album.length ? <section className="mt-5">
+          <Pic id="splitlow" large eager className="h-[190px] rounded-[24px]!" />
+          <h2 className="t-section mt-5 mb-1">Take the first one</h2>
+          {GOALS.map((g) => { const asked = state.photo?.[g.id as Goal] === 'now'; return <Row key={g.id} data-do={asked ? 'photo-off' : 'new-photo'} data-album={g.id} go={!asked} pic={<Pic id={pictureFor(g)} className="h-[60px] w-[88px]" />} title={g.title} sub={when(g.id)} right={asked ? <span className="t-label font-semibold text-muted">Cancel</span> : undefined} onClick={() => go.onPhoto(g.id as Goal, asked)} /> })}
+        </section> : GOALS.map((g) => <Album key={g.id} at="all" title={g.title} goal={g.id} today={today} asked={state.photo?.[g.id as Goal] === 'now'} {...go} />)}
       </div>
     </Page>
   )

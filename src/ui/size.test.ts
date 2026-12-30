@@ -7,8 +7,8 @@ const PHONES: [string, number, number, number[]][] = [
 ]
 
 describe('the sizes of a session', () => {
-  it.each(PHONES)('upright: under her fit the name, two lines, the clock and its keys, and a third of the page is hers (%s)', (_, w, h, safe) => {
-    const s = measure(w, h, safe), below = 6 + (22 * 1.24 + 80 + 15 + 124) * s.k + 48 + Math.max(s.sb, 12), above = s.st + 50 + Math.max(60 * s.k, 48)
+  it.each(PHONES)('upright: under her fit the name, three lines, the clock and its keys, and a third of the page is hers (%s)', (_, w, h, safe) => {
+    const s = measure(w, h, safe), below = 6 + (22 * 1.24 + 94 + 15 + 124) * s.k + 48 + Math.max(s.sb, 12), above = s.st + 50 + Math.max(62 * s.k, 52)
     expect(s.land).toBe(false)
     expect(h - below - above).toBeGreaterThan(h * 0.29)
     // "2:30" beside the key that stops the clock

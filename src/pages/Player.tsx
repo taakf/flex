@@ -5,7 +5,7 @@ import { roomOf, useLook } from '@/app/look'
 import type { Flex } from '@/app/useFlex'
 import { usePlayer, type Player as Clock } from '@/app/usePlayer'
 import { NONE_WORDS } from '@/app/things'
-import { doseOf, rowsOf } from '@/app/words'
+import { doseOf, nameOf, rowsOf, small } from '@/app/words'
 import type { Now } from '@/engine/session'
 import { EX } from '@/engine/exercises'
 import { cueOf } from '@/engine/guide'
@@ -25,7 +25,7 @@ import { Badge, Cap, Fact, Main, Pic, Round, Seg } from '@/ui/bits'
 import { fresh, SOFT } from '@/ui/ease'
 import { footOf, Frame, SetUp, type Eye } from '@/ui/Frame'
 import { How } from '@/ui/How'
-import { Ask, Camera, Close, Flexed, Loud, Mute, Next, Pause, Plan, Play, Pointed, Prev, Tick, Tune, Turn } from '@/ui/icons'
+import { Ask, Camera, Close, Flexed, Letters, Loud, Mute, Next, Pause, Plan, Play, Pointed, Prev, Tick, Turn } from '@/ui/icons'
 import { Panel } from '@/ui/Panel'
 import { feetOf, pictureOf } from '@/ui/photos'
 import { Replay, type Film } from '@/ui/Replay'
@@ -117,17 +117,16 @@ export function Player({ start, flex, place, first, solo, quiet, onQuiet, keep, 
         <div className="col">
           <header className="bar-top">
             <Round label="Leave" data-do="end" className="-ml-[11px]" onClick={pl.leave}><Close /></Round>
-            <p className="t-strong tn min-w-0 flex-1 truncate text-center">{solo ? 'One stretch' : tiles || asks ? start.live.plan.session.title : <>Stretch {pl.part + 1} of {pl.parts.length}</>}</p>
+            <p className="t-strong tn min-w-0 flex-1 truncate text-center">{solo ? 'One stretch' : tiles || asks ? <>{nameOf(start.live.plan.session, run.items)}<span className="font-medium text-muted" data-minutes={pl.minutes}>, {pl.minutes} min left</span></> : <>Stretch {pl.part + 1} of {pl.parts.length}</>}</p>
             <Round label={quiet ? 'Sound on' : 'Sound off'} data-do="sound" className="-mr-[11px]" onClick={() => onQuiet(!quiet)}>{quiet ? <Mute /> : <Loud />}</Round>
           </header>
           {tiles && (
             <div className="tiles">
-              <button type="button" data-do="list" aria-label={`Stretch ${pl.part + 1} of ${pl.parts.length}. Session list`} className="press tile inverse" onClick={() => opens('list')} disabled={solo}><Count k={pl.part + 1} n={pl.parts.length} what="Stretch" /><Whole parts={pl.parts} sizes={pl.sizes} /></button>
-              {pl.within > 1 ? <div className="tile" data-go={go}><Count k={go} n={pl.within} what={item.side === undefined ? 'Round' : pl.within === 2 ? 'Side' : 'Hold'} /><span aria-hidden className="goes">{Array.from({ length: pl.within }, (_, i) => <i key={i} data-is={i < go - 1 ? 'ok' : i === go - 1 ? 'now' : undefined} />)}</span></div>
-                : <div className="tile" data-go="1"><span className="count tn"><b>{pl.minutes}</b> <i>min left</i></span></div>}
+              <button type="button" data-do="list" aria-label={`Stretch ${pl.part + 1} of ${pl.parts.length}. Session list`} className="press tile inverse" onClick={() => opens('list')} disabled={solo}><Count k={pl.part + 1} n={pl.parts.length} what="Stretch" /><Whole parts={pl.parts} sizes={pl.sizes} now={pl.part} /></button>
+              <div className="tile" data-go={go}><Count k={go} n={pl.within} what={item.side === undefined ? 'Round' : pl.within === 2 ? 'Side' : 'Hold'} /><span aria-hidden className="goes">{Array.from({ length: pl.within }, (_, i) => <i key={i} data-is={i < go - 1 ? 'ok' : i === go - 1 ? 'now' : undefined} />)}</span></div>
             </div>
           )}
-          <div className="tops" data-full={!!note || !!ways || (points && (shot.offer || shot.films || !!hint)) || undefined}><AnimatePresence initial={false}>
+          <div className="tops" data-full={!!note || !!ways || !!hint || (points && (shot.offer || shot.films)) || undefined}><AnimatePresence initial={false}>
             {note && <motion.p key="note" role="status" data-note data-care={view.care || undefined} className="hint t-strong bg-warn-bg! text-warn" {...rises}>{note}</motion.p>}
             {ways && <motion.div key="ways" className="w-full" {...rises}><Seg name="With" all={ways.all.map((w): [Kit | 'none', string] => [w, KITS[w]])} on={ways.now} onPick={(w) => w !== ways.now && pl.way(ways.id, w)} /></motion.div>}
             {shot.offer && <motion.button key="photo" type="button" data-do="photo" className="press chip" onClick={shot.begin} {...rises}><Camera />Take a photo</motion.button>}
@@ -179,10 +178,10 @@ const TURN = 1.6
 const comes = { initial: { opacity: 0, transform: calm ? 'translateY(0px)' : 'translateY(14px)' }, animate: { opacity: 1, transform: 'translateY(0px)' }, transition: { duration: 0.24, ease: SOFT } }
 const rises = { initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.24, delay: 0.1, ease: SOFT } }, exit: { opacity: 0, transition: { duration: 0.1 } } }
 
-/** "2 of 10", and what is counted */
-const Count = ({ k, n, what }: { k: number; n: number; what: string }) => <span className="count tn"><b>{k}</b> <i>of {n}</i><span className="sr-only">{what}</span></span>
+/** What is counted: "Stretch 2 of 10" */
+const Count = ({ k, n, what }: { k: number; n: number; what: string }) => <span className="count tn">{n === 1 ? <><b>1</b> {small(what)}</> : <>{what} <b>{k}</b> <i>of {n}</i></>}</span>
 /** How far the session is: one piece for every stretch, as long as it takes. */
-const Whole = ({ parts, sizes }: { parts: number[]; sizes: number[] }) => <span aria-hidden className="whole">{parts.map((x, i) => <i key={i} style={{ flexGrow: sizes[i] }}><b style={{ transform: `scaleX(${x})` }} /></i>)}</span>
+const Whole = ({ parts, sizes, now }: { parts: number[]; sizes: number[]; now: number }) => <span aria-hidden className="whole">{parts.map((x, i) => <i key={i} data-is={i === now ? 'now' : undefined} style={{ flexGrow: sizes[i] }}><b style={{ transform: `scaleX(${x})` }} /></i>)}</span>
 
 // ── the clock ────────────────────────────────────────────────────────────────
 
@@ -190,7 +189,7 @@ const Whole = ({ parts, sizes }: { parts: number[]; sizes: number[] }) => <span 
 function Time({ pl, is }: { pl: Clock; is: 'out' | 'ready' | 'lead' | 'hold' }) {
   const { view, run, item } = pl, press = is === 'hold' && view.press !== undefined, hold = is === 'hold', sum = hold && !press ? item.seconds : 1
   const says = is === 'out' ? undefined : is === 'lead' ? view.lead! : view.press ?? view.seconds
-  const face = <><span className="digits" data-long={(typeof says === 'number' && says >= 600) || undefined} data-wide={(typeof says === 'number' && says >= 60) || undefined}>{typeof says === 'number' && clock(says)}</span>{view.more !== undefined && hold && <span className="more" data-more={view.more}>{view.more} more</span>}</>
+  const face = <><span className="digits" data-long={(typeof says === 'number' && says >= 600) || undefined} data-wide={(typeof says === 'number' && says >= 60) || undefined}>{typeof says === 'number' && clock(says)}</span>{press ? <span className="more">Press</span> : view.more !== undefined && hold && <span className="more" data-more={view.more}>{view.more} more<span>{view.more > 1 ? 'presses' : 'press'}</span></span>}</>
   const main = is === 'out' ? { name: 'Next', go: pl.next, sign: <Next /> } : hold ? { name: 'Pause', go: pl.pause, sign: <Pause /> } : { name: 'Start now', go: pl.now, sign: <Play /> }
   // the button turns by itself when the time is up. A finger that was on its way means the one before: it runs already, or it should stop
   const turned = useRef({ name: main.name, was: '', at: -1e9 })
@@ -249,10 +248,11 @@ function Cue({ text }: { text: string }) {
 
 /** What to do, to read it in peace, and what one can say about this one. */
 function Stopped({ pl, solo, lacks, onHurts, onRead, onOpen }: { pl: Clock; solo?: boolean; lacks?: Need; onHurts: () => void; onRead: () => void; onOpen: (x: Sheet) => void }) {
-  const { view, item } = pl
+  const { view, item, run } = pl
   return (
     <motion.section key="paused" data-block="paused" className="lower stopped" {...comes}>
-      <div className="flex items-start justify-between gap-3"><h2 className="t-title min-w-0">{view.name}</h2>{!solo && <span className="t-label tn flex-none pt-[6px] text-muted" data-minutes={pl.minutes}>{pl.minutes} min left</span>}</div>
+      <p className="t-label tn flex justify-between gap-3 text-muted"><span>Paused{run.phase === 'work' && `, ${clock(view.seconds)}${view.seconds < 60 ? ' s' : ''} of this hold left`}</span>{!solo && <span className="flex-none" data-minutes={pl.minutes}>{pl.minutes} min left</span>}</p>
+      <h2 className="t-title">{view.name}</h2>
       <p className="mt-1 text-pretty">{view.side && !lacks && <b className="font-semibold">{view.side}. </b>}{item.ex.how}</p>
       <div className="keys mt-3 grid grid-cols-[56px_1fr_56px] gap-2">
         <button type="button" aria-label="Back" data-do="back" className="press primary soft px-0! text-[22px]!" onClick={pl.back}><Prev /></button>
@@ -264,12 +264,12 @@ function Stopped({ pl, solo, lacks, onHurts, onRead, onOpen }: { pl: Clock; solo
         {!solo && <Cap data-do="easier" className={pl.harder ? 'col-span-2' : 'col-span-3'} onClick={pl.easier}>Too hard</Cap>}
         {pl.harder && !solo && <Cap data-do="harder" className="col-span-2" onClick={pl.harder}>Too easy</Cap>}
         {lacks && <Cap data-do="nothere" className={pl.shorter || pl.longer ? 'col-span-3' : 'col-span-6'} onClick={() => pl.notHere(lacks)}>{NONE_WORDS[lacks]}</Cap>}
-        {pl.shorter ? <Cap data-do="shorter" className={lacks ? 'col-span-3' : 'col-span-6'} onClick={() => { touch(); pl.shorter!.go() }}><span className="tn">Only {pl.shorter.minutes} more min</span></Cap> : pl.longer && <Cap data-do="longer" className={lacks ? 'col-span-3' : 'col-span-6'} onClick={pl.longer}>Undo: all of it</Cap>}
+        {pl.shorter ? <Cap data-do="shorter" className={lacks ? 'col-span-3' : 'col-span-6'} onClick={() => { touch(); pl.shorter!.go() }}><span className="tn">Finish in {pl.shorter.minutes} min</span></Cap> : pl.longer && <Cap data-do="longer" className={lacks ? 'col-span-3' : 'col-span-6'} onClick={pl.longer}>Undo: all of it</Cap>}
       </div>
       <div className="links mt-1">
         <button type="button" data-do="how" className="press" onClick={onRead}><Ask />How to do it</button>
         {!solo && <button type="button" data-do="list" className="press" onClick={() => onOpen('list')}><Plan />List</button>}
-        <button type="button" data-do="display" className="press" onClick={() => onOpen('display')}><Tune />Display</button>
+        <button type="button" data-do="display" className="press" onClick={() => onOpen('display')}><Letters />Display</button>
       </div>
     </motion.section>
   )

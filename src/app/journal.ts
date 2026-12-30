@@ -1,5 +1,5 @@
 import { EX } from '@/engine/exercises'
-import { plan, whereOf } from '@/engine/plan'
+import { lastDay, plan, whereOf } from '@/engine/plan'
 import { SESSIONS, TRACKS } from '@/engine/program'
 import { stepName } from '@/engine/view'
 import { depths } from '@/engine/depth'
@@ -16,7 +16,7 @@ const evening = (day: string) => new Date(`${day}T18:00:00`)
 const KEEP = 400
 /** The days since the last session, today among them, on which there was nothing to train because of pain. */
 export function restNoted(s: State, today: string): State {
-  const last = s.log.at(-1)?.d
+  const last = lastDay(s, today)
   if (!s.hurt || !last) return s
   const have = new Set(s.rested), more: string[] = []
   // only as far back as the pain goes
@@ -62,8 +62,8 @@ export function sumOf(s: State, from: string, to: string): Sum {
   return { sessions: all.length, days: new Set(all.map((e) => e.d)).size, minutes: all.reduce((n, e) => n + (e.m || 0), 0) }
 }
 export const allOf = (s: State) => sumOf(s, '0000', '9999')
-/** "45 min", and from two hours on "2 h 10 min" */
-export const lengthOf = (minutes: number) => (minutes < 120 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`)
+/** "45 min", and from an hour on "1 h 8 min" */
+export const lengthOf = (minutes: number) => (minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`)
 
 /** What was trained on a day, in words. */
 export const titleOf = (e: LogEntry) => SESSIONS.find((x) => x.id === e.s)?.title ?? 'Session'
@@ -87,14 +87,14 @@ const FLAT: [string, string][] = [['front', 'First flat front split'], ['middle'
 export function marksOf(s: State): { next?: Mark & { left: number }; all: Mark[] } {
   const days = [...new Set(s.log.map((e) => e.d))], all: Mark[] = []
   if (days.length) all.push({ id: 'first', title: 'First session', sub: titleOf(s.log[0]), d: days[0] })
-  for (const n of DAYS) if (days.length >= n) all.push({ id: `days${n}`, title: `${n} days trained`, sub: 'In all, not in a row', d: days[n - 1] })
+  for (const n of DAYS) if (days.length >= n) all.push({ id: `days${n}`, title: `${n} training days`, sub: '', d: days[n - 1] })
   for (const x of s.steps ?? []) if (TRACKS[x.t].levels.some((l) => l.ex === x.ex.split('+')[0])) all.push({ id: `${x.t}${x.ex}`, title: stepTitle(x.t, x.ex), sub: `New step for ${TRACKS[x.t].goal}`, d: x.d, ex: x.ex.split('+')[0] })
   // the same day on which the end of the session says so: with something under the feet the pelvis is as low as they are before it is on the floor
   for (const [track, title] of FLAT) { const hit = depths(s, track).find((x) => !x.turned && x.cm <= 0); if (hit) all.push({ id: `flat${track}`, title, sub: 'Your hips as low as your feet', d: hit.d }) }
   // of one day the ones with the most behind them stand on top
   const order = all.map((x, i) => ({ x, i })).sort((a, b) => (a.x.d === b.x.d ? b.i - a.i : a.x.d! < b.x.d! ? 1 : -1)).map(({ x }) => x)
   const n = DAYS.find((k) => days.length < k)
-  return { all: order, ...(n ? { next: { id: `days${n}`, title: `${n} days trained`, sub: `${n - days.length} ${n - days.length === 1 ? 'day' : 'days'} to go`, left: n - days.length } } : {}) }
+  return { all: order, ...(n ? { next: { id: `days${n}`, title: `${n} training days`, sub: `${n - days.length} ${n - days.length === 1 ? 'day' : 'days'} to go`, left: n - days.length } } : {}) }
 }
 /** Steps that were reached in these days. */
 export const stepsIn = (s: State, from: string, to: string) => (s.steps ?? []).filter((x) => x.d >= from && x.d <= to)

@@ -36,17 +36,19 @@ function softened(s: State, p: Plan, now: Date): boolean {
 
 interface Day { state: State; plan: Plan; live: Live | null; done: boolean; today: string; now: Date }
 
+/** What comes on the next day. */
+export const nextOf = ({ state: s, done, today, now }: Pick<Day, 'state' | 'done' | 'today' | 'now'>) => /* whoever trained right after getting up will do so tomorrow, too: at that hour another one may be due than in the evening */ tomorrow(s, today, done && s.log.at(-1)?.am ? 8 : now.getHours())
+
 export function briefOf({ state: s, plan, live, done, today, now }: Day): Brief {
-  // whoever trained right after getting up will do so tomorrow, too: at that hour another one may be due than in the evening
-  const { session, items } = plan, hour = done && s.log.at(-1)?.am ? 8 : now.getHours(), next = tomorrow(s, today, hour), then = `Tomorrow: ${small(next.title)}.`
+  const { session, items } = plan, then = `Tomorrow: ${small(nextOf({ state: s, done, today, now }).title)}.`
   if (unread && !s.log.length) return { kind: 'unread', text: 'Your progress could not be read. Do you have a copy?', why: [], act: 'settings' }
   // of the session that waits: it may be the short one, or have been made shorter
   if (live) { const did = Math.round(live.run.total / 60), left = Math.max(1, Math.round(toGo(live.run) / 60)); return { kind: 'left', text: `${did} of ${did + left} minutes are done.`, why: [] } }
-  const over = askQuiet(s, today), hurt = pains(s)[0]
+  const over = askQuiet(s, today), all = pains(s), hurt = all[0], rests = hurt && `${restOf(hurt, today)}${all.length > 1 ? `, ${all.length - 1} more ${all.length > 2 ? 'places' : 'place'} too` : ''}.`
   if (over) return { kind: 'quiet', text: QUIET[over.spot], why: [], act: 'hurts' }
-  if (!items.length) return { kind: 'none', text: hurt ? `${restOf(hurt, today)}.` : 'Too much hurts to stretch today.', why: [], act: 'hurts' }
+  if (!items.length) return { kind: 'none', text: rests ?? 'Too much hurts to stretch today.', why: [], act: 'hurts' }
   if (done) return { kind: 'done', text: then, why: [] }
-  if (hurt) return { kind: 'hurt', text: `${restOf(hurt, today)}.`, why: [], act: 'hurts' }
+  if (hurt) return { kind: 'hurt', text: rests!, why: [], act: 'hurts' }
   if (plan.light) return { kind: 'back', text: `${backOf(s, today) ?? 'One easy round of everything'}.`, why: [backWhy(s, today, now)] }
   if (plan.sore) return { kind: 'sore', text: softened(s, plan, now) ? 'Softer today where you are sore.' : 'Gentle enough today where you are sore.', why: [], act: 'hurts' }
   if (plan.early) return { kind: 'early', text: 'Just up: easy on your back.', why: ['Right after sleep the discs of your spine are fuller. What rounds your back far has something softer in its place.'] }
@@ -59,7 +61,7 @@ export function briefOf({ state: s, plan, live, done, today, now }: Day): Brief 
   if (stall && stall.track === session.hero) return { kind: 'stall', text: `More help for your ${SPLIT[stall.track]} these weeks.`, why: [stallWhy(stall, today)] }
   if (!s.log.length) return { kind: 'first', text: 'Your first session. Everything is shown and said.', why: [] }
   // what comes after today: as if today were done
-  return { kind: 'usual', text: `Tomorrow: ${small(tomorrow({ ...s, log: [...s.log, { d: today, s: session.id, m: plan.minutes, ...(plan.place === 'bed' ? { bed: true } : {}) }] }, today, now.getHours()).title)}.`, why: [] }
+  return { kind: 'usual', text: `${session.title} today, ${small(tomorrow({ ...s, log: [...s.log, { d: today, s: session.id, m: plan.minutes, ...(plan.place === 'bed' ? { bed: true } : {}) }] }, today, now.getHours()).title)} tomorrow.`, why: [] }
 }
 
 /** What the session is made of: which stretches serve which goal, the split of the day first. The way into each position belongs to it, so that the minutes are together those of the session. */
