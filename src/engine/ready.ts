@@ -21,6 +21,8 @@ const LAID = 75
 /** The setting: a third less, or two fifths more. */
 const PACE = { short: 0.7, long: 1.4 }
 const paced = (seconds: number, pace?: Pace) => (pace ? Math.round(seconds * PACE[pace]) : seconds)
+/** Another setting while a session waits: what is still to come follows it. */
+export const repaced = <T extends { ready: number }>(items: T[], n: number, from?: Pace, to?: Pace): T[] => items.map((i, k) => (k < n ? i : { ...i, ready: Math.round((i.ready * (to ? PACE[to] : 1)) / (from ? PACE[from] : 1)) }))
 /** Minutes a session may be longer when somebody takes more time to get ready: the stretches stay the same. */
 export const roomFor = (pace?: Pace) => (pace === 'long' ? 5 : 0)
 

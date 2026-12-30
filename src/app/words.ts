@@ -51,6 +51,8 @@ export function restOf({ spot, from, until }: Hurt, today: string): string {
   const n = daysBetween(today, until)
   return `${PLACE[spot]} rests ${n <= 1 ? 'until tomorrow' : from === today ? `for ${n} days` : `${n} more days`}`
 }
+/** The sit bone needs two quiet weeks. */
+export const SURE = 'One more quiet week, to be sure.'
 export const QUIET = Object.fromEntries(Object.entries(PLACE).map(([k, x]) => [k, `Is ${small(x)} OK again?`])) as Record<Spot, string>
 
 /** Where one stands on the way to a goal: the step, and how much of a split is left to the floor. Past flat there is only one step left, on which the height grows: then it is the height that is said. */

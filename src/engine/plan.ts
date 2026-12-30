@@ -128,7 +128,7 @@ export function sessionNow(s: State, now: Date): Session {
 export const placeOf = (s: State, today: string): Place => (s.bed === today ? 'bed' : s.place)
 
 /** Just up, as far as the clock and what was said about it tell. */
-const justUp = (s: State, now: Date) => isMorning(now) && s.up !== dayKey(now) && s.up !== 'always'
+export const justUp = (s: State, now: Date) => isMorning(now) && (s.woke === dayKey(now) || (s.up !== dayKey(now) && s.up !== 'always'))
 
 const full = (s: State, session: Session) => s.log.filter((e) => e.s === session.id && !e.short && !e.part)
 const stageOf = (done: number) => BORDERS.filter((x) => done >= x).length as Stage
@@ -630,7 +630,7 @@ export function checks(items: PlayItem[], hero: string, { hips, reach, lighter }
 }
 
 /** Save a finished session. `did` are the ladders that were really worked on (not skipped), `eased` the ones made easier. */
-export function finish(state: State, p: Plan, did: Set<string>, now = new Date(), o: { minutes?: number; answers?: Answer[]; eased?: string[]; hurt?: boolean; part?: boolean } = {}): State {
+export function finish(state: State, p: Plan, did: Set<string>, now = new Date(), o: { minutes?: number; answers?: Answer[]; eased?: string[]; chose?: string[]; hurt?: boolean; part?: boolean } = {}): State {
   const today = dayKey(now)
   let s = settle(state, today)
   const eased = o.eased ?? []
@@ -639,8 +639,10 @@ export function finish(state: State, p: Plan, did: Set<string>, now = new Date()
   // what was sore was only kept warm; the rest of the day counts like any other
   const soft = (id: string) => !!p.sore && (!p.soreAt || softer(exerciseOf(s, id), { sore: true, s: { ...s, soreAt: p.soreAt } } as Context))
   for (const id of did) {
-    const real = p.items.some((i) => i.track === id && !i.standIn && !i.prep) && !eased.includes(id)
+    // taken out while this session waited: it stays out
+    if (!tracks[id] && TRACKS[id].extra) continue
     const t = tracks[id] ?? { lv: 0, n: 0, since: today }
+    const real = p.items.some((i) => i.track === id && !i.standIn && !i.prep) && !eased.includes(id) && !o.chose?.includes(id)
     tracks[id] = quiet || soft(id) || !real ? t : { ...t, n: t.n + 1 }
   }
   const seen = [...new Set([...s.seen, ...p.items.filter((i) => did.has(i.track)).map((i) => i.ex.id)])]
@@ -759,8 +761,8 @@ export function fitted(items: PlayItem[], n: number, hero: string, most = MOST[h
 const FEW = 300, OVER = 30
 /** Seconds of work before a split that comes cold otherwise. */
 const WARMUP = 120
-/** "Only five more minutes": the split stays, at least its last hold on each side, warm like always. Then the round back, then the other holds of the split, then what comes next. */
-export function shortened(state: State, p: Plan, run: Run): PlayItem[] {
+/** "Only five more minutes": the split stays, at least its last hold on each side, warm like always. Then the round back, then the other holds of the split, then what comes next. `most`: the seconds that were left of it, when it was made short before. */
+export function shortened(state: State, p: Plan, run: Run, most = FEW + OVER): PlayItem[] {
   const { items, n } = run, { hero } = p.session, split = (i: PlayItem) => i.track === hero && !i.prep
   // both sides of one round belong together; what is there for one side only is not needed now
   const pair = (a: PlayItem | undefined, b: PlayItem) => !!a && a.side !== undefined && b.side !== undefined && a.side !== b.side && a.ex.id === b.ex.id && a.set === b.set
@@ -777,7 +779,7 @@ export function shortened(state: State, p: Plan, run: Run): PlayItem[] {
       return { ...i, ready: Math.max(i.ready, readyFor(i.ex, 'next', state.pace)), ...(cold && !i.beats.some((b) => b.at < 14) ? { move: 10 } : {}) }
     })
   }
-  const add = (g: (typeof groups)[number] | undefined, must = false) => { if (g && !kept.has(g) && (must || secondsOf(made(new Set([...kept, g]))) <= FEW + OVER)) kept.add(g) }
+  const add = (g: (typeof groups)[number] | undefined, must = false) => { if (g && !kept.has(g) && (must || secondsOf(made(new Set([...kept, g]))) <= Math.min(most, FEW + OVER))) kept.add(g) }
   // what one is in is done to its end, the other side, too
   const here = items[n], last = before.at(-1)
   if (run.phase === 'work' || pair(last, here)) add(groups[0], true)
@@ -795,11 +797,20 @@ export function shortened(state: State, p: Plan, run: Run): PlayItem[] {
   return [...before, ...made()]
 }
 
-/** The rest of the session once more, after something changed: not here, another way at home, it hurts. */
-export function rebuilt(state: State, p: Plan, n: number, now: Date): PlayItem[] {
-  const here = p.items[n]
-  const items = plan(state, now, p.short, here.slot, running(p)).items.filter((i) => i.slot > here.slot || (i.slot === here.slot && i.set >= here.set))
-  return [...p.items.slice(0, n), ...items]
+/** The rest of the session once more, after something changed: not here, another way at home, it hurts.
+    `whole`: also what had gone out of it before this hold, everything after the last one that was done. */
+export function rebuilt(state: State, p: Plan, n: number, now: Date, whole = false): PlayItem[] {
+  const here = whole ? p.items.slice(0, n).findLast((i) => Number.isInteger(i.slot)) ?? { slot: 0, set: 0 } : p.items[n]
+  // what was held already stays done: the first side, and the rounds before a warm-up that came in between
+  const before = p.items.slice(0, n), key = (i: PlayItem) => `${i.slot} ${i.ex.id} ${i.side} ${i.set} ${!!i.prep} ${!!i.stiff}`, had = new Map<string, number>()
+  for (const i of before) had.set(key(i), (had.get(key(i)) ?? 0) + 1)
+  const items = plan(state, now, p.short, here.slot, running(p)).items.filter((i) => {
+    if (i.slot < here.slot || (i.slot === here.slot && i.set < here.set)) return false
+    const k = key(i), n = had.get(k) ?? 0
+    if (n) had.set(k, n - 1)
+    return !n
+  })
+  return [...before, ...items]
 }
 
 /** For today only: from here on, this exercise goes on with an easier picture, or softer where there is none.
@@ -846,7 +857,9 @@ export function tooEasy(state: State, p: Plan, n: number, now: Date): Question |
   const most = p.session.slots[here.slot]?.most
   const levels = TRACKS[id].levels, lv = levelOf(s, id)
   if (most !== undefined && (lv >= most || [levels[lv].easy, levels[lv + 1]?.easy].includes(here.ex.id))) return undefined
-  return sooner(s, id)
+  const q = sooner(s, id)
+  // nor where the same thing stands in for the next one, too: right after getting up, or without what it needs
+  return q?.next && pick(q.next, contextOf(state, now, p.short, running(p)))?.ex.id === here.ex.id ? undefined : q
 }
 
 /** The question about the next picture, where it may come before its day. */
@@ -861,7 +874,8 @@ const UP = STEP.flat
 function stands(s: State, track: string, low: Low, today: string): number {
   const now = rungOf(s, track)
   if (calmed(s, track, today)) return now
-  return now < UP ? Math.max(now, STEP[low]) : low === 'flat' ? nextRung(s, track) ?? now : now
+  // "Too easy" has brought one up already today: the next towel comes on another day
+  return now < UP ? Math.max(now, STEP[low]) : low === 'flat' && at(s, track).since !== today ? nextRung(s, track) ?? now : now
 }
 /** Higher than she is on this step. With a leg up a fist is still fine: the towel lifts the pelvis, too. */
 export const tooHigh = (s: State, track: string, low?: Low) => { const now = rungOf(s, track); return !!low && STEP[low] < (now < UP ? now : UP - 1) }

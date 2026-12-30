@@ -25,11 +25,14 @@ export function start(state: State, now: Date, short: boolean): Now {
   return { state: settle(state, dayKey(now)), live: { plan: p, run: begin(p.items), start: now.getTime(), at: now.getTime() } }
 }
 
-/** It was made short: then it stays short, whatever else has changed. */
-function few(state: State, live: Live): Live {
+/** "Too easy" was said, and the phone put away before the answer: whatever is tapped then means the exercise that was there, where it was. */
+export const plain = (n: Now): Now => { const { early, ...live } = n.live; return early && live.run.phase === 'ask' ? { ...n, live: { ...live, run: early.run } } : n }
+
+/** It was made short: then it stays short, whatever else has changed. `most`: so many seconds were left of it. */
+function few(state: State, live: Live, most?: number): Live {
   const { run } = live
   if (!live.cut || run.over) return live
-  const items = shortened(state, planOf(live), run)
+  const items = shortened(state, planOf(live), run, most)
   return with_(live, items[run.n] === run.items[run.n] ? { ...run, items } : withItems(run, items))
 }
 /** It has to save so many seconds, or it is not worth a button. */
@@ -41,15 +44,22 @@ export function shorter({ state, live }: Now): Now | undefined {
   return !l.run.over && toGo(l.run) <= toGo(live.run) - WORTH ? { state, live: l } : undefined
 }
 
+/** Nothing more is asked about this ladder today. */
+export const unasked = (l: Live, track: string): Live => ({ ...l, plan: { ...l.plan, asks: l.plan.asks.filter((q) => q.track !== track) } })
+/** Its step was chosen by hand while this session waited: it trains the step before, and asks nothing about it. */
+export const chosen = (l: Live, track: string): Live => ({ ...l, chose: [...new Set([...(l.chose ?? []), track])] })
+/** That was taken back. */
+export const unchosen = (l: Live, track: string): Live => ({ ...l, chose: l.chose?.filter((t) => t !== track) })
 /** Other items from here on, without the question about this ladder. */
 const others = (state: State, live: Live, run: Run, items: PlayItem[], track: string): Live => {
-  const l = few(state, with_(live, withItems(run, fitted(items, run.n, live.plan.session.hero, longest(state, live.plan.session.hero, today(live))))))
-  return { ...l, plan: { ...l.plan, asks: l.plan.asks.filter((q) => q.track !== track) } }
+  const l = few(state, with_(live, withItems(run, fitted(items, run.n, live.plan.session.hero, longest(state, live.plan.session.hero, today(live))))), toGo(run))
+  return unasked(l, track)
 }
 
 /** The exercise on the screen easier, only for today. Whoever needs that is not asked for more on the same day.
     Said while the clock waits for a helper, it means that nobody is there. */
-export function makeEasier({ state, live }: Now): Now {
+export function makeEasier(now: Now): Now {
+  const { state, live } = plain(now)
   const track = live.run.items[live.run.n].track
   const items = easier(state, planOf(live), live.run.n, new Date(live.start), waiting(live.run))
   return { state, live: { ...others(state, live, live.run, items, track), eased: [...new Set([...(live.eased ?? []), track])] } }
@@ -65,16 +75,23 @@ export function harder(now: Now): Now {
   return q ? { ...now, live: { ...now.live, early: { q, run }, run: { ...run, phase: 'ask', lead: 0 } } } : now
 }
 
-const again = (state: State, live: Live): Live => few(state, with_(live, withItems(live.run, fitted(rebuilt(state, planOf(live), live.run.n, new Date(live.start)), live.run.n, live.plan.session.hero, longest(state, live.plan.session.hero, today(live))))))
+function again(state: State, live: Live, whole = false): Live {
+  const { run } = live, { hero } = live.plan.session, items = fitted(rebuilt(state, planOf(live), run.n, new Date(live.start), whole), run.n, hero, longest(state, hero, today(live)))
+  // a step that was chosen meanwhile is in it from here on
+  const chose = live.chose?.filter((t) => !items.slice(run.n).some((i) => i.track === t))
+  return few(state, with_({ ...live, ...(chose ? { chose: chose.length ? chose : undefined } : {}) }, withItems(run, items)), whole ? undefined : toGo(run))
+}
 
 /** What this exercise needs is not here: something else comes, only today. */
-export function notHere({ state, live }: Now, need: Need): Now {
+export function notHere(now: Now, need: Need): Now {
+  const { state, live } = plain(now)
   const s = without(state, need, today(live))
   return { state: s, live: again(s, live) }
 }
 
 /** At home: with the blocks, on the machine, or without them. It is remembered. */
-export function chooseWay({ state, live }: Now, id: string, way: Kit | 'none'): Now {
+export function chooseWay(now: Now, id: string, way: Kit | 'none'): Now {
+  const { state, live } = plain(now)
   const s = { ...state, way: { ...state.way, [homeKey(id)]: way } }
   return { state: s, live: again(s, live) }
 }
@@ -87,7 +104,8 @@ function deeper(state: State, i: PlayItem): string[] {
   return [i.ex.id, ...(k >= 0 ? levels.slice(k + 1).map((l) => l.ex) : i.prep ? [] : [exerciseOf(state, i.track).id])]
 }
 /** Something hurts: the rest of today and the days after go on without what pulls there, and without the exercise it hurt in. */
-export function itHurts({ state, live }: Now, spot: Spot, kind: Pain): Now {
+export function itHurts(now: Now, spot: Spot, kind: Pain): Now {
+  const { state, live } = plain(now)
   const { items, n, phase, t } = live.run, here = items[n], before = phase === 'ready' && n ? items[n - 1] : undefined
   const s = hurts(state, spot, today(live), kind, [...(before ? deeper(state, before) : []), ...(here && (!before || t >= INTO) ? deeper(state, here) : [])])
   const l = { ...live, early: undefined, plan: { ...live.plan, asks: [] } }
@@ -99,8 +117,10 @@ export function itHurts({ state, live }: Now, spot: Spot, kind: Pain): Now {
 export function resume({ state, live }: Now, now = Date.now()): Live {
   const day = today(live), away = now - live.at, missing = missingOf(state, day), rests = (i: PlayItem) => !!restsFor(pains(state), i.ex.id) || (!!i.ex.need && missing.includes(i.ex.need))
   const hurt = live.run.items.slice(live.run.n).some(rests), sore = state.sore === day && (!live.plan.sore || String(state.soreAt ?? '') !== String(live.plan.soreAt ?? ''))
-  const l = live.alone || (!hurt && !sore) ? live
-    : again(state, { ...live, early: undefined, ...(hurt ? { hurt: true } : {}), plan: { ...live.plan, asks: [], ...(sore ? { sore: true, soreAt: state.soreAt?.length ? state.soreAt : undefined } : {}) } })
+  // it was said to hurt, and that was a wrong tap: what is still to come is whole again, with its questions
+  const well = !!live.hurt && !hurt && !pains(state).length
+  const l = live.alone || (!hurt && !sore && !well) ? live
+    : again(state, { ...live, early: undefined, ...(hurt || well ? { hurt: hurt || undefined } : {}), plan: { ...live.plan, asks: well && !sore ? plan(state, new Date(live.start), live.plan.short, 0, live.plan.session).asks.filter((q) => !live.eased?.includes(q.track)) : [], ...(sore ? { sore: true, soreAt: state.soreAt?.length ? state.soreAt : undefined } : {}) } }, well)
   if (l.run.over) return l
   if (away > KEEP) return warmed(l, (i) => !rests(i))
   const inside = l.run.phase === 'work'
@@ -110,7 +130,8 @@ export function resume({ state, live }: Now, now = Date.now()): Live {
 
 /** This hold once more, or the one before when it has only just begun: never one that hurts now, or that needs something that is not here.
     Right after "next" it leads exactly to where one was. */
-export function goBack({ state, live }: Now): Now {
+export function goBack(now: Now): Now {
+  const { state, live } = plain(now)
   const { run } = live
   const prior = run.items[run.n - 1]?.ex
   const missing = state.missing?.d === today(live) ? state.missing.needs : []
@@ -123,8 +144,8 @@ export function goBack({ state, live }: Now): Now {
 export function answer({ state, live }: Now, yes: boolean): Now {
   const { early, ...l } = live
   if (!early) return { state, live }
-  // not yet: this exercise goes on where it was. Yes: the next picture at once, and it stays
-  if (!yes) return { state, live: { ...l, run: roomy({ ...early.run, lead: early.run.phase === 'work' ? LEAD : 0 }) } }
+  // not yet: this exercise goes on where it was, and the end of the session does not ask the same once more. Yes: the next picture at once, and it stays
+  if (!yes) return { state, live: { ...unasked(l, early.q.track), run: roomy({ ...early.run, lead: early.run.phase === 'work' ? LEAD : 0 }) } }
   const { state: s, items } = higher(state, planOf(l), l.run.n, new Date(l.start))
   return { state: s, live: others(s, l, early.run, items, early.q.track) }
 }
@@ -165,9 +186,9 @@ export function end({ state, live }: Now): Ended {
   const { run } = live
   const saved = counts(run)
   const minutes = Math.max(1, Math.round(run.total / 60))
-  const did = didOf(run), asks = saved && !live.hurt ? live.plan.asks.filter((q) => did.has(q.track) && !live.eased?.includes(q.track)) : []
+  const did = didOf(run), asks = saved && !live.hurt ? live.plan.asks.filter((q) => did.has(q.track) && !live.eased?.includes(q.track) && !live.chose?.includes(q.track)) : []
   const part = share(run) < 0.5 && !did.has(live.plan.session.hero)
-  const o = { minutes, eased: live.eased, hurt: live.hurt, part }
+  const o = { minutes, eased: live.eased, chose: live.chose, hurt: live.hurt, part }
   // made so short that less than half was done: it counts like the short version, and nothing gets longer because of it
   const little = !!live.cut && Object.values(run.work).reduce((s, x) => s + x, 0) < live.cut / 2, p = planOf(live)
   const before = saved ? finish(state, little ? { ...p, short: true } : p, did, new Date(live.start), o) : state

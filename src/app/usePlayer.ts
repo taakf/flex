@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionGlobalConfig } from 'motion/react'
-import { answer, asked, canHarder, chooseWay, goBack, harder, itHurts, makeEasier, notHere, resume, shorter, type Now } from '@/engine/session'
+import { answer, asked, canHarder, chooseWay, goBack, harder, itHurts, makeEasier, notHere, plain, resume, shorter, type Now } from '@/engine/session'
 import { AWAY } from '@/engine/live'
 import { advance, FAR, go, helped, LEAD, left, room, roomy, skip, toGo, waiting, type Run } from '@/engine/run'
 import { pains, practice } from '@/engine/plan'
@@ -224,7 +224,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, late, awake }: Pr
     answer: (yes) => on(answer(at.current, yes)),
     back: change(goBack),
     // in the pause the finger never comes too late
-    next: () => on(put(skip(paused ? { ...at.current.live.run, hand: true } : at.current.live.run))),
+    next: () => { const n = plain(at.current), { run: r } = n.live; on({ ...n, live: { ...n.live, run: skip(paused ? { ...r, hand: true } : r) } }) },
     now: () => {
       const was = at.current.live.run, n = put(go(was))
       if (n.live.run === was) return

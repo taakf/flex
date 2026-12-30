@@ -62,6 +62,7 @@ export function parse(text: string | null): State | null {
     for (const k of Object.keys(LOOKS) as (keyof typeof LOOKS)[]) if (s[k] !== undefined && !(LOOKS[k] as string[]).includes(s[k])) delete s[k]
     if (s.steps) s.steps = (Array.isArray(s.steps) ? s.steps : []).filter((x): x is StepOn => !!x && !!TRACKS[x.t] && typeof x.ex === 'string' && !!EX[x.ex.split('+')[0]] && DAY.test(x.d))
     if (s.rested) s.rested = texts(s.rested).filter((x) => DAY.test(x))
+    if (s.woke && !day(s.woke)) delete s.woke
     if (s.brief !== true) delete s.brief
     if (s.linen !== true) delete s.linen
     if (s.pace !== 'short' && s.pace !== 'long') delete s.pace

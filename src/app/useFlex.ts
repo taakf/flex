@@ -3,7 +3,8 @@ import { found, hurts, minutesOf, missingOf, notHurt, placeOf, plan, quiet, setL
 import { begin as clockOf } from '@/engine/run'
 import { single } from '@/engine/single'
 import { type Live, readLive, saveLive } from '@/engine/live'
-import { copied, countLeft, dayOf, end, type Ended, isDone, near, type Now, resume, sank, say, sits, type Small, smallQuestion, start, stop, takeBack, tell } from '@/engine/session'
+import { copied, countLeft, dayOf, end, type Ended, isDone, near, type Now, resume, sank, say, sits, type Small, smallQuestion, start, stop, takeBack, tell, unasked, chosen, unchosen } from '@/engine/session'
+import { repaced } from '@/engine/ready'
 import { photoDone, photoNow } from '@/engine/photo'
 import { exportText, getState, keepData, parse, update, useStore } from '@/engine/store'
 import type { Goal, Kit, Low, Need, Pace, Pain, Part, Place, SoundMode, Spot, State } from '@/engine/types'
@@ -86,7 +87,8 @@ export interface Flex {
   late: (f: (s: State) => State) => void
   /** `read`: a line that is said only once was on the page */
   close: (read?: string) => void
-  choose: (track: string, lv: number) => void
+  /** `was`: what the ladder was before, to take a step back exactly */
+  choose: (track: string, lv: number, was?: State['tracks'][string]) => void
   takeOut: (track: string) => void
   setSound: (on: boolean) => void
   /** own music goes on under it */
@@ -190,6 +192,16 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     update(() => s)
   }
 
+  /** Something else changes about the session that waits, and about what it was before something was said about the body. */
+  const both = (f: (l: Live) => Live) => {
+    const w = waited.current
+    if (!live) { if (w) waited.current = { ...w, live: f(w.live) }; return }
+    const l = f(live)
+    if (w?.made === live) waited.current = { live: f(w.live), made: l }
+    setLive(l)
+    saveLive(l)
+  }
+
   const over = (n: Now) => {
     const e = end(n)
     sleepSound(n.live.run.over ? 5500 : 200)
@@ -223,7 +235,9 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       setSolo(null)
     },
     introduced: (speak) => {
-      const s = { ...tell(state, 'intro'), voice: speak }
+      // sounds only, although they were switched off before: then they are wanted
+      const mute = !speak && state.sound === 'off', s = { ...tell(state, 'intro'), voice: speak, ...(mute ? { sound: (state.music ? 'music' : 'on') as SoundMode } : {}) }
+      if (mute) setSound(s.sound, place === 'bed', !!state.music)
       setVoice(speak)
       wakeSound()
       wakeVoice()
@@ -248,7 +262,8 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       heardNow(s)
     },
     setPlace: (p) => update((s) => ({ ...s, bed: p === 'bed' ? today : undefined, place: p === 'bed' ? s.place : p })),
-    early: (yes, always) => update((s) => ({ ...(always ? tell(s, 'up') : s), up: yes ? undefined : always ? 'always' : today })),
+    // "just got up" is said for today: whoever is always up for an hour stays that
+    early: (yes, always) => update((s) => (always ? { ...tell(s, 'up'), up: yes ? undefined : 'always', woke: undefined } : s.up === 'always' ? { ...s, woke: yes ? today : undefined } : { ...s, up: yes ? undefined : today })),
     notHere: (n, gone = true) => update((s) => (gone ? without(s, n, today) : found(s, n, today))),
     sore: (yes, where) => told((s) => ({ ...s, sore: yes ? today : undefined, soreAt: yes && where?.length ? where : undefined })),
     hurts: (spot, kind) => told((s) => hurts(s, spot, today, kind)),
@@ -304,8 +319,9 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     },
     late: (f) => { update(f); setEnded((e) => e && { ...e, before: f(e.before), state: f(e.state) }) },
     close: (read) => { if (read) update((s) => tell(s, read)); setNow(new Date()); setScreen('today') },
-    choose: (track, lv) => update((s) => setLevel(settle(s, today), track, lv, today)),
-    takeOut: (track) => update((s) => takeOut(s, track)),
+    // the session that waits knows nothing of it: it does not ask about the step that was there before
+    choose: (track, lv, was) => { both((l) => (was ? unchosen : chosen)(l, track)); update((s) => (was ? { ...s, tracks: { ...s.tracks, [track]: was } } : setLevel(settle(s, today), track, lv, today))) },
+    takeOut: (track) => { both((l) => unasked(l, track)); update((s) => takeOut(s, track)) },
     setSound: (on) => { const m: SoundMode = !on ? 'off' : state.music ? 'music' : 'on'; update((s) => ({ ...s, sound: m, was: undefined })); setSound(m, place === 'bed', !!state.music); if (on) wakeSound() },
     setMusic: (yes) => { const m: SoundMode = state.sound === 'off' ? 'off' : yes ? 'music' : 'on'; update((s) => ({ ...s, sound: m, music: yes || undefined })); setSound(m, place === 'bed', yes); wakeSound() },
     setVoice: (on) => { update((s) => ({ ...s, voice: on, was: undefined })); setVoice(on); if (on) wakeVoice() },
@@ -319,7 +335,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     },
     set: (x) => update((s) => ({ ...s, ...x })),
     setLinen: (linen) => update((s) => ({ ...s, linen: linen || undefined })),
-    setPace: (pace) => update((s) => ({ ...s, pace })),
+    setPace: (pace) => { both((l) => { const items = repaced(l.run.items, l.run.n, state.pace, pace); return { ...l, plan: { ...l.plan, items }, run: { ...l.run, items } } }); update((s) => ({ ...s, pace })) },
     // what is here, today and until one says otherwise
     setKit: (k, on) => update((s) => { const had = s.place === 'home' ? s.kit.filter((x) => x !== k) : [], kit = on ? [...had, k] : had; return { ...s, kit, way: on ? {} : s.way, place: kit.length ? 'home' : 'anywhere' } }),
     load: (text) => {

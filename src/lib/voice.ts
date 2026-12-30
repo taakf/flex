@@ -1,6 +1,6 @@
 /* Says what to do out loud, if that is turned on: recorded sentences, one after the other, always the same woman. A sentence that has no
    recording, or cannot be fetched, is only read: the voice of the phone never steps in for her. */
-import { beatNow, type Run } from '@/engine/run'
+import { beatNow, pressLeft, type Run } from '@/engine/run'
 import { firstPress, HALF, PULLS, spoken, STILL, STRENGTH, timesOf, tipOf, viewOf } from '@/engine/view'
 import { recorded, sentences, silent } from './clips'
 import { setTalk, speaker, wakeSound } from './sound'
@@ -90,6 +90,8 @@ export function news(before: Run | null, now: Run, sessions = 99, few = brief): 
   if (v.doing === 'out') return was ? '' : sentence(v.line)
   if (!was || was.doing === 'out') {
     // first what to do, then the warning wherever one stands there: it comes once for each stretch, and from the mat the small line cannot be read
+    // this hold once more: one is on that side already
+    if (now.clear && v.turns) return sentence(v.side, v.line, v.note)
     return v.again ? sentence(v.again, v.side, v.line === item.ex.how ? undefined : v.line, v.note) : sentence(v.name, v.side, v.line, v.feet, v.note)
   }
   // somebody is there now: the warning was said, what to do was not
@@ -97,6 +99,8 @@ export function news(before: Run | null, now: Run, sessions = 99, few = brief): 
   // nobody looks at the phone when the hold begins
   if (before!.phase !== 'work') return sentence(v.line)
   const beat = beatNow(now), said = timesOf(item).find((x) => before!.t < x.at && now.t >= x.at)?.text, time = few && said === HALF ? undefined : said
+  // it goes on in the middle of a press: what to press was said before the pause
+  if (before!.lead > 0 && !now.lead && beat && (pressLeft(now) ?? 0) >= 4) return sentence(beat.text)
   if (beat && beat !== beatNow(before!)) return few && beat.sound === 'deeper' ? sentence(time) : sentence(beat.text, beat.sound === 'press' && firstPress(now.items, now.n, beat.at) ? STRENGTH : time)
   if (time) return sentence(time)
   const tip = tipOf(now.items, now.n, sessions)

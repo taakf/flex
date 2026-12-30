@@ -3,7 +3,7 @@ import { cn } from 'cn'
 import type { Flex } from '@/app/useFlex'
 import { THING } from '@/app/things'
 import { QUIET, restOf } from '@/app/words'
-import { pains } from '@/engine/plan'
+import { justUp, pains } from '@/engine/plan'
 import type { Kit } from '@/engine/types'
 import { isMorning } from '@/lib/day'
 import { Switch } from '@/components/ui/switch'
@@ -25,7 +25,7 @@ const Feel = ({ title, sub, on, onClick, ...p }: { title: string; sub: string; o
 )
 
 function Now({ flex, onHurts, onEnd }: { flex: Flex; onHurts: (sore?: boolean) => void; onEnd: () => void }) {
-  const { state, live, done, place, today } = flex, free = !live && !done, morning = isMorning(flex.now), early = morning && !state.up?.match(`always|${today}`), [sure, setSure] = useState(false)
+  const { state, live, done, place, today } = flex, free = !live && !done, morning = isMorning(flex.now), early = justUp(state, flex.now), [sure, setSure] = useState(false)
   const hurt = pains(state)[0], sore = state.sore === today, places: ['floor' | 'bed', string][] = [['floor', 'On the floor'], ['bed', 'In bed']], some = !!flex.plan.items.length, here = free && place !== 'bed' && some
   return (
     <div className="pt-1 pb-2">

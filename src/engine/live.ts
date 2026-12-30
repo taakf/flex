@@ -16,6 +16,8 @@ export interface Live {
   early?: { q: Question; run: Run }
   /** ladders that were made easier today */
   eased?: string[]
+  /** ladders whose step was chosen by hand while it waited: what is trained in it is still the step before */
+  chose?: string[]
   /** something hurt during it */
   hurt?: boolean
   /** "Only five more minutes": whatever changes after that, it stays that short. So many seconds of work the whole one had */

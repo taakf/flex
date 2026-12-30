@@ -149,13 +149,15 @@ export function viewOf(r: Run, sessions = 99): View {
     return { ...base, line, feet: cueOf(ex.id), note, ...(note && ex.care ? { care: true } : {}), doing: 'get' }
   }
 
-  const count = r.lead > 0 ? { lead: Math.ceil(r.lead) } : {}, usual = item.set > 0 && ex.mind && !ex.still ? ex.mind : ex.hold
+  const count = r.lead > 0 ? { lead: Math.ceil(r.lead) } : {}, usual = item.set > 0 && ex.mind && !ex.still && !item.soft ? ex.mind : ex.hold
   const beat = beatNow(r), press = pressLeft(r)
   if (beat && press !== undefined) return { ...base, ...count, press, line: beat.text, doing: 'press' }
   const doing = ex.tempo ? 'reps' as const : r.t < item.move ? (item.feet ? 'feet' as const : 'rock' as const) : 'hold' as const
   // up and down: on the way down the way back, and how often it still comes
   if (beat && ex.back) { const more = item.beats.filter((b) => b.sound === 'press' && b.at > r.t).length; if (more || r.lead) return { ...base, ...count, line: beat.text, ...(more ? { more } : {}), doing: 'reps' } }
-  if (!r.lead && left(r) <= Math.min(SOON, item.seconds / 3)) return { ...base, line: then(item, r.items[r.n + 1]), doing }
+  // a short one goes from the rocking right into its last seconds: first she has to hold still
+  const stills = !!item.move && !ex.tempo && r.t >= item.move && r.t < item.move + 4
+  if (!r.lead && !stills && left(r) <= Math.min(SOON, item.seconds / 3)) return { ...base, line: then(item, r.items[r.n + 1]), doing }
   if (doing === 'reps') return { ...base, ...count, line: usual, doing }
   if (doing !== 'hold') return { ...base, ...count, line: item.feet ? pointing(item.feet) : ex.rock ?? ROCK, doing }
   if (beat && r.t < beat.at + SAID) return { ...base, ...count, line: beat.text, doing }

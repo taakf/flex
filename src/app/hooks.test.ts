@@ -355,3 +355,197 @@ it('V. the last stretch hurts, so the session that waited has ended: a wrong tap
   expect(a.f.now.live).toBeNull()
   expect(a.store.getState().log.length).toBe(log + 1)
 })
+
+/** somebody after so many sessions, on the evening of the next day */
+const later = async (count: number, day = 1, h = 20, more: any = {}) => {
+  const { simulate } = await import('@/engine/simulate'), { addDays } = await import('@/lib/day'), { state } = simulate({ count })
+  return app(nights(addDays(state.log.at(-1)!.d, day), h), { ...state, told: ['intro'], ...more })
+}
+const heldOf = (items: any[], n = items.length) => { const all: Record<string, number> = {}; for (const i of items.slice(0, n)) if (!i.stiff && !i.prep) all[`${i.slot} ${i.ex.id} ${i.side} ${i.set}`] = (all[`${i.slot} ${i.ex.id} ${i.side} ${i.set}`] ?? 0) + 1; return all }
+/** up to this hold, everything before it held */
+const upTo = (a: any, p: any, here: (i: any) => boolean) => { for (let k = 0; k < 90 && !here(p.now.item); k++) { a.act(() => p.now.now()); pass(p.now.item.seconds + 1) } }
+
+it('W. sore, said on the right side of a round: the left one that was held does not come once more', async () => {
+  for (const day of [1, 2]) {
+    const a = await later(40, day), hero = 'front'
+    a.act(() => a.f.now.start(false))
+    let p = a.play()
+    if (a.f.now.live!.plan.session.hero !== hero) { p.off(); continue }
+    upTo(a, p, (i) => i.track === hero && i.set === 1 && i.side === 1 && !i.prep)
+    a.act(() => p.now.now()); pass(10); a.act(() => p.now.leave()); p.off()
+    a.act(() => a.f.now.sore(true, ['upper'])); a.act(() => a.f.now.goOn()); p = a.play()
+    expect(Math.max(...Object.values(heldOf(p.now.run.items)))).toBe(1)
+    p.off()
+    return
+  }
+  throw new Error('no front split day')
+})
+
+it('X. back after two hours, and then the wrist hurts in the warm-up: the rounds of the split that were held stay done', async () => {
+  const a = await later(40, 1)
+  a.act(() => a.f.now.start(false))
+  let p = a.play()
+  const { hero } = a.f.now.live!.plan.session
+  upTo(a, p, (i) => i.track === hero && i.set === 2 && !i.prep)
+  a.act(() => p.now.now()); pass(10); a.act(() => p.now.leave()); p.off()
+  vi.setSystemTime(Date.now() + 2 * 3600_000)
+  a.act(() => a.f.now.goOn()); p = a.play()
+  a.act(() => p.now.now()); pass(5); a.act(() => p.now.pause())
+  a.act(() => { p.now.hurts('wrist', false) }); a.act(() => p.now.rested('on'))
+  expect(Math.max(...Object.values(heldOf(p.now.run.items)))).toBe(1)
+  p.off()
+})
+
+it('Y. a step that was chosen while a session waits is not asked about at its end, and not counted as trained', async () => {
+  const { nextRung, rungOf } = await import('@/engine/plan')
+  let met = 0
+  for (const count of [6, 7, 9, 12, 13]) {
+    const a = await later(count)
+    a.act(() => a.f.now.start(false))
+    const track = a.f.now.live!.plan.asks.map((q: any) => q.track).find((t: string) => !['front', 'middle'].includes(t) && nextRung(a.store.getState(), t) !== undefined)
+    if (!track) continue
+    met++
+    let p = a.play()
+    a.act(() => p.now.now()); pass(40); a.act(() => p.now.leave()); p.off()
+    const was = rungOf(a.store.getState(), track)
+    a.act(() => a.f.now.choose(track, nextRung(a.store.getState(), track)!))
+    a.act(() => a.f.now.goOn()); p = a.play(); finish(a, p)
+    expect(a.f.now.ended!.asks.map((q: any) => q.track)).not.toContain(track)
+    expect(a.store.getState().tracks[track]).toMatchObject({ lv: was + 1, n: 0 })
+    p.off()
+  }
+  expect(met).toBeGreaterThan(0)
+})
+
+it('Z. another time to get into position counts in the session that waits, too', async () => {
+  const a = await waiting(), ready = () => a.f.now.live!.run.items.slice(a.f.now.live!.run.n + 1).map((i: any) => i.ready), before = ready()
+  a.act(() => a.f.now.setPace('long'))
+  expect(ready()).toEqual(before.map((x: number) => Math.round(x * 1.4)))
+  expect(a.live.readLive()!.run.items.at(-1)!.ready).toBe(ready().at(-1))
+  a.act(() => a.f.now.setPace(undefined))
+  expect(ready()).toEqual(before)
+  // said to hurt, then another time, then it was a wrong tap: whole again, with the new time
+  a.act(() => a.f.now.hurts('knee', false)); a.act(() => a.f.now.setPace('short')); a.act(() => a.f.now.notHurt('knee'))
+  expect(a.ids()).toEqual(a.before)
+  expect(ready()).toEqual(before.map((x: number) => Math.round(x * 0.7)))
+})
+
+it('AA. only a few more minutes: what hurts then makes it no longer again', async () => {
+  const { toGo } = await import('@/engine/run')
+  for (const spot of ['neck', 'foot', 'wrist'] as const) {
+    const a = await later(40, 1)
+    a.act(() => a.f.now.start(false))
+    const p = a.play()
+    a.act(() => p.now.now()); pass(20); a.act(() => p.now.pause()); a.act(() => p.now.shorter!.go()); a.act(() => p.now.goOn())
+    while (toGo(p.now.run) > 170) { a.act(() => p.now.now()); pass(8) }
+    a.act(() => p.now.pause())
+    const left = toGo(p.now.run)
+    a.act(() => { p.now.hurts(spot, false) }); a.act(() => p.now.rested('on'))
+    // the hold itself begins again, with the way into it
+    if (!p.now.run.over) expect(toGo(p.now.run), spot).toBeLessThanOrEqual(left + p.now.item.seconds + 40)
+    p.off()
+  }
+})
+
+it('AB. it hurt in the session, and on the first page that was a wrong tap: the rest is whole again and asks as always', async () => {
+  const a = await later(40, 1)
+  a.act(() => a.f.now.start(false))
+  const all = a.f.now.live!.run.items.length, asks = a.f.now.live!.plan.asks.length
+  let p = a.play()
+  a.act(() => p.now.now()); pass(20); a.act(() => p.now.pause())
+  a.act(() => { p.now.hurts('knee', false) }); a.act(() => p.now.rested('on')); a.act(() => p.now.leave()); p.off()
+  expect(a.f.now.live!.run.items.length).toBeLessThan(all)
+  a.act(() => a.f.now.notHurt('knee'))
+  a.act(() => a.f.now.goOn()); p = a.play()
+  expect(p.now.run.items.length).toBe(all)
+  expect(a.f.now.live!.hurt).toBeUndefined()
+  expect(a.f.now.live!.plan.asks.length).toBe(asks)
+  finish(a, p); p.off()
+  expect(a.store.getState().log.at(-1)!.hurt).toBeUndefined()
+})
+
+it('AC. a ladder that was taken out while a session waits stays out', async () => {
+  const { setLevel } = await import('@/engine/plan'), { simulate } = await import('@/engine/simulate')
+  let s = simulate({ count: 21 }).state
+  for (const t of ['back', 'shoulders']) s = setLevel(s, t, 0, s.log.at(-1)!.d)
+  for (const day of [1, 2]) {
+    const { addDays } = await import('@/lib/day'), a = await app(nights(addDays(s.log.at(-1)!.d, day), 20), { ...s, told: ['intro'] })
+    a.act(() => a.f.now.start(false))
+    let p = a.play()
+    a.act(() => p.now.now()); pass(40); a.act(() => p.now.leave()); p.off()
+    for (const t of ['back', 'shoulders']) a.act(() => a.f.now.takeOut(t))
+    a.act(() => a.f.now.goOn()); p = a.play(); finish(a, p); p.off()
+    expect(Object.keys(a.store.getState().tracks).filter((t) => ['back', 'shoulders'].includes(t))).toEqual([])
+  }
+})
+
+it('AD. "Too easy", then the phone was locked: back means this hold, and what was held of it is not lost', async () => {
+  const a = await later(6)
+  a.act(() => a.f.now.start(false))
+  const p = a.play()
+  for (let k = 0; k < 60; k++) {
+    a.act(() => p.now.now()); pass(20); a.act(() => p.now.pause())
+    if (p.now.harder && p.now.item.side === 1) break
+    a.act(() => p.now.goOn()); pass(p.now.item.seconds)
+  }
+  const n = p.now.run.n, work = p.now.run.work[p.now.item.track] ?? 0, { track } = p.now.item
+  a.act(() => p.now.harder!())
+  expect(p.now.ask).toBeDefined()
+  see('hidden'); see('visible')
+  expect(p.now.paused).toBe(true)
+  const kept = a.live.readLive()!
+  a.act(() => p.now.back())
+  expect([p.now.run.n, p.now.ask]).toEqual([n, undefined])
+  // and said to hurt instead: the seconds of this hold count
+  const m = a.sess.itHurts({ state: a.store.getState(), live: kept }, 'wrist', false)
+  expect(m.live.run.work[track] ?? 0).toBeGreaterThan(work + 15)
+  p.off()
+})
+
+it('AE. one step back, and then undo: the ladder is exactly as it was, with its long holds and its question', async () => {
+  const { rungOf } = await import('@/engine/plan'), a = await later(60)
+  a.act(() => a.f.now.start(false))
+  const p = a.play()
+  a.act(() => p.now.now()); pass(40); a.act(() => p.now.leave()); p.off()
+  let met = 0
+  for (const [track, was] of Object.entries<any>(a.store.getState().tracks)) {
+    if (!was.lv) continue
+    met++
+    const before = JSON.stringify(a.store.getState()), asks = a.f.now.live!.plan.asks.length
+    a.act(() => a.f.now.choose(track, rungOf(a.store.getState(), track) - 1))
+    expect(a.store.getState().tracks[track]).not.toEqual(was)
+    a.act(() => a.f.now.choose(track, was.lv, was))
+    expect(JSON.parse(JSON.stringify(a.store.getState())).tracks).toEqual(JSON.parse(before).tracks)
+    expect(a.f.now.live!.chose ?? []).toEqual([])
+    expect(a.f.now.live!.plan.asks.length).toBe(asks)
+  }
+  expect(met).toBeGreaterThan(3)
+})
+
+it('AF. "just got up", for whoever is always up for an hour: only for today', async () => {
+  const a = await later(20, 1, 7, { up: 'always' })
+  expect(a.f.now.plan.early).toBeFalsy()
+  a.act(() => a.f.now.early(true))
+  expect(a.f.now.plan.early).toBe(true)
+  a.act(() => a.f.now.early(false))
+  expect(a.f.now.plan.early).toBeFalsy()
+  a.act(() => a.f.now.early(true))
+  vi.setSystemTime(Date.now() + 24 * 3600_000); see('visible')
+  expect(a.f.now.plan.early).toBeFalsy()
+  expect(a.store.getState().up).toBe('always')
+  // and for whoever never said it: off counts for today, and tomorrow is a morning like any other
+  const b = await later(20, 1, 7)
+  expect(b.f.now.plan.early).toBe(true)
+  b.act(() => b.f.now.early(false)); expect(b.f.now.plan.early).toBeFalsy()
+  b.act(() => b.f.now.early(true)); expect(b.f.now.plan.early).toBe(true)
+})
+
+it('AG. "Start with sounds only" is never silent', async () => {
+  for (const [more, sound] of [[{ sound: 'off' }, 'on'], [{ sound: 'off', music: true }, 'music'], [{}, 'on']] as const) {
+    const a = await app(nights('2027-01-06', 20), { told: [], ...more })
+    a.act(() => a.f.now.start(false))
+    expect(a.f.now.intro).toBe(true)
+    a.act(() => a.f.now.introduced(false))
+    expect(a.store.getState()).toMatchObject({ sound, voice: false })
+  }
+})

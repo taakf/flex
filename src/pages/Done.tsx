@@ -4,7 +4,7 @@ import { cn } from 'cn'
 import { helpFor, MOREFOR, STOPS, type What } from '@/app/help'
 import { agoOf, allOf, marksOf, stepTitle, streakOf, weekOf } from '@/app/journal'
 import { shareCopy, type Flex } from '@/app/useFlex'
-import { QUIET, restOf } from '@/app/words'
+import { QUIET, restOf, SURE } from '@/app/words'
 import { depths, depthSaid, reaches, type Depth as Reading } from '@/engine/depth'
 import { EX } from '@/engine/exercises'
 import { exerciseOf, pains, rungOf, type Question as Q } from '@/engine/plan'
@@ -179,13 +179,14 @@ function Little({ flex, small: q, pic, onPhoto, onSaid }: { flex: Flex; small: S
   const [said, setSaid] = useState<boolean>()
   // a yes takes something out of the next days: that is said right there
   const rest = q.kind === 'sit' && said ? pains(flex.state).find((x) => x.spot === 'sitbone') : undefined
+  const sure = q.kind === 'quiet' && said && pains(flex.state).some((x) => x.spot === q.spot)
   const [text, yes, no] = q.kind === 'quiet' ? [QUIET[q.spot], ['Yes', () => flex.quiet(true)], ['Not yet', () => flex.quiet(false)]] as const
     : q.kind === 'sit' ? ['Does it hurt right under your butt when you sit?', ['Yes', () => flex.hurts('sitbone', false)], ['No', flex.sits]] as const
       : q.kind === 'up' ? ['Do you train right after waking up?', ['Yes', () => flex.early(true, true)], ['No', () => flex.early(false, true)]] as const
         : q.kind === 'photo' ? [q.goal === 'feet' ? 'A photo of your feet, to see later what changed?' : 'A photo of your round back, to see later what changed?', ['Take it', () => onPhoto(q.goal)], ['Not now', () => flex.photo(q.goal, 'later')]] as const
           : q.kind === 'copy' ? ['Save a copy of your progress?', ['Save', () => void shareCopy().then((ok) => { if (ok) flex.copied() })], ['Not now', flex.copied]] as const
             : ['Eight weeks on this step is still normal. More help?', ['Yes', () => {}], ['No', () => flex.stalled(undefined)]] as const
-  return <div data-small={q.kind}><Poster pic={pic} title={text} foot={<Two yes={yes[0]} no={no[0]} said={said} reply={rest && `${restOf(rest, flex.today)}.`} onAnswer={(x) => { setSaid(x); (x ? yes : no)[1](); if (q.kind === 'photo' && x) return; onSaid(q.kind === 'stall' && x ? q.track : undefined, q.kind === 'sit' && x ? 3 : undefined) }} />} /></div>
+  return <div data-small={q.kind}><Poster pic={pic} title={text} foot={<Two yes={yes[0]} no={no[0]} said={said} reply={rest ? `${restOf(rest, flex.today)}.` : sure ? SURE : undefined} onAnswer={(x) => { setSaid(x); (x ? yes : no)[1](); if (q.kind === 'photo' && x) return; onSaid(q.kind === 'stall' && x ? q.track : undefined, x && (q.kind === 'sit' || (q.kind === 'quiet' && q.spot === 'sitbone')) ? 3 : undefined) }} />} /></div>
 }
 
 const Choose = ({ all, onPick }: { all: { id: string; text: string; data: Record<`data-${string}`, unknown> }[]; onPick: (i: number) => void }): ReactNode => <div className="grid gap-2">{all.map((x, i) => <Cap key={x.id} className="min-h-[54px]!" {...x.data} onClick={() => onPick(i)}>{x.text}</Cap>)}</div>

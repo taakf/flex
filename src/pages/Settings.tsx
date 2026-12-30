@@ -56,7 +56,7 @@ export function Settings({ flex, onInstall }: { flex: Flex; onInstall?: () => vo
             <Seg name="How much Eve says" all={TALKS} on={talk} onPick={(x) => { flex.setVoice(x !== 'off'); if (x !== 'off') { flex.set({ brief: x === 'brief' || undefined }); say('Switch sides') } }} />
             <p className="t-label mt-2 text-muted">{TALK_SAYS[talk]}</p>
             <div className="set mt-1">
-              <Line name="Sounds" note={!sounds || state.music ? undefined : 'Also when your iPhone is silent'}><Switch size="ios" checked={sounds} data-switch="sounds" aria-label="Sounds" onCheckedChange={(on: boolean) => { flex.setSound(on); if (on) play('start') }} /></Line>
+              <Line name="Sounds" note={!sounds || state.music ? undefined : flex.place === 'bed' ? 'In bed your silent switch counts' : 'Also when your iPhone is silent'}><Switch size="ios" checked={sounds} data-switch="sounds" aria-label="Sounds" onCheckedChange={(on: boolean) => { flex.setSound(on); if (on) play('start') }} /></Line>
               {(sounds || state.voice) && <Line name="Keep my music playing" note={state.music ? 'In silent mode you hear nothing then' : undefined}><Switch size="ios" checked={!!state.music} data-switch="music" aria-label="Keep my music playing" onCheckedChange={(on: boolean) => { flex.setMusic(on); play('start') }} /></Line>}
               {sounds && <button type="button" aria-expanded={hears} data-do="hear" className="press" onClick={() => setHears(!hears)}><span>What each sound means</span><span className={cn('text-[18px] text-muted transition-transform duration-200', hears && 'rotate-90')}><Go /></span></button>}
             </div>

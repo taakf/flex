@@ -68,12 +68,12 @@ export function Player({ start, flex, place, first, solo, quiet, onQuiet, keep, 
   const [cam, setCam] = useState<'off' | 'set' | 'on'>('off')
   /** the last seconds of this split, seen once right after it: the clock stands as long */
   const [film, setFilm] = useState<Film>()
-  const s = useSize(), bed = place === 'bed', pl = usePlayer({ start, bed, keep: solo ? nothing : keep, onOver, onLeave, late: flex.late, awake: cam === 'set' || !!film })
-  const { run, item, view, paused } = pl, { ex } = view, [hurting, setHurting] = useState(false), slot = useRef<HTMLDivElement>(null)
-  const look = useLook(), room = roomOf(look), linen = bed || !!flex.state.linen, shown = flex.state.view ?? 'usual'
   /** how it is done, read in peace: the clock stands as long, and goes on by itself if it ran before */
   const [reads, setReads] = useState<'no' | 'ran' | 'stood'>('no'), [sheet, setSheet] = useState<Sheet>()
-  const read = () => { if (asks || hurting || out || film) return; touch(); setReads(paused ? 'stood' : 'ran'); if (!paused) pl.pause() }
+  const s = useSize(), bed = place === 'bed', pl = usePlayer({ start, bed, keep: solo ? nothing : keep, onOver, onLeave, late: flex.late, awake: cam === 'set' || !!film || reads !== 'no' || !!sheet })
+  const { run, item, view, paused } = pl, { ex } = view, [hurting, setHurting] = useState(false), slot = useRef<HTMLDivElement>(null)
+  const look = useLook(), room = roomOf(look), linen = bed || !!flex.state.linen, shown = flex.state.view ?? 'usual'
+  const read = () => { if ((asks && !paused) || hurting || out || film) return; touch(); setReads(paused ? 'stood' : 'ran'); if (!paused) pl.pause() }
   const shut = () => { const ran = reads === 'ran'; setReads('no'); if (ran && paused) pl.goOn() }
   const opens = (x: Sheet) => { touch(); if (!paused) pl.pause(); setSheet(x) }
   // a finger that goes up anywhere on her brings it, too
@@ -159,7 +159,7 @@ export function Player({ start, flex, place, first, solo, quiet, onQuiet, keep, 
       </div>
       <AnimatePresence>{sets && <motion.div key="set" className="absolute inset-0" data-photo={shot.trouble ? 'trouble' : 'set'} {...fresh(0.12)}>
         <SetUp pose={shot.pose!} trouble={shot.trouble} first={shot.what === 'photo' && !shot.ghost}>{!shot.trouble && (shot.what === 'film' ? 'It films your last ten seconds, shows them once and keeps nothing.' : 'The photo takes itself in the last seconds of this hold.')}</SetUp>
-        <div className="absolute" style={footOf(s)}>{shot.trouble ? <Main data-do="without" onClick={shot.without}>Go on without</Main> : <Main data-do="shoot" disabled={!shot.ready} right={`${PUT} s`} onClick={shot.go}>Hold begins in</Main>}</div>
+        <div className="absolute" style={footOf(s)}>{shot.trouble ? <Main data-do="without" onClick={shot.without}>Go on without</Main> : <Main data-do="shoot" disabled={!shot.ready} right={`${Math.max(PUT, item.ready)} s`} onClick={shot.go}>Hold begins in</Main>}</div>
         <div className="at-top"><Round label={shot.what === 'film' ? 'No film' : 'No photo'} data-do="photo-shut" className="-ml-[11px]" onClick={shot.without}><Close /></Round>{!shot.trouble && <Round label="Other camera" data-do="turn" className="-mr-[11px]" onClick={shot.turn}><Turn /></Round>}</div>
       </motion.div>}</AnimatePresence>
       <AnimatePresence>{film && <Replay key="film" film={film} onOver={shot.seen} />}</AnimatePresence>

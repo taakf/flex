@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { addDays } from '@/lib/day'
 import { EX } from './exercises'
 import { OUT, SPOTS } from './hurt'
-import { hurts, nextSession, plan, setLevel, stiffer } from './plan'
+import { hurts, lowered, nextSession, plan, setLevel, stiffer } from './plan'
 import { TRACKS } from './program'
 import { advance, go, helped, LEAD, share, skip, type Run } from './run'
 import { answer, asked, canHarder, goBack, chooseWay, copied, end, harder, itHurts, makeEasier, notHere, onceLine, say, sits, smallQuestion, start, takeBack, tell, type Ended, type Now } from './session'
@@ -173,8 +173,9 @@ describe('too easy', () => {
     expect(y.state).toBe(x.state)
     expect(y.live.early).toBeUndefined()
     expect(y.live.run).toEqual({ ...x.live.run, lead: LEAD })
-    // it is no answer about the ladder: the usual question comes on its day
+    // it is no answer about the ladder: the usual question comes on its day, but not at the end of this session
     expect(end(over(y)).answers).toEqual([])
+    expect(end(over(y)).asks.map((a) => a.track)).not.toContain('fold')
   })
   it('yes: the next picture at once, it stays, and what was done before counts', () => {
     const y = answer(q, true), { run } = y.live
@@ -185,6 +186,24 @@ describe('too easy', () => {
     expect(e.state.tracks.fold).toMatchObject({ lv: 1, n: 1 })
     expect(e.state.log.at(-1)!.eased).toBeUndefined()
     expect(e.state.tracks.front.n).toBe(x.state.tracks.front.n + 1)
+  })
+  it('is not offered where the same stretch stands in for the next one, too', () => {
+    for (let n = 1; n < 40; n++) for (const hour of [8, 20]) {
+      let x = on(trained.plans[n].state, n + 1); x = start(trained.plans[n].state, at(n + 1, hour), false)
+      for (let k = 0; k < x.live.run.items.length; k++) {
+        const here = { ...x, live: { ...x.live, run: { ...x.live.run, n: k, phase: 'work' as const, t: 10 } } }
+        if (!canHarder(here) || asked(harder(here).live)!.kind !== 'next') continue
+        const y = answer(harder(here), true), i = y.live.run.items[k]
+        expect(`${i?.ex.id} ${i?.ex.how}`, `${n} ${hour} ${here.live.run.items[k].ex.id}`).not.toBe(`${here.live.run.items[k].ex.id} ${here.live.run.items[k].ex.how}`)
+      }
+    }
+  })
+  it('with a leg up one towel a day: "too easy", and then flat, is one step', () => {
+    const up = setLevel(fresh(), 'front', TRACKS.front.levels.findIndex((l) => l.grow), START), s = { ...up, log: trained.state.log.slice(0, 20) }
+    const once = setLevel(s, 'front', s.tracks.front.lv + 1, addDays(START, 30))
+    const e = { ...once, log: [...once.log, { d: addDays(START, 30), s: 'A', m: 25 }] }
+    expect(lowered(e, 'front', 'flat', addDays(START, 30)).tracks.front.lv).toBe(once.tracks.front.lv)
+    expect(lowered({ ...e, tracks: { ...e.tracks, front: { ...e.tracks.front, since: addDays(START, 28) } } }, 'front', 'flat', addDays(START, 30)).tracks.front.lv).toBe(once.tracks.front.lv + 1)
   })
   it('the usual question about it does not come on the same day, the others do', () => {
     // the third split day: the split is asked about, and what opens it

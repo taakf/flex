@@ -372,6 +372,8 @@ export interface State {
   was?: { sound: SoundMode; voice: boolean }
   /** up for an hour already, so that the back may bend far in the morning, too: the day it was said, or always */
   up?: string
+  /** and the day on which it was not so, for whoever is up for an hour always */
+  woke?: string
   theme?: Theme
   /** mint when left out */
   colour?: Colour

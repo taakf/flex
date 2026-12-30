@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { cn } from 'cn'
 import type { Rested } from '@/app/usePlayer'
-import { QUIET, restOf } from '@/app/words'
+import { QUIET, restOf, SURE } from '@/app/words'
 import { PARTS, SPOTS } from '@/engine/hurt'
 import type { Hurt, Pain, Part, Spot } from '@/engine/types'
 import { dayKey, daysBetween } from '@/lib/day'
@@ -74,6 +74,7 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore:
                       <div className="mt-5 grid gap-2">{all.map((x) => { const over = today >= x.until, long = x.again || (over && daysBetween(x.from, today) >= 14); return (
                         <section key={x.spot} className="card tint" data-says={`${over ? 'quiet' : 'rests'}-${x.spot}`}>
                           <h2 className="t-section">{over ? QUIET[x.spot] : `${restOf(x, today)}.`}</h2>
+                          {x.yes && !over ? <p className="t-label mt-1 text-pretty">{SURE}</p> : null}
                           {long && <p className="t-label mt-1 text-pretty">{x.again && !over ? 'It came back.' : 'Still there?'} Let a physio look at it.</p>}
                           <div className="mt-3 flex gap-2 *:flex-1 *:bg-canvas!">{over ? <><Cap data-do="gone" onClick={() => onGone!(x.spot, true)}>Yes</Cap><Cap data-do="stays" onClick={() => onGone!(x.spot, false)}>Not yet</Cap></> : x.from === today && onWrong ? <Cap data-do="wrong" onClick={() => onWrong(x.spot)}>Wrong tap</Cap> : <Cap data-do="gone" onClick={() => onGone!(x.spot, true)}>It’s OK again</Cap>}</div>
                         </section>

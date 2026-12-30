@@ -93,7 +93,7 @@ function laterOf(s: State, id: string): string | undefined {
 
 const end = (x: string) => (/[.?!]$/.test(x) ? x : `${x}.`)
 
-export function Stretch({ id, state, onBack, onDo, onLevel, onOut }: { id: string; state: State; onBack: () => void; onDo: () => void; onLevel: (track: string, lv: number) => void; onOut: (track: string) => void }) {
+export function Stretch({ id, state, onBack, onDo, onLevel, onOut }: { id: string; state: State; onBack: () => void; onDo: () => void; onLevel: (track: string, lv: number, was?: State['tracks'][string]) => void; onOut: (track: string) => void }) {
   const ex = EX[id], may = mayDo(state, id), home = homeOf(id)
   const run = useMemo(() => tourOf(id), [id])
   const later = laterOf(state, id), s = useSize(), [reads, setReads] = useState(false)
@@ -118,20 +118,21 @@ export function Stretch({ id, state, onBack, onDo, onLevel, onOut }: { id: strin
           {home?.lv !== undefined && <Place state={state} track={home.track} lv={home.lv} onLevel={onLevel} onOut={onOut} />}
         </div>
       </div>
-      <How ex={ex} open={reads} onOpen={setReads} />
+      {/* the drawing shows the same leg in front as the photo above it */}
+      <How ex={ex} side={ex.sides?.flip ? 'right' : undefined} open={reads} onOpen={setReads} />
     </Page>
   )
 }
 
 /** Where it stands on its ladder, and the one thing one can do about it. */
-function Place({ state, track, lv, onLevel, onOut }: { state: State; track: string; lv: number; onLevel: (track: string, lv: number) => void; onOut: (track: string) => void }) {
+function Place({ state, track, lv, onLevel, onOut }: { state: State; track: string; lv: number; onLevel: (track: string, lv: number, was?: State['tracks'][string]) => void; onOut: (track: string) => void }) {
   const { levels } = TRACKS[track], on = trains(state, track), now = on ? levelOf(state, track) : -1, next = on ? nextRung(state, track) : 0, more = rungOf(state, track) - levelOf(state, track)
-  const [sure, setSure] = useState(false), [went, setWent] = useState(false)
+  const [sure, setSure] = useState(false), [went, setWent] = useState<State['tracks'][string]>()
   const q = on ? question(state, track) : undefined, top = lv === levels.length - 1 && !!levels[lv].higher
   const missing = (levels[lv].needs ?? []).find(([t, min]) => levelOf(state, t) < min)
   const mine = lv === now, coming = lv === next && !mine && !!q && q.next === levels[lv].ex, title = mine ? 'Your step now' : coming ? (q.kind === 'choice' ? levels[lv].choice : 'Ready for this step?') : lv < now ? 'You are past this step' : undefined
   // just now one went a step back from here: that can be taken back
-  if (went && lv > now) return <div className="card tint mt-8 p-5!" data-place="went"><h2 className="t-section">One step back</h2><p className="mt-1 text-muted">Next time: {small(stepName(track, EX[levels[now].ex]))}</p><div className="mt-4 flex *:flex-1 *:bg-canvas!"><Cap data-do="undo" onClick={() => { setWent(false); onLevel(track, lv) }}>Undo</Cap></div></div>
+  if (went && lv > now) return <div className="card tint mt-8 p-5!" data-place="went"><h2 className="t-section">One step back</h2><p className="mt-1 text-muted">Next time: {small(stepName(track, EX[levels[now].ex]))}</p><div className="mt-4 flex *:flex-1 *:bg-canvas!"><Cap data-do="undo" onClick={() => { setWent(undefined); onLevel(track, lv, went) }}>Undo</Cap></div></div>
   // what serves none of the goals: in by hand, from its first step on, and out again
   if (TRACKS[track].extra && !on) return (
     <div className="card tint mt-8 p-5!" data-place="out">
@@ -152,7 +153,7 @@ function Place({ state, track, lv, onLevel, onOut }: { state: State; track: stri
           {q?.kind === 'higher' && <Cap data-do="higher" onClick={() => onLevel(track, rungOf(state, track) + 1)}>{levels[lv].higher!.more}</Cap>}
         </div>
       )}
-      {mine && lv > 0 && !more && <div className="mt-4 flex *:flex-1 *:bg-canvas!"><Cap data-do="easier" onClick={() => { setWent(true); onLevel(track, lv - 1) }}>Too hard? One step back</Cap></div>}
+      {mine && lv > 0 && !more && <div className="mt-4 flex *:flex-1 *:bg-canvas!"><Cap data-do="easier" onClick={() => { setWent(state.tracks[track]); onLevel(track, lv - 1) }}>Too hard? One step back</Cap></div>}
       {mine && TRACKS[track].extra && <div className="mt-4 flex *:flex-1 *:bg-canvas!"><Cap data-do="out" onClick={() => onOut(track)}>Take it out of my sessions</Cap></div>}
       {coming && (
         <>
