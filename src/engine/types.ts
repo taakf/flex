@@ -243,7 +243,15 @@ export interface PlayItem {
 
 /** Where the person is today. Anywhere needs nothing. */
 export type Place = 'anywhere' | 'home' | 'bed'
-export type Room = 'blue' | 'brown' | 'burgundy' | 'grey'
+/** light or dark; without it as the phone is */
+export type Theme = 'light' | 'dark'
+export type Colour = 'mint' | 'glacier' | 'lavender' | 'citron' | 'coral' | 'rose' | 'sand' | 'mono'
+/** another ground for the training page than that of the colour */
+export type Wall = 'white' | 'graphite' | 'sand' | 'glacier'
+/** how a session looks: with less around her, or to be read from far away */
+export type Look = 'focus' | 'distance'
+/** the card of one's own on the first page */
+export type Card = 'minutes' | 'steps' | 'history' | 'none'
 export type SoundMode = 'on' | 'music' | 'off'
 export type Spot = 'sitbone' | 'hip' | 'groin' | 'knee' | 'back' | 'neck' | 'shoulder' | 'wrist' | 'foot' | 'thigh' | 'quad' | 'calf'
 
@@ -315,6 +323,9 @@ export type Pace = 'short' | 'long'
 /** The four goals. */
 export type Goal = 'front' | 'middle' | 'knot' | 'feet'
 
+/** A step that was reached: its ladder, its picture (with +2 for two layers past the last one) and the day */
+export interface StepOn { t: string; ex: string; d: string }
+
 export interface State {
   v: 1
   /** version of the program the ladders belong to */
@@ -327,6 +338,10 @@ export interface State {
   seen: string[]
   /** things said once: 'orange', 'pause', 'bed' ... */
   told: string[]
+  /** when each step was reached; only for reading */
+  steps?: StepOn[]
+  /** days on which so much hurt that there was nothing to train: they break no row of days */
+  rested?: string[]
   /** where the person is; bed counts only for the day it was chosen */
   place: 'anywhere' | 'home'
   bed?: string
@@ -357,8 +372,15 @@ export interface State {
   was?: { sound: SoundMode; voice: boolean }
   /** up for an hour already, so that the back may bend far in the morning, too: the day it was said, or always */
   up?: string
-  /** the colour of the room; brown when left out */
-  room?: Room
+  theme?: Theme
+  /** mint when left out */
+  colour?: Colour
+  wall?: Wall
+  view?: Look
+  /** the streak when left out */
+  card?: Card
+  /** only what has to be known is said aloud */
+  brief?: true
   /** she is shown on a bed instead of the floor */
   linen?: boolean
   /** time to get into position; left out: the usual one */

@@ -14,7 +14,7 @@ class Net extends Component<{ children: ReactNode }, { broken: boolean }> {
     try { if (!sessionStorage.broken) { sessionStorage.broken = '1'; location.reload() } } catch { /* private mode */ }
   }
   render() {
-    return this.state.broken ? <button type="button" className="t28 fixed inset-0 px-6" onClick={() => location.reload()}>Something broke.<br />Tap to open Flex again.</button> : this.props.children
+    return this.state.broken ? <button type="button" className="t-title fixed inset-0 px-6" onClick={() => location.reload()}>Something broke.<br />Tap to open Flex again.</button> : this.props.children
   }
 }
 

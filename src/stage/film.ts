@@ -12,16 +12,14 @@ export interface Film extends Parts {
   fps: number
   /** width and height of the picture */
   size: number[]
-  /** how high she reaches while she moves, as a share of the picture */
-  top?: number
-  /** it knows where the muscle is in every picture: the light goes along with her */
-  glow?: number
+  /** where she is in it while she moves: left, top, right, bottom as shares */
+  box?: number[]
 }
 
 export const all = shared(films as unknown as Record<string, Film>)
 export const filmOf = (id: string): Film | undefined => all[id]
 export const filmed = Object.keys(all)
-export const filmFile = (id: string) => `${import.meta.env.BASE_URL}film/${SAME[id] ?? id}.mp4?v=${all[id].v}`
+export const filmFile = (id: string) => `${import.meta.env.BASE_URL}stage/${SAME[id] ?? id}.mp4?v=${all[id].v}`
 
 const tapes = new Map<string, Promise<Tape>>()
 /** The film, unpacked as far as needed. This one and the next stay in memory. */

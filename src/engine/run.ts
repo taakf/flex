@@ -137,8 +137,8 @@ export const back = (r: Run): Run =>
 
 const kept = (r: Run): Run => (r.phase === 'work' ? { ...r, work: credit(r, r.t) } : r)
 
-/** The finger came down just after the clock had gone on by itself. */
-const late = (r: Run) => !r.hand && !r.lead && (r.t < 0 ? r.t + OUT : r.t) < LATE && (r.n > 0 || r.phase === 'work')
+/** The finger came down just after the clock had gone on by itself. While it waits for a helper the clock stands: there no finger is late. */
+const late = (r: Run) => !r.hand && !r.lead && !waiting(r) && (r.t < 0 ? r.t + OUT : r.t) < LATE && (r.n > 0 || r.phase === 'work')
 
 /** "Next" is always the next exercise: what is left of this one, with its other side and its other rounds, is left out. Where a helper is asked for, it leaves that one out. */
 export function skip(r: Run): Run {

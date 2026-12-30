@@ -11,9 +11,9 @@ import { onCut, play, sleepSound, wakeSound } from '@/lib/sound'
 import { hush, news, returns, say } from '@/lib/voice'
 import { keepAwake } from '@/lib/wake'
 import { momentOf } from '@/stage/moment'
-import type { Moment } from '@/stage/studio'
+import type { Moment } from '@/stage/stage'
 import { pictureOf } from '@/ui/photos'
-import { there } from '@/ui/Room'
+import { there } from '@/ui/Stage'
 
 /* The one clock of a session, with its sounds, its voice and the screen that stays on. */
 
@@ -32,6 +32,8 @@ export interface Player {
   helperHere: () => void
   /** what the room shows right now: asked for every picture */
   moment: () => Moment
+  /** and where the clock is, to the fraction of a second */
+  clock: () => Run
   /** goes up by one with everything that is worth a look: a new exercise, the other side, press, let go */
   beat: number
   /** one entry per exercise: how much of it is done, and how long it is compared to the others */
@@ -201,10 +203,11 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, awake }: Props): 
   const later = useMemo(() => [...new Set(run.items.slice(run.n + 1).map((i) => i.ex.id))].filter((id) => id !== run.items[run.n].ex.id), [run.items, run.n])
   const moment = useCallback(() => { const r = at.current.live.run; return momentOf(r.items[r.n] ? r : start.live.run, bed, stands.current) }, [bed, start])
 
+  const now = useCallback(() => at.current.live.run, [])
   const change = (f: (n: Now) => Now) => () => on(f(at.current))
   const few = useMemo(() => (paused && !whole ? shorter(shown) : undefined), [paused, whole, shown])
   return {
-    run, item, paused, waits, beat, parts, sizes, later, moment,
+    run, item, paused, waits, beat, parts, sizes, later, moment, clock: now,
     helperHere: () => { const n = put(helped(at.current.live.run)); wakeSound(); say(news(at.current.live.run, n.live.run, sessions)); set(n); setPaused(false) },
     view: viewOf(asks ? { ...run, phase: 'ready', t: 0 } : run, sessions),
     ask: q && asking(shown.state, q),

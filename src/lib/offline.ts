@@ -3,12 +3,12 @@ import { levelOf, plan, trains } from '@/engine/plan'
 import { INSTEAD } from '@/engine/hurt'
 import { SESSIONS, TRACKS } from '@/engine/program'
 import type { Kit, State } from '@/engine/types'
-import { drawn, everything, feetOf, files, large, pictureOf, small } from '@/ui/photos'
+import { cutFile, cutSmall, drawn, everything, feetOf, files, pictureOf } from '@/ui/photos'
 import { GOALS } from '@/engine/program'
 import { clipsFor, everyClip } from './clips'
 import { comes } from './update'
 
-/* The gym may have no signal: fetch the pictures of the coming sessions ahead of time.
+/* There may be no signal: fetch the pictures of the coming sessions ahead of time.
    The service worker also keeps every picture that was shown once. */
 
 export function needed(s: State, there = drawn): string[] {
@@ -43,7 +43,7 @@ export function wanted(s: State, there = drawn): string[] {
   const ids = needed(s), now = new Set(plan(s).items.flatMap((i) => [i.ex.id, i.ex.feet ?? '']))
   // the voice only for those who listen to it: today first here, too
   const heard = (xs: string[]) => (s.voice ? clipsFor(xs.flatMap((id) => EX[id.replace('_bed', '')] ?? [])) : [])
-  return [...new Set([...ids.filter((id) => now.has(id)).flatMap(files), ...heard([...now]), ...everything.map(small), ...GOALS.map((g) => g.picture).filter((id) => there(id)).map(large), ...ids.flatMap(files), ...heard(ids)])]
+  return [...new Set([...ids.filter((id) => now.has(id)).flatMap(files), ...heard([...now]), ...everything.map(cutSmall), ...GOALS.map((g) => g.picture).filter((id) => there(id)).map(cutFile), ...ids.flatMap(files), ...heard(ids)])]
 }
 
 let running = false
@@ -69,6 +69,6 @@ export function warmUp(s: State) {
         else await r.arrayBuffer()
       } catch { return }
     }
-    for (const url of have) if (!current.has(url) && !url.includes('/film/')) await store.delete(url)
+    for (const url of have) if (!current.has(url) && !/\/stage\/[^/]+\.mp4/.test(url)) await store.delete(url)
   })().catch(() => { /* no storage in private mode */ }).finally(() => { running = false })
 }

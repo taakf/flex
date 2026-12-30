@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 vi.mock('react', () => import('./mini'))
 vi.mock('motion/react', () => ({ MotionGlobalConfig: {} }))
 const pic = { there: true }
-vi.mock('@/ui/Room', () => ({ there: () => pic.there }))
+vi.mock('@/ui/Stage', () => ({ there: () => pic.there }))
 const heard = { sounds: [] as string[], said: [] as string[], cut: undefined as (() => void) | undefined }
 vi.mock('@/lib/sound', () => ({ play: (x: string) => heard.sounds.push(x), sleepSound() {}, wakeSound() {}, onCut: (f?: () => void) => { heard.cut = f }, setSound() {}, setTalk() {}, speaker: async () => null }))
 

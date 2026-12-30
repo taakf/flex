@@ -1,48 +1,25 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { cn } from 'cn'
-import { Cap } from './bits'
+import { Pic } from './bits'
 import { fresh } from './ease'
 import { useSize } from './size'
 
-/* The pages that stand like a poster: words on the wall above her, she on her floor, and the buttons below, in reach of the thumb. */
+/* One question on a page of its own: her picture, the question, and the answers below, in reach of the thumb. */
 
-/** What has just come up takes no tap in its first moment: that one was meant for what stood there before. */
-export function Awake({ time = 0.65, children }: { time?: number; children: ReactNode }) {
+/** What has just come up takes no tap in its first moment: that one was meant for what stood there before. `flow`: it stands among other things. */
+export function Awake({ time = 0.5, flow, children }: { time?: number; flow?: boolean; children: ReactNode }) {
   const [awake, setAwake] = useState(false)
   useEffect(() => { const t = setTimeout(() => setAwake(true), time * 1000); return () => clearTimeout(t) }, [time])
-  return <div inert={!awake} className="pointer-events-none absolute inset-0 [&_button]:pointer-events-auto">{children}</div>
+  return <div inert={!awake} className={flow ? undefined : 'absolute inset-0'}>{children}</div>
 }
 
-/** The words above her. `bar`: they begin below the round button of the page. */
-export function Top({ bar, className, children }: { bar?: boolean; className?: string; children: ReactNode }) {
-  const s = useSize()
-  return <div className={cn('absolute', className)} style={{ left: s.bx + 24, width: s.bw - 48, top: s.st + (bar ? 58 : -2) }}>{children}</div>
-}
-
-/** What one can tap below her. */
-export function Low({ children }: { children: ReactNode }) {
-  const s = useSize()
-  return <div className="absolute" style={{ left: s.bx + 24, width: s.bw - 48, bottom: Math.max(s.sb, 20) }}>{children}</div>
-}
-
-/** One question with two answers: what it is about, the question itself, and yes always first. */
-export function Question({ head, text, yes, no, said, reply, bar, onAnswer }: { head?: string; text: string; yes: string; no: string; /** the answer that was tapped, and what it changes: that comes below the question, and nothing moves */ said?: boolean; reply?: string; bar?: boolean; onAnswer: (yes: boolean) => void }) {
-  const s = useSize()
+export function Poster({ pic, head, title, sub, foot }: { pic: string; head?: string; title: ReactNode; sub?: ReactNode; foot: ReactNode }) {
+  const s = useSize(), words = <div className="flex-none" aria-live="polite"><AnimatePresence mode="wait" initial={false}><motion.div key={typeof title === 'string' ? title : 'title'} {...fresh(0.02, 0.24)}>{head && <p className="t-label mb-1 text-muted">{head}</p>}<h1 className="t-title">{title}</h1>{sub && <p className="mt-1 text-pretty text-muted">{sub}</p>}</motion.div></AnimatePresence></div>
   return (
-    <>
-      <Top bar={bar}>
-        {head && <p className="mb-1 text-ink2">{head}</p>}
-        {/* a small phone on its side has 320 px: the longest questions need smaller letters there */}
-        <h2 className="t28" style={s.land && s.H < 350 ? { fontSize: 21, lineHeight: '25px' } : undefined}>{text}</h2>
-        <AnimatePresence initial={false}>{reply && <motion.p key="reply" aria-live="polite" className="mt-3 text-ink2" {...fresh(0.02, 0.24)}>{reply}</motion.p>}</AnimatePresence>
-      </Top>
-      <Low>
-        <div className="flex gap-2">
-          <Cap data-do="yes" on={said === true} disabled={said !== undefined} onClick={() => onAnswer(true)}>{yes}</Cap>
-          <Cap data-do="no" on={said === false} disabled={said !== undefined} onClick={() => onAnswer(false)}>{no}</Cap>
-        </div>
-      </Low>
-    </>
+    <div className={cn('wrap absolute inset-0 flex gap-5', s.land ? 'flex-row items-stretch' : 'flex-col')} style={{ paddingTop: s.st + (s.land ? 16 : 56), paddingBottom: Math.max(s.sb, 16) + 4 }}>
+      <Pic id={pic} large eager className="min-h-0 flex-[1_1_0] rounded-[24px]!" />
+      {s.land ? <div className="slide-y flex min-w-0 flex-[1.35_1_0] flex-col justify-between gap-4 pt-10">{words}<div className="flex-none">{foot}</div></div> : <>{words}<div className="flex-none">{foot}</div></>}
+    </div>
   )
 }

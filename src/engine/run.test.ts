@@ -83,6 +83,13 @@ describe('the clock', () => {
     expect(see(item.seconds - 2)[1]).toMatch(/^(Next|Almost)/)
     expect(item.beats.filter((b) => b.sound === 'press')).toHaveLength(times)
   })
+  it('waits for a helper, and "next" leaves that one out, also when the clock brought it there by itself', () => {
+    const one = plan(fresh(), evening(START)).items[0], items: PlayItem[] = [{ ...one, move: 0, ready: 5, seconds: 20 }, { ...one, ex: EX.cheststand, move: 0, ready: 30, helper: true }, { ...one, ex: EX.heelsit, move: 0, ready: 5 }]
+    let r = begin(items); for (let k = 0; k < 400 && !waiting(r); k++) r = advance(r, 0.25).run
+    expect(waiting(r)).toBe(true); expect(r.n).toBe(1)
+    expect(skip(r).n).toBe(2)
+    expect(waiting(back(skip(r)))).toBe(true)
+  })
   it('stands still before a risky one until a helper is there, and asks only the first times', () => {
     const items: PlayItem[] = [{ ...plan(fresh(), evening(START)).items[0], ex: EX.cheststand, move: 0, ready: 30, helper: true }]
     let r = begin(items)

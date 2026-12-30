@@ -23,8 +23,13 @@ export function dayName(key: string, from: string): string {
   return Math.abs(daysBetween(from, key)) <= 7 ? DAYS[d.getDay()] : `${d.getDate()} ${MONTHS[d.getMonth()]}`
 }
 
-/** A date to compare with others: 19 January, and the year when it is not this one. */
-export const dateName = (key: string, from: string) => { const [y, m, d] = key.split('-').map(Number); return `${d} ${MONTHS[m - 1]}${key.slice(0, 4) === from.slice(0, 4) ? '' : ` ${y}`}` }
+/** A date to compare with others: 19 January, and the year when it is not this one. `day`: Tue 19 January */
+export const dateName = (key: string, from: string, day = false) => { const [y, m, d] = key.split('-').map(Number); return `${day ? `${DAYS[noon(key).getDay()].slice(0, 3)} ` : ''}${d} ${MONTHS[m - 1]}${key.slice(0, 4) === from.slice(0, 4) ? '' : ` ${y}`}` }
+
+/** Wednesday, 30 December */
+export const fullDay = (key: string) => { const d = noon(key); return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}` }
+/** December, and with its year when it is asked for: 2026-12 */
+export const monthName = (month: string, year = false) => `${MONTHS[Number(month.slice(5, 7)) - 1]}${year ? ` ${month.slice(0, 4)}` : ''}`
 
 /** Monday to Sunday of the week this day is in. */
 export function week(key: string): string[] {

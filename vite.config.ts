@@ -19,7 +19,7 @@ export default defineConfig({
       injectManifest: {
         // the exercise pictures are stored by the service worker as they are needed
         globPatterns: ['**/*.{html,js,css,woff2,webmanifest}', 'assets/*.webp'],
-        globIgnores: ['room/**', 'start/**'],
+        globIgnores: ['start/**'],
       },
       manifest: {
         name: 'Flex',
@@ -30,8 +30,8 @@ export default defineConfig({
         scope: '/flex/',
         display: 'standalone',
         orientation: 'any',
-        background_color: '#0b0908',
-        theme_color: '#0b0908',
+        background_color: '#111313',
+        theme_color: '#111313',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

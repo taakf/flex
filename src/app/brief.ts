@@ -1,0 +1,77 @@
+import { askQuiet, pains, STALL, STIFF, type Plan } from '@/engine/plan'
+import { GOALS, TRACKS } from '@/engine/program'
+import type { Live } from '@/engine/live'
+import { toGo } from '@/engine/run'
+import { tomorrow } from '@/engine/session'
+import { stepAt } from '@/engine/steps'
+import { unread } from '@/engine/store'
+import type { State } from '@/engine/types'
+import { addDays, dateName, daysBetween } from '@/lib/day'
+import { helpFor, LEG, SPLIT } from './help'
+import { stepTitle } from './journal'
+import { backOf, capital, QUIET, restOf, rowsOf, small } from './words'
+
+/* One sentence about today, and why the session is as it is. Every word of it comes from something the program has really done, or that was really said: nothing is guessed. */
+
+export interface Brief { kind: string; text: string; /** what stands behind it, in whole sentences */ why: string[]; /** a tap leads there instead of to the reasons */ act?: 'hurts' | 'settings' }
+
+/** The side that is behind, as long as it gets more. */
+export function stiffFor(s: State, today: string): { side: 0 | 1; from: string; until: string } | undefined {
+  const { side, from } = s.stiff ?? {}
+  return side === undefined || !from || daysBetween(from, today) >= STIFF.lasts ? undefined : { side, from, until: addDays(from, STIFF.lasts - 1) }
+}
+/** The split that stands still, as long as it gets help. */
+export function stallFor(s: State, today: string): { track: string; what: NonNullable<NonNullable<State['stall']>['what']>; from: string; until: string } | undefined {
+  const x = s.stall
+  return !x?.what || daysBetween(x.from, today) >= STALL.lasts ? undefined : { track: x.track, what: x.what, from: x.from, until: addDays(x.from, STALL.lasts - 1) }
+}
+const stiffWhy = (x: NonNullable<ReturnType<typeof stiffFor>>, today: string) => `You said on ${dateName(x.from, today)}: ${small(LEG[x.side])}, your hips stay clearly higher. That side goes first and gets ${STIFF.seconds} seconds more, until ${dateName(x.until, today)}.`
+const stallWhy = (x: NonNullable<ReturnType<typeof stallFor>>, today: string) => `Your ${SPLIT[x.track]} had stood still for eight weeks. ${helpFor(x.track, x.what)} Until ${dateName(x.until, today)}.`
+
+interface Day { state: State; plan: Plan; live: Live | null; done: boolean; today: string; now: Date }
+
+export function briefOf({ state: s, plan, live, done, today, now }: Day): Brief {
+  const { session, items } = plan, next = tomorrow(s, today, now.getHours()), then = `Tomorrow: ${small(next.title)}.`
+  if (unread && !s.log.length) return { kind: 'unread', text: 'Your progress could not be read. Do you have a copy?', why: [], act: 'settings' }
+  if (live) { const all = plan.minutes, left = Math.max(1, Math.round(toGo(live.run) / 60)); return { kind: 'left', text: `${Math.max(all - left, 0)} of ${all} minutes are done.`, why: [] } }
+  const over = askQuiet(s, today), hurt = pains(s)[0]
+  if (!items.length) return { kind: 'none', text: hurt ? `${restOf(hurt, today)}.` : 'Too much hurts to stretch today.', why: [], act: 'hurts' }
+  if (over) return { kind: 'quiet', text: QUIET[over.spot], why: [], act: 'hurts' }
+  if (done) return { kind: 'done', text: then, why: [] }
+  if (hurt) return { kind: 'hurt', text: `${restOf(hurt, today)}.`, why: [], act: 'hurts' }
+  if (plan.light) return { kind: 'back', text: `${backOf(s, today) ?? 'One easy round of everything'}.`, why: ['After a longer break one round of everything is enough for the first day. From the next session on it goes on as before.'] }
+  if (plan.sore) return { kind: 'sore', text: 'Softer today where you are sore.', why: [], act: 'hurts' }
+  if (plan.early) return { kind: 'early', text: 'Just up: easy on your back.', why: ['Right after sleep the discs of your spine are fuller. What rounds your back far has something softer in its place.'] }
+  // a step that has not been trained yet
+  const fresh = items.find((i) => { const t = s.tracks[i.track]; return !!t && t.lv > 0 && !t.n && s.steps?.some((x) => x.t === i.track && x.ex === stepAt(i.track, t.lv)) && !i.standIn && !i.prep })
+  if (fresh) return { kind: 'step', text: `New step today: ${small(stepTitle(fresh.track, stepAt(fresh.track, s.tracks[fresh.track].lv)))}.`, why: ['You reached it with what you said after your last sessions.'] }
+  const extra = items.find((i) => i.stiff), stiff = stiffFor(s, today)
+  if (extra && stiff) return { kind: 'stiff', text: `${LEG[stiff.side]} gets ${extra.seconds} seconds more.`, why: [stiffWhy(stiff, today)] }
+  const stall = stallFor(s, today)
+  if (stall && stall.track === session.hero) return { kind: 'stall', text: `More help for your ${SPLIT[stall.track]} these weeks.`, why: [stallWhy(stall, today)] }
+  if (!s.log.length) return { kind: 'first', text: 'Your first session. Everything is shown and said.', why: [] }
+  // what comes after today: as if today were done
+  return { kind: 'usual', text: `Tomorrow: ${small(tomorrow({ ...s, log: [...s.log, { d: today, s: session.id, m: plan.minutes }] }, today, now.getHours()).title)}.`, why: [] }
+}
+
+/** What the session is made of: which stretches serve which goal, the split of the day first. */
+export function goalsOf(plan: Plan): { goal: string; text: string; names: string[]; minutes: number }[] {
+  const all = new Map<string, { names: string[]; seconds: number }>()
+  for (const r of rowsOf(plan.items)) {
+    const id = GOALS.find((g) => [...g.way, ...g.help].includes(r.track))?.id ?? 'back', x = all.get(id) ?? { names: [], seconds: 0 }
+    if (!x.names.includes(r.ex.name)) x.names.push(r.ex.name)
+    x.seconds += r.items.reduce((n, i) => n + i.seconds, 0)
+    all.set(id, x)
+  }
+  const hero = TRACKS[plan.session.hero].id, place = (id: string) => (id === hero ? -1 : GOALS.findIndex((g) => g.id === id) + (id === 'back' ? 99 : 0))
+  return [...all].sort((a, b) => place(a[0]) - place(b[0])).map(([id, x]) => ({ goal: id, text: `For ${id === 'back' ? 'backbends' : id === 'knot' ? 'the knot and the reach' : id === 'feet' ? 'point and arch' : `the ${SPLIT[id]}`}`, names: x.names, minutes: Math.max(1, Math.round(x.seconds / 60)) }))
+}
+
+/** The one thing worth knowing on the page of the progress: something the program does differently because of what was said, or a step that was just reached. */
+export function insightOf(s: State, today: string): { kind: string; title: string; text: string } | undefined {
+  const stiff = stiffFor(s, today), stall = stallFor(s, today), step = s.steps?.at(-1)
+  if (stiff) return { kind: 'stiff', title: 'A little extra for one side', text: stiffWhy(stiff, today) }
+  if (stall) return { kind: 'stall', title: `Help for your ${SPLIT[stall.track]}`, text: stallWhy(stall, today) }
+  if (step && daysBetween(step.d, today) < 14 && s.tracks[step.t] && stepAt(step.t, s.tracks[step.t].lv) === step.ex) return { kind: 'step', title: capital(stepTitle(step.t, step.ex)), text: `Reached on ${dateName(step.d, today)}, for ${TRACKS[step.t].goal}.` }
+  return undefined
+}

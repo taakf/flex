@@ -1,0 +1,415 @@
+import { boxOf, drawn, lies, mapsOf, metreOf, photoOf, reachOf } from '@/ui/photos'
+import { filmOf, loadTape } from './film'
+import linen from './linen.webp'
+import { breath } from './move'
+import { canPlay, Reel } from './reel'
+import { poseOf } from './score'
+import { FRAG, VERT } from './shader'
+
+/* The stage: she on the ground of the page, and nothing else. Pages say who is on it and where she may stand. Two rules hold everywhere:
+   - never two of her at once: she goes, and then she comes as somebody else, or the other way round
+   - the clock of the session decides what is seen. Nothing here keeps a time of its own but her breath */
+
+export interface Moment {
+  id: string
+  mirror: boolean
+  /** picture of her film; nothing: the photograph */
+  film?: number
+  /** this one comes in a moment */
+  soon?: number
+  /** a hold runs, and something is pressed in it */
+  hold?: boolean
+  press?: boolean
+}
+export interface Scene {
+  id?: string
+  mirror?: boolean
+  /** the clock of a session, or of the page of one stretch: asked for every picture */
+  run?: () => Moment
+  /** she lies on a bed */
+  bed?: boolean
+  /** the light in the muscle without a clock, 0 to 1 */
+  lit?: number
+}
+/** left, top, width, height, in points of the stage */
+export type Rect = [number, number, number, number]
+export interface Ground { dark: boolean; cloth: [number, number, number] }
+
+type Ease = (x: number) => number
+const soft: Ease = (x) => 1 - (1 - x) ** 3.4, both: Ease = (x) => x * x * (3 - 2 * x), even: Ease = (x) => x
+interface Value { v: number; from: number; to: number; t: number; time: number; ease: Ease }
+const NAMES = ['her', 'moving', 'alive', 'glow', 'press', 'bed', 'place'] as const
+type Name = (typeof NAMES)[number]
+interface Picture { photo?: WebGLTexture; maps?: WebGLTexture; state: 'comes' | 'there' | 'none' }
+
+export const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+/** pictures that stay on the graphics chip: the one that is seen, the one before, and what comes next */
+const KEEP = 4
+
+export async function decode(url: string): Promise<ImageBitmap | HTMLImageElement> {
+  const r = await fetch(url)
+  if (!r.ok) throw new Error(`${r.status} ${url}`)
+  const b = await r.blob()
+  try { return await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }) } catch {
+    const i = new Image()
+    i.src = URL.createObjectURL(b)
+    await i.decode()
+    return i
+  }
+}
+
+// ── where she stands ─────────────────────────────────────────────────────────
+
+/** Points for one metre of her on a page 393 wide, and how much of the difference is taken away: she is one woman, not a giant when she sits and small in a split.
+    Not all of it, or a leg behind the head would be too small to read. */
+const METRE = 200, BACK = 0.45
+const SIDE = 8, ABOVE = 6, FOOT = 16, BED = 58
+/** Where the whole photograph lies, so that all of her is in the place that is free for her, also while she moves. `mirror`: the picture is turned round where it lies. */
+export function fitOf(id: string, [x, y, w, h]: Rect, mirror = false, /** room below her: more of it where a bed stands */ foot = FOOT): Rect {
+  const a = boxOf(id), f = filmOf(id)?.box ?? a, l = Math.min(a[0], f[0]), t = Math.min(a[1], f[1]), r = Math.max(a[2], f[2]), b = Math.max(a[3], f[3])
+  const most = Math.min((w - 2 * SIDE) / (r - l), (h - ABOVE - foot) / ((b - t) * 1.5)), m = (metreOf(id) / 393) * most, limit = METRE * Math.min(w / 393, h / 330)
+  const wide = m > limit ? most * (limit / m) ** BACK : most, high = wide * 1.5, over = h - foot - (b - t) * high
+  const mid = mirror ? 1 - (l + r) / 2 : (l + r) / 2
+  return [x + w / 2 - mid * wide, y + h - foot - (foot > FOOT ? 0 : Math.min(over * 0.3, 44)) - b * high, wide, high]
+}
+/** Where her floor is in every photograph: all were taken by the same camera. */
+const FLOOR = 0.735
+/** The bed is as large as she is, however large she is drawn. */
+function bedFor(id: string, [, y, w, h]: Rect, [sx, , sw]: Rect): Rect {
+  const k = Math.min(Math.max(metreOf(id) / 210, 0.8), 1.5), wide = w * k
+  return [sx + sw / 2 - wide / 2, y + FLOOR * h - FLOOR * wide * 1.5, wide, wide * 1.5]
+}
+
+export class Stage {
+  readonly canvas = document.createElement('canvas')
+  private gl!: WebGL2RenderingContext
+  private at: Record<string, WebGLUniformLocation | null> = {}
+  private strip?: WebGLTexture
+  private linen?: WebGLTexture
+  private made = false
+  private pen?: CanvasRenderingContext2D
+  private pictures = new Map<string, Picture>()
+  private size: [number, number] = [0, 0]
+  private slot: Rect = [0, 0, 0, 0]
+  /** the place she had before the page changed around her */
+  private was?: Rect
+  private dpr = 1
+  private scene?: Scene
+  private ground: Ground = { dark: false, cloth: [1, 1, 1] }
+  /** where the bed stands: it glides along when somebody else lies on it */
+  private room?: Rect
+  /** who is on the screen: also while somebody else is wanted already */
+  private on?: { id?: string; mirror: boolean; pose: number }
+  private waits = 0
+  private reel?: Reel
+  private reelId?: string
+  /** her film did not come in time: the photograph stands in until its first picture is there */
+  private late = false
+  private values = Object.fromEntries(NAMES.map((n) => [n, { v: 0, from: 0, to: 0, t: 1, time: 1, ease: even }])) as Record<Name, Value>
+  private sighs = 0
+  private beats = 0
+  private raf = 0
+  private last = 0
+  private drawn = 0
+  private lost = false
+  /** something lies over her: she stands still, and nothing is drawn */
+  private rests = false
+  /** for the tests: everything stands still at this breath; and how many pictures were drawn */
+  still?: number
+  count = 0
+
+  constructor() {
+    this.canvas.setAttribute('aria-hidden', 'true')
+    this.set('place', 1)
+    this.begin()
+    this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true })
+    this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.pictures.clear(); this.strip = this.linen = undefined; this.made = false; this.on = undefined; this.set('her', 0); this.begin(); this.wake() })
+  }
+
+  // ── the chip ───────────────────────────────────────────────────────────────
+
+  private begin() {
+    const gl = this.canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' })
+    if (!gl) throw new Error('no webgl2')
+    this.gl = gl
+    const program = gl.createProgram()!
+    for (const [kind, text] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
+      const s = gl.createShader(kind)!
+      gl.shaderSource(s, text)
+      gl.compileShader(s)
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s) ?? 'shader')
+      gl.attachShader(program, s)
+    }
+    gl.linkProgram(program)
+    gl.useProgram(program)
+    gl.bindVertexArray(gl.createVertexArray())
+    this.at = {}
+    for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(program, i)!; this.at[name] = gl.getUniformLocation(program, name) }
+    ;['photo', 'maps', 'reel', 'linen'].forEach((name, i) => gl.uniform1i(this.at[name], i))
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+  }
+
+  private texture() {
+    const { gl } = this, t = gl.createTexture()!
+    gl.bindTexture(gl.TEXTURE_2D, t)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
+    return t
+  }
+
+  /** `grey`: a quarter of the memory; `small`: it may be drawn much smaller than it is */
+  private fill(t: WebGLTexture, from: TexImageSource, small = false, grey = false) {
+    const { gl } = this
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(gl.TEXTURE_2D, t)
+    gl.texImage2D(gl.TEXTURE_2D, 0, grey ? gl.R8 : gl.RGBA, grey ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, from)
+    if (small) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR) }
+    if (typeof ImageBitmap !== 'undefined' && from instanceof ImageBitmap) from.close()
+  }
+
+  /** Have it ready before it is called. */
+  ahead(ids: string[]) { ids.forEach((id) => this.picture(id)); this.tidy() }
+  /** it is loaded, or it never will be */
+  there(id: string) { return this.picture(id).state !== 'comes' }
+
+  private picture(id: string): Picture {
+    const old = this.pictures.get(id)
+    if (old) { this.pictures.delete(id); this.pictures.set(id, old); return old }
+    const p: Picture = { state: drawn(id) ? 'comes' : 'none' }
+    this.pictures.set(id, p)
+    if (p.state === 'none') return p
+    const mine = () => this.pictures.get(id) === p && !this.lost
+    Promise.all([decode(photoOf(id)), decode(mapsOf(id))]).then(([a, b]) => {
+      if (!mine()) return
+      p.photo = this.texture()
+      this.fill(p.photo, a, true)
+      p.maps = this.texture()
+      this.fill(p.maps, b, true, true)
+      p.state = 'there'
+      this.wake()
+      // no network and never loaded: the words guide alone, and it is asked for again a little later
+    }).catch(() => { p.state = 'none'; setTimeout(() => { if (this.pictures.get(id) === p) { this.pictures.delete(id); this.wake() } }, 4000); this.wake() })
+    return p
+  }
+
+  private tidy() {
+    for (const [id, p] of this.pictures) {
+      if (this.pictures.size <= KEEP) return
+      if (id === this.on?.id || id === this.scene?.id) continue
+      if (p.photo) this.gl.deleteTexture(p.photo)
+      if (p.maps) this.gl.deleteTexture(p.maps)
+      this.pictures.delete(id)
+    }
+  }
+
+  // ── what the pages say ─────────────────────────────────────────────────────
+
+  /** How large the stage is, and where on it is free for her. When only that place changes she glides over to it. */
+  measure(w: number, h: number, slot: Rect) {
+    const dpr = Math.min(devicePixelRatio || 1, 3), [W, H] = [Math.round(w * dpr), Math.round(h * dpr)], same = this.size[0] === w && this.size[1] === h && this.dpr === dpr
+    const moved = slot.some((v, i) => Math.abs(v - this.slot[i]) > 0.5)
+    if (same && !moved) return
+    this.was = same && this.size[0] ? this.now() : undefined
+    this.size = [w, h]
+    this.dpr = dpr
+    this.slot = slot
+    if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H }
+    if (this.was) { this.set('place', 0); this.to('place', 1, 0.36, soft) } else this.set('place', 1)
+    this.draw()
+    this.wake()
+  }
+  /** the free place on the way from the old one to the new one */
+  private now(): Rect { const x = this.values.place.v, a = this.was; return a ? (a.map((v, i) => v + (this.slot[i] - v) * x) as Rect) : this.slot }
+
+  colours(g: Ground) { this.ground = g; this.draw(); this.wake() }
+
+  show(scene: Scene | undefined) {
+    const { scene: was } = this
+    this.scene = scene
+    if (!scene) this.rests = false
+    if (scene && !was) { this.on = undefined; this.set('her', 0); this.set('glow', 0) }
+    if (scene?.id) { this.picture(scene.id); this.tidy() }
+    if (!scene) { this.reel?.close(); this.reel = undefined; this.reelId = undefined }
+    this.wake()
+  }
+
+  /** The floor becomes a bed, and a floor again. Its linen is fetched when it is needed for the first time. */
+  private makeBed(yes: boolean) {
+    if (this.values.bed.to === (yes ? 1 : 0) || (yes && this.linen && !this.made)) return
+    if (!yes || this.made) { this.to('bed', yes ? 1 : 0, 0.4); return }
+    const t = this.linen = this.texture()
+    decode(linen).then((a) => {
+      if (this.linen !== t || this.lost) return
+      const { gl } = this
+      this.fill(t, a, true)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT)
+      this.made = true
+      this.wake()
+    }).catch(() => setTimeout(() => { if (this.linen === t) this.linen = undefined }, 5000))
+  }
+
+  // ── one picture after the other ────────────────────────────────────────────
+
+  private set(n: Name, v: number) { Object.assign(this.values[n], { v, from: v, to: v, t: 1, time: 1 }) }
+  private to(n: Name, to: number, time: number, ease: Ease = both) {
+    const x = this.values[n]
+    if (x.to === to) return
+    if (calm) time = Math.min(time, 0.2)
+    Object.assign(x, { from: x.v, to, t: 0, time, ease })
+  }
+
+  rest(yes: boolean) { this.rests = yes; if (!yes) this.wake() }
+
+  wake() {
+    if (this.raf || this.lost || this.rests || !this.scene) return
+    this.last = performance.now()
+    this.raf = requestAnimationFrame(this.frame)
+  }
+
+  private frame = (now: number) => {
+    this.raf = 0
+    if (this.lost || this.rests || !this.scene) return
+    const dt = Math.min(Math.max(now - this.last, 0) / 1000, 0.1)
+    this.last = now
+    const fast = this.step(dt)
+    // she only breathes: thirty pictures a second are enough for the eye, and for the battery
+    if (fast || now - this.drawn > 30) { this.draw(); this.drawn = now }
+    if (fast || this.scene.run || (!calm && document.visibilityState === 'visible')) this.raf = requestAnimationFrame(this.frame)
+  }
+
+  /** Lets time pass; true while something moves that needs every picture. */
+  private step(dt: number): boolean {
+    const m = this.scene?.run?.()
+    let moves = this.follow(m, dt)
+    this.makeBed(!!this.scene?.bed && (!this.on?.id || lies(this.on.id)))
+    this.to('glow', m ? (m.hold ? 1 : 0.5) : this.scene?.lit ?? 0, m?.hold ? 1.2 : 0.5)
+    this.to('press', m?.press ? 1 : 0, 0.3)
+    this.beats = m?.press ? this.beats + dt : 0
+    this.sighs += dt
+    for (const n of NAMES) {
+      const x = this.values[n]
+      if (x.t >= 1) continue
+      x.t = Math.min(x.t + dt / Math.max(x.time, 0.001), 1)
+      x.v = x.from + (x.to - x.from) * x.ease(x.t)
+      if (n !== 'glow') moves = true
+    }
+    if (this.was && this.values.place.t >= 1) this.was = undefined
+    return this.values.bed.v > 0 && this.bedGoes(dt) ? true : moves
+  }
+
+  /** on a bed she lies a little higher: its near edge needs room below her */
+  private foot() { const b = this.values.bed; return FOOT + (BED - FOOT) * (b.to ? 1 : b.v > 0 && b.t < 1 ? b.v : 0) }
+
+  private bedGoes(dt: number): boolean {
+    const id = this.on?.id, slot = this.now()
+    if (!id || !drawn(id)) { this.room ??= bedFor('', [slot[0], slot[1] + slot[3] - 1.1 * slot[2], slot[2], slot[2] * 1.5], slot); return false }
+    const to = bedFor(id, fitOf(id, slot, this.on!.mirror, this.foot()), slot), k = this.room && this.values.place.t >= 1 ? 1 - Math.exp(-dt * 9) : 1
+    const far = this.room ? Math.max(...to.map((v, i) => Math.abs(v - this.room![i]))) : 0
+    this.room = this.room && far > 0.3 ? (this.room.map((v, i) => v + (to[i] - v) * k) as Rect) : to
+    return far > 0.3
+  }
+
+  private filmFor(id: string | undefined) {
+    if (id !== this.reelId) {
+      this.reel?.close()
+      this.reel = undefined
+      this.reelId = id
+      this.late = false
+      if (id && filmOf(id) && canPlay() && !calm) loadTape(id).then((tape) => { if (this.reelId === id) { this.reel = new Reel(tape); this.wake() } }).catch(() => { /* never loaded and no network: the photograph guides */ })
+    }
+    return this.reel
+  }
+
+  /** Who is wanted, who is there, and how one becomes the other. */
+  private follow(m: Moment | undefined, dt: number): boolean {
+    const id = m ? m.id : this.scene?.id, mirror = !!(m ? m.mirror : this.scene?.mirror), { her } = this.values
+    const f = id ? filmOf(id) : undefined, wants = f && m?.film !== undefined ? m.film : undefined
+    const reel = this.on?.id === id || !this.on?.id || her.v === 0 ? this.filmFor(m ? id : undefined) : undefined
+    let film = reel && wants !== undefined ? wants : undefined
+    if (film !== undefined && reel!.shown < 0 && (this.late || (this.on?.id === id && her.v > 0.5 && !this.values.moving.to))) {
+      const frame = reel!.want(film)
+      if (frame) this.strike(frame)
+      this.late = reel!.shown < 0
+      if (this.late) film = undefined
+    }
+    const pose = film === undefined ? 1 : poseOf(f!, film), { on } = this
+
+    if (on && on.id === id && on.mirror === mirror && Math.abs(on.pose - pose) < 0.14) {
+      on.pose = pose
+      this.waits = 0
+      if (id && this.picture(id).state === 'there') this.to('her', 1, 0.3, soft)
+      if (film !== undefined) {
+        const frame = reel!.want(film)
+        if (frame) this.strike(frame)
+        if (reel!.shown >= 0) this.to('moving', 1, 0.2)
+        this.to('alive', 0, 0.2)
+        return true
+      }
+      // (not while a picture is late: the two would only drive each other away)
+      if (reel && m?.soon !== undefined && wants === undefined) reel.prepare(m.soon)
+      if (this.values.moving.to === 1) { this.to('moving', 0, 0.3); this.sighs = 0 }
+      this.to('alive', 1, 0.01)
+      return false
+    }
+
+    // somebody else, or she herself somewhere else: first she goes
+    if (on?.id && her.v > 0) {
+      this.to('her', 0, 0.14, soft)
+      if (her.v > 0.004) return true
+    }
+    // then she is looked for, but nobody waits for a film that does not come
+    const p = id ? this.picture(id) : undefined
+    this.waits += dt
+    if (p?.state === 'comes') return true
+    if (film !== undefined && this.waits < 1.2) { const frame = reel!.want(film); if (frame) this.strike(frame); if (reel!.shown < 0) return true }
+    this.waits = 0
+    this.late = film !== undefined && reel!.shown < 0
+    const plays = film !== undefined && !this.late
+    this.on = { id, mirror, pose: this.late ? 1 : pose }
+    this.set('moving', plays ? 1 : 0)
+    this.set('alive', plays ? 0 : 1)
+    this.sighs = 0
+    this.set('her', 0)
+    if (p?.state === 'there') this.to('her', 1, 0.3, soft)
+    return true
+  }
+
+  private strike(frame: VideoFrame) {
+    this.strip ??= this.texture()
+    try {
+      if (!this.pen) {
+        this.fill(this.strip, frame)
+        if (this.gl.getError() === this.gl.NO_ERROR) { frame.close(); return }
+      }
+    } catch { /* this phone cannot hand it over directly */ }
+    if (!this.pen) { const c = document.createElement('canvas'); [c.width, c.height] = [frame.displayWidth, frame.displayHeight]; this.pen = c.getContext('2d', { alpha: false })! }
+    this.pen.drawImage(frame, 0, 0)
+    this.fill(this.strip, this.pen.canvas)
+    frame.close()
+  }
+
+  draw() {
+    const { gl, at, values: v, size: [w, h] } = this
+    if (!w || !h || this.lost) return
+    const { on } = this, slot = this.now(), pic = on?.id && drawn(on.id) ? fitOf(on.id, slot, on.mirror, this.foot()) : ([0, 0, 1, 1] as Rect), p = on?.id ? this.pictures.get(on.id) : undefined
+    this.count++
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height)
+    ;[p?.photo, p?.maps, this.strip, this.linen].forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex ?? null) })
+    const one = (name: string, x: number) => gl.uniform1f(at[name], x), b = breath(this.still ?? this.sighs)
+    gl.uniform2f(at.stage, w, h)
+    gl.uniform4f(at.pic, ...pic)
+    one('dpr', this.dpr); one('flip', on?.mirror ? 1 : 0)
+    one('her', p?.photo ? v.her.v : 0); one('moving', this.strip ? v.moving.v : 0); one('breathing', calm ? 0 : b * v.alive.v); one('reach', on?.id ? reachOf(on.id) : 0)
+    // while something is pressed the muscle beats slowly, else it goes with her breath
+    one('glow', v.glow.v * (calm ? 1 : v.press.v > 0.02 ? 1 - 0.22 * v.press.v * Math.sin(this.beats * Math.PI * 0.8) ** 2 : 1 - 0.18 * b * v.alive.v)); one('press', v.press.v)
+    if (this.ground.dark) gl.uniform2f(at.look, 0.92, 1.04); else gl.uniform2f(at.look, 0.8, 1.1)
+    one('dark', this.ground.dark ? 0.62 : 0.42)
+    one('bed', v.bed.v)
+    gl.uniform4f(at.room, ...(this.room ?? ([0, 0, 1, 1] as Rect)))
+    gl.uniform3f(at.cloth, ...this.ground.cloth)
+    gl.clearColor(0, 0, 0, 0)
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+  }
+}

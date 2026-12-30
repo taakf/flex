@@ -72,9 +72,9 @@ export const LONG = 14
 const BACK = 10
 /** A split that has not moved for eight weeks: a step takes six to fifteen of them, so after four nearly everybody would be asked who is doing fine. Whoever is faster is past the step before the question comes.
     What the answer changes lasts four weeks, then it is asked again; after an answer that changes nothing in eight. */
-const STALL = { after: 56, lasts: 28, again: 56 }
+export const STALL = { after: 56, lasts: 28, again: 56 }
 /** The front split that is clearly higher comes first, and once more at the end: seconds, for so many days. Then it is asked again; where both are the same after so many. */
-const STIFF = { seconds: 45, lasts: 28, again: 56 }
+export const STIFF = { seconds: 45, lasts: 28, again: 56 }
 /** Presses join from the eighth session of a kind on. One thing grows at a time: first longer holds and more sets, then a stronger pull (GENTLE in view.ts), then the presses, then the full time. */
 const PRESS = 7
 

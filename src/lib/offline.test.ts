@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { fresh } from '@/engine/store'
 import { needed, wanted } from './offline'
 import { GOALS } from '@/engine/program'
-import { drawn, everything, files, large, small } from '@/ui/photos'
+import { cutFile as large, cutSmall as small, drawn, everything, files } from '@/ui/photos'
 
 describe('pictures fetched ahead of time', () => {
   // the first session of the morning has other exercises, so the clock stands at eight in the evening

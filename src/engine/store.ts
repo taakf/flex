@@ -2,7 +2,9 @@ import { useSyncExternalStore } from 'react'
 import { EX } from './exercises'
 import { OUT, PARTS } from './hurt'
 import { LOWS, TRACKS } from './program'
-import type { Goal, Kit, LogEntry, Part, Room, State, TrackState } from './types'
+import { noted, stepAt as nameOf } from './steps'
+import type { Card, Colour, Goal, Kit, LogEntry, Look, Part, State, StepOn, TrackState, Wall } from './types'
+import { dayKey } from '@/lib/day'
 
 const KEY = 'flex.v1'
 /** A new number starts every ladder at its first picture again. The days trained always stay. */
@@ -12,12 +14,11 @@ const PROGRAM = 5
 export const fresh = (): State => ({ v: 1, program: PROGRAM, log: [], tracks: {}, seen: [], told: [], place: 'home', kit: ['machine'], way: {}, sound: 'on' })
 
 const DAY = /^\d{4}-\d\d-\d\d$/
-export const ROOMS: Room[] = ['blue', 'brown', 'burgundy', 'grey']
+/** what can be chosen, for reading what was saved */
+export const LOOKS: { theme: string[]; colour: Colour[]; wall: Wall[]; view: Look[]; card: Card[] } = { theme: ['light', 'dark'], colour: ['mint', 'glacier', 'lavender', 'citron', 'coral', 'rose', 'sand', 'mono'], wall: ['white', 'graphite', 'sand', 'glacier'], view: ['focus', 'distance'], card: ['minutes', 'steps', 'history', 'none'] }
 const KITS: Kit[] = ['machine']
 const GOALS = new Set<Goal>(['front', 'middle', 'knot', 'feet'])
 
-/** The name of a rung; past the last picture with the number of layers more. */
-const nameOf = (track: string, lv: number) => { const { levels } = TRACKS[track], last = levels.length - 1; return lv > last ? `${levels[last].ex}+${lv - last}` : levels[lv].ex }
 /** Pictures that left their ladder, and the one closest to them that is still in it. None since the ladders began anew. */
 export const MOVED: Record<string, Record<string, string>> = {
   front: { split: 'oversplitback' }, middle: { middle: 'middleover' }, hipflex: { lungereach: 'lungelong' }, knot: { knottowel: 'knot' }, hips: { cradlelying: 'pigeon' }, instep: { kneelpoint: 'instephigh', insteptowel: 'instephigh' },
@@ -56,7 +57,12 @@ export function parse(text: string | null): State | null {
     if (s.hurt && (!OUT[s.hurt.spot] || !DAY.test(s.hurt.until))) delete s.hurt
     if (s.sound === 'music') s.music = true
     if (s.music !== true) delete s.music
-    if (s.room && !ROOMS.includes(s.room)) delete s.room
+    // the colours of the rooms there were before are gone
+    delete (s as { room?: unknown }).room
+    for (const k of Object.keys(LOOKS) as (keyof typeof LOOKS)[]) if (s[k] !== undefined && !(LOOKS[k] as string[]).includes(s[k])) delete s[k]
+    if (s.steps) s.steps = (Array.isArray(s.steps) ? s.steps : []).filter((x): x is StepOn => !!x && !!TRACKS[x.t] && typeof x.ex === 'string' && !!EX[x.ex.split('+')[0]] && DAY.test(x.d))
+    if (s.rested) s.rested = texts(s.rested).filter((x) => DAY.test(x))
+    if (s.brief !== true) delete s.brief
     if (s.linen !== true) delete s.linen
     if (s.pace !== 'short' && s.pace !== 'long') delete s.pace
     if (s.photo) s.photo = typeof s.photo === 'object' ? Object.fromEntries(Object.entries(s.photo).filter(([k, d]) => GOALS.has(k as Goal) && (d === 'now' || DAY.test(d)))) : undefined
@@ -89,8 +95,10 @@ let lost = false
 /** The last change could not be written: the storage of the phone is full, or blocked. */
 export const unsaved = () => lost
 
-export function update(change: (s: State) => State) {
-  state = change(state)
+/** `plain`: it is another progress altogether, not a step in this one. */
+export function update(change: (s: State) => State, plain = false) {
+  const next = change(state)
+  state = plain ? next : noted(state, next, dayKey())
   // storage full or blocked: keep going in memory
   try { localStorage.setItem(KEY, JSON.stringify(named(state))); lost = false } catch { lost = true }
   listeners.forEach((l) => l())

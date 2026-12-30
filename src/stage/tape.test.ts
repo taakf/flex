@@ -5,7 +5,7 @@ import films from './films.json'
 import { total } from './score'
 import { keyOf, readTape } from './tape'
 
-const all = Object.entries(films).map(([id, f]) => { const a = readFileSync(`public/film/${id}.mp4`); return { id, f, t: readTape(a.buffer.slice(a.byteOffset, a.byteOffset + a.byteLength) as ArrayBuffer) } })
+const all = Object.entries(films).map(([id, f]) => { const a = readFileSync(`public/stage/${id}.mp4`); return { id, f, t: readTape(a.buffer.slice(a.byteOffset, a.byteOffset + a.byteLength) as ArrayBuffer) } })
 
 describe('the film files', () => {
   it('have every picture, one after the other, inside the file', () => {

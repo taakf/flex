@@ -1,43 +1,65 @@
-import type { ButtonHTMLAttributes, ImgHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { cn } from 'cn'
 import { SOFT } from './ease'
-import { usePainted } from './painted'
-import { drawn } from './photos'
+import { Go, Tick } from './icons'
+import { cutFile, cutSmall, drawn } from './photos'
 
 /* The few things everything is made of. */
 
 type Button = ButtonHTMLAttributes<HTMLButtonElement> & { [k: `data-${string}`]: unknown }
 
-/** A round button with a sign; its name is always said. */
-export const Round = ({ label, className, ...p }: Button & { label: string }) => <button type="button" aria-label={label} className={cn('press round', className)} {...p} />
+/** A button that is only a sign; its name is always said. */
+export const Round = ({ label, solid, className, ...p }: Button & { label: string; solid?: boolean }) => <button type="button" aria-label={label} className={cn('press icon-btn', solid && 'solid', className)} {...p} />
 
-/** The one large button of a page: what happens on the left, how long it takes on the right. */
+/** The one large button of a page: what happens, and how long it takes. */
 export const Main = ({ quiet, right, className, children, ...p }: Button & { quiet?: boolean; right?: ReactNode }) =>
-  <button type="button" className={cn('press main', quiet && 'quiet', !right && 'justify-center!', className)} {...p}><span>{children}</span>{right && <span className="right">{right}</span>}</button>
+  <button type="button" className={cn('press primary', quiet && 'soft', className)} {...p}><span className="flex min-w-0 items-center gap-[10px]">{children}</span>{right !== undefined && <span className="tn font-medium opacity-65">{right}</span>}</button>
 
-/** One of two or three answers. */
-export const Cap = ({ on, className, ...p }: Button & { on?: boolean }) => <button type="button" data-on={on || undefined} className={cn('press cap', className)} {...p} />
+/** One of two or three answers, or something one can do besides. */
+export const Cap = ({ on, danger, className, ...p }: Button & { on?: boolean; danger?: boolean }) => <button type="button" aria-pressed={on} className={cn('press second', danger && 'danger', className)} {...p} />
 
 /** A word that can be tapped, without anything around it. */
 export const Word = ({ className, ...p }: Button) => <button type="button" className={cn('press word', className)} {...p} />
 
-/** One of a few: the light behind the chosen one slides over. */
+/** One of a few: the black behind the chosen one slides over. */
 export function Seg<T extends string>({ name, all, on, onPick, className }: { name: string; all: [T, string][]; on: T; onPick: (x: T) => void; className?: string }) {
   return (
-    <div role="radiogroup" aria-label={name} className={cn('flex h-11 rounded-full bg-fill p-[3px]', className)}>
+    <div role="radiogroup" aria-label={name} className={cn('seg', className)}>
       {all.map(([id, text]) => (
-        <button key={id} type="button" role="radio" aria-checked={id === on} data-pick={id} className={cn('tn relative flex-1 rounded-full px-2 text-center whitespace-nowrap before:absolute before:inset-x-0 before:-inset-y-[5px]', id === on ? 'font-semibold text-dark' : 'text-ink2')} onClick={() => onPick(id)}>
-          {id === on && <motion.i layoutId={`seg-${name}`} className="absolute inset-0 rounded-full bg-(--main)" transition={{ duration: 0.28, ease: SOFT }} />}
-          <span className="relative">{text}</span>
+        <button key={id} type="button" role="radio" aria-checked={id === on} data-pick={id} onClick={() => onPick(id)}>
+          {id === on && <motion.i layoutId={`seg-${name}`} transition={{ duration: 0.24, ease: SOFT }} />}
+          <span>{text}</span>
         </button>
       ))}
     </div>
   )
 }
 
-/** A small picture of an exercise, cut to her. */
-export const Pic = ({ id, className, ...p }: { id: string; className?: string; [k: `data-${string}`]: unknown }) =>
-  drawn(id) ? <Painted id={id} alt="" loading="lazy" decoding="async" draggable={false} className={cn('pic', className)} {...p} /> : <i className={cn('pic', className)} {...p} />
-/** The same in the colour of the room; `rows`: the photograph itself, and which part of its height is seen. */
-export function Painted({ id, rows, ...p }: { id: string; rows?: [number, number] } & ImgHTMLAttributes<HTMLImageElement>) { return <img src={usePainted(id, rows)} {...p} /> }
+/** She in one exercise, cut out, on a soft ground: as large as she fits. */
+export function Pic({ id, large, eager, className, ...p }: { id: string; /** the sharp one */ large?: boolean; eager?: boolean; className?: string; [k: `data-${string}`]: unknown }) {
+  return <span className={cn('frame-pic', className)} data-large={large || undefined} {...p}>{drawn(id) && <img className="cut" src={large ? cutFile(id) : cutSmall(id)} alt="" loading={eager ? undefined : 'lazy'} decoding="async" draggable={false} />}</span>
+}
+
+/** A line of a list: a sign or a picture, what it is, and a word about it. */
+export const Row = ({ pic, title, sub, right, go = true, className, ...p }: Button & { pic?: ReactNode; title: ReactNode; sub?: ReactNode; right?: ReactNode; go?: boolean }) => (
+  <button type="button" className={cn('press row', className)} {...p}>
+    {pic}<span className="min-w-0 flex-1"><b className="t-strong block text-pretty">{title}</b>{sub && <span className="t-label tn block text-pretty text-muted">{sub}</span>}</span>{right}{go && <span className="text-[18px] text-muted"><Go /></span>}
+  </button>
+)
+/** The same without anything to tap. */
+export const Fact = ({ pic, title, sub, right, className }: { pic?: ReactNode; title: ReactNode; sub?: ReactNode; right?: ReactNode; className?: string }) => <div className={cn('row', className)}>{pic}<span className="min-w-0 flex-1"><b className="t-strong block text-pretty">{title}</b>{sub && <span className="t-label tn block text-pretty text-muted">{sub}</span>}</span>{right}</div>
+
+/** A sign in its square. */
+export const Badge = ({ tone, className, children }: { tone?: 'accent' | 'inverse'; className?: string; children: ReactNode }) => <span aria-hidden className={cn('badge', tone, className)}>{children}</span>
+
+/** A number, and what it counts. */
+export const Tile = ({ n, text, tone, className, children, ...p }: { n: ReactNode; text: ReactNode; tone?: 'inverse' | 'accent'; className?: string; children?: ReactNode; [k: `data-${string}`]: unknown }) => <div className={cn('tile', tone, className)} {...p}><span className="t-metric">{n}</span><span className="t-cap">{text}</span>{children}</div>
+
+/** The way to a goal: one piece for every step, filled as far as one has got; the last one only as far as its height has grown. */
+export const Steps = ({ step, all, part = 1, className }: { step: number; all: number; part?: number; className?: string }) => (
+  <span aria-hidden className={cn('steps', className)}>{Array.from({ length: all }, (_, i) => { const full = i < step - 1 || (i === step - 1 && (step < all || part >= 1)), share = full ? 1 : i === step - 1 ? Math.max(part, 0.16) : 0; return <i key={i}>{share > 0 && <b style={share < 1 ? { width: `${share * 100}%` } : undefined} />}</i> })}</span>
+)
+
+/** Done. */
+export const Checked = ({ large }: { large?: boolean }) => <span aria-hidden className={cn('grid flex-none place-items-center bg-accent text-on-accent', large ? 'size-[76px] rounded-[24px] text-[38px]' : 'size-7 rounded-[9px] text-[16px]')}><Tick /></span>

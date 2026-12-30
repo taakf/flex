@@ -1,4 +1,4 @@
-/* Soft sounds made on the spot (no files): tones like a small singing bowl. */
+/* Short soft tones, made on the spot: no files. */
 import type { Sound } from '@/engine/run'
 import type { SoundMode } from '@/engine/types'
 
@@ -9,6 +9,7 @@ let mode: SoundMode = 'on'
 let bed = false
 let talks = false
 let own = false
+/** until then a tone is heard */
 let toned = 0
 let cut: (() => void) | undefined
 
@@ -46,7 +47,7 @@ export async function speaker(): Promise<{ ctx: AudioContext; level: number; aft
   if (!c) return null
   if (c.state !== 'running') void c.resume().catch(() => {})
   for (const until = performance.now() + 700; c === ctx && c.state !== 'running' && performance.now() < until;) await new Promise((r) => { setTimeout(r, 30) })
-  return c === ctx && c.state === 'running' ? { ctx: c, level: bed ? 0.45 : 1, after: () => Math.max(0.05, toned + 0.7 - c.currentTime) } : null
+  return c === ctx && c.state === 'running' ? { ctx: c, level: bed ? 0.45 : 1, after: () => Math.max(0.05, toned + 0.16 - c.currentTime) } : null
 }
 
 /** Call from a tap: phones only allow sound after one. */
@@ -63,7 +64,7 @@ export function wakeSound() {
       out.gain.value = bed ? 0.3 : 0.55
       const soft = ctx.createBiquadFilter()
       soft.type = 'lowpass'
-      soft.frequency.value = 2400
+      soft.frequency.value = 3200
       out.connect(soft).connect(ctx.destination)
       const mine = ctx
       let ran = false
@@ -96,42 +97,52 @@ export function sleepSound(after = 200) {
 
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sleepSound() })
 
-function tone(freq: number, at: number, length: number, level: number) {
+/** One note: round at both ends, so that nothing clicks. `to`: it glides there. */
+function note(freq: number, at: number, length: number, level: number, to = freq) {
   if (!ctx || !out) return
-  const t = ctx.currentTime + at
-  const partials: [ratio: number, amp: number, life: number][] = [[1, 1, 1], [2, 0.28, 0.7], [2.74, 0.15, 0.42], [5.1, 0.04, 0.2]]
-  for (const [ratio, amp, life] of partials) {
-    const o = ctx.createOscillator()
-    const g = ctx.createGain()
-    o.frequency.value = freq * ratio
-    g.gain.setValueAtTime(0, t)
-    g.gain.linearRampToValueAtTime(level * amp, t + 0.02)
-    g.gain.exponentialRampToValueAtTime(0.0001, t + length * life)
-    o.connect(g).connect(out)
+  const t = ctx.currentTime + at, end = t + length + 0.16, loud = ctx.createGain()
+  loud.gain.setValueAtTime(0, t)
+  loud.gain.linearRampToValueAtTime(level, t + 0.014)
+  loud.gain.setValueAtTime(level, t + Math.max(length * 0.55, 0.015))
+  loud.gain.exponentialRampToValueAtTime(0.0001, end)
+  loud.connect(out)
+  for (const [ratio, amp, kind] of [[1, 1, 'sine'], [2, 0.16, 'triangle']] as const) {
+    const o = ctx.createOscillator(), g = ctx.createGain()
+    o.type = kind
+    o.frequency.setValueAtTime(freq * ratio, t)
+    if (to !== freq) o.frequency.exponentialRampToValueAtTime(to * ratio, t + length * 0.8)
+    g.gain.value = amp
+    o.connect(g).connect(loud)
     o.start(t)
-    o.stop(t + length * life + 0.05)
+    o.stop(end + 0.03)
   }
+  toned = Math.max(toned, t + length)
 }
 
-/** start: hold it now. still: enough of in and out. side: other side, or once more. change: look, a new exercise.
-    press, release, deeper: inside a hold. done: finished. */
-export function play(cue: Sound | 'tick' | 'shot') {
+export type Heard = Sound | 'tick' | 'shot' | 'step'
+/** What each of them means, for whoever wants to hear it. */
+export const momentsOfSound: [Heard, string][] = [['start', 'Hold begins'], ['side', 'Other side'], ['change', 'New stretch'], ['press', 'Press'], ['release', 'Relax'], ['done', 'Finished']]
+
+/** One family, all of them short: up means begin, down means let go, so they are told apart with closed eyes.
+    start: hold it now. still: enough of in and out. side: other side, or once more. change: look, a new exercise.
+    press, release, deeper: inside a hold. done: finished. step: a new step was reached. */
+export function play(cue: Heard) {
   // before a photo nobody looks at the phone: with the voice alone the knocks are heard, too
   if (!ctx || (mode === 'off' && !(talks && (cue === 'tick' || cue === 'shot')))) return
   if (ctx.state !== 'running') void ctx.resume().catch(() => {})
   toned = ctx.currentTime
   switch (cue) {
-    case 'start': tone(392, 0, 2.6, 0.5); break
-    case 'still': tone(261.63, 0, 2.6, 0.34); break
-    case 'side': tone(523.25, 0, 1.5, 0.4); tone(392, 0.3, 2.2, 0.4); break
-    case 'change': tone(392, 0, 1.4, 0.36); tone(523.25, 0.26, 1.6, 0.38); tone(659.25, 0.52, 2.4, 0.38); break
-    // up for press, down for let go: told apart with closed eyes
-    case 'press': tone(329.63, 0, 0.9, 0.34); tone(493.88, 0.2, 1.3, 0.36); break
-    case 'release': tone(493.88, 0, 0.9, 0.3); tone(246.94, 0.2, 2.2, 0.4); break
-    case 'deeper': tone(293.66, 0, 1.8, 0.24); break
+    case 'start': note(392, 0, 0.2, 0.62, 587.33); break
+    case 'still': note(329.63, 0, 0.18, 0.4); break
+    case 'side': note(587.33, 0, 0.12, 0.5); note(440, 0.17, 0.15, 0.55); break
+    case 'change': note(392, 0, 0.1, 0.46); note(493.88, 0.13, 0.1, 0.5); note(587.33, 0.26, 0.14, 0.54); break
+    case 'press': note(220, 0, 0.07, 0.8); note(293.66, 0.1, 0.08, 0.8); break
+    case 'release': note(523.25, 0, 0.28, 0.56, 311.13); break
+    case 'deeper': note(293.66, 0, 0.16, 0.34); break
     // before a photo is taken: three soft knocks, and then the picture
-    case 'tick': tone(783.99, 0, 0.35, 0.26); break
-    case 'shot': tone(1046.5, 0, 0.5, 0.24); tone(1567.98, 0.07, 0.9, 0.2); break
-    case 'done': tone(261.63, 0, 4.4, 0.42); tone(392, 0.24, 4.2, 0.34); tone(523.25, 0.5, 4.4, 0.3); break
+    case 'tick': note(783.99, 0, 0.05, 0.36); break
+    case 'shot': note(1046.5, 0, 0.05, 0.34); note(1567.98, 0.08, 0.1, 0.28); break
+    case 'done': note(392, 0, 0.14, 0.5); note(523.25, 0.18, 0.14, 0.5); note(659.25, 0.36, 0.24, 0.52); break
+    case 'step': note(392, 0, 0.1, 0.46); note(523.25, 0.13, 0.1, 0.48); note(659.25, 0.26, 0.1, 0.5); note(783.99, 0.39, 0.26, 0.52); note(523.25, 0.39, 0.26, 0.24); break
   }
 }

@@ -1,43 +1,42 @@
-import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
-import { AnimatePresence, motion, MotionConfig } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { MotionConfig } from 'motion/react'
+import { LookIs, roomOf, useApply } from '@/app/look'
 import { useFlex } from '@/app/useFlex'
-import type { Goal as Aim } from '@/engine/types'
 import { daysTrained, pains } from '@/engine/plan'
+import type { Goal as Aim } from '@/engine/types'
 import { Camera } from '@/pages/Camera'
+import { Change } from '@/pages/Change'
 import { Done, Just } from '@/pages/Done'
-import { Goal, Goals } from '@/pages/Goals'
 import { Hurts } from '@/pages/Hurts'
-import { Look } from '@/pages/Photos'
+import { Look, Shots } from '@/pages/Photos'
 import { Player } from '@/pages/Player'
+import { Goal, History, Milestones, Progress, Review } from '@/pages/Progress'
 import { Install, Intro } from '@/pages/Rare'
-import { Sheet } from '@/pages/Sheet'
+import { Settings } from '@/pages/Settings'
 import { Stretch, Stretches } from '@/pages/Stretches'
-import { Today } from '@/pages/Today'
-import { page } from '@/ui/ease'
-import { Paint } from '@/ui/painted'
-import { below, closeInto, Layer, Room, under } from '@/ui/Room'
-import { colourOf } from '@/ui/rooms'
-import { useSize } from '@/ui/size'
-import { Tabs, type Tab } from '@/ui/Tabs'
+import { PlanPage, Today } from '@/pages/Today'
+import { glide, SOFT } from '@/ui/ease'
+import { Nav, type Tab } from '@/ui/Nav'
+import { Layer, Seen } from '@/ui/Page'
 
-/* Four layers, and never more: at the bottom the two lists, over them the room, in the room the words of one page, and at the lower edge the three
-   words that lead from page to page. */
+/* Four pages with the bar at the foot, over them the pages one opens from there, and over everything what fills the whole phone: a session, its end, and the two pages that are seen once. */
 
-type Nav = Navigator & { standalone?: boolean }
+type Phone = Navigator & { standalone?: boolean }
 /** Safari on the iPhone, not opened from the home screen. */
-const inTab = (navigator as Nav).standalone === false && /iPhone|iPod/.test(navigator.userAgent)
+const inTab = (navigator as Phone).standalone === false && /iPhone|iPod/.test(navigator.userAgent)
 /** Said once, and not asked again: it stays in Safari. In the settings the way to the home screen is still there. */
 const STAYS = 'flex.here'
 const stays = (() => { try { return !!localStorage.getItem(STAYS) } catch { return false } })()
 
-/** Pages that were opened from others; the last one is seen. `grown`: it came out of a picture in a list. */
-interface Open { page: 'goal' | 'stretch' | 'hurts' | 'camera' | 'look'; id: string; grown?: boolean }
+/** Pages that were opened from others; the last one is seen. */
+interface Open { page: 'goal' | 'stretch' | 'hurts' | 'camera' | 'look' | 'plan' | 'history' | 'marks' | 'review' | 'photos'; id?: string }
 
 /** One stretch on its own is not kept: a session that was left in the middle still waits there. */
 const nothing = () => {}
+const full = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, pointerEvents: 'none' as const }, transition: { duration: 0.24, ease: SOFT } }
 
 export default function App() {
-  const size = useSize()
   const [here, setHere] = useState(!inTab || stays)
   const [tab, setTab] = useState<Tab>('today')
   const [open, setOpen] = useState<Open[]>([])
@@ -48,14 +47,9 @@ export default function App() {
   const { state, screen, live, today, solo } = flex
   const quiet = state.sound === 'off' && !state.voice
 
-  // in bed at night the lamp is low and the words are warm; in the afternoon a bed is only a bed
+  // in bed at night it is dark, whatever was chosen; in the afternoon a bed is only a bed
   const hour = flex.now.getHours(), night = (hour >= 21 || hour < 6) && ((screen === 'play' && live?.plan.place === 'bed') || (screen !== 'play' && !solo && flex.place === 'bed'))
-  const colour = colourOf(state.room)
-  useLayoutEffect(() => {
-    document.documentElement.classList.toggle('night', night)
-    document.documentElement.dataset.room = colour.id
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', night ? '#000000' : colour.ground)
-  }, [night, colour])
+  const look = useApply(state, night)
 
   // the second half of a double tap would land on whatever the first half brought up
   const last = useRef({ t: 0, x: -100, y: 0, keys: false }), shown = useRef(0)
@@ -67,44 +61,56 @@ export default function App() {
     else last.current = { t: e.timeStamp, x: e.clientX, y: e.clientY, keys }
   }
 
-  const covered = open.length > 0
-  useLayoutEffect(() => { below(!covered) }, [covered])
-  const push = (o: Open) => setOpen((x) => [...x, o])
-  const back = () => { if (open.at(-1)?.grown) closeInto(); setOpen((x) => x.slice(0, -1)) }
-  const stretch = (id: string, grown?: boolean) => push({ page: 'stretch', id, grown })
-  const home = !here || screen !== 'today' || flex.intro || solo || just ? undefined : tab
-  // one stretch on its own began on its page: there one is again afterwards
-  const full = !here ? <Install key="install" onHere={() => { try { localStorage.setItem(STAYS, '1') } catch { /* full, or private */ } setHere(true) }} />
-    : solo ? <Player key={`solo${solo.start}`} start={{ state, live: solo }} place="anywhere" solo quiet={quiet} onQuiet={flex.mute} keep={nothing} onOver={(x) => { setJust(true); flex.leaveAlone(x) }} onLeave={flex.leaveAlone} onHurts={(spot, kind) => { flex.hurts(spot, kind); flex.leaveAlone({ state, live: solo }); setTab('today'); setOpen([{ page: 'hurts', id: '' }]) }} />
-      : just ? <Just key="just" onClose={() => setJust(false)} />
-      : screen === 'play' && live ? <Player key={`play${live.start}`} start={{ state, live }} place={live.plan.place} first={!daysTrained(state)} quiet={quiet} onQuiet={flex.mute} keep={flex.keep} onOver={flex.finish} onLeave={flex.leave} />
-        : screen === 'done' && flex.ended ? <Done key="done" flex={flex} onPhoto={(id) => { flex.close(); setTab('goals'); setOpen([{ page: 'goal', id }, { page: 'camera', id }]) }} onClose={(read) => { setTab('today'); setOpen([]); flex.close(read) }} />
-          : flex.intro ? <Intro key="intro" onStart={flex.introduced} onBack={flex.leaveIntro} /> : undefined
+  const push = (page: Open['page'], id?: string) => setOpen((x) => [...x, { page, id }]), back = () => setOpen((x) => x.slice(0, -1))
+  const stretch = (id: string) => push('stretch', id), goal = (id: string) => push('goal', id)
+  const hurts = (sore?: boolean) => { setSheet(false); push('hurts', sore ? 'sore' : undefined) }
+  /** taking a photo: a split has its hold in a session, everything else is taken right here */
+  const photo = (id: Aim, off?: boolean) => { if (id === 'front' || id === 'middle') flex.photo(id, off ? 'later' : 'now'); else push('camera', id) }
+  const ways = { onPlan: () => push('plan'), onChange: () => setSheet(true), onHurts: () => hurts(), onHistory: () => push('history'), onSettings: () => setTab('settings'), onMarks: () => push('marks') }
 
+  const plays = !!solo || (screen === 'play' && !!live)
+  // one stretch on its own began on its page: there one is again afterwards
+  const over: [string, ReactNode] | undefined = !here ? ['install', <Install onHere={() => { try { localStorage.setItem(STAYS, '1') } catch { /* full, or private */ } setHere(true) }} />]
+    : solo ? [`solo${solo.start}`, <Player start={{ state, live: solo }} flex={flex} place="anywhere" solo quiet={quiet} onQuiet={flex.mute} keep={nothing} onOver={(x) => { setJust(true); flex.leaveAlone(x) }} onLeave={flex.leaveAlone} onHurts={(spot, kind) => { flex.hurts(spot, kind); flex.leaveAlone({ state, live: solo }); setTab('today'); setOpen([{ page: 'hurts' }]) }} />]
+      : just ? ['just', <Just onClose={() => setJust(false)} />]
+        : screen === 'play' && live ? [`play${live.start}`, <Player start={{ state, live }} flex={flex} place={live.plan.place} first={!daysTrained(state)} quiet={quiet} onQuiet={flex.mute} keep={flex.keep} onOver={flex.finish} onLeave={(n) => { setOpen([]); setTab('today'); flex.leave(n) }} />]
+          : screen === 'done' && flex.ended ? ['done', <Done flex={flex} onPhoto={(id) => { flex.close(); setTab('progress'); setOpen([{ page: 'goal', id }, { page: 'camera', id }]) }} onClose={(read) => { setTab('today'); setOpen([]); flex.close(read) }} />]
+            : flex.intro ? ['intro', <Intro onStart={flex.introduced} onBack={flex.leaveIntro} />] : undefined
+
+  const page = ({ page: p, id }: Open) => p === 'goal' ? <Goal state={state} goal={id!} today={today} onBack={back} onStretch={stretch} onLook={(x) => push('look', x)} onPhoto={photo} />
+    : p === 'camera' ? <Camera goal={id as Aim} onClose={back} />
+      : p === 'look' ? <Look of={id!} today={today} onBack={back} />
+        : p === 'photos' ? <Shots state={state} today={today} onBack={back} onLook={(x) => push('look', x)} onPhoto={photo} />
+          : p === 'stretch' ? <Stretch id={id!} state={state} onBack={back} onDo={() => flex.alone(id!)} onLevel={flex.choose} onOut={flex.takeOut} />
+            : p === 'plan' ? <PlanPage flex={flex} onBack={back} onStretch={stretch} onStart={() => { if (live) flex.goOn(); else flex.start(false) }} />
+              : p === 'history' ? <History flex={flex} onBack={back} onReview={() => push('review')} />
+                : p === 'marks' ? <Milestones flex={flex} onBack={back} />
+                  : p === 'review' ? <Review flex={flex} onBack={back} />
+                    : <Hurts soft={id === 'sore'} hurt={pains(state)} sore={state.sore === today} soreAt={state.sore === today ? state.soreAt : undefined} onBack={back} onPick={flex.hurts} onSore={flex.sore} onGone={(spot, yes) => flex.quiet(yes, spot)} onWrong={flex.notHurt} />
+
+  // what lies under a session is not drawn: it is there again when that goes
+  const [away, setAway] = useState(false), covers = !!over
+  useLayoutEffect(() => { if (!covers) { setAway(false); return } const t = setTimeout(() => setAway(true), 320); return () => clearTimeout(t) }, [covers])
+  const dark = plays ? roomOf(look).dark : look.dark
   return (
-    <MotionConfig reducedMotion="user"><Paint value={colour}>
-      <main data-sheet={(sheet && !!home) || undefined} className="fixed inset-0 overflow-hidden bg-bg text-ink" onClickCapture={oneTap}>
-        <AnimatePresence initial={false}>
-          {home && home !== 'today' && <motion.div key={home} className="absolute inset-0" inert={covered} {...page}><motion.div className="absolute inset-0" style={{ opacity: under }}>{home === 'goals' ? <Goals state={state} onGoal={(id) => push({ page: 'goal', id, grown: true })} /> : <Stretches state={state} onStretch={(id) => stretch(id, true)} onSteps={(id) => push({ page: 'goal', id, grown: true })} />}</motion.div></motion.div>}
-        </AnimatePresence>
-        <Room size={size} dark={night} bed={!!state.linen} colour={colour} />
-        {size.bar && <i aria-hidden className="bar-fade" data-off={(home && home !== 'today' && !open.length) || undefined} />}
-        <AnimatePresence initial={false}>
-          {home === 'today' && <Layer key="today" on={!open.length}><Today flex={flex} onStretch={stretch} onSheet={() => setSheet(true)} onHurts={() => push({ page: 'hurts', id: '' })} /></Layer>}
-          {home && open.map((o, i) => (
-            <Layer key={`${i}${o.page}${o.id}`} on={i === open.length - 1}>
-              {o.page === 'goal' ? <Goal state={state} goal={o.id} today={today} grown={o.grown} onBack={back} onStretch={stretch} onLook={(id) => push({ page: 'look', id })} onPhoto={(id, off) => (id === 'front' || id === 'middle' ? flex.photo(id, off ? 'later' : 'now') : push({ page: 'camera', id }))} />
-                : o.page === 'camera' ? <Camera goal={o.id as Aim} onClose={back} />
-                : o.page === 'look' ? <Look of={o.id} today={today} onBack={back} />
-                : o.page === 'stretch' ? <Stretch id={o.id} state={state} grown={o.grown} onBack={back} onDo={() => flex.alone(o.id)} onLevel={flex.choose} onOut={flex.takeOut} />
-                  : <Hurts hurt={pains(state)} sore={state.sore === today} soreAt={state.soreAt} onBack={back} onPick={flex.hurts} onSore={flex.sore} onGone={(spot, yes) => flex.quiet(yes, spot)} onWrong={flex.notHurt} />}
-            </Layer>
-          ))}
-          {full && <Layer key={full.key}>{full}</Layer>}
-        </AnimatePresence>
-        <Tabs at={tab} off={!home || open.length > 0} onGo={setTab} />
-        <Sheet flex={flex} open={sheet && !!home} onOpen={setSheet} onHurts={() => { setSheet(false); push({ page: 'hurts', id: '' }) }} onInstall={inTab ? () => { setSheet(false); setHere(false) } : undefined} />
+    <MotionConfig reducedMotion="user"><LookIs value={look}>
+      <main className="fixed inset-0 overflow-hidden bg-canvas text-ink" onClickCapture={oneTap}>
+        <Seen value={!covers}><div className="absolute inset-0" inert={covers} style={{ visibility: away ? 'hidden' : undefined }}>
+          <Layer covered={open.length} z={0}>
+            <AnimatePresence initial={false}>
+              <motion.div key={tab} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: 'none' }} transition={{ duration: 0.18, ease: SOFT }}>
+                {tab === 'today' ? <Today flex={flex} {...ways} /> : tab === 'progress' ? <Progress flex={flex} onGoal={goal} onHistory={() => push('history')} onPhotos={() => push('photos')} onMarks={() => push('marks')} onReview={() => push('review')} />
+                  : tab === 'stretches' ? <Stretches state={state} onStretch={stretch} onSteps={goal} /> : <Settings flex={flex} onInstall={inTab ? () => setHere(false) : undefined} />}
+              </motion.div>
+            </AnimatePresence>
+            <Nav at={tab} onGo={(t) => { if (t !== tab) setTab(t); else document.querySelector('[data-root]')?.parentElement?.scrollTo({ top: 0, behavior: glide() }) }} />
+          </Layer>
+          <AnimatePresence initial={false}>{open.map((o, i) => <Layer key={`${i}${o.page}${o.id ?? ''}`} covered={open.length - 1 - i} z={i + 1} onBack={back}>{page(o)}</Layer>)}</AnimatePresence>
+        </div></Seen>
+        <AnimatePresence initial={false}>{over && <motion.div key={over[0]} className="absolute inset-0 z-50" {...full}>{over[1]}</motion.div>}</AnimatePresence>
+        <i aria-hidden className="strip-top" data-tone={dark ? 'none' : 'black'} />
+        <Change flex={flex} open={sheet && !covers && !open.length} onOpen={setSheet} onHurts={hurts} />
       </main>
-    </Paint></MotionConfig>
+    </LookIs></MotionConfig>
   )
 }

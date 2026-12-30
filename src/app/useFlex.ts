@@ -6,14 +6,15 @@ import { type Live, readLive, saveLive } from '@/engine/live'
 import { copied, countLeft, end, isDone, near, resume, sank, say, sits, smallQuestion, start, stop, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
 import { photoDone, photoNow } from '@/engine/photo'
 import { exportText, keepData, parse, update, useStore } from '@/engine/store'
-import type { Goal, Kit, Low, Need, Pace, Pain, Part, Place, Room, SoundMode, Spot, State } from '@/engine/types'
+import type { Goal, Kit, Low, Need, Pace, Pain, Part, Place, SoundMode, Spot, State } from '@/engine/types'
 import { dayKey } from '@/lib/day'
 import { setSound, sleepSound, wakeSound } from '@/lib/sound'
-import { hush, setVoice, wakeVoice } from '@/lib/voice'
+import { hush, setBrief, setVoice, wakeVoice } from '@/lib/voice'
 import { albumEmpty } from '@/lib/album'
 import { fetchFilms } from '@/lib/films'
 import { warmUp } from '@/lib/offline'
 import { mayUpdate } from '@/lib/update'
+import { restNoted } from './journal'
 
 /* Everything the app knows and everything one can do in it, without a word about how it looks. */
 
@@ -91,7 +92,8 @@ export interface Flex {
   setVoice: (on: boolean) => void
   /** everything quiet at once, and back to how it was */
   mute: (yes: boolean) => void
-  setRoom: (r: Room) => void
+  /** how it looks, how a session is shown, what stands on the first page, and how much is said: nothing the program knows of */
+  set: (x: Partial<Pick<State, 'theme' | 'colour' | 'wall' | 'view' | 'card' | 'brief'>>) => void
   setLinen: (yes: boolean) => void
   setPace: (p: Pace | undefined) => void
   setKit: (k: Kit, on: boolean) => void
@@ -99,7 +101,8 @@ export interface Flex {
 }
 
 /** A session carries the state it began with: what was switched on or off meanwhile stays as it is. */
-const heardNow = (next: State) => update((s) => ({ ...next, sound: s.sound, voice: s.voice, was: s.was }))
+const MINE = ['sound', 'voice', 'was', 'music', 'theme', 'colour', 'wall', 'view', 'card', 'brief', 'linen'] as const
+const heardNow = (next: State) => update((s) => ({ ...next, ...Object.fromEntries(MINE.map((k) => [k, s[k]])) }))
 /** The page at the end goes away by itself when nobody has looked at it for so long. */
 const STALE = 5 * 60_000
 
@@ -123,6 +126,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
   // in bed the sounds follow the silent switch of the phone
   useEffect(() => { setSound(state.sound, place === 'bed', !!state.music) }, [state.sound, state.music, place])
   useEffect(() => { setVoice(!!state.voice) }, [state.voice])
+  useEffect(() => { setBrief(!!state.brief) }, [state.brief])
   useEffect(() => { mayUpdate(screen === 'today' && calm && !intro && !solo) }, [screen, calm, intro, solo])
   useEffect(() => { if (ready && screen === 'today') { warmUp(state); fetchFilms(state) } }, [ready, screen, state, now])
 
@@ -141,6 +145,9 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     const id = setInterval(look, 60_000)
     return () => { document.removeEventListener('visibilitychange', look); clearInterval(id) }
   }, [])
+
+  // so much hurts that there is nothing to train: such a day breaks no row of days
+  useEffect(() => { if (restNoted(state, today) !== state) update((s) => restNoted(s, today)) }, [state, today])
 
   const latest = useRef(state)
   useEffect(() => { latest.current = state })
@@ -286,15 +293,15 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       setVoice(voice)
       if (!yes) { wakeSound(); wakeVoice() }
     },
-    setRoom: (room) => update((s) => ({ ...s, room })),
-    setLinen: (linen) => update((s) => ({ ...s, linen })),
+    set: (x) => update((s) => ({ ...s, ...x })),
+    setLinen: (linen) => update((s) => ({ ...s, linen: linen || undefined })),
     setPace: (pace) => update((s) => ({ ...s, pace })),
     // what is here, today and until one says otherwise
     setKit: (k, on) => update((s) => { const had = s.place === 'home' ? s.kit.filter((x) => x !== k) : [], kit = on ? [...had, k] : had; return { ...s, kit, way: on ? {} : s.way, place: kit.length ? 'home' : 'anywhere' } }),
     load: (text) => {
       const s = parse(text)
       if (!s) return false
-      update(() => s)
+      update(() => s, true)
       // the photos are not in the file: on a new phone the first ones are offered again
       if (s.photo) void albumEmpty().then((none) => { if (none) update((x) => ({ ...x, photo: undefined })) })
       return true

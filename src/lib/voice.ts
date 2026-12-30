@@ -1,11 +1,13 @@
 /* Says what to do out loud, if that is turned on: recorded sentences, one after the other, always the same woman. A sentence that has no
    recording, or cannot be fetched, is only read: the voice of the phone never steps in for her. */
 import { beatNow, type Run } from '@/engine/run'
-import { firstPress, PULLS, spoken, STILL, STRENGTH, timesOf, tipOf, viewOf } from '@/engine/view'
+import { firstPress, HALF, PULLS, spoken, STILL, STRENGTH, timesOf, tipOf, viewOf } from '@/engine/view'
 import { recorded, sentences, silent } from './clips'
 import { setTalk, speaker, wakeSound } from './sound'
 
 let on = false
+/** only what one has to know: what to do, when, and what to watch out for */
+let brief = false
 /** counts the lines: a new one silences the one before, also while that is still being fetched */
 let line = 0
 let playing: AudioBufferSourceNode[] = []
@@ -17,6 +19,8 @@ export function setVoice(yes: boolean) {
   setTalk(yes)
   if (!yes) hush()
 }
+
+export const setBrief = (yes: boolean) => { brief = yes }
 
 /** Call from a tap: the first word must follow one. */
 export function wakeVoice() {
@@ -78,7 +82,7 @@ const sentence = (...parts: (string | undefined)[]) => parts.filter(Boolean).map
 export const returns = (r: Run) => sentence(viewOf(r).side, r.items[r.n].ex.how)
 
 /** What there is to say when the clock went from `before` to `now`. `sessions`: trained so far, the first ones are gentler and hear a little more. */
-export function news(before: Run | null, now: Run, sessions = 99): string {
+export function news(before: Run | null, now: Run, sessions = 99, few = brief): string {
   if (now.over) return 'Done.'
   if (now.phase === 'ask') return before?.phase === 'ask' ? '' : 'One question.'
   const v = viewOf(now, sessions), item = now.items[now.n]
@@ -92,13 +96,13 @@ export function news(before: Run | null, now: Run, sessions = 99): string {
   if (now.phase !== 'work') return was.waits && !v.waits ? sentence(v.line) : ''
   // nobody looks at the phone when the hold begins
   if (before!.phase !== 'work') return sentence(v.line)
-  const beat = beatNow(now), time = timesOf(item).find((x) => before!.t < x.at && now.t >= x.at)?.text
-  if (beat && beat !== beatNow(before!)) return sentence(beat.text, beat.sound === 'press' && firstPress(now.items, now.n, beat.at) ? STRENGTH : time)
+  const beat = beatNow(now), said = timesOf(item).find((x) => before!.t < x.at && now.t >= x.at)?.text, time = few && said === HALF ? undefined : said
+  if (beat && beat !== beatNow(before!)) return few && beat.sound === 'deeper' ? sentence(time) : sentence(beat.text, beat.sound === 'press' && firstPress(now.items, now.n, beat.at) ? STRENGTH : time)
   if (time) return sentence(time)
   const tip = tipOf(now.items, now.n, sessions)
-  if (tip && before!.t < tip.at && now.t >= tip.at) return sentence(tip.text)
+  if (!few && tip && before!.t < tip.at && now.t >= tip.at) return sentence(tip.text)
   if (v.line === was.line) return ''
   if (v.line.startsWith(STILL)) return sentence(v.line)
   // how strong and where: once for each stretch, where it pulls only while it is new, and never when the next word would cut it off
-  return spoken(now.items, now.n, sessions) && (v.line === item.ex.feel || PULLS.includes(v.line)) && !item.beats.some((b) => b.at > now.t && b.at < now.t + 4) ? sentence(v.line) : ''
+  return !few && spoken(now.items, now.n, sessions) && (v.line === item.ex.feel || PULLS.includes(v.line)) && !item.beats.some((b) => b.at > now.t && b.at < now.t + 4) ? sentence(v.line) : ''
 }

@@ -11,21 +11,22 @@ import { useSize, type Size } from './size'
 /* The frame a photo is taken in. It stands where she stands otherwise, above the words, and what is seen in it is exactly the photo.
    The camera is on only as long as this is on the screen. */
 
-/** Its place: upright as wide as the phone, a little below her floor; on its side in her half. */
+/** Its place: below the buttons at the top, as wide as the page; on its side in the right half. */
 export function frameOf(s: Size): CSSProperties {
-  if (s.land) { const left = s.bx + s.bw, w = Math.min(s.W - s.sr - left, (s.H - s.st - s.sb) * RATIO); return { left: left + (s.W - s.sr - left - w) / 2, top: s.st + (s.H - s.st - s.sb - w / RATIO) / 2, width: w, height: w / RATIO } }
-  const low = s.by + 30 * s.k, w = Math.min(s.W - 24, (low - s.st - 56) * RATIO)
-  return { left: (s.W - w) / 2, top: low - w / RATIO, width: w, height: w / RATIO }
+  if (s.land) { const from = s.sl + (s.W - s.sl - s.sr) * 0.47, room = s.W - s.sr - s.gut - from, w = Math.min(room, (s.H - s.sb - 32) * RATIO); return { left: from + (room - w) / 2, top: (s.H - s.sb - w / RATIO) / 2, width: w, height: w / RATIO } }
+  const w = Math.min(s.W - 2 * s.gut, s.H * 0.4 * RATIO)
+  return { left: (s.W - w) / 2, top: s.st + 56, width: w, height: w / RATIO }
 }
-
-/** The words below the frame. */
-export function wordsOf(s: Size): CSSProperties { const f = frameOf(s); return { left: s.bx + 24, width: s.bw - 48, top: s.land ? s.st + 58 : Number(f.top) + Number(f.height) + 22 * s.k } }
+/** What stands below the frame, or on the left of it. */
+export function wordsOf(s: Size): CSSProperties { const f = frameOf(s); return s.land ? { left: s.sl + s.gut, width: Number(f.left) - s.sl - 2 * s.gut, top: 64 } : { left: s.gut, width: s.W - 2 * s.gut, top: Number(f.top) + Number(f.height) + 20 } }
+/** The buttons at the foot, and those at the top. */
+export function footOf(s: Size): CSSProperties { return { ...(({ left, width }) => ({ left, width }))(wordsOf(s)), bottom: Math.max(s.sb, 16) + 4 } }
 export const NO_CAMERA: Record<Trouble, string> = { denied: 'Flex may not use the camera. Close Flex, open it again and tap Allow.', none: 'The camera does not answer. Close other apps that use it.' }
 
 /** Where the phone stands and where one lies; or why there is no picture. */
 export function SetUp({ pose, trouble, first, children }: { pose: Pose; trouble?: Trouble; /** the very first one: where the photos go */ first: boolean; children?: ReactNode }) {
   const s = useSize(), info = POSES[pose]
-  return <motion.div className="absolute" style={wordsOf(s)} {...fresh(0.1)}>{trouble ? <><h1 className="t28">No camera</h1><p className="mt-2 text-[19px] leading-[25px] text-pretty text-ink2">{NO_CAMERA[trouble]}{children && <> {children}</>}</p></> : <><h1 className="t28">{info.where}</h1><p className="mt-2 text-[19px] leading-[25px] text-pretty text-ink2">{info.far}{children && <> {children}</>}</p>{first && <p className="mt-2 text-ink2">Your photos stay on this phone.</p>}</>}</motion.div>
+  return <motion.div className="absolute" style={wordsOf(s)} {...fresh(0.1)}>{trouble ? <><h1 className="t-title">No camera</h1><p className="mt-2 text-pretty text-muted">{NO_CAMERA[trouble]}{children && <> {children}</>}</p></> : <><h1 className="t-title">{info.where}</h1><p className="mt-2 text-pretty text-muted">{info.far}{children && <> {children}</>}</p>{first && <p className="t-label mt-2 text-muted">Your photos stay on this phone.</p>}</>}</motion.div>
 }
 
 export interface Eye { /** what is in the frame right now */ shot: () => HTMLCanvasElement | undefined; /** a film from now on */ film: () => Reel | undefined }

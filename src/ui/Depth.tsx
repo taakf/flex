@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type PointerEvent } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { depthName, markName, MARKS, place, settled, type Depth } from '@/engine/depth'
 import { dateName, daysBetween } from '@/lib/day'
@@ -38,31 +38,38 @@ export function DepthLine({ all, today, w, h, drop, reach, onSee }: { all: Depth
   return (
     <svg ref={box} width={w} height={h} role="img" aria-label={`${capital(depthName((line.at(-1) ?? all.at(-1)!).cm, reach))}. ${all.length > 1 ? `On ${dateName(first, today)}: ${depthName(all[0].cm, reach)}.` : ''}`} className="touch-pan-y overflow-visible select-none" data-depth={all.length}
       onPointerDown={see} onPointerMove={(e) => { if (seen !== undefined || e.pointerType === 'mouse') see(e) }} onPointerUp={leave} onPointerLeave={leave} onPointerCancel={leave}>
-      <defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1={LEFT} x2={Math.max(end?.[0] ?? 0, LEFT + 1)} y1="0" y2="0"><stop stopColor="var(--acc)" stopOpacity=".3" /><stop offset="1" stopColor="var(--acc)" /></linearGradient></defs>
+      <defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1={LEFT} x2={Math.max(end?.[0] ?? 0, LEFT + 1)} y1="0" y2="0"><stop stopColor="var(--focus)" stopOpacity=".35" /><stop offset="1" stopColor="var(--focus)" /></linearGradient></defs>
       {marks.map(([cm, name]) => <g key={cm}>
-        <line x1={LEFT} x2={w} y1={y(cm)} y2={y(cm)} stroke="var(--ink)" strokeOpacity={cm ? 0.09 : 0.55} strokeWidth={cm ? 1 : 1.5} />
-        <text x="0" y={y(cm) + 4.5} fontSize="13" fontWeight={cm ? 400 : 600} fill={cm ? 'var(--ink3)' : 'var(--ink)'}>{markName(name, reach)}</text>
+        <line x1={LEFT} x2={w} y1={y(cm)} y2={y(cm)} stroke="var(--ink)" strokeOpacity={cm ? 0.12 : 0.6} strokeWidth={cm ? 1 : 1.5} />
+        <text x="0" y={y(cm) + 4.5} fontSize="13" fontWeight={cm ? 400 : 600} fill={cm ? 'var(--muted)' : 'var(--ink)'}>{markName(name, reach)}</text>
       </g>)}
       {path.length > 1 && <motion.path d={soft(path)} fill="none" stroke={`url(#${id})`} strokeWidth="3" strokeLinecap="round" initial={{ pathLength: drop ? 0.6 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: drop ? 0.7 : 1.1, ease: SOFT, delay: 0.1 }} />}
-      {dots.map((p, i) => all[i].turned ? <circle key={i} data-turned cx={p[0]} cy={p[1]} r={seen === i ? 5.5 : 4} fill="var(--sheet)" fillOpacity=".6" stroke="var(--ink)" strokeOpacity={seen === i ? 1 : 0.6} strokeWidth="1.5" />
+      {dots.map((p, i) => all[i].turned ? <circle key={i} data-turned cx={p[0]} cy={p[1]} r={seen === i ? 5.5 : 4} fill="var(--surface)" stroke="var(--ink)" strokeOpacity={seen === i ? 1 : 0.6} strokeWidth="1.5" />
         : all.length > 2 && <circle key={i} cx={p[0]} cy={p[1]} r={seen === i ? 5 : 1.75} fill="var(--ink)" fillOpacity={seen === i ? 1 : all.length > 30 ? 0.22 : 0.4} />)}
       {seen !== undefined && <line x1={dots[seen][0]} x2={dots[seen][0]} y1="0" y2={h} stroke="var(--ink)" strokeOpacity=".3" />}
       {end && <motion.g key={path.length} initial={drop ? { y: 8 - end[1], opacity: 0 } : { opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: drop ? 0.8 : 0.3, ease: SOFT, delay: drop ? 0.05 : 0.9 }}>
-        <circle cx={end[0]} cy={end[1]} r="13" fill="var(--acc)" fillOpacity=".2" /><circle cx={end[0]} cy={end[1]} r="6" fill="var(--acc)" />
+        <circle cx={end[0]} cy={end[1]} r="13" fill="var(--focus)" fillOpacity=".18" /><circle cx={end[0]} cy={end[1]} r="6" fill="var(--focus)" />
       </motion.g>}
     </svg>
   )
 }
 
+/** As wide as there is room. */
+export function Wide({ children }: { children: (w: number) => ReactNode }) {
+  const box = useRef<HTMLDivElement>(null), [w, setW] = useState(0)
+  useLayoutEffect(() => { const see = () => setW(box.current!.offsetWidth); see(); const o = new ResizeObserver(see); o.observe(box.current!); return () => o.disconnect() }, [])
+  return <div ref={box}>{w > 0 && children(w)}</div>
+}
+
 /** On the page of a goal: where one stands in words, where one began, and the way between. */
-export function DepthCard({ all, today, w, reach }: { all: Depth[]; today: string; w: number; reach?: boolean }) {
+export function DepthCard({ all, today, reach }: { all: Depth[]; today: string; reach?: boolean }) {
   const [seen, setSeen] = useState<Depth>(), now = settled(all).at(-1) ?? all.at(-1)!, weeks = Math.round(daysBetween(all[0].d, today) / 7)
   return (
-    <section className="mt-6" data-card={reach ? 'reach' : 'depth'}>
-      {reach && <p className="text-ink2">Mouth to pelvis, sitting</p>}
-      <p className="t22">{capital(depthName((seen ?? now).cm, reach))}</p>
-      <p className="tn mb-3 text-ink2">{seen ? `${dateName(seen.d, today)}${seen.turned ? ', hips turned' : ''}` : all.length < 2 || weeks < 1 ? 'Now' : `${weeks} ${weeks > 1 ? 'weeks' : 'week'} ago: ${depthName(all[0].cm, reach)}`}</p>
-      <DepthLine all={all} today={today} w={w} h={196} reach={reach} onSee={setSeen} />
+    <section className="card mt-5 p-5!" data-card={reach ? 'reach' : 'depth'}>
+      <p className="t-label text-muted">{reach ? 'Mouth to pelvis, sitting' : 'How low you get'}</p>
+      <p className="t-section mt-[2px]">{capital(depthName((seen ?? now).cm, reach))}</p>
+      <p className="t-label tn mb-4 text-muted">{seen ? `${dateName(seen.d, today)}${seen.turned ? ', hips turned' : ''}` : all.length < 2 || weeks < 1 ? 'Now' : `${weeks} ${weeks > 1 ? 'weeks' : 'week'} ago: ${depthName(all[0].cm, reach)}`}</p>
+      <Wide>{(w) => <DepthLine all={all} today={today} w={w} h={196} reach={reach} onSee={setSeen} />}</Wide>
     </section>
   )
 }

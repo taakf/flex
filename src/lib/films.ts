@@ -24,7 +24,7 @@ export function fetchFilms(s: State) {
   running = true
   void (async () => {
     await navigator.serviceWorker.ready
-    const store = await caches.open(STORE), full = (u: string) => new URL(u, location.href).href, films = (await store.keys()).map((r) => r.url).filter((u) => /\/film\/[^/]+\.mp4/.test(u))
+    const store = await caches.open(STORE), full = (u: string) => new URL(u, location.href).href, films = (await store.keys()).map((r) => r.url).filter((u) => /\/stage\/[^/]+\.mp4/.test(u))
     const want = soon(s).map((id) => full(filmFile(id))), current = new Set(filmed.map((id) => full(filmFile(id))))
     // old versions go at once, and the oldest of the others when there are too many
     const old = films.filter((u) => !current.has(u)), rest = films.filter((u) => current.has(u) && !want.includes(u))

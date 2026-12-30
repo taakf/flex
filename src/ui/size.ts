@@ -1,8 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
-/* The phone is measured once, and every page takes its sizes from here. One line counts everywhere: the floor she is on.
-   Upright her picture is as wide as the phone and her floor lies a little above the middle; below it are the words.
-   On its side she stands on the right half and the words on the left one. */
+/* The phone is measured once, and every page takes its sizes from here: what lies under its clock and beside its camera, and how much larger or smaller than on
+   a phone 393 wide the words of a session are. */
 
 export interface Size {
   W: number
@@ -13,48 +12,22 @@ export interface Size {
   sb: number
   sl: number
   land: boolean
-  /** the phone keeps its clock in a bar of its own, and the page begins below it: in Safari, and with an icon from an earlier version */
+  /** the page begins below the clock of the phone, which has a bar of its own: in Safari */
   bar: boolean
-  /** everything below her is this much larger or smaller than on a phone 393 wide */
+  /** what is read from the mat is this much larger or smaller than on a phone 393 wide and 852 high */
   k: number
-  /** the words: left edge and width, and the line their places are counted from: upright her floor */
-  bx: number
-  bw: number
-  by: number
-  /** her picture: width, left, top */
-  fw: number
-  fx: number
-  fy: number
-  /** the line of her floor in a session, and on the pages that stand like a poster: words on the wall above her, buttons below */
-  floor: number
-  low: number
+  /** from the edge to the words */
+  gut: number
 }
-
-/** shares of the picture: how high she reaches at most, and where her floor lies */
-const TOP = 0.12, FLOOR = 0.735
-/** where her floor lies on the page; from where to where the words of a session reach, counted from there */
-const LINE = 0.492, FROM = 44, TO = 390
-/** the three words that lead from page to page: how high their line is, and how far above the lower edge it ends */
-export const TABS = 48
-export const lowOf = (sb: number) => (sb > 24 ? sb - 7 : Math.max(sb - 3, 10))
-/** on its side: the bar above the words */
-const BAR = 52
 
 const between = (a: number, x: number, b: number) => Math.min(Math.max(x, a), b)
 
 export function measure(W: number, H: number, [t, r, b, l]: number[]): Size {
-  const land = W > H, st = Math.max(t, land ? 12 : 20), sb = Math.max(b, land ? 10 : 14), sl = Math.max(l, land ? 20 : 0), sr = Math.max(r, land ? 20 : 0)
-  if (land) {
-    // as high as the page, but never wider than its half; what is left over is above and below her
-    const half = (W - sr - sl) / 2, high = FLOOR + 0.04 - TOP, fw = Math.min((H - st) / high / 1.5, half * 1.08), fh = fw * 1.5
-    const k = between(0.55, (H - st - sb - BAR) / (TO - FROM), 1.3), fx = sl + half + (half - fw) / 2
-    return { W, H, st, sr, sb, sl, land, bar: false, k, bx: sl, bw: fx + 24 - sl, by: st + BAR - FROM * k, fw, fx, ...place(st + (H - st - high * fh) / 2 - TOP * fh + FLOOR * fh, fw) }
-  }
-  const floor = LINE * H, fw = Math.min(W, (floor - st * 0.6) / ((FLOOR - TOP) * 1.5))
-  return { W, H, st, sr, sb, sl, land, bar: t === 0, k: between(0.6, Math.min((H - sb - floor - 8) / TO, W / 360), 1.14), bx: 0, bw: W, by: floor, fw, fx: (W - fw) / 2, ...place(floor, fw), low: H - lowOf(sb) - TABS - 68 - between(56, H * 0.117, 104) }
+  const land = W > H, st = Math.max(t, land ? 8 : 0), sb = Math.max(b, 10), sl = land ? Math.max(l, 12) : l, sr = land ? Math.max(r, 12) : r
+  // upright everything that is not her takes 420 points of the height; on its side the words have a little less than half of the width
+  const k = land ? between(0.62, Math.min((H - st - sb) / 372, (W - sl - sr) / 740), 1.3) : between(0.66, Math.min((H - st - sb) / 700, W / 375), 1.14)
+  return { W, H, st, sr, sb, sl, land, bar: t === 0, k, gut: W <= 360 || land ? 16 : 20 }
 }
-
-const place = (floor: number, fw: number) => ({ floor, low: floor, fy: floor - FLOOR * 1.5 * fw })
 
 /* The phone says its own sizes late: opened from the home screen, all of them are 0 for the first third of a second, and nothing tells when they come
    (measured on iOS 26, see test/iphone/size.html). So three things lie in the page unseen, as large as what they measure, and are watched. */
@@ -96,9 +69,10 @@ function look() {
   const next = measure(innerWidth, innerHeight, known(safe(), innerWidth > innerHeight ? 'side' : 'up'))
   if (size && JSON.stringify(size) === JSON.stringify(next)) return
   size = next
-  const s = document.documentElement.style, px = (n: number) => `${n.toFixed(2)}px`
-  for (const [name, n] of Object.entries({ '--st': size.st, '--sb': size.sb, '--sl': size.sl, '--sr': size.sr, '--u': size.k, '--fw': size.fw, '--fx': size.fx, '--fy': size.fy, '--bx': size.bx, '--bw': size.bw, '--by': size.by })) s.setProperty(name, px(n))
-  document.documentElement.dataset.lies = size.land ? 'side' : size.fw < size.W - 1 ? 'small' : 'up'
+  const root = document.documentElement, px = (n: number) => `${n.toFixed(2)}px`
+  for (const [name, n] of Object.entries({ '--st': size.st, '--sb': size.sb, '--sl': size.sl, '--sr': size.sr, '--u': size.k, '--gut': size.gut })) root.style.setProperty(name, px(n))
+  root.dataset.lies = size.land ? 'side' : 'up'
+  root.toggleAttribute('data-bar', size.bar)
   all.forEach((f) => f())
 }
 function follow(f: () => void) {

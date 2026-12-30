@@ -63,6 +63,19 @@ describe('the recorded voice', () => {
     for (const [c, x] of standsIn) { expect(names, c).toContain(c); if (x) expect(list.have, x).toContain(x) }
     expect(clipsFor([EX.frog]).length).toBeGreaterThan(COMMON.length)
   })
+  it('with fewer words nothing new is said, and nothing one needs is left out', () => {
+    for (const n of [1, 6, 40, 200]) for (const add of [0, 1]) {
+      const { state } = simulate({ count: n }), r = begin(plan(state, at(addDays(START, n + add))).items), hear = (few: boolean) => { let x = r; const said = [news(null, x, n, few)]; for (let k = 0; !x.over && k < 1e4; k++) { const next = advance(x, 0.9).run; said.push(news(x, next, n, few)); x = next } return said.filter(Boolean).flatMap(sentences) }
+      const all = hear(false), few = hear(true), left = [...all]
+      for (const x of few) { const i = left.indexOf(x); expect(i, `${n}: ${x}`).toBeGreaterThanOrEqual(0); left.splice(i, 1) }
+      expect(few.length).toBeLessThan(all.length)
+      // the name of every stretch, the change of sides, and every press
+      for (const i of r.items) expect(few.some((x) => x.startsWith(i.ex.name) || all.every((y) => !y.startsWith(i.ex.name))), i.ex.id).toBe(true)
+      const same = (w: RegExp) => expect(few.filter((x) => w.test(x)).length, `${w}`).toBe(all.filter((x) => w.test(x)).length)
+      same(/^Switch/); same(/^Relax/); same(/^Come out/)
+      for (const i of r.items) for (const b of i.beats) if (b.sound === 'press') expect(few.join(' ')).toContain(sentences(b.text)[0].replace(/[.!]+$/, ''))
+    }
+  }, 60_000)
   it('a line is cut into its sentences', () => {
     expect(sentences('Front split. Hips face forward, slide your heel out. Left leg forward.')).toEqual(['Front split.', 'Hips face forward, slide your heel out.', 'Left leg forward.'])
     expect(sentences('Knee hurts? Pull less.')).toEqual(['Knee hurts?', 'Pull less.'])
