@@ -14,7 +14,7 @@ import { Badge, Cap, Fact, Main, Pic, Row, Tile } from '@/ui/bits'
 import { Aim, Bolt, Cal, Go, Plan as Lines, Play, Tick, Tune } from '@/ui/icons'
 import { Page } from '@/ui/Page'
 import { cutFile, drawn, LIGHT, pictureOf } from '@/ui/photos'
-import { soon } from '@/ui/Stage'
+import { soon, warm } from '@/ui/Stage'
 import { useSize } from '@/ui/size'
 import { Week } from '@/ui/Week'
 
@@ -38,6 +38,7 @@ export function Today({ flex, ...go }: { flex: Flex } & Ways) {
   // the first two are there before one starts, and before the very first session the page about the muscle
   const first = (state.told.includes('intro') ? [] : [LIGHT]).concat(plan.items.slice(0, 1).concat(plan.items.find((i) => i.ex.id !== plan.items[0]?.ex.id) ?? []).map((i) => pictureOf(i.ex.id, bed))).join(' ')
   useEffect(() => { soon(first.split(' ')) }, [first])
+  useEffect(() => { const t = setTimeout(warm, 900); return () => clearTimeout(t) }, [])
   const brief = briefOf(flex), missing = useMissing(plan.items, bed), last = state.log.at(-1), streak = streakOf(state, today)
   const title = none ? 'Rest today' : done ? 'Done for today' : session.title
   const kicker = none ? 'Too much hurts to stretch' : live ? 'Pick up where you left off' : done ? titleOf(last!) : bed ? 'Today’s practice, in bed' : 'Today’s practice'

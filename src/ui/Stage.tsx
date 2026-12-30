@@ -16,6 +16,8 @@ function take(): Machine | undefined {
   if (none) return undefined
   try { const m = free.pop() ?? new Machine(); busy.push(m); return m } catch { none = true; return undefined }
 }
+/** Made while nothing moves, so that the tap that needs it does not wait for it. */
+export function warm() { if (!none && !free.length && !busy.length) try { free.push(new Machine()) } catch { none = true } }
 function give(m: Machine) { m.show(undefined); m.canvas.remove(); busy.splice(busy.indexOf(m), 1); free.push(m) }
 
 const at = () => busy.at(-1)

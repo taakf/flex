@@ -88,6 +88,8 @@ export class Stage {
   private linen?: WebGLTexture
   private made = false
   private pen?: CanvasRenderingContext2D
+  /** this film can be handed over directly: asking the chip each time would make it wait */
+  private sure = false
   private pictures = new Map<string, Picture>()
   private size: [number, number] = [0, 0]
   private slot: Rect = [0, 0, 0, 0]
@@ -123,7 +125,7 @@ export class Stage {
     this.set('place', 1)
     this.begin()
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true })
-    this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.pictures.clear(); this.strip = this.linen = undefined; this.made = false; this.on = undefined; this.set('her', 0); this.set('bed', 0); this.stop(); this.begin(); this.wake() })
+    this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.sure = false; this.pictures.clear(); this.strip = this.linen = undefined; this.made = false; this.on = undefined; this.set('her', 0); this.set('bed', 0); this.stop(); this.begin(); this.wake() })
   }
 
   // ── the chip ───────────────────────────────────────────────────────────────
@@ -318,7 +320,7 @@ export class Stage {
       this.stop()
       this.reelId = id
       this.late = false
-      if (id && filmOf(id) && canPlay() && !calm) loadTape(id).then((tape) => { if (this.reelId === id && !this.reel) { this.reel = new Reel(tape); this.wake() } }).catch(() => { /* never loaded and no network: the photograph guides */ })
+      if (id && filmOf(id) && canPlay() && !calm) loadTape(id).then((tape) => { if (this.reelId === id && !this.reel) { this.reel = new Reel(tape); this.sure = false; this.wake() } }).catch(() => { /* never loaded and no network: the photograph guides */ })
     }
     return this.reel
   }
@@ -382,7 +384,7 @@ export class Stage {
     try {
       if (!this.pen) {
         this.fill(this.strip, frame)
-        if (this.gl.getError() === this.gl.NO_ERROR) { frame.close(); return }
+        if (this.sure || this.gl.getError() === this.gl.NO_ERROR) { this.sure = true; frame.close(); return }
       }
     } catch { /* this phone cannot hand it over directly */ }
     if (!this.pen) { const c = document.createElement('canvas'); [c.width, c.height] = [frame.displayWidth, frame.displayHeight]; this.pen = c.getContext('2d', { alpha: false })! }
