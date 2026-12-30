@@ -14,7 +14,7 @@ let toned = 0
 let cut: (() => void) | undefined
 
 /** What to do when the phone takes the sound away in the middle of it: a call, an alarm, Siri. */
-export const onCut = (f?: () => void) => { cut = f }
+export const onCut = (f: () => void) => { cut = f; return () => { if (cut === f) cut = undefined } }
 
 type AudioSessionNav = Navigator & { audioSession?: { type: string } }
 

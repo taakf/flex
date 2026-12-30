@@ -34,6 +34,8 @@ export interface Flex {
   needs: Need[]
   missing: Need[]
   screen: Screen
+  /** the how manieth time a session is on the screen: left and taken up again at once, it is a new page and not the one that still fades */
+  turn: number
   /** the session on the screen, or one that was left in the middle and can go on */
   live: Live | null
   ended: Ended | null
@@ -123,6 +125,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
   const [live, setLive] = useState<Live | null>(() => readLive())
   const [ended, setEnded] = useState<Ended | null>(null)
   const [solo, setSolo] = useState<Live | null>(null)
+  const [turn, setTurn] = useState(0)
   const [intro, setIntro] = useState<null | { short: boolean }>(null)
 
   const today = dayKey(now)
@@ -170,6 +173,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     update(() => x.state)
     setLive(x.live)
     saveLive(x.live)
+    setTurn((n) => n + 1)
     setScreen('play')
   }, [])
 
@@ -216,7 +220,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
   }
 
   return {
-    state, now, today, plan: full, short, place, needs, missing, screen, live, ended, solo, small, intro: !!intro,
+    state, now, today, plan: full, short, place, needs, missing, screen, turn, live, ended, solo, small, intro: !!intro,
     done: isDone(state, today) && !live,
     start: (isShort) => {
       wakeSound()
@@ -253,6 +257,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       const l = live && resume({ state, live })
       if (l?.run.over) { over({ state, live: l }); return }
       setLive(l)
+      setTurn((n) => n + 1)
       setScreen('play')
     },
     // what was done before it counts, like after a long break

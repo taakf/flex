@@ -391,3 +391,43 @@ describe('nothing is left', () => {
     }
   })
 })
+
+describe('what was only passed over', () => {
+  const state = (o: Partial<State> = {}): State => ({ ...fresh(), log: [{ d: '2027-03-01', s: 'A', m: 25 }], place: 'home', kit: ['machine'], ...o })
+  /** the whole session by the clock, without the exercises that `out` names */
+  const through = (now: Now, out: (id: string, track: string) => boolean): Now => {
+    let run = now.live.run
+    for (let k = 0; k < 9999 && !run.over; k++) {
+      const i = run.items[run.n]
+      run = out(i.ex.id, i.track) ? skip({ ...run, hand: true }) : run.waits ? helped(run) : advance(run, 5).run
+    }
+    return { ...now, live: { ...now.live, run } }
+  }
+  it('the machine alone says nothing about the step of the split on the floor', () => {
+    const now = start(state(), new Date('2027-03-02T20:00'), false), hero = now.live.plan.session.hero
+    expect(hero).toBe('middle'); expect(now.live.run.items.some((i) => i.ex.id === 'machine' && i.standIn)).toBe(true)
+    const all = end(through(now, () => false)), only = end(through(now, (id, track) => track === 'middle' && id !== 'machine')), items = now.live.run.items
+    expect(all.state.tracks.middle!.n).toBe(1); expect(all.hero).toBe('middle')
+    expect(items.some((i) => i.track === 'middle' && !i.prep && !i.standIn)).toBe(true)
+    expect(only.saved).toBe(true); expect(only.state.log).toHaveLength(2)
+    expect(only.state.tracks.middle?.n ?? 0).toBe(0); expect(only.hero).toBeUndefined()
+  })
+  it('an exercise nobody was in is still new the next time', () => {
+    const now = start(state({ log: [] }), new Date('2027-03-01T20:00'), false), last = 'airpoint'
+    expect(now.live.run.items.some((i) => i.ex.id === last && i.track === 'instep')).toBe(true)
+    const some = end(through(now, (id) => id === last)).state, every = end(through(now, () => false)).state
+    expect(every.seen).toContain(last)
+    expect(some.seen).toContain('heelsit'); expect(some.seen).not.toContain(last)
+    expect(some.tracks.instep?.n).toBe(1)
+  })
+  it('one that was begun before this was counted ends as it did then', () => {
+    const now = start(state(), new Date('2027-03-02T20:00'), false), old = { ...now, live: { ...now.live, run: { ...now.live.run, by: undefined } } }
+    expect(end(through(old, () => false)).state).toEqual(end(through(now, () => false)).state)
+  })
+  it('a day that was written down with a wrong clock does not stop the copy from being offered', () => {
+    const { state: s } = simulate({ count: 60 }), day = s.log.at(-1)!.d, told = ['intro', 'up', ...Array.from({ length: 19 }, (_, n) => `sit:${n}`)], x: State = { ...s, tracks: { ...s.tracks, front: { lv: 1, n: 1 }, middle: { lv: 1, n: 1 } }, photo: { feet: day, knot: day }, told }, on = (y: State) => smallQuestion(y, day)?.kind
+    expect(on(x)).toBe('copy')
+    expect(on({ ...x, log: [{ ...x.log[0], d: '2031-05-01' }, ...x.log.slice(1)], told: [...told, 'copy:2031-05-01'] })).toBe('copy')
+    expect(on(copied(x, day))).not.toBe('copy')
+  })
+})

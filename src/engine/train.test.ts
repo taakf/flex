@@ -21,7 +21,7 @@ const items = [...long, ...slow].flatMap((p) => p.plan.items)
 function at(now: Now, n: number, phase: Run['phase'] = 'ready', t = 0): Now {
   const { items: all } = now.live.run, work: Record<string, number> = {}
   for (const i of all.slice(0, n)) { const key = i.prep ? `${i.track}+` : i.track; work[key] = (work[key] ?? 0) + i.seconds }
-  return { ...now, live: { ...now.live, run: { ...begin(all), n, phase, t, work, total: secondsOf(all.slice(0, n)) } } }
+  return { ...now, live: { ...now.live, run: { ...begin(all), n, phase, t, work, by: undefined, total: secondsOf(all.slice(0, n)) } } }
 }
 const all = (now: Now): Now => { const { items: x } = now.live.run, last = at(now, x.length - 1), i = x.at(-1)!, key = i.prep ? `${i.track}+` : i.track; return { ...last, live: { ...last.live, run: { ...last.live.run, over: true, phase: 'work', t: i.seconds, work: { ...last.live.run.work, [key]: (last.live.run.work[key] ?? 0) + i.seconds } } } } }
 

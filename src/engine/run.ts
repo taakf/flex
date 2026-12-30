@@ -14,13 +14,15 @@ export interface Run {
   lead: number
   /** seconds really worked on each ladder; what prepares, opens or closes it apart, with a + after the name */
   work: Record<string, number>
+  /** the same for every exercise, as ladder/exercise: what was only passed over with "next" is not in it. Missing in a session that was begun before this was counted */
+  by?: Record<string, number>
   /** seconds since the start; pauses do not count */
   total: number
   over: boolean
   /** this moment came with a tap, not with the clock */
   hand?: boolean
   /** left with "next" just now: the way back leads exactly there */
-  left?: { n: number; t: number; work: Record<string, number>; ready?: boolean; waits?: boolean }
+  left?: { n: number; t: number; work: Record<string, number>; by?: Record<string, number>; ready?: boolean; waits?: boolean }
   /** the exercise before was left behind: how to get out of it is not said any more */
   clear?: boolean
   /** another exercise stands here than a moment ago: it says its name, not "the other side" */
@@ -57,14 +59,14 @@ export const waiting = (r: Run) => !!r.waits && r.phase === 'ready' && r.t >= 0
 export const helped = (r: Run): Run => ({ ...r, waits: undefined, t: 0, hand: true })
 
 export function begin(items: PlayItem[]): Run {
-  const r: Run = { items, n: 0, phase: 'ready', t: 0, lead: 0, work: {}, total: 0, over: items.length === 0 }
+  const r: Run = { items, n: 0, phase: 'ready', t: 0, lead: 0, work: {}, by: {}, total: 0, over: items.length === 0 }
   return items.length ? opened(r) : r
 }
 
-const credit = (r: Run, seconds: number): Run['work'] => {
-  const { track, prep } = r.items[r.n]
-  const key = prep ? `${track}+` : track
-  return { ...r.work, [key]: (r.work[key] ?? 0) + seconds }
+const keyOf = ({ track, prep }: PlayItem) => (prep ? `${track}+` : track), oneOf = (i: PlayItem) => `${keyOf(i)}/${i.ex.id}`
+const credit = (r: Run, seconds: number): Pick<Run, 'work' | 'by'> => {
+  const i = r.items[r.n], key = keyOf(i), one = oneOf(i)
+  return { work: { ...r.work, [key]: (r.work[key] ?? 0) + seconds }, by: r.by && { ...r.by, [one]: (r.by[one] ?? 0) + seconds } }
 }
 
 const next = (r: Run): Run => (r.n + 1 < r.items.length ? opened({ ...r, n: r.n + 1 }) : { ...r, over: true })
@@ -84,7 +86,7 @@ export function advance(r: Run, dt: number): { run: Run; sound?: Sound } {
   const run = { ...r, t, total: r.total + dt }
   if (r.phase === 'ready') return t < item.ready ? { run } : { run: { ...run, phase: 'work', t: 0, hand: undefined, left: undefined }, sound: 'start' }
   if (t >= item.seconds) {
-    const after = next({ ...run, work: credit(run, item.seconds) })
+    const after = next({ ...run, ...credit(run, item.seconds) })
     return { run: after, sound: cue(item, after) }
   }
   // in and out is over: stay now
@@ -133,9 +135,9 @@ export const again = (r: Run): Run => ({ ...r, phase: 'ready', t: 0, lead: 0, cl
 
 /** The hold before this one once more; at the very beginning the first one again. Right after "next": exactly where one was. */
 export const back = (r: Run): Run =>
-  r.left && r.phase === 'ready' ? { ...r, n: r.left.n, t: r.left.t, work: r.left.work, phase: r.left.ready ? 'ready' : 'work', lead: r.left.ready ? 0 : LEAD, clear: true, hand: true, swap: undefined, left: undefined, waits: r.left.waits } : again({ ...r, n: Math.max(r.n - 1, 0) })
+  r.left && r.phase === 'ready' ? { ...r, n: r.left.n, t: r.left.t, work: r.left.work, by: r.left.by, phase: r.left.ready ? 'ready' : 'work', lead: r.left.ready ? 0 : LEAD, clear: true, hand: true, swap: undefined, left: undefined, waits: r.left.waits } : again({ ...r, n: Math.max(r.n - 1, 0) })
 
-const kept = (r: Run): Run => (r.phase === 'work' ? { ...r, work: credit(r, r.t) } : r)
+const kept = (r: Run): Run => (r.phase === 'work' ? { ...r, ...credit(r, r.t) } : r)
 
 /** The finger came down just after the clock had gone on by itself. While it waits for a helper the clock stands: there no finger is late. */
 const late = (r: Run) => !r.hand && !r.lead && !waiting(r) && (r.t < 0 ? r.t + OUT : r.t) < LATE && (r.n > 0 || r.phase === 'work')
@@ -150,7 +152,7 @@ export function skip(r: Run): Run {
   while (n + 1 < r.items.length && r.items[n + 1].track === track && r.items[n + 1].ex.id === ex.id) n++
   const x = next({ ...kept(r), n })
   // nobody was in it yet: then there is no way out of it to be told
-  return x.over ? x : { ...x, ...(ready ? { t: 0, clear: true } : {}), hand: true, left: { n: r.n, t: r.t, work: r.work, ...(ready ? { ready } : {}), ...(waiting(r) ? { waits: true } : {}) } }
+  return x.over ? x : { ...x, ...(ready ? { t: 0, clear: true } : {}), hand: true, left: { n: r.n, t: r.t, work: r.work, by: r.by, ...(ready ? { ready } : {}), ...(waiting(r) ? { waits: true } : {}) } }
 }
 
 /** Go on with other items from here: made easier, not here, another way at home, it hurts. */
@@ -166,6 +168,18 @@ export function didOf(r: Run): Set<string> {
   for (const i of r.items) if (!i.prep) planned[i.track] = (planned[i.track] ?? 0) + i.seconds
   return new Set(Object.keys(planned).filter((k) => (r.work[k] ?? 0) >= planned[k] / 2 - 0.5))
 }
+
+/** Ladders whose own step was worked on for at least half of its time. What stands in for it, like the machine for the split on the floor, says nothing about the step. */
+export function ownOf(r: Run): Set<string> {
+  const { by } = r, own = r.items.filter((i) => !i.prep && !i.standIn)
+  return new Set(own.map((i) => i.track).filter((k) => {
+    const mine = own.filter((i) => i.track === k)
+    return !by || [...new Set(mine.map(oneOf))].reduce((s, x) => s + (by[x] ?? 0), 0) >= mine.reduce((s, i) => s + i.seconds, 0) / 2 - 0.5
+  }))
+}
+
+/** Exercises one was really in. */
+export const wereIn = (r: Run): Set<string> => new Set(r.items.filter((i) => !r.by || (r.by[oneOf(i)] ?? 0) > 0).map((i) => i.ex.id))
 
 /** How much of the session is done, 0 to 1. */
 export function share(r: Run) {

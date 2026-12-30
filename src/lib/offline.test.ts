@@ -38,3 +38,10 @@ describe('pictures fetched ahead of time', () => {
     for (const g of GOALS) { expect(place(large(g.picture)), g.id).toBeGreaterThan(place(small('oversplit'))); expect(place(large(g.picture)), g.id).toBeLessThan(place(large('frog'))) }
   })
 })
+
+it('nothing in the app that an iPhone with iOS 16 cannot even read', () => {
+  const files_ = import.meta.glob('../**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+  expect(Object.keys(files_).length).toBeGreaterThan(50)
+  const looks = new RegExp(['\\(\\?<', '[=!]'].join(''))
+  expect(Object.entries(files_).filter(([name, text]) => !name.includes('.test.') && looks.test(text)).map(([name]) => name)).toEqual([])
+})

@@ -104,8 +104,9 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, late, awake }: Pr
   const [beat, setBeat] = useState(0)
   const stands = useRef(false), since = useRef(0)
   const calls = useRef({ keep, onOver, late }), gone = useRef(false)
-  /** the end comes once */
+  /** the end comes once, and whoever has left is out: while the page still fades nothing here counts, ends or is written down any more */
   const over = useCallback((n: Now) => { gone.current = true; calls.current.onOver(n) }, [])
+  useEffect(() => { gone.current = false; return () => { gone.current = true } }, [])
   /** the whole session, from before it was made shorter */
   const [whole, setWhole] = useState<Now>()
   /** something was said to hurt, and it is not decided yet how it goes on */
@@ -114,6 +115,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, late, awake }: Pr
   const sessions = useMemo(() => practice(start.state), [start])
 
   const set = useCallback((n: Now, store = true) => {
+    if (gone.current) return
     at.current = n
     // over: the page that goes keeps showing what stood there
     if (n.live.run.over) { over(n); return }
@@ -133,6 +135,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, late, awake }: Pr
     let last = performance.now()
     let kept = last, slow = 0, waited = -1
     const tick = (now: number) => {
+      if (gone.current) return
       // the time of the first picture can lie before the start of the clock
       const dt = Math.max(0, Math.min((now - last) / 1000, 1)) * clock.speed
       last = Math.max(now, last)
@@ -157,11 +160,12 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, late, awake }: Pr
 
   /** Whoever is in pain may put the phone away right there: what was said is kept, even when nothing is left to do. */
   const store = useCallback(() => {
+    if (gone.current) return
     const n = after.current, was = at.current
     calls.current.keep(!n ? was : n.live.run.over ? { state: n.state, live: { ...was.live, hurt: true } } : n)
   }, [])
   const pause = useCallback(() => {
-    if (at.current.live.run.over) return
+    if (gone.current || at.current.live.run.over) return
     if (!stands.current) since.current = Date.now()
     setPaused(true)
     hush()
@@ -170,6 +174,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, late, awake }: Pr
 
   /** Go on from here; what stands on the screen is said once more. */
   const on = (n: Now, far?: boolean) => {
+    if (gone.current) return
     wakeSound()
     setWhole(undefined)
     const r = n.live.run, was = at.current.live.run
@@ -182,9 +187,9 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, late, awake }: Pr
 
   const waits = waiting(shown.live.run)
   useEffect(() => {
-    keepAwake(!paused || !!awake)
-    const later = asks || waits || awake ? setTimeout(() => keepAwake(false), PATIENCE * 60_000) : undefined
-    return () => { clearTimeout(later); keepAwake(false) }
+    keepAwake(!paused || !!awake, gone)
+    const later = asks || waits || awake ? setTimeout(() => keepAwake(false, gone), PATIENCE * 60_000) : undefined
+    return () => { clearTimeout(later); keepAwake(false, gone) }
   }, [paused, asks, waits, awake])
   useEffect(() => { const r = at.current.live.run; if (r.phase === 'ready') say(news(null, r, sessions)); else if (r.lead > 0) say(returns(r)) }, [])
   useEffect(() => {
@@ -196,7 +201,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, late, awake }: Pr
   }, [pause])
 
   // a call, or the phone itself takes the sound away: nobody hears any more when to stop. The clock waits, and going on starts a new one
-  useEffect(() => { onCut(pause); return () => onCut() }, [pause])
+  useEffect(() => onCut(pause), [pause])
 
   const { run } = shown.live, q = asked(shown.live)
   const item = run.items[run.n]
@@ -250,7 +255,7 @@ export function usePlayer({ start, bed, keep, onOver, onLeave, late, awake }: Pr
       else if (then === 'on' && !n.live.run.over) on(n)
       else { hush(); over(n) }
     },
-    leave: () => { hush(); onLeave(at.current) },
+    leave: () => { if (gone.current) return; gone.current = true; hush(); onLeave(at.current) },
     state: shown.state,
     shoot: (seconds) => on(put(room(at.current.live.run, seconds))),
     note: (f) => gone.current ? calls.current.late?.(f) : set({ ...at.current, state: f(at.current.state) }),

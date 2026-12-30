@@ -17,7 +17,7 @@ function did(s: State, day: string, short = false): Ended {
   const n = start(s, when(day), short), { items } = n.live.plan
   const work: Record<string, number> = {}
   for (const i of items) { const key = i.prep ? `${i.track}+` : i.track; work[key] = (work[key] ?? 0) + i.seconds }
-  return end({ state: n.state, live: { ...n.live, run: { ...begin(items), n: items.length - 1, over: true, phase: 'work', t: items.at(-1)!.seconds, work, total: items.reduce((t, i) => t + i.ready + i.seconds, 0) } as typeof n.live.run } })
+  return end({ state: n.state, live: { ...n.live, run: { ...begin(items), n: items.length - 1, over: true, phase: 'work', t: items.at(-1)!.seconds, work, by: undefined, total: items.reduce((t, i) => t + i.ready + i.seconds, 0) } as typeof n.live.run } })
 }
 const base = simulate({ count: 2, yes: () => false }).state, day = '2027-01-06', about = (e: Ended, track: string) => e.asks.filter((q) => q.track === track)
 /** Every day from there on, each split as low as `low` says. */

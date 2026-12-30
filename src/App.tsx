@@ -77,7 +77,7 @@ export default function App() {
   const over: [string, ReactNode] | undefined = !here ? ['install', <Install onHere={() => { try { localStorage.setItem(STAYS, '1') } catch { /* full, or private */ } setHere(true) }} />]
     : solo ? [`solo${solo.start}`, <Player start={{ state, live: solo }} flex={flex} place="anywhere" solo quiet={quiet} onQuiet={flex.mute} keep={nothing} onOver={(x) => { setJust(true); flex.leaveAlone(x) }} onLeave={flex.leaveAlone} onHurts={(spot, kind) => { flex.hurts(spot, kind); flex.leaveAlone({ state, live: solo }); setTab('today'); setOpen([{ page: 'hurts' }]) }} />]
       : just ? ['just', <Just onClose={() => setJust(false)} />]
-        : screen === 'play' && live ? [`play${live.start}`, <Player start={{ state, live }} flex={flex} place={live.plan.place} first={!daysTrained(state)} quiet={quiet} onQuiet={flex.mute} keep={flex.keep} onOver={flex.finish} onLeave={(n) => { setOpen([]); setTab('today'); flex.leave(n) }} />]
+        : screen === 'play' && live ? [`play${flex.turn}`, <Player start={{ state, live }} flex={flex} place={live.plan.place} first={!daysTrained(state)} quiet={quiet} onQuiet={flex.mute} keep={flex.keep} onOver={flex.finish} onLeave={(n) => { setOpen([]); setTab('today'); flex.leave(n) }} />]
           : screen === 'done' && flex.ended ? ['done', <Done flex={flex} onPhoto={(id) => { flex.close(); setTab('progress'); setOpen([{ page: 'goal', id }, { page: 'camera', id }]) }} onClose={(read) => { setTab('today'); setOpen([]); flex.close(read) }} />]
             : flex.intro ? ['intro', <Intro onStart={flex.introduced} onBack={flex.leaveIntro} />] : undefined
 

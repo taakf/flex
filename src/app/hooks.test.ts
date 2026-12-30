@@ -5,7 +5,7 @@ vi.mock('motion/react', () => ({ MotionGlobalConfig: {} }))
 const pic = { there: true }
 vi.mock('@/ui/Stage', () => ({ there: () => pic.there }))
 const heard = { sounds: [] as string[], said: [] as string[], cut: undefined as (() => void) | undefined }
-vi.mock('@/lib/sound', () => ({ play: (x: string) => heard.sounds.push(x), sleepSound() {}, wakeSound() {}, onCut: (f?: () => void) => { heard.cut = f }, setSound() {}, setTalk() {}, speaker: async () => null }))
+vi.mock('@/lib/sound', () => ({ play: (x: string) => heard.sounds.push(x), sleepSound() {}, wakeSound() {}, onCut: (f: () => void) => { heard.cut = f; return () => { if (heard.cut === f) heard.cut = undefined } }, setSound() {}, setTalk() {}, speaker: async () => null }))
 
 const box = new Map<string, string>()
 const g = globalThis as any
@@ -14,15 +14,15 @@ const on: Record<string, Set<() => void>> = {}
 const add = (n: string, f: () => void) => { (on[n] ??= new Set()).add(f) }, off = (n: string, f: () => void) => { on[n]?.delete(f) }
 g.document = { visibilityState: 'visible', addEventListener: add, removeEventListener: off }
 g.addEventListener = add; g.removeEventListener = off; g.location = { search: '' }; g.window = g
-let frames: ((t: number) => void)[] = [], time = 0
-g.requestAnimationFrame = (f: any) => { frames.push(f); return frames.length }
-g.cancelAnimationFrame = () => { frames = [] }
+let frames = new Map<number, (t: number) => void>(), time = 0, count = 0
+g.requestAnimationFrame = (f: any) => { frames.set(++count, f); return count }
+g.cancelAnimationFrame = (id: number) => { frames.delete(id) }
 vi.spyOn(performance, 'now').mockImplementation(() => time)
 /** so many seconds of the phone, 60 pictures each */
-const pass = (s: number) => { for (let k = 0; k < s * 60; k++) { time += 1000 / 60; const f = frames; frames = []; f.forEach((x) => x(time)) } }
+const pass = (s: number) => { for (let k = 0; k < s * 60; k++) { time += 1000 / 60; const f = frames; frames = new Map(); f.forEach((x) => x(time)) } }
 const see = (state: string) => { g.document.visibilityState = state; for (const f of [...(on.visibilitychange ?? [])]) f() }
 
-beforeEach(() => { box.clear(); frames = []; pic.there = true; vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'setTimeout'] }) })
+beforeEach(() => { box.clear(); frames = new Map(); pic.there = true; vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'setTimeout'] }) })
 const all = async () => ({ mini: await import('./mini'), flex: await import('@/app/useFlex'), player: await import('@/app/usePlayer'), store: await import('@/engine/store'), sess: await import('@/engine/session'), hurt: await import('@/engine/hurt'), sim: await import('@/engine/simulate'), live: await import('@/engine/live') })
 const nights = (d: string, h: number) => new Date(`${d}T${String(h).padStart(2, '0')}:00:00`)
 
@@ -363,7 +363,7 @@ const later = async (count: number, day = 1, h = 20, more: any = {}) => {
 }
 const heldOf = (items: any[], n = items.length) => { const all: Record<string, number> = {}; for (const i of items.slice(0, n)) if (!i.stiff && !i.prep) all[`${i.slot} ${i.ex.id} ${i.side} ${i.set}`] = (all[`${i.slot} ${i.ex.id} ${i.side} ${i.set}`] ?? 0) + 1; return all }
 /** up to this hold, everything before it held */
-const upTo = (a: any, p: any, here: (i: any) => boolean) => { for (let k = 0; k < 90 && !here(p.now.item); k++) { a.act(() => p.now.now()); pass(p.now.item.seconds + 1) } }
+const upTo = (a: any, p: any, here: (i: any) => boolean) => { for (let k = 0; k < 90 && !here(p.now.item); k++) { a.act(() => p.now.now()); pass(p.now.item.seconds + 1) } if (p.now.run.over || !here(p.now.item)) throw new Error('it does not come') }
 
 it('W. sore, said on the right side of a round: the left one that was held does not come once more', async () => {
   for (const day of [1, 2]) {
@@ -371,7 +371,7 @@ it('W. sore, said on the right side of a round: the left one that was held does 
     a.act(() => a.f.now.start(false))
     let p = a.play()
     if (a.f.now.live!.plan.session.hero !== hero) { p.off(); continue }
-    upTo(a, p, (i) => i.track === hero && i.set === 1 && i.side === 1 && !i.prep)
+    upTo(a, p, (i) => i.track === hero && i.side === 1 && !i.prep)
     a.act(() => p.now.now()); pass(10); a.act(() => p.now.leave()); p.off()
     a.act(() => a.f.now.sore(true, ['upper'])); a.act(() => a.f.now.goOn()); p = a.play()
     expect(Math.max(...Object.values(heldOf(p.now.run.items)))).toBe(1)
@@ -620,4 +620,38 @@ it('AM. "Back" does not lead to what is not here, also when that was said after 
   const at = { ...live, run: { ...live.run, n, phase: 'work' as const, t: 2 } }, state = { ...fresh(), place: 'home' as const, missing: { d: '2027-03-02', needs: [need] } }
   expect(goBack({ state, live: at }, '2027-03-02').live.run.n).toBe(n)
   expect(goBack({ state: { ...state, missing: undefined }, live: at }, '2027-03-02').live.run.n).toBe(n - 1)
+})
+
+it('AN. a photo that is saved only after one has left changes nothing that was said since', async () => {
+  const a = await app(nights('2027-03-01', 20))
+  a.act(() => a.f.now.start(false)); const p = a.play(); a.act(() => p.now.now()); pass(20)
+  a.act(() => p.now.leave())
+  a.act(() => a.f.now.sore(true, ['back'])); const waits = JSON.stringify(a.f.now.live!.run)
+  a.act(() => p.now.note((s: any) => ({ ...s, photo: { front: '2027-03-01' } }))); p.off()
+  expect(a.store.getState()).toMatchObject({ sore: '2027-03-01', soreAt: ['back'], photo: { front: '2027-03-01' } })
+  expect(JSON.stringify(a.f.now.live!.run)).toBe(waits)
+  expect(JSON.stringify(a.live.readLive()!.run)).toBe(waits)
+})
+
+it('AO. left just before the end: while the page fades nothing ends, and nothing is written over what waits', async () => {
+  const a = await app(nights('2027-03-01', 20))
+  a.act(() => a.f.now.start(false)); const p = a.play(); a.act(() => p.now.now())
+  const { items } = p.now.run, n = items.length - 1
+  a.act(() => (g.flex as any).to({ n, phase: 'work', t: items[n].seconds - 0.1, work: Object.fromEntries(items.map((i: any) => [i.track, 500])) }))
+  a.act(() => p.now.leave()); const kept = box.get('flex.live')
+  pass(0.24); a.act(() => p.now.pause()); a.act(() => p.now.next()); a.act(() => p.now.leave()); p.off()
+  expect(a.f.now.screen).toBe('today')
+  expect(a.store.getState().log).toEqual([])
+  expect(box.get('flex.live')).toBe(kept)
+  expect(a.f.now.live!.run.t).toBeCloseTo(items[n].seconds - 0.1)
+})
+
+it('AP. left and taken up again at once: a new page, and the old one takes nothing from it on its way out', async () => {
+  const a = await app(nights('2027-03-01', 20))
+  a.act(() => a.f.now.start(false)); const was = a.f.now.turn, p = a.play(); a.act(() => p.now.now()); pass(9)
+  a.act(() => p.now.leave()); a.act(() => a.f.now.goOn()); expect(a.f.now.turn).toBe(was + 1)
+  const q = a.play(); p.off()
+  expect(heard.cut).toBeDefined()
+  const { t } = q.now.run; pass(20); expect(q.now.run.t).not.toBe(t)
+  a.act(() => heard.cut!()); expect(q.now.paused).toBe(true); q.off()
 })

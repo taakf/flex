@@ -51,6 +51,7 @@ export async function keepPhoto(p: Omit<Photo, 'id'>, data: ArrayBuffer): Promis
   const old = (all ?? []).filter((o) => o.id !== x.id && o.d === x.d && keyOf(o) === keyOf(x)).map((o) => o.id)
   await shelf('readwrite', (a, b) => { a.put(x); b.put(data, x.id); for (const id of old) { a.delete(id); b.delete(id) } })
   tell([...(all ?? []).filter((o) => o.id !== x.id && !old.includes(o.id)), x])
+  old.forEach(forget)
   return x
 }
 export function markPhoto(id: string, marks: Marks) {
@@ -64,26 +65,51 @@ export function markPhoto(id: string, marks: Marks) {
 export async function dropPhoto(id: string) {
   await shelf('readwrite', (a, b) => { a.delete(id); b.delete(id) })
   tell((all ?? []).filter((o) => o.id !== id))
-  const u = urls.get(id)
-  urls.delete(id)
-  if (u) void u.then((x) => URL.revokeObjectURL(x), () => {})
+  forget(id)
 }
 
-const urls = new Map<string, Promise<string>>()
+/** The large pictures that are open, and by how many places they are shown. */
+const urls = new Map<string, { url: Promise<string>; n: number }>()
+/** So many that nobody shows any more stay open: the way back to them does not begin with the small one. */
+const IDLE = 6
+function forget(id: string) {
+  const u = urls.get(id)
+  urls.delete(id)
+  if (u) void u.url.then((x) => URL.revokeObjectURL(x), () => {})
+}
 export async function pictureData(id: string): Promise<Blob> {
   const data = await shelf<ArrayBuffer>('readonly', (_, b) => b.get(id) as IDBRequest<ArrayBuffer>)
   if (!data) throw new Error('gone')
   return new Blob([data], { type: 'image/jpeg' })
 }
-const urlOf = (id: string) => { let u = urls.get(id); if (!u) { u = pictureData(id).then((b) => URL.createObjectURL(b)); urls.set(id, u); u.catch(() => urls.delete(id)) } return u }
+function hold(id: string) {
+  let u = urls.get(id)
+  if (!u) {
+    const x = u = { url: pictureData(id).then((b) => URL.createObjectURL(b)), n: 0 }
+    urls.set(id, x)
+    x.url.catch(() => { if (urls.get(id) === x) urls.delete(id) })
+  }
+  u.n++
+  return u
+}
+function letGo(id: string, u: { n: number }) {
+  u.n--
+  const is = urls.get(id)
+  if (u.n || is !== u) return
+  // last in the row: the ones that were left first go first
+  urls.delete(id)
+  urls.set(id, is)
+  for (const [k] of [...urls].filter(([, x]) => !x.n).slice(0, -IDLE)) forget(k)
+}
 /** Its address for an <img>; the small one until it is there. */
 export function usePicture(p: Photo | undefined): string | undefined {
   const [got, setGot] = useState<{ id: string; url: string }>(), id = p?.id
   useEffect(() => {
     if (!id) return
     let here = true
-    void urlOf(id).then((url) => { if (here) setGot({ id, url }) }, () => {})
-    return () => { here = false }
+    const u = hold(id)
+    void u.url.then((url) => { if (here) setGot({ id, url }) }, () => {})
+    return () => { here = false; letGo(id, u) }
   }, [id])
   return got && got.id === id ? got.url : p?.thumb
 }

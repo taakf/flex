@@ -4,7 +4,7 @@ import { AWAY, counts, KEEP, leftover, readLive, saveLive, warmed, type Live } f
 import { askQuiet, asksSide, CLOSE, easier, exerciseOf, finish, fitted, higher, homeKey, hurts, longest, missingOf, pains, levelOf, lowered, plan, rebuilt, reply, sessionNow, shortened, settle, stalls, tooHigh, tooEasy, without, type Answer, type Plan, type Question } from './plan'
 import { photoDue } from './photo'
 import { TRACKS } from './program'
-import { again as once, back, begin, didOf, FAR, LEAD, roomy, share, toGo, waiting, withItems, type Run } from './run'
+import { again as once, back, begin, didOf, FAR, LEAD, ownOf, roomy, share, toGo, waiting, wereIn, withItems, type Run } from './run'
 import { getState, update } from './store'
 import type { Exercise, Goal, Kit, Low, Need, Pain, PlayItem, Session, Spot, State } from './types'
 
@@ -194,14 +194,14 @@ export function end({ state, live }: Now): Ended {
   const { run } = live
   const saved = counts(run)
   const minutes = Math.max(1, Math.round(run.total / 60))
-  const did = didOf(run), asks = saved && !live.hurt ? live.plan.asks.filter((q) => did.has(q.track) && !live.eased?.includes(q.track) && !live.chose?.includes(q.track)) : []
+  const did = didOf(run), own = ownOf(run), asks = saved && !live.hurt ? live.plan.asks.filter((q) => did.has(q.track) && own.has(q.track) && !live.eased?.includes(q.track) && !live.chose?.includes(q.track)) : []
   const part = share(run) < 0.5 && !did.has(live.plan.session.hero)
-  const o = { minutes, eased: live.eased, chose: live.chose, hurt: live.hurt, part }
+  const o = { minutes, eased: live.eased, chose: live.chose, hurt: live.hurt, part, own, been: wereIn(run) }
   // made so short that less than half was done: it counts like the short version, and nothing gets longer because of it
   const little = !!live.cut && Object.values(run.work).reduce((s, x) => s + x, 0) < live.cut / 2, p = planOf(live)
   const before = saved ? finish(state, little ? { ...p, short: true } : p, did, new Date(live.start), o) : state
   const { hero } = live.plan.session, last = before.log.at(-1)
-  const real = saved && did.has(hero) && !!last && (!last.short || little) && !last.light && !last.bed && !last.sore && !last.hurt && !last.part && !live.eased?.includes(hero) && run.items.some((i) => i.track === hero && !i.standIn && !i.prep)
+  const real = saved && did.has(hero) && own.has(hero) && !!last && (!last.short || little) && !last.light && !last.bed && !last.sore && !last.hurt && !last.part && !live.eased?.includes(hero) && run.items.some((i) => i.track === hero && !i.standIn && !i.prep)
   const hour = new Date(live.start).getHours(), next = tomorrow(before, today(live), hour), e: Ended = { hour, saved, state: before, next, picture: exerciseOf(before, next.hero), answers: [], before, minutes, asks, /* the second one of a day takes nothing from the first */ ...(saved && part && !isDone(state, today(live)) ? { share: share(run) } : {}), ...(saved && !live.hurt && did.has('round') && run.items.some((i) => i.beats.some((b) => b.text === CLOSE)) ? { reach: true } : {}) }
   if (!real) return e
   // how low it got answers the question about its next step, too. Only on the first one it cannot tell: higher than a forearm is a wide field
@@ -288,8 +288,9 @@ export function smallQuestion(s: State, day: string): Small | undefined {
   if (last?.s === 'A' && !last.bed && !last.short && !last.part && fronts(s) >= SQUARE && asksSide(s, day)) return { kind: 'side' }
   const seen = !last?.bed && !last?.short && (['feet', 'knot'] as const).find((g) => photoDue(s, g, day))
   if (seen) return { kind: 'photo', goal: seen }
-  const first = s.log[0]?.d
-  const copy = s.told.findLast((x) => x.startsWith('copy:'))?.slice(5) ?? first
+  // a day that is far ahead was written down by a phone whose clock was wrong
+  const true_ = (d: string) => !!d && daysBetween(day, d) <= 7, first = s.log.map((e) => e.d).filter(true_).sort()[0]
+  const copy = s.told.map((x) => (x.startsWith('copy:') ? x.slice(5) : '')).findLast(true_) ?? first
   if (copy && daysBetween(copy, day) >= COPY && s.log.length >= 10) return { kind: 'copy' }
   return undefined
 }

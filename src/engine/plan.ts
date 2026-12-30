@@ -631,8 +631,8 @@ export function checks(items: PlayItem[], hero: string, { hips, reach, lighter }
   })
 }
 
-/** Save a finished session. `did` are the ladders that were really worked on (not skipped), `eased` the ones made easier. */
-export function finish(state: State, p: Plan, did: Set<string>, now = new Date(), o: { minutes?: number; answers?: Answer[]; eased?: string[]; chose?: string[]; hurt?: boolean; part?: boolean } = {}): State {
+/** Save a finished session. `did` are the ladders that were really worked on (not skipped), `eased` the ones made easier, `own` those of them that were on their own step, `been` the exercises one was in. */
+export function finish(state: State, p: Plan, did: Set<string>, now = new Date(), o: { minutes?: number; answers?: Answer[]; eased?: string[]; chose?: string[]; hurt?: boolean; part?: boolean; own?: Set<string>; been?: Set<string> } = {}): State {
   const today = dayKey(now)
   let s = settle(state, today)
   const eased = o.eased ?? []
@@ -644,10 +644,10 @@ export function finish(state: State, p: Plan, did: Set<string>, now = new Date()
     // taken out while this session waited: it stays out
     if (!tracks[id] && TRACKS[id].extra) continue
     const t = tracks[id] ?? { lv: 0, n: 0, since: today }
-    const real = p.items.some((i) => i.track === id && !i.standIn && !i.prep) && !eased.includes(id) && !o.chose?.includes(id)
+    const real = p.items.some((i) => i.track === id && !i.standIn && !i.prep) && (!o.own || o.own.has(id)) && !eased.includes(id) && !o.chose?.includes(id)
     tracks[id] = quiet || soft(id) || !real ? t : { ...t, n: t.n + 1 }
   }
-  const seen = [...new Set([...s.seen, ...p.items.filter((i) => did.has(i.track)).map((i) => i.ex.id)])]
+  const seen = [...new Set([...s.seen, ...p.items.filter((i) => did.has(i.track) && (!o.been || o.been.has(i.ex.id))).map((i) => i.ex.id)])]
   const flags = { ...(p.short ? { short: true } : {}), ...(o.part ? { part: true } : {}), ...(p.place === 'bed' ? { bed: true } : {}), ...(p.light ? { light: true } : {}), ...(soft(p.session.hero) ? { sore: true } : {}), ...(o.hurt || (p.hurt && holds(s, p.session.hero)) ? { hurt: true } : {}), ...(eased.length ? { eased } : {}), ...(p.early ? { am: true } : {}) }
   s = { ...s, tracks, seen, log: [...s.log, { d: today, s: p.session.id, m: o.minutes ?? p.minutes, ...flags }] }
   for (const a of o.answers ?? []) s = reply(s, a.q, a.yes, today)

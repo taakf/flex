@@ -17,7 +17,11 @@ async function take() {
   } catch { /* low battery or an old phone: the session still works */ } finally { asks = false }
 }
 
-export function keepAwake(on: boolean) {
+/** `who`: one that is on its way out does not let the screen go dark for the one that has just come. */
+let holds: unknown
+export function keepAwake(on: boolean, who?: unknown) {
+  if (on) holds = who
+  else if (holds !== who) return
   wanted = on
   if (on) void take()
   else { void lock?.release(); lock = null }

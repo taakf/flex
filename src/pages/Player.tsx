@@ -237,7 +237,7 @@ function useFit(box: RefObject<HTMLElement | null>, key: string) {
   return LENS[n]
 }
 /** Where a line may end: where one would breathe, at a comma or a colon. A word alone gets no line of its own. */
-const linesOf = (text: string) => text.split(/(?<=[,:]) (?=\S+ )/).reduce<string[]>((all, x) => { if (all.length && !all.at(-1)!.includes(' ')) all[all.length - 1] += ` ${x}`; else all.push(x); return all }, [])
+const linesOf = (text: string) => text.replace(/([,:]) (?=\S+ )/g, '$1\n').split('\n').reduce<string[]>((all, x) => { if (all.length && !all.at(-1)!.includes(' ')) all[all.length - 1] += ` ${x}`; else all.push(x); return all }, [])
 /** The one thing to do now. */
 function Cue({ text }: { text: string }) {
   const box = useRef<HTMLDivElement>(null), size = useFit(box, text)
@@ -326,7 +326,9 @@ function useShots(pl: Clock, cam: 'off' | 'set' | 'on', setCam: (x: 'off' | 'set
   // the film: it runs in the last seconds, and stops with the hold. Whoever stops the clock in it gets none of that part
   const roll = useRef<{ n: number; film: Film; reel: Reel; done?: Promise<Blob | undefined> } | undefined>(undefined), url = useRef<string>(undefined), { ex } = run.items[n], { side } = run.items[n], calls = useRef({ pause: pl.pause, on: pl.goOn })
   useEffect(() => { calls.current = { pause: pl.pause, on: pl.goOn } })
-  const gone = () => { if (url.current) URL.revokeObjectURL(url.current); url.current = undefined }
+  /** the film one waits for or sees: put away before it was there, it does not come any more */
+  const shows = useRef<unknown>(undefined)
+  const gone = () => { shows.current = undefined; if (url.current) URL.revokeObjectURL(url.current); url.current = undefined }
   useEffect(() => gone, [])
   // one gets out of the split first, and hears how; only then there is something to see
   const out = get && run.t >= (comesOut(run.items, n) ? 0 : SIT)
@@ -345,7 +347,8 @@ function useShots(pl: Clock, cam: 'off' | 'set' | 'on', setCam: (x: 'off' | 'set
     roll.current = undefined
     calls.current.pause()
     setFilm(r.film)
-    void r.done.then((b) => { if (b) { gone(); url.current = URL.createObjectURL(b); setFilm({ ...r.film, url: url.current }) } else { setFilm(undefined); calls.current.on(true) } })
+    shows.current = r
+    void r.done.then((b) => { if (shows.current !== r) return; if (b) { gone(); url.current = URL.createObjectURL(b); setFilm({ ...r.film, url: url.current }) } else { setFilm(undefined); calls.current.on(true) } })
   }, [n, get, holds, out, setFilm])
 
   const ghost = pose && cam !== 'off' && what === 'photo' ? firstOf(pose) : undefined, open = (x: 'photo' | 'film') => { touch(); pl.pause(); setWhat(x); setTrouble(undefined); setReady(false); setCam('set') }
