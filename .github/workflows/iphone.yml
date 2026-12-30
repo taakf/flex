@@ -6,6 +6,7 @@ on:
       part: { description: 'Only this part, for example testB_homeScreen', default: '' }
       before: { description: 'The version that is on the phone when the new one comes', default: '441d50e' }
       address: { description: 'The page that goes to the home screen; empty: the version of this branch', default: '' }
+      look: { description: 'Light or dark, as the phone is set', default: 'light' }
       mac: { description: 'Which Mac, when none of the usual ones is free (macos-26, macos-15-intel)', default: 'macos-15' }
 jobs:
   iphone:
@@ -34,7 +35,7 @@ jobs:
           PY
           cat phone.txt
           xcrun simctl boot "$(cut -d' ' -f1 phone.txt)" && xcrun simctl bootstatus "$(cut -d' ' -f1 phone.txt)" -b
-          xcrun simctl ui booted appearance dark
+          xcrun simctl ui booted appearance "${{ inputs.look }}"
       - name: Build the app and serve it for the test without internet
         env: { SIZETEST: "${{ startsWith(inputs.part, 'testF') && '1' || '' }}", PHOTOTEST: "${{ startsWith(inputs.part, 'testG') && 'photo' || startsWith(inputs.part, 'testH') && 'film' || '' }}" }
         # a build that fails must end the run here, or an empty page gets tested
@@ -57,7 +58,7 @@ jobs:
           for try in 1 2 3; do
             echo "=== try $try"; pkill -f serve.mjs || true; sleep 1
             (cd ../.. && nohup node test/iphone/serve.mjs dist ../before/dist > "serve-$try.log" 2>&1 &)
-            if [ "$try" -gt 1 ]; then xcrun simctl shutdown "$id" || true; xcrun simctl erase "$id"; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b > /dev/null; xcrun simctl ui "$id" appearance dark; fi
+            if [ "$try" -gt 1 ]; then xcrun simctl shutdown "$id" || true; xcrun simctl erase "$id"; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b > /dev/null; xcrun simctl ui "$id" appearance "${{ inputs.look }}"; fi
             sleep 75      # until the phone has settled
             curl -sI http://localhost:4173/flex/ | head -1; curl -sI http://localhost:4174/flex/ | head -1
             if perl -e 'alarm shift; exec @ARGV' 1500 xcodebuild test -project FlexTest.xcodeproj -scheme FlexTest -destination "platform=iOS Simulator,id=$id" -resultBundlePath "try-$try.xcresult" ${{ inputs.part && format('-only-testing:FlexUITests/FlexOnIPhone/{0}', inputs.part) || '' }} 2>&1 | grep -E 'NOT FOUND|ICON|error|Test Case|passed|failed|SUCCEEDED|FAILED' | tail -60; then good=0; break; fi
