@@ -4,7 +4,7 @@ import { AWAY, counts, KEEP, leftover, readLive, saveLive, warmed, type Live } f
 import { askQuiet, asksSide, CLOSE, easier, exerciseOf, finish, fitted, higher, homeKey, hurts, longest, missingOf, pains, levelOf, lowered, plan, rebuilt, reply, sessionNow, shortened, settle, stalls, tooHigh, tooEasy, without, type Answer, type Plan, type Question } from './plan'
 import { photoDue } from './photo'
 import { TRACKS } from './program'
-import { again as once, back, begin, didOf, FAR, LEAD, share, toGo, waiting, withItems, type Run } from './run'
+import { again as once, back, begin, didOf, FAR, LEAD, roomy, share, toGo, waiting, withItems, type Run } from './run'
 import { getState, update } from './store'
 import type { Exercise, Goal, Kit, Low, Need, Pain, PlayItem, Session, Spot, State } from './types'
 
@@ -104,7 +104,8 @@ export function resume({ state, live }: Now, now = Date.now()): Live {
   if (l.run.over) return l
   if (away > KEEP) return warmed(l, (i) => !rests(i))
   const inside = l.run.phase === 'work'
-  return { ...l, run: away > AWAY && inside ? once(l.run) : { ...l.run, lead: inside ? FAR : 0 } }
+  // on the way into position the phone was put away: there is time again to get there
+  return { ...l, run: away > AWAY && inside ? once(l.run) : inside ? { ...l.run, lead: FAR } : roomy({ ...l.run, lead: 0 }, true) }
 }
 
 /** This hold once more, or the one before when it has only just begun: never one that hurts now, or that needs something that is not here.
@@ -123,7 +124,7 @@ export function answer({ state, live }: Now, yes: boolean): Now {
   const { early, ...l } = live
   if (!early) return { state, live }
   // not yet: this exercise goes on where it was. Yes: the next picture at once, and it stays
-  if (!yes) return { state, live: { ...l, run: { ...early.run, lead: early.run.phase === 'work' ? LEAD : 0 } } }
+  if (!yes) return { state, live: { ...l, run: roomy({ ...early.run, lead: early.run.phase === 'work' ? LEAD : 0 }) } }
   const { state: s, items } = higher(state, planOf(l), l.run.n, new Date(l.start))
   return { state: s, live: others(s, l, early.run, items, early.q.track) }
 }

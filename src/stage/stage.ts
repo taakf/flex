@@ -51,9 +51,9 @@ export async function decode(url: string): Promise<ImageBitmap | HTMLImageElemen
   if (!r.ok) throw new Error(`${r.status} ${url}`)
   const b = await r.blob()
   try { return await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }) } catch {
-    const i = new Image()
-    i.src = URL.createObjectURL(b)
-    await i.decode()
+    const i = new Image(), url = URL.createObjectURL(b)
+    i.src = url
+    await i.decode().finally(() => URL.revokeObjectURL(url))
     return i
   }
 }
@@ -123,7 +123,7 @@ export class Stage {
     this.set('place', 1)
     this.begin()
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true })
-    this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.pictures.clear(); this.strip = this.linen = undefined; this.made = false; this.on = undefined; this.set('her', 0); this.begin(); this.wake() })
+    this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.pictures.clear(); this.strip = this.linen = undefined; this.made = false; this.on = undefined; this.set('her', 0); this.stop(); this.begin(); this.wake() })
   }
 
   // ── the chip ───────────────────────────────────────────────────────────────
@@ -181,7 +181,7 @@ export class Stage {
     if (p.state === 'none') return p
     const mine = () => this.pictures.get(id) === p && !this.lost
     Promise.all([decode(photoOf(id)), decode(mapsOf(id))]).then(([a, b]) => {
-      if (!mine()) return
+      if (!mine()) { for (const x of [a, b]) if ('close' in x) x.close(); return }
       p.photo = this.texture()
       this.fill(p.photo, a, true)
       p.maps = this.texture()
@@ -230,7 +230,7 @@ export class Stage {
     if (!scene) this.rests = false
     if (scene && !was) { this.on = undefined; this.set('her', 0); this.set('glow', 0) }
     if (scene?.id) { this.picture(scene.id); this.tidy() }
-    if (!scene) { this.reel?.close(); this.reel = undefined; this.reelId = undefined }
+    if (!scene) this.stop()
     this.wake()
   }
 
@@ -310,13 +310,15 @@ export class Stage {
     return far > 0.3
   }
 
+  /** the film goes back on the shelf; a phone has only a few decoders */
+  private stop() { this.reel?.close(); this.reel = undefined; this.reelId = undefined }
+
   private filmFor(id: string | undefined) {
     if (id !== this.reelId) {
-      this.reel?.close()
-      this.reel = undefined
+      this.stop()
       this.reelId = id
       this.late = false
-      if (id && filmOf(id) && canPlay() && !calm) loadTape(id).then((tape) => { if (this.reelId === id) { this.reel = new Reel(tape); this.wake() } }).catch(() => { /* never loaded and no network: the photograph guides */ })
+      if (id && filmOf(id) && canPlay() && !calm) loadTape(id).then((tape) => { if (this.reelId === id && !this.reel) { this.reel = new Reel(tape); this.wake() } }).catch(() => { /* never loaded and no network: the photograph guides */ })
     }
     return this.reel
   }

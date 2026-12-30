@@ -5,7 +5,7 @@ import { single } from '@/engine/single'
 import { type Live, readLive, saveLive } from '@/engine/live'
 import { copied, countLeft, end, isDone, near, resume, sank, say, sits, smallQuestion, start, stop, takeBack, tell, type Ended, type Now, type Small } from '@/engine/session'
 import { photoDone, photoNow } from '@/engine/photo'
-import { exportText, keepData, parse, update, useStore } from '@/engine/store'
+import { exportText, getState, keepData, parse, update, useStore } from '@/engine/store'
 import type { Goal, Kit, Low, Need, Pace, Pain, Part, Place, SoundMode, Spot, State } from '@/engine/types'
 import { dayKey } from '@/lib/day'
 import { setSound, sleepSound, wakeSound } from '@/lib/sound'
@@ -100,8 +100,8 @@ export interface Flex {
   load: (text: string) => boolean
 }
 
-/** A session carries the state it began with: what was switched on or off meanwhile stays as it is. */
-const MINE = ['sound', 'voice', 'was', 'music', 'theme', 'colour', 'wall', 'view', 'card', 'brief', 'linen'] as const
+/** A session carries the state it began with: what was switched on or off meanwhile stays as it is, and so does the list of the steps, which only the store keeps. */
+const MINE = ['steps', 'sound', 'voice', 'was', 'music', 'theme', 'colour', 'wall', 'view', 'card', 'brief', 'linen'] as const
 const heardNow = (next: State) => update((s) => ({ ...next, ...Object.fromEntries(MINE.map((k) => [k, s[k]])) }))
 /** The page at the end goes away by itself when nobody has looked at it for so long. */
 const STALE = 5 * 60_000
@@ -149,8 +149,8 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
   // so much hurts that there is nothing to train: such a day breaks no row of days
   useEffect(() => { if (restNoted(state, today) !== state) update((s) => restNoted(s, today)) }, [state, today])
 
-  const latest = useRef(state)
-  useEffect(() => { latest.current = state })
+  /** what a session gave last, and what the store made of it */
+  const wrote = useRef<[State, State]>(undefined)
 
   const begin = useCallback((isShort: boolean, from: State) => {
     const x = start(from, new Date(), isShort)
@@ -240,7 +240,9 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     photo: (g, when) => update((s) => (when === 'now' ? photoNow(s, g) : photoDone(s, g, today))),
     keep: (n) => {
       if (!readLive()) return // already counted: the player that fades out must not write it back
-      if (n.state !== latest.current) { latest.current = n.state; heardNow(n.state) }
+      // the same one comes every few seconds: it is written once, and again only when somebody else has written since
+      const [gave, made] = wrote.current ?? [], has = getState()
+      if (n.state !== has && !(n.state === gave && has === made)) { heardNow(n.state); wrote.current = [n.state, getState()] }
       saveLive({ ...n.live, at: Date.now() })
     },
     finish: over,

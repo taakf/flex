@@ -20,6 +20,8 @@ const PUSH = { duration: calm ? 0.12 : 0.34, ease: SOFT }, AWAY = calm ? 'transl
 
 /** `covered`: how many pages lie over this one. `onBack`: it was opened from another one. */
 export function Layer({ covered, onBack, z, children }: { covered: number; onBack?: () => void; z: number; children: ReactNode }) {
+  // under a session nothing on any page moves, also not on the one on top of them
+  const seen = useSeen()
   const s = useSize(), way = useMotionValue(0), below = useTransform(pulled, (p) => (covered === 1 ? p * 0.24 * s.W : 0)), at = useRef<{ x: number; t: number } | undefined>(undefined)
   // what is covered completely is not drawn; it is there again before the page over it leaves
   const [away, setAway] = useState(false), [peeks, setPeeks] = useState(false), hidden = away && covered > 0 && !peeks
@@ -37,7 +39,7 @@ export function Layer({ covered, onBack, z, children }: { covered: number; onBac
   return (
     <motion.div className="absolute inset-0" inert={covered > 0} style={{ zIndex: z, visibility: hidden ? 'hidden' : undefined }} initial={onBack ? { transform: AWAY, opacity: calm ? 0 : 1 } : false} animate={{ transform: covered ? UNDER : HERE, opacity: 1 }} exit={{ transform: AWAY, opacity: calm ? 0 : 1, pointerEvents: 'none' }} transition={PUSH}>
       <motion.div className="absolute inset-0" style={{ x: onBack ? way : below }}>
-        <motion.div className="absolute inset-0" style={{ x: onBack ? below : 0 }}><Seen value={!covered}>{children}</Seen></motion.div>
+        <motion.div className="absolute inset-0" style={{ x: onBack ? below : 0 }}><Seen value={seen && !covered}>{children}</Seen></motion.div>
         <motion.i aria-hidden className="pointer-events-none absolute inset-0 z-40 bg-black" initial={false} animate={{ opacity: covered ? 0.12 : 0 }} transition={PUSH} />
         {onBack && <i aria-hidden data-do="edge" className="absolute inset-y-0 left-0 z-50 w-5 touch-none" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); at.current = { x: e.clientX, t: e.timeStamp } }} onPointerMove={(e) => { if (!at.current) return; way.set(far(e) * s.W); pulled.set(far(e)) }} onPointerUp={end} onPointerCancel={end} />}
       </motion.div>

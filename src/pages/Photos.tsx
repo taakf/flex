@@ -89,7 +89,8 @@ export function Look({ of, today, onBack }: { of: string; today: string; onBack:
           <div className="mt-5 grid grid-cols-2 gap-2">{POSES[a.pose].dots && <Cap data-do="measure" onClick={() => setDots(true)}>{numberOf(b) ? 'Measure again' : 'Measure'}</Cap>}<Cap data-do="share" onClick={() => void share(two ? [a, b] : [b], today).then((ok) => { if (!ok) setNote('That did not work.') })}>Share</Cap></div>
           {note && <p className="mt-3 text-muted" role="status">{note}</p>}
           <p className="t-label mt-6 text-pretty text-muted">Your photos are only on this phone. Removing Flex from it deletes them.</p>
-          <Word data-do="drop" className={cn('mt-1', sure && 'text-danger!')} onClick={() => { if (!sure) { setSure(true); return } setSure(false); setId(undefined); void dropPhoto(b.id).catch(() => setNote('That did not work.')) }}>{sure ? `Delete ${dayName(b.d, today)} for good?` : 'Delete this photo'}</Word>
+          {/* which one is "this photo" while all of them go by? */}
+          {is !== 'film' && <Word data-do="drop" className={cn('mt-1', sure && 'text-danger!')} onClick={() => { if (!sure) { setSure(true); return } setSure(false); setId(undefined); void dropPhoto(b.id).catch(() => setNote('That did not work.')) }}>{sure ? `Delete ${dayName(b.d, today)} for good?` : 'Delete this photo'}</Word>}
         </div>
       </div>
     </Page>

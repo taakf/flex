@@ -205,3 +205,47 @@ it('L. as K, but the stretch on its own was half done: what is in the log on the
   vi.setSystemTime(nights('2027-03-02', 20)); a.sess.countLeft()
   expect(a.store.getState().log.filter((e: any) => !e.part)).toEqual([])
 })
+
+it('M. a step that was reached in the middle of a session stays in the list, whatever is kept or answered after it', async () => {
+  const a = await app(nights('2027-01-04', 20))
+  a.act(() => a.f.now.start(false))
+  const p = a.play()
+  a.act(() => p.now.now()); pass(4); a.act(() => p.now.pause())
+  expect(p.now.harder).toBeTruthy()
+  a.act(() => p.now.harder()); a.act(() => p.now.answer(true))
+  const steps = () => (a.store.getState().steps ?? []).map((x: any) => x.t), first = steps()
+  expect(first).toHaveLength(1)
+  pass(14)
+  expect(steps()).toEqual(first)
+  // to the end, with every question answered
+  while (!a.f.now.ended) { a.act(() => p.now.now()); pass(40); a.act(() => p.now.next()) }
+  expect(steps()).toEqual(first)
+  if (a.f.now.ended.hero) a.act(() => a.f.now.sank('forearm'))
+  for (const q of [...a.f.now.ended.asks]) { a.act(() => a.f.now.say(q, true)); expect(steps()).toEqual(expect.arrayContaining([...first, q.track])) }
+  p.off()
+})
+
+it('N. the phone was put away one second before a hold began: there is time again to get into position', async () => {
+  const a = await app(nights('2027-01-04', 20))
+  a.act(() => a.f.now.start(false))
+  let p = a.play()
+  pass(p.now.item.ready - 1)
+  expect(p.now.run.phase).toBe('ready')
+  a.act(() => p.now.leave()); p.off()
+  vi.setSystemTime(nights('2027-01-04', 20).getTime() + 12 * 60_000)
+  a.act(() => a.f.now.goOn())
+  p = a.play()
+  expect(p.now.run.phase).toBe('ready')
+  expect(p.now.run.items[p.now.run.n].ready - p.now.run.t).toBeGreaterThanOrEqual(Math.min(15, p.now.item.ready))
+  p.off()
+})
+
+it('O. "Too easy" and then "Not yet" right before a hold begins: it does not begin at once', async () => {
+  const a = await app(nights('2027-01-04', 20))
+  a.act(() => a.f.now.start(false))
+  const p = a.play()
+  pass(p.now.item.ready - 1); a.act(() => p.now.pause()); a.act(() => p.now.harder()); a.act(() => p.now.answer(false))
+  expect(p.now.run.phase).toBe('ready')
+  expect(p.now.run.items[p.now.run.n].ready - p.now.run.t).toBeGreaterThanOrEqual(Math.min(10, p.now.item.ready))
+  p.off()
+})

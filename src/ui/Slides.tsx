@@ -13,7 +13,8 @@ const One = ({ p, on, fit }: { p: Photo; on: boolean; fit: { k: number; x: numbe
   <img src={usePicture(p)} alt="" draggable={false} data-on={on || undefined} className="absolute inset-0 size-full object-cover" style={{ opacity: on ? 1 : 0, transition: 'opacity 500ms ease', transformOrigin: '0 0', transform: `translate(${(fit.x * 100).toFixed(2)}%, ${(fit.y * 100).toFixed(2)}%) scale(${fit.k.toFixed(4)})` }} />
 
 export function Slides({ all, today }: { all: Photo[]; today: string }) {
-  const [i, setI] = useState(0), p = all[i], place = fits(p.pose, all.map((x) => x.marks)), n = p.marks && measureOf(p.pose, p.marks), last = i === all.length - 1
+  // one of them may be deleted while it plays
+  const [on, setI] = useState(0), i = Math.min(on, all.length - 1), p = all[i], place = fits(p.pose, all.map((x) => x.marks)), n = p.marks && measureOf(p.pose, p.marks), last = i === all.length - 1
   useEffect(() => { if (last) return; const t = setTimeout(() => setI(i + 1), i ? ONE : ONE + 400); return () => clearTimeout(t) }, [i, last])
   return (
     <figure className="mt-4" data-film={last ? 'over' : 'plays'}>
