@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { addDays } from '@/lib/day'
 import { EX } from './exercises'
 import { OUT, SPOTS } from './hurt'
-import { hurts, lowered, nextSession, plan, setLevel, stiffer } from './plan'
+import { hurts, lowered, nextSession, plan, practice, reachDue, setLevel, stiffer } from './plan'
 import { TRACKS } from './program'
 import { advance, go, helped, LEAD, share, skip, type Run } from './run'
 import { answer, asked, canHarder, goBack, chooseWay, copied, end, harder, itHurts, makeEasier, notHere, onceLine, say, sits, smallQuestion, start, takeBack, tell, type Ended, type Now } from './session'
@@ -430,4 +430,15 @@ describe('what was only passed over', () => {
     expect(on({ ...x, log: [{ ...x.log[0], d: '2031-05-01' }, ...x.log.slice(1)], told: [...told, 'copy:2031-05-01'] })).toBe('copy')
     expect(on(copied(x, day))).not.toBe('copy')
   })
+})
+
+it('one evening with a wrong date is no break of four weeks', () => {
+  const { state: s } = simulate({ count: 60 }), day = addDays(s.log.at(-1)!.d, 1), size = (x: State) => practice(x, day)
+  expect(size(s)).toBe(60)
+  for (const [k, d] of [[30, addDays(day, 365)], [59, addDays(day, 365)], [45, addDays(day, 61)], [20, addDays(day, -365)]] as const) expect(size({ ...s, log: s.log.map((e, i) => (i === k ? { ...e, d } : e)) }), `${k} ${d}`).toBe(60)
+  // a real one still is
+  expect(practice(s, addDays(day, 40))).toBeLessThan(60)
+  const near = (d: string): State => ({ ...s, log: [...s.log.map(({ reach: _, ...e }) => e), { d, s: 'A', m: 20, reach: 'hand' }] as State['log'] })
+  expect(reachDue(near(addDays(day, -1)), day)).toBe(false)
+  expect(reachDue(near(addDays(day, 365)), day)).toBe(true)
 })

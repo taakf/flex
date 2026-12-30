@@ -655,3 +655,18 @@ it('AP. left and taken up again at once: a new page, and the old one takes nothi
   const { t } = q.now.run; pass(20); expect(q.now.run.t).not.toBe(t)
   a.act(() => heard.cut!()); expect(q.now.paused).toBe(true); q.off()
 })
+
+it('AQ. "not here" and "sore", said after four in the morning, are still known when something hurts later in the session', async () => {
+  for (const what of ['not here', 'sore']) for (const h of [21, 3]) {
+    const a = await app(new Date(h === 3 ? '2027-03-02T03:40:00' : '2027-03-01T21:00:00'), { log: Array.from({ length: 12 }, (_, k) => ({ d: `2027-02-${String(17 + k).padStart(2, '0')}`, s: k % 2 ? 'B' : 'A', m: 25 })), place: 'home', kit: [], tracks: { round: { lv: 2, n: 5 }, instep: { lv: 1, n: 5 }, hips: { lv: 3, n: 1 }, front: { lv: 5, n: 1 }, middle: { lv: 4, n: 1 }, straddle: { lv: 2, n: 3 } } })
+    a.act(() => a.f.now.start(false)); let p = a.play(); a.act(() => p.now.now()); pass(9); a.act(() => p.now.leave()); p.off()
+    const left = () => { const l = a.f.now.live!; return l.run.items.slice(l.run.n) }, need = left().find((i: any) => i.ex.need)!.ex.need!, count = (all: any[]) => (what === 'sore' ? all.reduce((s, i) => s + i.seconds, 0) : all.filter((i) => i.ex.need === need).length), whole = count(left())
+    vi.setSystemTime(new Date(h === 3 ? '2027-03-02T04:20:00' : '2027-03-01T21:40:00')); see('visible')
+    a.act(() => (what === 'sore' ? a.f.now.sore(true) : a.f.now.notHere(need))); a.act(() => a.f.now.goOn()); p = a.play()
+    const here = () => count(p.now.run.items.slice(p.now.run.n)), less = here()
+    expect(less, `${what} ${h}`).toBeLessThan(whole)
+    a.act(() => p.now.pause()); a.act(() => { p.now.hurts('wrist', false) }); a.act(() => p.now.rested('on'))
+    expect(here(), `${what} ${h}, then the wrist`).toBeLessThanOrEqual(less)
+    p.off()
+  }
+})

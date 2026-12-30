@@ -41,7 +41,7 @@ const WORTH = 150
 /** "Only five more minutes", in the pause: the rest shorter from here on, and the split stays. Nothing when little is left anyway. */
 export function shorter({ state, live }: Now): Now | undefined {
   if (live.cut || live.alone || live.plan.short || live.run.over || live.run.phase === 'ask') return undefined
-  const l = few(state, { ...live, cut: live.run.items.reduce((s, i) => s + i.seconds, 0) })
+  const l = few(asOf(state, live), { ...live, cut: live.run.items.reduce((s, i) => s + i.seconds, 0) })
   return !l.run.over && toGo(l.run) <= toGo(live.run) - WORTH ? { state, live: l } : undefined
 }
 
@@ -62,12 +62,12 @@ const others = (state: State, live: Live, run: Run, items: PlayItem[], track: st
 export function makeEasier(now: Now): Now {
   const { state, live } = plain(now)
   const track = live.run.items[live.run.n].track
-  const items = easier(state, planOf(live), live.run.n, new Date(live.start), waiting(live.run))
-  return { state, live: { ...others(state, live, live.run, items, track), eased: [...new Set([...(live.eased ?? []), track])] } }
+  const s = asOf(state, live), items = easier(s, planOf(live), live.run.n, new Date(live.start), waiting(live.run))
+  return { state, live: { ...others(s, live, live.run, items, track), eased: [...new Set([...(live.eased ?? []), track])] } }
 }
 
 /** Is there a next picture that may come at once, when somebody says "Too easy"? */
-const step = ({ state, live }: Now) => (live.run.over || live.run.phase === 'ask' ? undefined : tooEasy(state, planOf(live), live.run.n, new Date(live.start)))
+const step = ({ state, live }: Now) => (live.run.over || live.run.phase === 'ask' ? undefined : tooEasy(asOf(state, live), planOf(live), live.run.n, new Date(live.start)))
 export const canHarder = (now: Now) => !!step(now)
 
 /** "Too easy": the question about it comes now. The sign decides, not the feeling. */
@@ -76,8 +76,8 @@ export function harder(now: Now): Now {
   return q ? { ...now, live: { ...now.live, early: { q, run }, run: { ...run, phase: 'ask', lead: 0 } } } : now
 }
 
-function again(state: State, live: Live, whole = false): Live {
-  const { run } = live, { hero } = live.plan.session, items = fitted(rebuilt(state, planOf(live), run.n, new Date(live.start), whole), run.n, hero, longest(state, hero, today(live)))
+function again(is: State, live: Live, whole = false): Live {
+  const state = asOf(is, live), { run } = live, { hero } = live.plan.session, items = fitted(rebuilt(state, planOf(live), run.n, new Date(live.start), whole), run.n, hero, longest(state, hero, today(live)))
   // a step that was chosen meanwhile is in it from here on
   const chose = live.chose?.filter((t) => !items.slice(run.n).some((i) => i.track === t))
   return few(state, with_({ ...live, ...(chose ? { chose: chose.length ? chose : undefined } : {}) }, withItems(run, items)), whole ? undefined : toGo(run))
@@ -86,7 +86,7 @@ function again(state: State, live: Live, whole = false): Live {
 /** What this exercise needs is not here: something else comes, only today. */
 export function notHere(now: Now, need: Need): Now {
   const { state, live } = plain(now)
-  const s = without(state, need, today(live))
+  const s = without(asOf(state, live), need, today(live))
   return { state: s, live: again(s, live) }
 }
 
@@ -115,6 +115,9 @@ export function itHurts(now: Now, spot: Spot, kind: Pain): Now {
 
 /** Said after four in the morning, when the next day has begun: this session belongs to the one before, and it counts for it all the same. */
 const onDay = (s: State, day: string, here: string): State => (here === day ? s : { ...s, ...(s.sore === here ? { sore: day } : {}), ...(s.missing?.d === here ? { missing: { d: day, needs: [...new Set([...missingOf(s, day), ...s.missing.needs])] } } : {}) })
+
+/** The same for whatever changes in the session itself. */
+const asOf = (s: State, l: Live): State => onDay(s, today(l), dayKey())
 
 /** The session that was left goes on. What hurts or is sore by now, or is not here any more, has gone out of it in the meantime; after a while away the hold begins again,
     after a long one something easy comes first. Nothing left: then it is over. `here`: the day it is now. */
@@ -154,8 +157,8 @@ export function answer({ state, live }: Now, yes: boolean): Now {
   if (!early) return { state, live }
   // not yet: this exercise goes on where it was, and the end of the session does not ask the same once more. Yes: the next picture at once, and it stays
   if (!yes) return { state, live: { ...unasked(l, early.q.track), run: roomy({ ...early.run, lead: early.run.phase === 'work' ? LEAD : 0 }) } }
-  const { state: s, items } = higher(state, planOf(l), l.run.n, new Date(l.start))
-  return { state: s, live: others(s, l, early.run, items, early.q.track) }
+  const is = asOf(state, l), { state: s, items } = higher(is, planOf(l), l.run.n, new Date(l.start))
+  return { state: is === state ? s : { ...s, sore: state.sore, missing: state.missing }, live: others(s, l, early.run, items, early.q.track) }
 }
 
 export interface Ended {

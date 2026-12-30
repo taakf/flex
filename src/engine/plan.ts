@@ -153,13 +153,14 @@ function heroHold(c: Context): number {
 
 const missed = (from: string, to: string) => daysBetween(from, to) - 1
 
-/** Sessions since four weeks or more without any. Nothing when there was no such break, or when it is made up for. */
+/** Sessions since four weeks or more without any. Nothing when there was no such break, or when it is made up for. By the days, not by the order they were written down in: one evening with a wrong date is no break. */
 function since(s: State, today: string, mine: (e: State['log'][number]) => boolean): number | undefined {
+  const log = s.log.filter((e) => e.d <= today).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0))
   let n = 0, to = today
-  for (let k = s.log.length - 1; k >= 0 && n < BACK; k--) {
-    if (missed(s.log[k].d, to) >= 2 * LONG) return n
-    if (mine(s.log[k])) n++
-    to = s.log[k].d
+  for (let k = log.length - 1; k >= 0 && n < BACK; k--) {
+    if (missed(log[k].d, to) >= 2 * LONG) return n
+    if (mine(log[k])) n++
+    to = log[k].d
   }
   return undefined
 }
@@ -611,7 +612,7 @@ const HIPS = 6
 /** Once a week, near the end of the round back, sitting, always in the same position: how close one gets. Sitting one hand is free for it, with the arms under the knees none is. */
 export const CLOSE = 'Hand between mouth and pelvis: how close?'
 const WEEK = 7
-export const reachDue = (s: State, today: string) => { const last = s.log.findLast((e) => e.reach); return !last || daysBetween(last.d, today) >= WEEK }
+export const reachDue = (s: State, today: string) => { const last = s.log.findLast((e) => e.reach && e.d <= today); return !last || daysBetween(last.d, today) >= WEEK }
 export function checks(items: PlayItem[], hero: string, { hips, reach, lighter }: { hips?: boolean; reach?: boolean; lighter?: boolean } = {}) {
   // with a leg on towels both hands carry: there nobody lets go to feel for the hips
   const real = (i: PlayItem) => i.track === hero && !i.prep && !i.standIn, up = (i: PlayItem) => TRACKS[hero].levels.some((l) => l.grow && l.ex === i.ex.id), sits = reach ? items.findLastIndex((i) => i.ex.id === 'roundsit') : -1
