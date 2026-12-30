@@ -173,7 +173,7 @@ export const GUIDE: Record<string, Guide> = {
     toes: 'Long and loose, not flexed: flexing can twist your knee.', feel: 'The side of your butt, not your knee.', wrong: 'You pull on the foot.', fix: 'Pull at the knee and the shin instead.',
   },
   pigeon: {
-    steps: ['Start on your hands and knees.', 'Bring one knee forward, behind the hand on that side.', 'Lay its foot across, in front of your other hip.', 'Slide your back leg straight behind you.', 'Hips face forward. Walk your hands out, chest down on your leg.'],
+    steps: ['On hands and knees, bring one knee forward, behind that hand.', 'Lay its foot across, in front of your other hip.', 'Slide your back leg straight behind you.', 'Front hip in the air? Put a pillow under it.', 'Hips face forward. Walk your hands out, chest down on your leg.'],
     toes: 'Front foot long, not flexed: flexing can twist your knee. Back foot straight, on its top.', feel: 'Deep in your butt, on the side of your front leg.', wrong: 'You roll over onto the hip of your front leg.', fix: 'Pull that foot closer, or push a pillow under that hip.',
   },
   pigeonfar: {
@@ -189,7 +189,7 @@ export const GUIDE: Record<string, Guide> = {
     toes: FIRM, feel: DEEP, wrong: 'You round forward to get under it.', fix: 'Sit tall and lift the leg higher.',
   },
   lbhlying: {
-    steps: ['Lie on your back, one leg long on the floor.', 'Hold the other shin. Move that knee out to the side.', 'Pull the leg over the shoulder on the same side.', 'Lift your head. Put the shin behind it, low on your shoulders.', 'Push your head back softly. Only then let the foot go.'],
+    steps: ['Lie on your back, one leg long on the floor.', 'Hold the other shin, knee out, and pull it over that shoulder.', 'Lift your head. Put the shin behind it, low on your shoulders.', 'Push your head back softly. Only then let the foot go.', 'With each breath out, push the shin lower. Your head pushes no harder.'],
     toes: 'Flex that foot, so it does not slip.', feel: 'Deep in your hip. Nothing presses on your neck.', wrong: 'The shin presses on your neck.', fix: 'Push it lower, onto your shoulders, or come out.',
   },
   lbback: {

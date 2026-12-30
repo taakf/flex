@@ -136,7 +136,7 @@ const list: Exercise[] = [
   { id: 'figure4', name: 'Figure four', how: 'Lie down, ankle on knee, pull knee across', hold: 'Knee to other shoulder', tip: 'Pull at the knee, not the foot', deeper: BREATH, feel: 'Feel it at the side of your butt', sides: { say: ['Left ankle on top', 'Right ankle on top'] },
     press: ['Push your knee away', 'Relax, pull closer'], risk: 'Knee hurts or groin pinches? Pull less, foot loose.', works: { hip: 1 } },
   // the shin across and the chest down on it: the weight of the trunk does the work, nobody has to pull. What turns the hip out is longest when the thigh is bent up and lies across
-  { id: 'pigeon', name: 'Pigeon', how: 'Front leg folded, back leg long, chest down', ease: 'Stay up on your hands', hold: 'Chest heavy, hips level', tip: 'Press your back hip toward the floor', feel: 'Feel it deep in your butt, not knee', sides: { say: ['Left leg in front', 'Right leg in front'] },
+  { id: 'pigeon', name: 'Pigeon', first: 'Front hip in the air? Pillow under it.', how: 'Front leg folded, back leg long, chest down', ease: 'Stay up on your hands', hold: 'Chest heavy, hips level', tip: 'Press your back hip toward the floor', feel: 'Feel it deep in your butt, not knee', sides: { say: ['Left leg in front', 'Right leg in front'] },
     press: ['Press your front leg down', 'Let go, chest lower'], risk: 'Knee hurts? Front foot closer to your hip.', works: { hip: 1 } },
   // the same one with the shin turned further across: a hand's width at a time, once the hips stay level and the forearms rest. That is how far a hip has to turn out for a leg behind the head
   { id: 'pigeonfar', name: 'Pigeon, foot forward', how: 'Pigeon, front foot further forward, chest down', ease: 'Front foot closer to your hip', hold: 'Chest heavy, hips level', tip: 'Press your back hip toward the floor', feel: 'Feel it deep in your butt, not knee', sides: { say: ['Left leg in front', 'Right leg in front'] },
@@ -149,7 +149,7 @@ const list: Exercise[] = [
     risk: 'Low back aches or foot tingles? Come higher.', am: '-', works: { hip: 0.7, round: 1, add: 0.4, ham: 0.3 } },
   { id: 'tortoiseclasp', name: 'Tortoise, hands together', how: 'Arms under your knees, hands behind your back', hold: 'Face toward your pelvis', tip: 'Make yourself round like a ball', deeper: 'Long breath out, sink deeper', feel: 'Feel it in your back and shoulders',
     risk: 'Hands don’t meet? Hold a T-shirt. Shoulder pinches? Arms forward again.', out: 'Free your hands first, then your arms.', am: '-', works: { hip: 0.9, ham: 0.7, round: 1, shoulder: 0.4 } },
-  { id: 'lbhlying', name: 'Leg behind head', how: 'Lie back, leg behind head, press head back', hold: 'Head back, breathe', tip: 'Leg low on your shoulders, neck free', still: true, care: true, sides: { say: ['Left leg behind', 'Right leg behind'] },
+  { id: 'lbhlying', name: 'Leg behind head', how: 'Lie back, leg behind head, press head back', hold: 'Head back, breathe', tip: 'Each breath out, leg lower, neck free', still: true, care: true, sides: { say: ['Left leg behind', 'Right leg behind'] },
     risk: NERVE, out: OUTLEG, am: 'pigeon', works: { hip: 1, ham: 0.7 } },
   { id: 'lbh2', name: 'Both legs behind head', how: 'On your back, both legs behind your head', hold: 'Head back, breathe', tip: 'Legs low on your shoulders, neck free', mind: 'Other leg on top this time', still: true, care: true,
     risk: NERVE, out: 'One leg at a time, slowly.', am: '-', works: { hip: 1, ham: 0.7, round: 0.5 } },

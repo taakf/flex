@@ -286,7 +286,7 @@ function Ready({ view, all, turning }: { view: View; all: number; turning: boole
       </div>
       {view.feet && <motion.p className="toes" data-feet={view.feet.startsWith('Point') ? 'point' : 'flex'} aria-hidden={turning} initial={false} animate={{ opacity: turning ? 0 : 1 }} transition={{ duration: 0.4, delay: turning ? 0 : 0.15, ease: SOFT }}>{view.feet.startsWith('Point') ? <Pointed /> : <Flexed />}{view.feet}</motion.p>}
       {round && !view.note && !view.feet && <p className="note">{round}</p>}
-      {view.note && <motion.p className="mind" data-care={view.care || undefined} data-soon={!warns || undefined} aria-hidden={!warns} initial={{ opacity: 0 }} animate={{ opacity: warns ? 1 : 0 }} transition={{ duration: 0.4, ease: SOFT }}>{view.note}</motion.p>}
+      {view.note && <motion.p className="mind" data-care={view.care || undefined} data-soon={!warns || undefined} aria-hidden={!warns} initial={{ opacity: 0 }} animate={{ opacity: warns ? 1 : 0 }} transition={{ duration: 0.4, ease: SOFT }}>{/* a line never ends right before the last word of a question */ view.note.replace(/ (\S+\?)/g, '\u00a0$1')}</motion.p>}
     </div>
   )
 }
