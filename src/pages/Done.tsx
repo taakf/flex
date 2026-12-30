@@ -105,7 +105,7 @@ export function Just({ onClose }: { onClose: () => void }) {
 
 /** What the day was. */
 function Sum({ flex: { state, today }, ended: e, hint, onClose }: { flex: Flex; ended: Ended; hint?: string; onClose: () => void }) {
-  const s = useSize(), part = e.share !== undefined, bad = unsaved(), all = allOf(state).sessions, low = s.H < 700, last = state.log.at(-1), now = marksOf(state).all.filter((x) => x.d === today), steps = now.filter((x) => x.ex), marks = [...steps, ...now.filter((x) => !x.ex && (x.id !== 'first' || now.length === 1))].slice(0, 3), streak = streakOf(state, today)
+  /* the day of the session, also when it is four in the morning by now */ const day = e.saved ? dayOf(e) : today, s = useSize(), part = e.share !== undefined && day === today, bad = unsaved(), all = allOf(state).sessions, low = s.H < 700, last = state.log.at(-1), now = marksOf(state).all.filter((x) => x.d === day), steps = now.filter((x) => x.ex), marks = [...steps, ...now.filter((x) => !x.ex && (x.id !== 'first' || now.length === 1))].slice(0, 3), streak = streakOf(state, day)
   // the answers may have changed what comes tomorrow
   return (
     <><div className="scroll pointer-events-auto"><div className="sheet-of" data-foot>
@@ -117,10 +117,10 @@ function Sum({ flex: { state, today }, ended: e, hint, onClose }: { flex: Flex; 
           <div className={cn('grid grid-cols-3 gap-2', low ? 'mt-4' : 'mt-5')}><Tile tone="inverse" n={e.minutes} text={e.minutes === 1 ? 'minute' : 'minutes'} /><Tile tone="accent" n={all} text={all === 1 ? 'session' : 'sessions'} /><Tile n={streak} text="day streak" data-streak={streak} /></div>
         </div>
         <div className={s.land ? 'pt-1' : low ? 'pt-4' : 'pt-6'}>
-          <Week days={weekOf(state, today, today)} today={today} />
+          <Week days={weekOf(state, day, today)} today={today} />
           {marks.length > 0 && <ul className="card tint mt-4 grid gap-3">{marks.map((m) => <li key={m.id} className="flex items-center gap-4" data-mark={m.id}>{m.ex ? <Pic id={m.ex} className="h-[56px] w-[80px] bg-canvas!" /> : <span className="grid w-[80px] flex-none place-items-center"><Badge tone="accent"><Tick /></Badge></span>}<span className="min-w-0"><span className="t-label block text-muted">{m.ex ? 'New step, from now on' : 'Milestone'}</span><b className="t-strong block">{m.title}</b></span></li>)}</ul>}
           {hint && <p className="mt-5 text-pretty text-muted" data-hint>{hint}</p>}
-          <Fact className="mt-3" pic={<Pic id={pictureOf(e.picture.id)} className="h-[60px] w-[88px]" />} title={part ? 'Still today' : 'Tomorrow'} sub={part ? `${e.next.title}, or finish it later` : e.next.title} />
+          <Fact className="mt-3" pic={<Pic id={pictureOf(e.picture.id)} className="h-[60px] w-[88px]" />} title={part ? 'Still today' : day === today ? 'Tomorrow' : 'Next'} sub={part ? `${e.next.title}, or finish it later` : e.next.title} />
         </div>
       </div>
     </div></div>
