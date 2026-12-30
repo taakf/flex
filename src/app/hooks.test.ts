@@ -574,6 +574,8 @@ it('AI. a session in bed that goes on past four in the morning stays one in bed'
   expect(a.f.now.today).toBe('2027-03-02')
   a.act(() => a.f.now.setMusic(false))
   expect(set.mock.calls.every(([, bed]) => bed === true)).toBe(true)
+  // the first call is that of the button; the others come from the apps of the tests before
+  for (const off of [true, false]) { set.mockClear(); a.act(() => a.f.now.mute(off)); expect(set.mock.calls[0][1]).toBe(true) }
   set.mockRestore()
 })
 
@@ -598,4 +600,24 @@ it('AK. a slip that left nothing to train: the day is no day of rest', async () 
     expect(a.store.getState().rested ?? []).not.toContain('2027-03-01')
     return
   }
+})
+
+it('AL. one place is well again and another one hurts, said in one go: what prepares the split is back', async () => {
+  const list = (a: any) => { const l = a.f.now.live!; return l.run.items.slice(l.run.n).map((i: any) => i.ex.id) }
+  for (const first of ['well', 'hurts']) {
+    const a = await app(nights('2027-03-01', 20), { log: Array.from({ length: 12 }, (_, k) => ({ d: `2027-02-${String(16 + k).padStart(2, '0')}`, s: k % 2 ? 'B' : 'A', m: 25 })), tracks: { front: { lv: 3, n: 1 }, middle: { lv: 2, n: 1 } }, hurt: { spot: 'quad', from: '2027-02-27', until: '2027-03-06' } })
+    a.act(() => a.f.now.start(false)); const p = a.play(); a.act(() => p.now.now()); pass(8); a.act(() => p.now.leave()); p.off()
+    expect(list(a)).not.toContain('lungelong')
+    const well = () => a.act(() => a.f.now.quiet(true, 'quad')), hurts = () => a.act(() => a.f.now.hurts('neck', false))
+    if (first === 'well') { well(); hurts() } else { hurts(); well() }
+    const l = list(a), split = l.findIndex((id: string) => id.startsWith('split')); expect(l, first).toContain('lungelong')
+    expect(l.indexOf('lungelong'), first).toBeLessThan(split)
+  }
+})
+
+it('AM. "Back" does not lead to what is not here, also when that was said after four in the morning', async () => {
+  const { start, goBack } = await import('@/engine/session'), { fresh } = await import('@/engine/store'), { live } = start({ ...fresh(), log: [{ d: '2027-02-28', s: 'B', m: 25 }], place: 'home', kit: [], tracks: { front: { lv: 5, n: 3 }, middle: { lv: 4, n: 3 } } } as any, new Date('2027-03-01T20:00'), false), { items } = live.run, n = items.findIndex((_, k) => k > 0 && !!items[k - 1].ex.need && items[k - 1].ex.need !== 'wall'), need = items[n - 1]!.ex.need!
+  const at = { ...live, run: { ...live.run, n, phase: 'work' as const, t: 2 } }, state = { ...fresh(), place: 'home' as const, missing: { d: '2027-03-02', needs: [need] } }
+  expect(goBack({ state, live: at }, '2027-03-02').live.run.n).toBe(n)
+  expect(goBack({ state: { ...state, missing: undefined }, live: at }, '2027-03-02').live.run.n).toBe(n - 1)
 })

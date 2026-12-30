@@ -155,12 +155,13 @@ function Measure({ photos, today, onDone }: { photos: Photo[]; today: string; on
 const CLOSER = 2.6, GLASS = 116
 /** The dots follow the finger, wherever on the picture it lies: so it never covers what it points at. */
 function Dots({ p, marks, onMarks }: { p: Photo; marks: Marks; onMarks: (m: Marks) => void }) {
-  const src = usePicture(p), box = useRef<HTMLDivElement>(null), held = useRef<{ i: number; x: number; y: number; at: [number, number] } | undefined>(undefined), [i, setI] = useState<number>()
+  const src = usePicture(p), box = useRef<HTMLDivElement>(null), held = useRef<{ i: number; x: number; y: number; at: [number, number] } | undefined>(undefined), [i, setI] = useState<number>(), newest = useRef(marks)
   const size = () => box.current!.getBoundingClientRect(), [wide, setWide] = useState(0)
   const down = (e: PointerEvent<HTMLDivElement>) => {
     const b = size(), far = marks.map(([x, y]) => Math.hypot(b.left + x * b.width - e.clientX, b.top + y * b.height - e.clientY)), k = far.indexOf(Math.min(...far))
     e.currentTarget.setPointerCapture(e.pointerId)
     held.current = { i: k, x: e.clientX, y: e.clientY, at: marks[k] }
+    newest.current = marks
     setWide(b.width)
     setI(k)
   }
@@ -168,10 +169,12 @@ function Dots({ p, marks, onMarks }: { p: Photo; marks: Marks; onMarks: (m: Mark
     const h = held.current
     if (!h) return
     const b = size(), to = (v: number) => Math.min(Math.max(v, 0), 1)
-    onMarks(marks.map((m, k) => (k === h.i ? [to(h.at[0] + (e.clientX - h.x) / b.width), to(h.at[1] + (e.clientY - h.y) / b.height)] : m)) as Marks)
+    // kept here, too: the finger can be gone before this is drawn
+    newest.current = newest.current.map((m, k) => (k === h.i ? [to(h.at[0] + (e.clientX - h.x) / b.width), to(h.at[1] + (e.clientY - h.y) / b.height)] : m)) as Marks
+    onMarks(newest.current)
   }
   // touched and left where it is: that is an answer, too
-  const up = () => { if (held.current) onMarks(marks); held.current = undefined; setI(undefined) }
+  const up = () => { if (held.current) onMarks(newest.current); held.current = undefined; setI(undefined) }
   const [a, m, c] = marks.map(([x, y]) => `${x * 400} ${y * 300}`), arch = p.pose === 'arch', high = wide * 0.75
   return (
     <div ref={box} className="relative aspect-[4/3] w-full touch-none" data-dots onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>

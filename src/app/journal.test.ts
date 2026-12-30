@@ -78,6 +78,7 @@ it('a wrong date on the very first day breaks no row of days', () => {
   expect(streakOf({ ...fresh(), log: [{ d: '2027-06-01', s: 'A', m: 20 }, ...days] }, '2027-01-15')).toBe(12)
   expect(begunOn({ ...fresh(), log: [{ d: '2027-06-01', s: 'A', m: 20 }, ...days] })).toBe('2027-01-04')
   expect(begunOn(fresh())).toBeUndefined()
+  expect(marksOf({ ...fresh(), log: [{ d: '2027-06-01', s: 'A', m: 20 }, ...days] }).all.find((m) => m.id === 'first')!.d).toBe('2027-01-04')
 })
 
 describe('the day a step was reached', () => {

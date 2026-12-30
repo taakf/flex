@@ -331,7 +331,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       // what was on before is kept with the progress: it comes back after the app was closed, too
       const was = state.was, sound: SoundMode = yes ? 'off' : was && (was.voice || was.sound !== 'off') ? was.sound : state.music ? 'music' : 'on', voice = !yes && !!was?.voice
       update((s) => ({ ...s, sound, voice, was: yes ? { sound: s.sound, voice: !!s.voice } : undefined }))
-      setSound(sound, place === 'bed', !!state.music)
+      setSound(sound, quietly, !!state.music)
       setVoice(voice)
       if (!yes) { wakeSound(); wakeVoice() }
     },
@@ -348,7 +348,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
       setLive(null)
       update(() => s, true)
       // the photos are not in the file: on a new phone the first ones are offered again
-      if (s.photo) void albumEmpty().then((none) => { if (none) update((x) => ({ ...x, photo: undefined })) })
+      if (s.photo) void albumEmpty().then((none) => { if (none) update((x) => ({ ...x, photo: undefined, photoWas: undefined })) })
       return true
     },
   }

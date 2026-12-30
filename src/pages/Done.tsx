@@ -105,14 +105,14 @@ export function Just({ onClose }: { onClose: () => void }) {
 
 /** What the day was. */
 function Sum({ flex: { state, today }, ended: e, hint, onClose }: { flex: Flex; ended: Ended; hint?: string; onClose: () => void }) {
-  /* the day of the session, also when it is four in the morning by now */ const day = e.saved ? dayOf(e) : today, s = useSize(), part = e.share !== undefined && day === today, bad = unsaved(), all = allOf(state).sessions, low = s.H < 700, last = state.log.at(-1), now = marksOf(state).all.filter((x) => x.d === day), steps = now.filter((x) => x.ex), marks = [...steps, ...now.filter((x) => !x.ex && (x.id !== 'first' || now.length === 1))].slice(0, 3), streak = streakOf(state, day)
+  /* the day of the session, also when it is four in the morning by now */ const day = e.saved ? dayOf(e) : today, s = useSize(), little = e.share !== undefined, /* it can still be gone on with, today */ part = little && day === today, bad = unsaved(), all = allOf(state).sessions, low = s.H < 700, last = state.log.at(-1), now = marksOf(state).all.filter((x) => x.d === day), steps = now.filter((x) => x.ex), marks = [...steps, ...now.filter((x) => !x.ex && (x.id !== 'first' || now.length === 1))].slice(0, 3), streak = streakOf(state, day)
   // the answers may have changed what comes tomorrow
   return (
     <><div className="scroll pointer-events-auto"><div className="sheet-of" data-foot>
       <div className={cn('wrap', !s.land && 'narrow', s.land && 'grid grid-cols-2 items-start gap-x-8')}>
         <div>
           {!s.land && <motion.div className="w-fit" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4, ease: SOFT }}><Checked large className={low ? 'size-[56px]! rounded-[18px]! text-[28px]!' : undefined} /></motion.div>}
-          <h1 className={cn('t-display', !s.land && (low ? 'mt-3' : 'mt-5'))} data-end={part ? 'part' : 'whole'}>{part ? 'Practice saved.' : 'Practice complete.'}</h1>
+          <h1 className={cn('t-display', !s.land && (low ? 'mt-3' : 'mt-5'))} data-end={little ? 'part' : 'whole'}>{little ? 'Practice saved.' : 'Practice complete.'}</h1>
           {bad ? <p role="alert" className="card mt-3 bg-warn-bg text-warn">Not saved. Is the storage of your phone full?</p> : <p className="mt-1 text-muted">{part ? 'Today’s session is still open.' : last ? `${titleOf(last)}${last.bed ? ', in bed' : ''}` : ''}</p>}
           <div className={cn('grid grid-cols-3 gap-2', low ? 'mt-4' : 'mt-5')}><Tile tone="inverse" n={e.minutes} text={e.minutes === 1 ? 'minute' : 'minutes'} /><Tile tone="accent" n={all} text={all === 1 ? 'session' : 'sessions'} /><Tile n={streak} text="day streak" data-streak={streak} /></div>
         </div>

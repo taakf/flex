@@ -90,8 +90,8 @@ const FLAT: [string, string][] = [['front', 'First flat front split'], ['middle'
 
 /** Everything that was reached, the newest first; the first of it is what comes next. */
 export function marksOf(s: State): { next?: Mark & { left: number }; all: Mark[] } {
-  const days = [...new Set(s.log.map((e) => e.d))], all: Mark[] = []
-  if (days.length) all.push({ id: 'first', title: 'First session', sub: titleOf(s.log[0]), d: days[0] })
+  const days = [...new Set(s.log.map((e) => e.d))].sort(), all: Mark[] = []
+  if (days.length) all.push({ id: 'first', title: 'First session', sub: titleOf(s.log.find((e) => e.d === days[0])!), d: days[0] })
   for (const n of DAYS) if (days.length >= n) all.push({ id: `days${n}`, title: `${n} training days`, sub: '', d: days[n - 1] })
   for (const x of s.steps ?? []) if (TRACKS[x.t].levels.some((l) => l.ex === x.ex.split('+')[0])) all.push({ id: `${x.t}${x.ex}`, title: stepTitle(x.t, x.ex), sub: `New step for ${TRACKS[x.t].goal}`, d: x.d, ex: x.ex.split('+')[0] })
   // the same day on which the end of the session says so: with something under the feet the pelvis is as low as they are before it is on the floor

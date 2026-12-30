@@ -43,22 +43,25 @@ interface Props {
 }
 
 export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore: was, soreAt = [], soft: opened, pain, onSore, onGone, onWrong }: Props) {
-  const s = useSize(), today = dayKey(), [spot, setSpot] = useState<Spot>(), [first, setFirst] = useState(!!pain && !all.length), [asks, setAsks] = useState(first)
+  const s = useSize(), today = dayKey(), [spot, setSpot] = useState<Spot>(), [asks, setAsks] = useState(!!pain && !all.length)
   // only sore: first it is asked where, and until something is tapped nothing changes
   const [soft, setSoft] = useState(!!opened), sore = (was || soft) && !asks && !!onSore
   const [rest, setRest] = useState<Rested & { kind: Pain }>(), [floor, setFloor] = useState<'ask' | 'yes' | 'no'>('ask')
   const name = (id: Spot) => SPOTS.find((x) => x.id === id)!.name
   const kneel = spot === 'knee' && !!onKneel && floor !== 'no' ? floor : undefined
   const says = rest ? 'rest' : kneel ? `floor-${kneel}` : spot ? 'how' : soft && sore ? 'sore' : all.length && onGone && !asks ? 'known' : sore ? 'sore' : 'where'
-  const settle = (kind: Pain) => { const r = onPick(spot!, kind); if (r) { setRest({ ...r, kind }); return } setSpot(undefined); setAsks(false); setFirst(false); setSoft(false) }
+  // from one of these pages to the other, and back the same way
+  const [trail, setTrail] = useState<{ asks: boolean; soft: boolean }[]>([])
+  const goes = (to: { asks: boolean; soft: boolean }) => { setTrail([...trail, { asks: says === 'where', soft: says === 'sore' }]); setAsks(to.asks); setSoft(to.soft) }
+  const settle = (kind: Pain) => { const r = onPick(spot!, kind); if (r) { setRest({ ...r, kind }); return } setSpot(undefined); setAsks(false); setSoft(false); setTrail([]) }
   // one step back each time; what was said to hurt is taken back, too
-  const back = () => { if (rest) { setRest(undefined); onRested?.('undo') } else if (kneel === 'yes') setFloor('ask'); else if (spot) { setSpot(undefined); setFloor('ask') } else if (asks && !first) setAsks(false); else onBack() }
+  const back = () => { if (rest) { setRest(undefined); onRested?.('undo') } else if (kneel === 'yes') setFloor('ask'); else if (spot) { setSpot(undefined); setFloor('ask') } else if (trail.length) { const l = trail.at(-1)!; setTrail(trail.slice(0, -1)); setAsks(l.asks); setSoft(l.soft) } else onBack() }
   const pick = (id: Spot) => { setFloor('ask'); setSpot(id) }
   const title = (x: ReactNode, sub?: ReactNode, head?: ReactNode) => <>{head && <p className="t-label mb-1 text-muted">{head}</p>}<h1 className="t-display">{x}</h1>{sub && <p className="mt-2 text-pretty text-muted">{sub}</p>}</>
-  const other = <div className="mt-4 grid gap-2"><Cap data-do="other" onClick={() => setAsks(true)}>{all.length ? 'Something else hurts' : 'Something hurts'}</Cap>{!sore && onSore && <Cap data-do="sore" onClick={() => setSoft(true)}>I’m only sore</Cap>}</div>
+  const other = <div className="mt-4 grid gap-2"><Cap data-do="other" onClick={() => goes({ asks: true, soft: false })}>{all.length ? 'Something else hurts' : 'Something hurts'}</Cap>{!sore && onSore && <Cap data-do="sore" onClick={() => goes({ asks: false, soft: true })}>I’m only sore</Cap>}</div>
   const names: Partial<Record<typeof says, string>> = { where: 'Where does it hurt?', how: 'What kind of pain?', known: 'Resting now', sore: 'Sore where?' }
   return (
-    <Page name="Something hurts" title={names[says]} place={`hurts ${says}${spot ?? ''}`} onBack={back} inner={!!rest || kneel === 'yes' || !!spot || (asks && !first)} wide={s.land && says === 'where'}>
+    <Page name="Something hurts" title={names[says]} place={`hurts ${says}${spot ?? ''}`} onBack={back} inner={!!rest || kneel === 'yes' || !!spot || trail.length > 0} wide={s.land && says === 'where'}>
       <div data-screen="hurts" data-chosen={spot}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={`${says}${spot ?? ''}`} data-says={says} {...(rest ? { 'data-rest': rest.hurt.spot, 'data-days': rest.hurt.until } : {})} {...fresh(0.04, 0.24)}>
@@ -89,14 +92,14 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore:
                       {title('Sore where?', 'What pulls hard there gets softer today.')}
                       <div className="mt-5 grid grid-cols-2 gap-2">{PARTS.map((p) => <Cap key={p.id} on={soreAt.includes(p.id)} data-do={`sore-${p.id}`} className="min-h-[56px]!" onClick={() => { const at = soreAt.includes(p.id) ? soreAt.filter((x) => x !== p.id) : [...soreAt, p.id]; setSoft(true); onSore!(at.length > 0, at) }}>{p.name}</Cap>)}</div>
                       {(was || soreAt.length > 0) && <Main data-do="sore-done" className="mt-4" onClick={onBack}>Done</Main>}
-                      <div className="mt-2 flex justify-between"><Word data-do="unsore" onClick={() => { setSoft(false); onSore!(false); onBack() }}>Not sore</Word><Word data-do="other" onClick={() => { setSoft(false); setAsks(true) }}>Something hurts</Word></div>
+                      <div className="mt-2 flex justify-between"><Word data-do="unsore" onClick={() => { setSoft(false); onSore!(false); onBack() }}>Not sore</Word><Word data-do="other" onClick={() => goes({ asks: true, soft: false })}>Something hurts</Word></div>
                     </>
                   ) : (
                     <div className={s.land ? 'grid grid-cols-2 items-start gap-x-8' : ''}>
                       <div>{title('Where does it hurt?', onRested ? 'Come out of the stretch first. Then point at it.' : 'Point at it, or pick it from the list.')}<BodyMap known={all.map((x) => x.spot)} onPick={pick} /></div>
                       <div>
                         <div role="radiogroup" aria-label="Where does it hurt?" className={cn('grid grid-cols-2 gap-2', !s.land && 'mt-5')}>{ORDER.map((id) => <Cap key={id} role="radio" aria-checked={all.some((x) => x.spot === id)} aria-pressed={undefined} data-spot={id} onClick={() => pick(id)}>{name(id)}</Cap>)}</div>
-                        {onSore && !sore && <Word data-do="sore" className="mt-2" onClick={() => { setAsks(false); setSoft(true) }}>I’m only sore</Word>}
+                        {onSore && !sore && <Word data-do="sore" className="mt-2" onClick={() => goes({ asks: false, soft: true })}>I’m only sore</Word>}
                       </div>
                     </div>
                   )}

@@ -113,11 +113,13 @@ export function itHurts(now: Now, spot: Spot, kind: Pain): Now {
   return { state: s, live: { ...again(s, l), hurt: true, around: spots(s), said: [...new Set([...(live.said ?? []), spot])] } }
 }
 
+/** Said after four in the morning, when the next day has begun: this session belongs to the one before, and it counts for it all the same. */
+const onDay = (s: State, day: string, here: string): State => (here === day ? s : { ...s, ...(s.sore === here ? { sore: day } : {}), ...(s.missing?.d === here ? { missing: { d: day, needs: [...new Set([...missingOf(s, day), ...s.missing.needs])] } } : {}) })
+
 /** The session that was left goes on. What hurts or is sore by now, or is not here any more, has gone out of it in the meantime; after a while away the hold begins again,
     after a long one something easy comes first. Nothing left: then it is over. `here`: the day it is now. */
 export function resume({ state: is, live }: Now, now = Date.now(), here = dayKey(new Date(now))): Live {
-  // said after four in the morning, when the next day has begun: this session belongs to the one before, and it counts for it all the same
-  const day = today(live), state: State = here === day ? is : { ...is, ...(is.sore === here ? { sore: day } : {}), ...(is.missing?.d === here ? { missing: { d: day, needs: [...new Set([...missingOf(is, day), ...is.missing.needs])] } } : {}) }
+  const day = today(live), state = onDay(is, day, here)
   const away = now - live.at, missing = missingOf(state, day), rests = (i: PlayItem) => !!restsFor(pains(state), i.ex.id) || (!!i.ex.need && missing.includes(i.ex.need))
   const hurt = live.run.items.slice(live.run.n).some(rests), sore = state.sore === day && (!live.plan.sore || String(state.soreAt ?? '') !== String(live.plan.soreAt ?? ''))
   // one of the places the list was made around hurts no more, or that was a wrong tap: what is still to come is whole again, with its questions. What still hurts keeps its rest
@@ -126,7 +128,7 @@ export function resume({ state: is, live }: Now, now = Date.now(), here = dayKey
   // it began sore, and that was a slip, too, or is over
   const fit = !!live.plan.sore && state.sore !== day, better = well || fit
   const l = live.alone || (!hurt && !sore && !better) ? live
-    : again(state, { ...live, early: undefined, ...(hurt || well ? { hurt: hurt || said.length > 0 || undefined, around: now_, said: said.length ? said : undefined } : {}), plan: { ...live.plan, ...(well ? { hurt: now_[0] } : {}), ...(fit ? { sore: undefined, soreAt: undefined } : {}), asks: better && !hurt && !sore && !(well && said.length) ? plan(state, new Date(live.start), live.plan.short, 0, live.plan.session).asks.filter((q) => !live.eased?.includes(q.track)) : [], ...(sore ? { sore: true, soreAt: state.soreAt?.length ? state.soreAt : undefined } : {}) } }, better)
+    : again(state, { ...live, early: undefined, ...(hurt || well ? { hurt: hurt || said.length > 0 || undefined, around: now_, said: said.length ? said : undefined } : {}), plan: { ...live.plan, ...(well ? { hurt: now_[0] } : {}), ...(fit ? { sore: undefined, soreAt: undefined } : {}), asks: better && !hurt && !sore && !(well && said.length) ? plan(state, new Date(live.start), live.plan.short, 0, live.plan.session).asks.filter((q) => !live.eased?.includes(q.track)) : [], ...(sore ? { sore: true, soreAt: state.soreAt?.length ? state.soreAt : undefined } : {}) } }, better || gone)
   if (l.run.over) return l
   if (away > KEEP) return warmed(l, (i) => !rests(i))
   const inside = l.run.phase === 'work'
@@ -136,11 +138,11 @@ export function resume({ state: is, live }: Now, now = Date.now(), here = dayKey
 
 /** This hold once more, or the one before when it has only just begun: never one that hurts now, or that needs something that is not here.
     Right after "next" it leads exactly to where one was. */
-export function goBack(now: Now): Now {
+export function goBack(now: Now, here = dayKey()): Now {
   const { state, live } = plain(now)
   const { run } = live
   const prior = run.items[run.n - 1]?.ex
-  const missing = state.missing?.d === today(live) ? state.missing.needs : []
+  const missing = missingOf(onDay(state, today(live), here), today(live))
   const gone = !prior || !!restsFor(pains(state), prior.id) || (!!prior.need && missing.includes(prior.need))
   const before = !gone && ((!!run.left && run.phase === 'ready') || run.phase !== 'work' || run.t <= 5)
   return { state, live: { ...live, run: before ? back(run) : once(run) } }

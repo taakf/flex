@@ -30,7 +30,8 @@ const STAYS = 'flex.here'
 const stays = (() => { try { return !!localStorage.getItem(STAYS) } catch { return false } })()
 
 /** Pages that were opened from others; the last one is seen. */
-interface Open { page: 'goal' | 'stretch' | 'hurts' | 'camera' | 'look' | 'plan' | 'history' | 'marks' | 'review' | 'photos'; id?: string }
+interface Open { page: 'goal' | 'stretch' | 'hurts' | 'camera' | 'look' | 'plan' | 'history' | 'marks' | 'review' | 'photos'; id?: string; /** which one it is, counted: the same page opened again while it still leaves is a new one */ k?: number }
+let opened = 0
 
 /** One stretch on its own is not kept: a session that was left in the middle still waits there. */
 const nothing = () => {}
@@ -61,7 +62,7 @@ export default function App() {
     else last.current = { t: e.timeStamp, x: e.clientX, y: e.clientY, keys }
   }
 
-  const push = (page: Open['page'], id?: string) => setOpen((x) => [...x, { page, id }])
+  const push = (page: Open['page'], id?: string) => setOpen((x) => [...x, { page, id, k: ++opened }])
   /** Back from this page, once: while it leaves it may still say so itself, and that must not close the one below it. */
   const backFrom = (o: Open) => () => setOpen((x) => (x.includes(o) ? x.slice(0, x.indexOf(o)) : x))
   const stretch = (id: string) => push('stretch', id), goal = (id: string) => push('goal', id)
@@ -110,7 +111,7 @@ export default function App() {
             </AnimatePresence>
             <Nav at={tab} onGo={(t) => { if (t !== tab) setTab(t); else document.querySelector('[data-root]')?.parentElement?.scrollTo({ top: 0, behavior: glide() }) }} />
           </Layer>
-          <AnimatePresence initial={false}>{open.map((o, i) => <Layer key={`${i}${o.page}${o.id ?? ''}`} covered={open.length - 1 - i} z={i + 1} onBack={backFrom(o)}>{page(o)}</Layer>)}</AnimatePresence>
+          <AnimatePresence initial={false}>{open.map((o, i) => <Layer key={`${i}${o.page}${o.id ?? ''}.${o.k ?? ''}`} covered={open.length - 1 - i} z={i + 1} onBack={backFrom(o)}>{page(o)}</Layer>)}</AnimatePresence>
         </div></Seen>
         <AnimatePresence initial={false}>{over && <motion.div key={over[0]} className="absolute inset-0 z-50" {...full}>{over[1]}</motion.div>}</AnimatePresence>
         <i aria-hidden className="strip-top" data-tone={dark ? 'none' : 'black'} />
