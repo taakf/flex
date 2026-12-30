@@ -43,7 +43,7 @@ export function briefOf({ state: s, plan, live, done, today, now }: Day): Brief 
   const { session, items } = plan, then = `Tomorrow: ${small(nextOf({ state: s, done, today, now }).title)}.`
   if (unread && !s.log.length) return { kind: 'unread', text: 'Your progress could not be read. Do you have a copy?', why: [], act: 'settings' }
   // of the session that waits: it may be the short one, or have been made shorter
-  if (live) { const did = Math.round(live.run.total / 60), left = Math.max(1, Math.round(toGo(live.run) / 60)); return { kind: 'left', text: `${did} of ${did + left} minutes are done.`, why: [] } }
+  if (live) { const did = Math.round(live.run.total / 60), left = Math.max(1, Math.round(toGo(live.run) / 60)); return { kind: 'left', text: did ? `${did} of ${did + left} minutes are done.` : 'You have only just begun.', why: [] } }
   const over = askQuiet(s, today), all = pains(s), hurt = all[0], rests = hurt && `${restOf(hurt, today)}${all.length > 1 ? `, ${all.length - 1} more ${all.length > 2 ? 'places' : 'place'} too` : ''}.`
   if (over) return { kind: 'quiet', text: QUIET[over.spot], why: [], act: 'hurts' }
   if (!items.length) return { kind: 'none', text: rests ?? 'Too much hurts to stretch today.', why: [], act: 'hurts' }
@@ -61,7 +61,8 @@ export function briefOf({ state: s, plan, live, done, today, now }: Day): Brief 
   if (stall && stall.track === session.hero) return { kind: 'stall', text: `More help for your ${SPLIT[stall.track]} these weeks.`, why: [stallWhy(stall, today)] }
   if (!s.log.length) return { kind: 'first', text: 'Your first session. Everything is shown and said.', why: [] }
   // what comes after today: as if today were done
-  return { kind: 'usual', text: `${session.title} today, ${small(tomorrow({ ...s, log: [...s.log, { d: today, s: session.id, m: plan.minutes, ...(plan.place === 'bed' ? { bed: true } : {}) }] }, today, now.getHours()).title)} tomorrow.`, why: [] }
+  const after = tomorrow({ ...s, log: [...s.log, { d: today, s: session.id, m: plan.minutes, ...(plan.place === 'bed' ? { bed: true } : {}) }] }, today, now.getHours())
+  return { kind: 'usual', text: after.id === session.id ? `${session.title} today, and again tomorrow.` : `${session.title} today, ${small(after.title)} tomorrow.`, why: [] }
 }
 
 /** What the session is made of: which stretches serve which goal, the split of the day first. The way into each position belongs to it, so that the minutes are together those of the session. */

@@ -135,7 +135,7 @@ describe('what a page says is so', () => {
       for (let i = 0; i < 8; i++, d = addDays(d, 1)) {
         if (place === 'bed' && i % 2) s = { ...s, bed: d }
         const now = at(d, h), p = plan(s, now), b = brief(s, now), after = finish(s, p, new Set(p.items.map((x) => x.track)), now), next = plan(after, at(addDays(d, 1), h)).session.title.toLowerCase()
-        if (b.kind === 'usual') expect(b.text, `${d} ${h} ${place}`).toMatch(new RegExp(`^(Front|Middle) split today, ${next} tomorrow\\.$`))
+        if (b.kind === 'usual') expect(b.text, `${d} ${h} ${place}`).toMatch(new RegExp(`^(Front|Middle) split today, (${next}|and again) tomorrow\\.$`))
         // and it still says so in the evening
         expect(brief(after, now, true).text, `${d} ${h} ${place}`).toBe(`Tomorrow: ${next}.`)
         if (h === 8) expect(brief(after, at(d, 20), true).text, `${d} evening ${place}`).toBe(`Tomorrow: ${next}.`)
