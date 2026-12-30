@@ -26,7 +26,7 @@ export const NO_CAMERA: Record<Trouble, string> = { denied: 'Flex may not use th
 /** Where the phone stands and where one lies; or why there is no picture. */
 export function SetUp({ pose, trouble, first, children }: { pose: Pose; trouble?: Trouble; /** the very first one: where the photos go */ first: boolean; children?: ReactNode }) {
   const s = useSize(), info = POSES[pose]
-  return <motion.div className="absolute" style={wordsOf(s)} {...fresh(0.1)}>{trouble ? <><h1 className="t-title">No camera</h1><p className="mt-2 text-pretty text-muted">{NO_CAMERA[trouble]}{children && <> {children}</>}</p></> : <><h1 className="t-title">{info.where}</h1><p className="mt-2 text-pretty text-muted">{info.far}{children && <> {children}</>}</p>{first && <p className="t-label mt-2 text-muted">Your photos stay on this phone.</p>}</>}</motion.div>
+  return <motion.div className="absolute" style={wordsOf(s)} {...fresh(0.1)}>{trouble ? <><h1 className="t-title">No camera</h1><p className="mt-2 text-pretty text-muted">{NO_CAMERA[trouble]}{children && <> {children}</>}</p></> : <><h1 className="t-title">{info.where}</h1><p className="mt-2 text-pretty text-muted">{info.far}{children && <> {children}</>}</p>{first && /* sideways on the smallest phone the buttons stand there; the page of the photos says it, too */ s.H >= 340 && <p className="t-label mt-2 text-muted">Your photos stay on this phone.</p>}</>}</motion.div>
 }
 
 export interface Eye { /** what is in the frame right now */ shot: () => HTMLCanvasElement | undefined; /** a film from now on */ film: () => Reel | undefined }
