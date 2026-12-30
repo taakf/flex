@@ -17,35 +17,35 @@ const all = (p: Plan) => new Set(p.items.map((i) => i.track))
 const hourOf = ({ state, done, now }: Coming) => (done && state.log.at(-1)?.am ? 8 : now.getHours())
 const at = (day: string, hour: number) => new Date(`${addDays(day, hour < 4 ? 1 : 0)}T${String(hour).padStart(2, '0')}:00`)
 
-/** The plan of each coming day, up to `days` of them, tomorrow first. */
-export function comingOf(x: Coming, days = FAR): { d: string; plan: Plan }[] {
-  const hour = hourOf(x), list: { d: string; plan: Plan }[] = []
+type Days = { d: string; plan: Plan }[]
+/** One day after the other, tomorrow first, for as long as somebody asks. */
+function* walk(x: Coming): Generator<Days[number], void> {
+  const hour = hourOf(x)
   let s: State = x.state
   // today first: the session that waits, or the one that is due
   if (!x.done) { const p = x.live?.plan ?? plan(s, x.now); if (p.items.length) s = finish(s, p, all(p), x.now) }
-  for (let n = 1; n <= days; n++) {
+  for (let n = 1; n <= FAR; n++) {
     const d = addDays(x.today, n), when = at(d, hour), p = plan(s, when)
-    list.push({ d, plan: p })
+    yield { d, plan: p }
     if (p.items.length) s = finish(s, p, all(p), when)
   }
-  return list
 }
 
-let last: { x: Coming; list: ReturnType<typeof comingOf> } | undefined
-/** The same, worked out once for as long as nothing has changed. */
-export function ahead(x: Coming): ReturnType<typeof comingOf> {
-  const same = last && last.x.state === x.state && last.x.live === x.live && last.x.done === x.done && last.x.today === x.today && last.x.now.getHours() === x.now.getHours()
-  if (!same) last = { x, list: comingOf(x) }
-  return last!.list
+let last: { x: Coming; list: Days; more: ReturnType<typeof walk> } | undefined
+/** The plan of the next `days` days. Each is worked out once for as long as nothing has changed, and none that nobody looks at. */
+export function ahead(x: Coming, days = FAR): Days {
+  if (!last || last.x.state !== x.state || last.x.live !== x.live || last.x.done !== x.done || last.x.today !== x.today || last.x.now.getHours() !== x.now.getHours()) last = { x, list: [], more: walk(x) }
+  while (last.list.length < days) { const { value } = last.more.next(); if (!value) break; last.list.push(value) }
+  return last.list.slice(0, days)
 }
 
 /** The split of a session in one word: Front, Middle */
 export const wordOf = (session: string) => SESSIONS.find((s) => s.id === session)?.title.split(' ')[0] ?? ''
 /** What each day is about: what was trained, and what is due. */
-export function wordsOf(x: Coming, due: string | undefined): Record<string, string> {
+export function wordsOf(x: Coming, due: string | undefined, days = FAR): Record<string, string> {
   const words: Record<string, string> = {}
   for (const e of x.state.log) words[e.d] = wordOf(e.s)
   if (due && !words[x.today]) words[x.today] = wordOf(due)
-  for (const { d, plan: p } of ahead(x)) if (p.items.length) words[d] = wordOf(p.session.id)
+  for (const { d, plan: p } of ahead(x, days)) if (p.items.length) words[d] = wordOf(p.session.id)
   return words
 }

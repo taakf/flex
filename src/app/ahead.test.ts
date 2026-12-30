@@ -5,7 +5,9 @@ import { simulate } from '@/engine/simulate'
 import { fresh } from '@/engine/store'
 import type { State } from '@/engine/types'
 import { addDays, dayKey } from '@/lib/day'
-import { ahead, comingOf, FAR, wordsOf, type Coming } from './ahead'
+import { ahead, FAR, wordsOf, type Coming } from './ahead'
+
+const comingOf = ahead
 
 const at = (day: string, hour = 19) => new Date(`${day}T${String(hour).padStart(2, '0')}:00`)
 const now = (state: State, day: string, hour = 19): Coming => ({ state, live: null, done: state.log.some((e) => e.d === day), today: day, now: at(day, hour) })
@@ -41,8 +43,10 @@ it('front split and middle split take turns, and every day has something to do',
 })
 it('nothing is changed by looking ahead, and it is worked out only once', () => {
   const s = simulate({ count: 12 }).state, was = JSON.stringify(s), x = now(s, '2027-01-16')
-  expect(ahead(x)).toBe(ahead({ ...x }))
-  expect(ahead({ ...x, state: { ...s } })).not.toBe(ahead(x))
+  const [a] = ahead(x, 3)
+  expect(ahead({ ...x })[0]).toBe(a)
+  expect(ahead(x, 3)).toEqual(ahead(x).slice(0, 3))
+  expect(ahead({ ...x, state: { ...s } })[0]).not.toBe(a)
   expect(JSON.stringify(s)).toBe(was)
 })
 it('where everything hurts there is nothing to show', () => {

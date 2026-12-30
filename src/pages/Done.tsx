@@ -119,7 +119,7 @@ function Sum({ flex, ended: e, hint, onClose }: { flex: Flex; ended: Ended; hint
           <div className={cn('grid grid-cols-3 gap-2', low ? 'mt-4' : 'mt-5')}><Tile tone="inverse" n={e.minutes} text={e.minutes === 1 ? 'minute' : 'minutes'} /><Tile tone="accent" n={all} text={all === 1 ? 'session' : 'sessions'} /><Tile n={streak} text="day streak" data-streak={streak} /></div>
         </div>
         <div className={s.land ? 'pt-1' : low ? 'pt-4' : 'pt-6'}>
-          <Week days={weekOf(state, day, today)} today={today} words={wordsOf({ ...flex, live: null, done: !part }, undefined)} />
+          <Week days={weekOf(state, day, today)} today={today} words={wordsOf({ ...flex, live: null, done: !part }, undefined, 6)} />
           {marks.length > 0 && <ul className="card tint mt-4 grid gap-3">{marks.map((m) => <li key={m.id} className="flex items-center gap-4" data-mark={m.id}>{m.ex ? <Pic id={m.ex} className="h-[56px] w-[80px] bg-canvas!" /> : <span className="grid w-[80px] flex-none place-items-center"><Badge tone="accent"><Tick /></Badge></span>}<span className="min-w-0"><span className="t-label block text-muted">{m.ex ? 'New step, from now on' : 'Milestone'}</span><b className="t-strong block">{m.title}</b></span></li>)}</ul>}
           {hint && <p className="mt-5 text-pretty text-muted" data-hint>{hint}</p>}
           <Fact className="mt-3" pic={<Pic id={pictureOf(e.picture.id)} className="h-[60px] w-[88px]" />} title={part ? 'Still today' : day === today ? 'Tomorrow' : 'Next'} sub={part ? `${e.next.title}, or finish it later` : e.next.title} />

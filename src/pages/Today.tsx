@@ -107,7 +107,7 @@ function Own({ flex, onHistory, onMarks, onPlan, onDay }: { flex: Flex } & Ways)
     const all = state.log.slice(-3).reverse()
     return <section data-own="history">{head('Last sessions', 'History', () => onHistory())}{all.length ? all.map((e, i) => <Fact key={`${e.d}${i}`} pic={<Badge tone="accent"><Tick /></Badge>} title={titleOf(e)} sub={`${dateName(e.d, today)}, ${tagsOf(e).join(', ')}`} />) : <p className="text-muted">Your sessions will appear here.</p>}</section>
   }
-  return <section data-own="week">{head('This week', 'Calendar', () => onHistory())}<Week days={weekOf(state, today, today)} today={today} words={wordsOf(flex, (flex.live?.plan ?? flex.plan).session.id)} onDay={(d, is) => (is === 'ahead' ? onDay(d) : is === 'today' ? onPlan() : onHistory(d))} /></section>
+  return <section data-own="week">{head('This week', 'Calendar', () => onHistory())}<Week days={weekOf(state, today, today)} today={today} words={wordsOf(flex, (flex.live?.plan ?? flex.plan).session.id, 6)} onDay={(d, is) => (is === 'ahead' ? onDay(d) : is === 'today' ? onPlan() : onHistory(d))} /></section>
 }
 
 /** What the session is made of, and why. */

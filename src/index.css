@@ -346,6 +346,8 @@
   [data-lies='side'] .col { padding-right: calc((100% - var(--sl) - var(--sr)) * 0.53 + var(--sr) + 8px); padding-bottom: max(calc(var(--sb) - 8px), 6px); }
   [data-lies='side'] .slot { position: absolute; left: calc(var(--sl) + (100% - var(--sl) - var(--sr)) * 0.47 + 8px); right: var(--sr); top: 10px; bottom: 10px; }
   [data-lies='side'] .tops[data-full] + .slot { top: 64px; }
+  /* on a small phone lying on its side a warning stays on two lines, or it would lie on the sign for the feet */
+  @media (max-width: 760px) { [data-lies='side'] .tops .hint { padding: 7px 12px; font-size: 15px; line-height: 20px; letter-spacing: -0.2px; } }
   /* on its side there is no more height to give: only what stands beside the clock makes way */
   [data-lies='side'] .cue-room { height: calc(var(--u) * 80); }
   [data-lies='side'] .cue[data-len='c'] { font-size: calc(var(--u) * 26); }

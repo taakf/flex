@@ -17,7 +17,7 @@ export function Week({ days, today, words = {}, onDay, className }: { days: Day[
         const day = <><span aria-hidden className="t-cap text-muted">{LETTERS[i]}</span><Box is={x.is} now={x.d === today}>{Number(x.d.slice(8))}</Box><span aria-hidden className={cn('week-word', x.d === today ? 'text-ink' : 'text-muted')}>{word ?? ' '}</span></>
         return (
           <li key={x.d} data-day={x.d} data-is={x.is}>
-            {onDay && word ? <button type="button" data-do="day" aria-label={says} className="press grid w-full justify-items-center gap-[6px]" onClick={() => onDay(x.d, x.is)}>{day}</button> : <span role="img" aria-label={says} className="grid justify-items-center gap-[6px]">{day}</span>}
+            {onDay && word ? <button type="button" data-do="day" aria-label={says} className="press relative grid w-full justify-items-center gap-[6px] after:absolute after:-inset-x-[3px] after:inset-y-0" onClick={() => onDay(x.d, x.is)}>{day}</button> : <span role="img" aria-label={says} className="grid justify-items-center gap-[6px]">{day}</span>}
           </li>
         )
       })}
