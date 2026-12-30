@@ -174,9 +174,9 @@ final class FlexOnIPhone: XCTestCase {
     }
     sleep(3); shot("done"); tree(safari, "done"); XCTAssert(seen >= 4, "the other exercises came, \(seen) of them")
     XCTAssert(over.exists, "the session ends")
-    if press(page, ["Forearm"], wait: 5) { sleep(6); shot("done-said") }
-    for i in 1...3 where page.buttons["Not yet"].exists || page.buttons["No"].exists { press(page, ["Not yet", "No"], wait: 3); sleep(3); shot("done-question-\(i)") }
-    XCTAssert(press(page, ["Done for today"], wait: 14), "back to the first page"); sleep(2); shot("first-page")
+    if press(page, ["Forearm"], wait: 5) { sleep(2); shot("done-said"); XCTAssert(press(page, ["Continue"], wait: 8), "it goes on when you say so"); sleep(3) }
+    for i in 1...3 where page.buttons["Not yet"].exists || page.buttons["No"].exists { press(page, ["Not yet", "No"], wait: 3); sleep(3); shot("done-question-\(i)"); if page.buttons["Continue"].exists { press(page, ["Continue"], wait: 3); sleep(2) } }
+    XCTAssert(press(page, ["Back to Today"], wait: 14), "back to the first page"); sleep(2); shot("first-page")
     XCTAssert(press(page, ["Progress"], wait: 12), "Progress opens"); sleep(2); shot("progress"); tree(safari, "progress")
     XCTAssert(tap([begins(safari, "Front oversplit")], "a goal", wait: 12), "a goal opens"); sleep(2); shot("goal")
     XCTAssert(press(page, ["Back"], wait: 12), "and closes"); sleep(2)
