@@ -72,7 +72,7 @@ const presses = (i: PlayItem) => !!i.ex.press && i.beats.some((b) => b.text === 
 /** Is this the first one that presses against the floor? The arch only lifts, that is something else. */
 export const firstPress = (items: PlayItem[], n: number, at: number) => presses(items[n]) && items[n].beats.find((b) => b.text === items[n].ex.press![0])!.at === at && !items.slice(0, n).some(presses)
 /** What the feet do at the start of a wide sit: first with a stop at the full point, later without one. */
-const pointing = (f: NonNullable<PlayItem['feet']>) => (f.stay ? 'Point, hold three seconds, flex' : 'Point and flex, keep moving')
+const pointing = (f: NonNullable<PlayItem['feet']>) => (f.stay ? 'Point, hold three seconds, let go' : 'Point and let go, keep moving')
 
 const capital = (x: string) => x.replace(/^./, (c) => c.toUpperCase()), small = (x: string) => (x.startsWith('DeMarlo') ? x : x.replace(/^./, (c) => c.toLowerCase()))
 

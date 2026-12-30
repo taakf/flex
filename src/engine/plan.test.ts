@@ -333,7 +333,7 @@ describe('inside a hold', () => {
       else { expect(i.move, i.ex.id).toBeGreaterThanOrEqual(10); expect(i.seconds - i.move, i.ex.id).toBeGreaterThanOrEqual(10) }
     }
   })
-  it('the first hold of a wide sit begins with point and flex: slow with a stop for two months, then quick, and no second longer', () => {
+  it('the first hold of a wide sit begins with points: slow with a stop for two months, then quick, and no second longer', () => {
     const wide = (p: Plan) => p.items.filter((i) => i.ex.feet)
     const pace = new Set<string>()
     // standing the feet carry her: it begins with the first sitting one

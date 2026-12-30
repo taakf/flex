@@ -53,8 +53,8 @@ const ASK = 3
 const AGAIN = 2
 /** Questions in one session. */
 const MANY = 2
-/** Point and flex at the start of a wide sit, while one settles in: four slow ones that stay at the full point, and after so many
-    sessions (two months) eight quick ones without a stop. That is the way ballet teaches it. */
+/** Slow points at the start of a wide sit, while one settles in: four that stay at the full point, and after so many sessions
+    (two months) eight quick ones without a stop. Let go in between, never flexed: with straight legs toes pulled up cost depth, a point does not. */
 const FEET = { seconds: 32, slow: { tempo: 8, stay: 3 }, quick: { tempo: 4, stay: 0 }, after: 60 }
 /** The arch of a foot that stands on the floor anyway: up for ten seconds, twice, in the first set, once it was said how strong it should pull. It takes no time of its own. */
 const ARCH = [27, 42]

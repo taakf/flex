@@ -134,7 +134,7 @@ describe('what the screen says', () => {
   })
   it('the wide sit: first the feet, with a stop at the full point for two months, then hold still with pointed toes', () => {
     const years = simulate({ count: 63, yes: () => false, place: 'anywhere', start: setLevel(fresh(), 'straddle', 1) }).plans
-    for (const [n, line] of [[20, 'Point, hold three seconds, flex'], [60, 'Point and flex, keep moving']] as const) {
+    for (const [n, line] of [[20, 'Point, hold three seconds, let go'], [60, 'Point and let go, keep moving']] as const) {
       const p = plan(years[n].state, evening(addDays(START, n + 1))), { seen, said } = moments(begin(p.items))
       const mine = seen.filter(({ r }) => r.phase === 'work' && r.items[r.n].ex.id === 'straddle'), first = mine.filter(({ r }) => !r.items[r.n].set)
       expect(first.length).toBeGreaterThan(0)

@@ -51,8 +51,8 @@ const HAM = 'Behind your front thigh, in the middle. Not under your butt, not be
 /** a pull behind the knee is mostly the nerve, not the muscle: a little bend, and it goes to the middle of the thigh. Not where the legs are meant to be straight */
 const HAMKNEE = 'Behind your front thigh, in the middle. Behind your knee? Bend it a little.', BOTHKNEE = 'Front of your back hip, behind your front thigh. Behind your knee? Bend it a little.'
 const LONGFEET = 'Point both feet softly. The back foot lies on its top.', HEEL = 'Slide on your heel. Then point both feet softly, back foot on its top.'
-const DOWN = 'Flex: pull your toes toward your knees. They look forward, weight on the inner edge.', WHEEL = 'First point and flex slowly. Then point them softly, kneecaps up.'
-const HANDS = 'Loose. Your hands hold them in the middle, not at the toes.', LONGONE = 'Point that foot softly, ankle straight, not turned in.', FLAT = 'Feet flat, toes forward.', TOPS = 'The tops of your feet lie on the floor.', LONG = 'Straight, heels together, never curled.', FIRM = 'Flex that foot, so the ankle stays firm.'
+const DOWN = 'Flex: pull your toes toward your knees. They look forward, weight on the inner edge.', WHEEL = 'First point them slowly, a few times. Then point them softly, kneecaps up.'
+const HANDS = 'Loose. Your hands hold them in the middle, not at the toes.', FLAT = 'Feet flat, toes forward.', TOPS = 'The tops of your feet lie on the floor.', LONG = 'Straight, heels together, never curled.', FIRM = 'Flex that foot, so the ankle stays firm.'
 const INNER = 'Both inner thighs the same, nothing at your knees.', MID = 'Behind your thighs, in the middle.', DEEP = 'Deep in your hip, not in your knee.', FACE = 'Let your head sink, face toward your pelvis.'
 
 const split = (steps: string[], toes: string, feel: string, wrong = 'Your hips turn to the side of your back leg.', fix = 'Come up a little, turn the button forward, then sink again.'): Guide => ({ steps, toes, feel, wrong, fix, cue: POINT, square: true })
@@ -102,7 +102,7 @@ export const GUIDE: Record<string, Guide> = {
   },
   middleover: {
     steps: ['Sit, legs wide. Equal piles under both calves: towels, later firm cushions.', 'The piles close to your knees, kneecaps up.', 'Hands in front of you. Lean forward and lift your butt.', 'Both legs in one straight line, squeeze your thighs.', 'Lean on your hands. Your pelvis sinks slowly to the floor.'],
-    toes: 'Flex them while you lean in. Point them once you hold still.', feel: INNER, wrong: 'The towels are under your feet, and it pulls in your knees.', fix: 'Come up and move them closer to your knees.',
+    toes: 'Point them softly. They hang free, past the towels.', cue: POINT, feel: INNER, wrong: 'The towels are under your feet, and it pulls in your knees.', fix: 'Come up and move them closer to your knees.',
   },
   machine: {
     steps: ['Sit at the very back of the seat, chest up.', 'Pull your butt cheeks back with your hands, then sit tall.', 'Legs on the pads, kneecaps facing the ceiling.', 'Turn the wheel until you feel your inner thighs. Stop.', 'Breathe out, and turn it a little more.'],
@@ -152,19 +152,19 @@ export const GUIDE: Record<string, Guide> = {
   },
   ploughbed: {
     steps: ['Fold towels flat and firm, one hand width high, near the bed.', 'Lie down, shoulders and elbows on them, head on the floor.', 'Press your arms down. Lift your legs slowly over your head.', 'Hands on your back, hips above your shoulders.', 'Feet on the bed. Bend your knees: your back rounds more.'],
-    toes: 'Once they rest on the bed, point them softly.', feel: 'The weight is on your shoulders, and you breathe calmly.', wrong: 'The weight is on your neck.', fix: 'Come down slowly and fold the towels higher.',
+    toes: 'Tuck your toes on the bed, so your feet carry some of the weight.', feel: 'The weight is on your shoulders, and you breathe calmly.', wrong: 'The weight is on your neck.', fix: 'Come down slowly and fold the towels higher.',
   },
   kneesears: {
     steps: ['Lie down, shoulders and elbows on folded towels, head on the floor.', 'Press your arms down. Lift your legs slowly over your head.', 'Hands on your back, hips above your shoulders.', 'Bend your knees. They sink beside your ears.', 'Later, lay your arms on the floor, away from your head.'],
-    toes: 'Point them softly, their tops on the floor.', feel: 'Your whole back is round, and your throat feels free.', wrong: 'You push your knees down.', fix: 'Let them hang and breathe out.',
+    toes: TOPS, feel: 'Your whole back is round, and your throat feels free.', wrong: 'You push your knees down.', fix: 'Let them hang and breathe out.',
   },
   tortoisebent: {
     steps: ['Sit with your legs wide, knees bent, feet flat.', 'Lean forward. Slide your arms under your knees, from the inside.', 'Round your whole back.', FACE],
-    toes: 'Feet flat, whole soles on the floor.', feel: 'Your whole back and the back of your hips.', wrong: 'You push your chest flat to the floor.', fix: 'Make your back round instead.',
+    toes: 'Feet flat on the floor. They may shift while your arms slide under.', feel: 'Your whole back and the back of your hips.', wrong: 'You push your chest flat to the floor.', fix: 'Make your back round instead.',
   },
   tortoiseclasp: {
     steps: ['Sit, knees bent and wide, heels eight hand widths from your butt.', 'Arms under your knees, from the inside.', 'Turn your arms and reach around to your low back.', 'Hold your hands there, or a T-shirt between them.', FACE],
-    toes: 'Point them softly, heels on the floor.', cue: POINT, feel: 'Your whole back and your shoulders. One hand width is your palm.', wrong: 'You pull hard and your shoulder pinches.', fix: 'Arms forward again. Next time use a T-shirt.',
+    toes: 'Loose, heels on the floor.', feel: 'Your whole back and your shoulders. One hand width is your palm.', wrong: 'You pull hard and your shoulder pinches.', fix: 'Arms forward again. Next time use a T-shirt.',
   },
 
   // ── legs behind the head and the back ──
@@ -178,15 +178,15 @@ export const GUIDE: Record<string, Guide> = {
   },
   pigeonfar: {
     steps: ['Start in your pigeon, hands on the floor.', 'Move your front foot forward, one hand width at a time.', 'At most until your shin lies straight across in front of you.', 'Hips level. Walk your hands out, chest down on your leg.'],
-    toes: 'Flex your front foot, so the ankle stays firm. Back foot straight, on its top.', feel: 'Deep in your butt, on the side of your front leg.', wrong: 'Your hip lifts, or it pulls in your knee.', fix: 'Move your foot one hand width back toward your hip.',
+    toes: 'Point the front foot softly, ankle straight. Only once your shin lies straight across, flex it.', cue: POINT, feel: 'Deep in your butt, on the side of your front leg.', wrong: 'Your hip lifts, or it pulls in your knee.', fix: 'Move your foot one hand width back toward your hip.',
   },
   foottoface: {
     steps: ['Sit tall, one leg bent on the floor.', 'Hold the other leg above the ankle, with both hands.', 'Move its knee out and back first.', 'Then bring the foot toward your face.'],
-    toes: LONGONE, feel: DEEP, wrong: 'Your face goes down to the foot.', fix: 'Sit tall and move the knee back more.',
+    toes: FIRM, feel: DEEP, wrong: 'Your face goes down to the foot.', fix: 'Sit tall and move the knee back more.',
   },
   legtoshoulder: {
     steps: ['Sit tall, one leg bent on the floor.', 'Lift the other leg. The opposite hand holds it above the ankle.', 'Push your free arm under that knee, from the inside.', 'Go on until the knee lies high on your upper arm.', 'Put that hand on the floor beside you.'],
-    toes: LONGONE, feel: DEEP, wrong: 'You round forward to get under it.', fix: 'Sit tall and lift the leg higher.',
+    toes: FIRM, feel: DEEP, wrong: 'You round forward to get under it.', fix: 'Sit tall and lift the leg higher.',
   },
   lbhlying: {
     steps: ['Lie on your back, one leg long on the floor.', 'Hold the other shin, knee out, and pull it over that shoulder.', 'Lift your head. Put the shin behind it, low on your shoulders.', 'Push your head back softly. Only then let the foot go.', 'With each breath out, push the shin lower. Your head pushes no harder.'],
@@ -194,7 +194,7 @@ export const GUIDE: Record<string, Guide> = {
   },
   lbback: {
     steps: ['Sit. Put one leg behind your head, shin on your shoulders.', 'Lean to your other side, onto that forearm.', 'Hold the shin and push it lower, across your back.', 'The foot comes out under your other armpit.', 'Put that arm over the shin, then sit up.'],
-    toes: 'Point it to slip under your armpit. Then flex it, so it hooks.', feel: 'Deep in your hip, and your head is free.', wrong: 'The shin stays on your neck.', fix: 'Take it off, move your knee further out, try again.',
+    toes: 'Point it to slip under your armpit. Then ankle firm, and never pull on it.', feel: 'Deep in your hip, and your head is free.', wrong: 'The shin stays on your neck.', fix: 'Take it off, move your knee further out, try again.',
   },
   lbh2: {
     steps: ['Lie on your back.', 'Put the first leg behind your head and hold it.', 'Bring the second leg over the first.', 'Cross your ankles, so they hold each other.', 'Push your head back softly.'],
@@ -202,11 +202,11 @@ export const GUIDE: Record<string, Guide> = {
   },
   halfknot: {
     steps: ['Lie on your back. Put one leg behind your upper back.', 'Its foot comes out under your other armpit. Arm over that shin.', 'Bring the other shin over your head, onto your shoulders.', 'Push your head back softly.', 'Out: this leg off your head first, then the other.'],
-    toes: 'Point the first to slip under your armpit. Then flex both, so they hook.', feel: 'Deep in both hips, and your head is free.', wrong: 'The upper shin bends your neck forward.', fix: 'Push it lower, onto your shoulders, or take it off.',
+    toes: 'Point the first to slip under your armpit. Flex the one behind your head.', feel: 'Deep in both hips, and your head is free.', wrong: 'The upper shin bends your neck forward.', fix: 'Push it lower, onto your shoulders, or take it off.',
   },
   knot: {
     steps: ['Lie on your back. Put one leg behind your upper back.', 'Its foot comes out under your other armpit.', 'Pull the second shin behind you, over the first.', 'That foot comes out under the other arm.', 'Arms over both shins. Round your back, face toward your pelvis.'],
-    toes: 'Point them to slip under your armpits. Then flex them, so they hook.', feel: 'Deep in both hips, and along your round back.', wrong: 'The second leg does not come over.', fix: 'Push the first shin lower across your back, then try again.',
+    toes: 'Point them to slip under your armpits. Then ankles firm, and never pull on them.', feel: 'Deep in both hips, and along your round back.', wrong: 'The second leg does not come over.', fix: 'Push the first shin lower across your back, then try again.',
   },
 
   // ── feet ──
@@ -335,19 +335,18 @@ export const cueOf = (id: string): string | undefined => GUIDE[id]?.cue
 
 /** The sign for the feet: where they go, and in a few words which ones. */
 export interface Sign { is: 'point' | 'flex' | 'loose'; say: string; /** the voice needs a few more words than the sign has room for */ aloud?: string }
-const s = (is: Sign['is'], say: string, aloud?: string): Sign => ({ is, say, aloud }), PT = s('point', POINT), FX = s('flex', FLEX), THAT = s('flex', 'Flex that foot'), UPPER = s('point', 'Point that foot'), FRONT = s('flex', 'Front foot flexed', 'Flex your front foot'), FREE = s('loose', 'Feet loose')
-/** Where the feet make a difference beyond what is said aloud: while one gets into it, and in the hold. The same as in "Toes" above, never something new. */
+const s = (is: Sign['is'], say: string, aloud?: string): Sign => ({ is, say, aloud }), PT = s('point', POINT), FX = s('flex', FLEX), THAT = s('flex', 'Flex that foot'), UPPER = s('point', 'Point that foot'), FREE = s('loose', 'Feet loose')
+/** Where the feet make a difference beyond what is said aloud: while one gets into it, and in the hold. The same as in "Toes" above, never something new.
+ *  Never without a reason: it is taught like this in this very position, or a study or the anatomy speaks for it, and it costs the stretch nothing. */
 const SIGNS: Record<string, { get?: Sign; hold?: Sign }> = {
-  // flexed on the way in, where the knees carry; pointed once one is there
-  middle: { get: FX, hold: PT }, middleover: { get: FX, hold: PT },
-  // pointed to slip under the arm, flexed once it is through: then it hooks. In the legs behind the head the same
-  lbback: { hold: THAT }, halfknot: { hold: FX }, knot: { hold: FX }, lbhlying: { get: THAT, hold: THAT }, lbh2: { get: FX, hold: FX },
-  // the further forward the shin, the more a long foot turns in and takes the knee with it
-  pigeonfar: { get: FRONT, hold: FRONT }, figure4: { get: THAT, hold: THAT },
-  // not "that foot": from two metres nobody understands it
-  foottoface: { get: PT, hold: PT }, legtoshoulder: { get: PT, hold: PT },
-  // the first round begins with moving feet, and over the head they have to land first: only after that they point
-  straddle: { hold: PT }, machine: { hold: PT }, ploughbed: { hold: PT }, kneesears: { hold: PT },
+  // flexed on the way down, where the feet still carry; pointed once one is there. With the legs up they hang free and point all the time
+  middle: { get: FX, hold: PT },
+  // behind the head a flexed foot does not slip. Behind the back nobody teaches one: there is no sign, a leg must never hang on its foot
+  lbhlying: { get: THAT, hold: THAT }, lbh2: { get: FX, hold: FX },
+  // a firm ankle spares the knee: taught like this by name in all three
+  figure4: { get: THAT, hold: THAT }, foottoface: { get: THAT, hold: THAT }, legtoshoulder: { get: THAT, hold: THAT },
+  // the first round begins with moving feet: only after that they point
+  straddle: { hold: PT }, machine: { hold: PT },
   // the floor points it anyway
   lungelong: { hold: s('point', 'Back foot pointed') },
   // the only one where they stay loose: the hands pull on them, and neither way helps the back

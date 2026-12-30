@@ -220,7 +220,7 @@ export interface PlayItem {
   seconds: number
   /** seconds at the beginning spent moving in and out; the rest is held */
   move: number
-  /** in these seconds only the feet move: seconds for one point and flex, and how many of them it stays at the full point */
+  /** in these seconds only the feet move: seconds for one point and letting go, and how many of them it stays at the full point */
   feet?: { tempo: number; stay: number }
   beats: Beat[]
   /** place in the session: one part of the top bar */

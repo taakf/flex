@@ -106,8 +106,8 @@ export function Player({ start, flex, place, first, solo, quiet, onQuiet, keep, 
   const phase = paused ? 'paused' : asks ? 'ask' : waits ? 'wait' : view.lead ? 'lead' : view.press ? 'press' : get ? 'ready' : 'work'
   const lead = view.lead !== undefined && !paused, line = turning ? 'Switch sides' : lead ? ex.how : view.line
   // the feet: while one gets into it, and as long as one is there. Where they move in the pace of the clock the sign moves with them
-  const moves = view.doing === 'feet' && item.feet ? { tempo: item.feet.tempo, stay: item.feet.stay, from: -1 } : ex.id === 'airpoint' && !get ? { tempo: ex.tempo!, stay: ex.stay ?? 0, from: 0 } : undefined
-  const sign: Sign | undefined = moves ? (view.doing === 'feet' ? { is: 'point', say: 'Point and flex' } : signOf(ex.id, true)) : signOf(ex.id, !get)
+  const moves = view.doing === 'feet' && item.feet ? { tempo: item.feet.tempo, stay: item.feet.stay, from: 0 } : ex.id === 'airpoint' && !get ? { tempo: ex.tempo!, stay: ex.stay ?? 0, from: 0 } : undefined
+  const sign: Sign | undefined = moves ? (view.doing === 'feet' ? { is: 'point', say: 'Point, let go' } : signOf(ex.id, true)) : signOf(ex.id, !get)
   // one line for each stretch: which one, of how many; and which go of this one
   const go = Math.round((pl.parts[pl.part] ?? 0) * pl.within) + 1, tiles = shown === 'usual' && cam === 'off' && !s.land && !asks
   const note = !paused && !asks && !turning && !lead ? view.note : undefined, points = !!sign && !turning && !paused && !asks && !out, hint = shot.said ?? told ?? (get && view.again && !/^(Round|Switch)/.test(view.again) && !paused ? view.again : undefined)
