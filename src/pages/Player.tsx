@@ -30,7 +30,7 @@ import { Panel } from '@/ui/Panel'
 import { feetOf, pictureOf } from '@/ui/photos'
 import { Replay, type Film } from '@/ui/Replay'
 import { ahead, Stage } from '@/ui/Stage'
-import { useSize } from '@/ui/size'
+import { useSize, type Size } from '@/ui/size'
 import { touch } from '@/ui/touch'
 import { Hurts } from './Hurts'
 import { Display } from './Settings'
@@ -117,12 +117,12 @@ export function Player({ start, flex, place, first, solo, quiet, onQuiet, keep, 
         <div className="col">
           <header className="bar-top">
             <Round label="Leave" data-do="end" className="-ml-[11px]" onClick={pl.leave}><Close /></Round>
-            <p className="t-strong tn min-w-0 flex-1 truncate text-center">{solo ? 'One stretch' : tiles || asks ? <>{nameOf(start.live.plan.session, run.items)}<span className="font-medium text-muted" data-minutes={pl.minutes}>, {pl.minutes} min left</span></> : <>Stretch {pl.part + 1} of {pl.parts.length}</>}</p>
+            <p className="t-strong tn min-w-0 flex-1 truncate text-center">{solo ? 'One stretch' : tiles || asks ? <>{nameOf(start.live.plan.session, run.items)}<span className="font-medium text-muted" data-minutes={pl.minutes}>, {pl.minutes} min left</span></> : <>Stretch {pl.part + 1} of {pl.parts.length}{shown === 'usual' && s.land && !paused && <span className="font-medium text-muted">, {pl.minutes} min left</span>}</>}</p>
             <Round label={quiet ? 'Sound on' : 'Sound off'} data-do="sound" className="-mr-[11px]" onClick={() => onQuiet(!quiet)}>{quiet ? <Mute /> : <Loud />}</Round>
           </header>
           {tiles && (
             <div className="tiles">
-              <button type="button" data-do="list" aria-label={`Stretch ${pl.part + 1} of ${pl.parts.length}. Session list`} className="press tile inverse" onClick={() => opens('list')} disabled={solo}><Count k={pl.part + 1} n={pl.parts.length} what="Stretch" /><Whole parts={pl.parts} sizes={pl.sizes} now={pl.part} /></button>
+              <button type="button" data-do="list" aria-label={`Stretch ${pl.part + 1} of ${pl.parts.length}. Session plan`} className="press tile inverse" onClick={() => opens('list')} disabled={solo}><Count k={pl.part + 1} n={pl.parts.length} what="Stretch" /><Whole parts={pl.parts} sizes={pl.sizes} now={pl.part} /></button>
               <div className="tile" data-go={go}><Count k={go} n={pl.within} what={item.side === undefined ? 'Round' : pl.within === 2 ? 'Side' : 'Hold'} /><span aria-hidden className="goes">{Array.from({ length: pl.within }, (_, i) => <i key={i} data-is={i < go - 1 ? 'ok' : i === go - 1 ? 'now' : undefined} />)}</span></div>
             </div>
           )}
@@ -135,7 +135,7 @@ export function Player({ start, flex, place, first, solo, quiet, onQuiet, keep, 
           </AnimatePresence></div>
           {/* the room that is hers */}
           <div ref={slot} className="slot">{points && <motion.p className="feet" data-feet={cue!.startsWith('Point') ? 'point' : 'flex'} {...fresh(0.15)}>{cue!.startsWith('Point') ? <Pointed /> : <Flexed />}{cue}</motion.p>}</div>
-          {low === 'paused' ? <Stopped pl={pl} solo={solo} lacks={lacks} onHurts={() => setHurting(true)} onRead={read} onOpen={opens} />
+          {low === 'paused' ? <Stopped s={s} pl={pl} solo={solo} left={!tiles} lacks={lacks} onHurts={() => setHurting(true)} onRead={read} onOpen={opens} />
             : low === 'ask' && pl.ask ? (
               <motion.section key="ask" data-ask={pl.ask.ex.id} className="lower" {...comes}>
                 {pl.ask.head && <p className="t-label mb-1 text-muted">{pl.ask.head}</p>}<h2 className="t-title">{pl.ask.text}</h2>
@@ -163,7 +163,7 @@ export function Player({ start, flex, place, first, solo, quiet, onQuiet, keep, 
       </motion.div>}</AnimatePresence>
       <AnimatePresence>{film && <Replay key="film" film={film} onOver={shot.seen} />}</AnimatePresence>
       <How ex={item.ex} side={item.side === 1 ? 'right' : 'left'} open={reads !== 'no'} onOpen={(yes) => { if (!yes) shut() }} />
-      <Panel name="list" title="Session list" about="What was done, what is now, and what comes" open={sheet === 'list'} onOpen={(yes) => { if (!yes) setSheet(undefined) }}><List pl={pl} bed={bed} /></Panel>
+      <Panel name="list" title="Session plan" about="What was done, what is now, and what comes" open={sheet === 'list'} onOpen={(yes) => { if (!yes) setSheet(undefined) }}><List pl={pl} bed={bed} /></Panel>
       <Panel name="display" title="Display" about="How the training page looks" open={sheet === 'display'} onOpen={(yes) => { if (!yes) setSheet(undefined) }}><Display flex={flex} /></Panel>
       <AnimatePresence>
         {hurting && <motion.div key="hurts" className="absolute inset-0 z-30" initial={{ transform: calm ? 'translateY(0%)' : 'translateY(100%)', opacity: calm ? 0 : 1 }} animate={{ transform: 'translateY(0%)', opacity: 1 }} exit={{ transform: calm ? 'translateY(0%)' : 'translateY(100%)', opacity: calm ? 0 : 1 }} transition={{ duration: 0.3, ease: SOFT }}><Hurts onBack={() => setHurting(false)} onKneel={kneels(ex.id) ? () => { setHurting(false); pl.goOn(true) } : undefined}
@@ -247,11 +247,11 @@ function Cue({ text }: { text: string }) {
 // ── the clock stands ─────────────────────────────────────────────────────────
 
 /** What to do, to read it in peace, and what one can say about this one. */
-function Stopped({ pl, solo, lacks, onHurts, onRead, onOpen }: { pl: Clock; solo?: boolean; lacks?: Need; onHurts: () => void; onRead: () => void; onOpen: (x: Sheet) => void }) {
+function Stopped({ s, pl, solo, left, lacks, onHurts, onRead, onOpen }: { s: Size; pl: Clock; solo?: boolean; /** how long it still takes does not stand at the top */ left?: boolean; lacks?: Need; onHurts: () => void; onRead: () => void; onOpen: (x: Sheet) => void }) {
   const { view, item, run } = pl
   return (
     <motion.section key="paused" data-block="paused" className="lower stopped" {...comes}>
-      <p className="t-label tn flex justify-between gap-3 text-muted"><span>Paused{run.phase === 'work' && `, ${clock(view.seconds)}${view.seconds < 60 ? ' s' : ''} of this hold left`}</span>{!solo && <span className="flex-none" data-minutes={pl.minutes}>{pl.minutes} min left</span>}</p>
+      <p className="t-label tn flex justify-between gap-3 text-muted"><span>Paused{run.phase === 'work' && `, ${clock(view.seconds)}${view.seconds < 60 ? ' s' : ''} ${s.land && s.W < 800 ? '' : 'of this hold '}left`}</span>{!solo && left && <span className="flex-none" data-minutes={pl.minutes}>{pl.minutes} min left</span>}</p>
       <h2 className="t-title">{view.name}</h2>
       <p className="mt-1 text-pretty">{view.side && !lacks && <b className="font-semibold">{view.side}. </b>}{item.ex.how}</p>
       <div className="keys mt-3 grid grid-cols-[56px_1fr_56px] gap-2">
@@ -268,7 +268,7 @@ function Stopped({ pl, solo, lacks, onHurts, onRead, onOpen }: { pl: Clock; solo
       </div>
       <div className="links mt-1">
         <button type="button" data-do="how" className="press" onClick={onRead}><Ask />How to do it</button>
-        {!solo && <button type="button" data-do="list" className="press" onClick={() => onOpen('list')}><Plan />List</button>}
+        {!solo && <button type="button" data-do="list" aria-label="Session plan" className="press" onClick={() => onOpen('list')}><Plan />Plan</button>}
         <button type="button" data-do="display" className="press" onClick={() => onOpen('display')}><Letters />Display</button>
       </div>
     </motion.section>

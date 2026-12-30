@@ -136,7 +136,8 @@
   .sheet-of { min-height: calc(100% + 1px); padding: calc(var(--st) + 60px) 0 calc(var(--sb) + 28px); }
   .sheet-of[data-root] { padding-bottom: calc(var(--sb) + 92px); }
   .sheet-of[data-foot] { padding-bottom: calc(var(--sb) + 100px); }
-  .foot { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; padding: 10px 0 max(var(--sb), 16px); background: var(--canvas); }
+  /* both go on a little below the edge: on some phones that lies between two points, and what is under them would show there */
+  .foot { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; padding: 10px 0 max(var(--sb), 16px); background: var(--canvas); box-shadow: 0 3px 0 var(--canvas); }
   .foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 24px; background: linear-gradient(to top, var(--canvas), transparent); pointer-events: none; }
   .slide-y { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; }
   .slide-y::-webkit-scrollbar { display: none; }
@@ -227,7 +228,7 @@
   .sample .clock, .sample .digits { transition: height 0.26s var(--ease), font-size 0.26s var(--ease); }
 
   /* ── the bar at the foot ── */
-  .nav { position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; border-radius: 24px 24px 0 0; background: var(--nav); color: var(--nav-off); padding: 0 var(--sr) max(var(--sb), 8px) var(--sl); }
+  .nav { position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; border-radius: 24px 24px 0 0; background: var(--nav); color: var(--nav-off); padding: 0 var(--sr) max(var(--sb), 8px) var(--sl); box-shadow: 0 3px 0 var(--nav); }
   .nav button { flex: 1 1 0; max-width: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 60px; font-size: 11.5px; line-height: 14px; font-weight: 500; letter-spacing: 0; transition: color 0.18s; }
   .nav button[aria-current] { color: var(--nav-on); font-weight: 600; }
   .nav svg { width: 22px; height: 22px; }
@@ -323,7 +324,7 @@
   .training[data-view='distance'] .clock { height: calc(var(--u) * 152); }
   .training[data-view='distance'] .clock .digits { font-size: calc(var(--u) * 134); }
   .training[data-view='distance'] .clock[data-is='hold'] .face { padding-right: calc(var(--u) * 82); }
-  .training[data-view='distance'] .clock .digits[data-wide] { font-size: calc(var(--u) * 116); }
+  .training[data-view='distance'] .clock .digits[data-wide] { font-size: calc(var(--u) * 111); }
   .training[data-view='distance'] .clock .digits[data-long] { font-size: calc(var(--u) * 96); }
   .training[data-view='distance'] .clock:is([data-is='ready'], [data-is='lead']) .digits { font-size: calc(var(--u) * 110); }
   .training[data-view='distance'] .clock:is([data-is='ready'], [data-is='lead']) .digits[data-wide] { font-size: calc(var(--u) * 84); }
@@ -344,21 +345,28 @@
   [data-lies='side'] .cue-room { height: calc(var(--u) * 80); }
   [data-lies='side'] .cue[data-len='c'] { font-size: calc(var(--u) * 26); }
   [data-lies='side'] .cue:is([data-len='d'], [data-len='e']) { font-size: calc(var(--u) * 23.6); }
-  [data-lies='side'] .training[data-view='distance'] .clock { height: calc(var(--u) * 126); }
-  [data-lies='side'] .training[data-view='distance'] .clock .digits { font-size: calc(var(--u) * 116); }
-  [data-lies='side'] .training[data-view='distance'] .clock .digits[data-wide] { font-size: calc(var(--u) * 98); }
-  [data-lies='side'] .training[data-view='distance'] .clock:is([data-is='ready'], [data-is='lead']) .digits { font-size: calc(var(--u) * 84); }
-  [data-lies='side'] .training[data-view='distance'] .clock:is([data-is='ready'], [data-is='lead']) .digits[data-wide] { font-size: calc(var(--u) * 62); }
-  [data-lies='side'] .training[data-view='distance'] .cue-room { height: calc(var(--u) * 80); }
-  [data-lies='side'] .training[data-view='distance'] .cue[data-len='a'] { font-size: calc(var(--u) * 37); }
-  [data-lies='side'] .training[data-view='distance'] .cue[data-len='b'] { font-size: calc(var(--u) * 34); }
-  [data-lies='side'] .training[data-view='distance'] .cue[data-len='c'] { font-size: calc(var(--u) * 31); }
-  [data-lies='side'] .training[data-view='distance'] .cue[data-len='d'] { font-size: calc(var(--u) * 26); }
-  [data-lies='side'] .training[data-view='distance'] .cue[data-len='e'] { font-size: calc(var(--u) * 23.6); }
+  [data-lies='side'] .training[data-view='distance'] .clock { height: calc(var(--u) * 142); }
+  [data-lies='side'] .training[data-view='distance'] .clock .digits { font-size: calc(var(--u) * 132); }
+  [data-lies='side'] .training[data-view='distance'] .clock .digits[data-wide] { font-size: calc(var(--u) * 100); }
+  [data-lies='side'] .training[data-view='distance'] .clock:is([data-is='ready'], [data-is='lead']) .digits { font-size: calc(var(--u) * 100); }
+  [data-lies='side'] .training[data-view='distance'] .clock:is([data-is='ready'], [data-is='lead']) .digits[data-wide] { font-size: calc(var(--u) * 72); }
+  [data-lies='side'] .training[data-view='distance'] .cue-room { height: calc(var(--u) * 94); }
+  [data-lies='side'] .training[data-view='distance'] .cue[data-len='a'] { font-size: calc(var(--u) * 43); }
+  [data-lies='side'] .training[data-view='distance'] .cue[data-len='b'] { font-size: calc(var(--u) * 38); }
+  [data-lies='side'] .training[data-view='distance'] .cue[data-len='c'] { font-size: calc(var(--u) * 34); letter-spacing: -0.038em; }
+  [data-lies='side'] .training[data-view='distance'] .cue[data-len='d'] { font-size: calc(var(--u) * 31); letter-spacing: -0.038em; }
+  [data-lies='side'] .training[data-view='distance'] .cue[data-len='e'] { font-size: calc(var(--u) * 27.6); }
   [data-lies='side'] .tops { position: absolute; left: calc(var(--sl) + (100% - var(--sl) - var(--sr)) * 0.47 + 24px); right: calc(var(--sr) + 16px); top: 0; }
   [data-lies='side'] .lower { margin-top: auto; }
   [data-lies='side'] .lower.stopped { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; margin-right: 0; margin-bottom: calc(max(calc(var(--sb) - 8px), 6px) * -1); padding: 16px 16px max(var(--sb), 12px) calc(var(--gut) + var(--sl)); border-radius: 0 28px 0 0; pointer-events: auto; }
   [data-lies='side'] .links > button { min-height: 44px; }
+  /* all of the pause above the line at the foot of the phone */
+  [data-lies='side'] .lower.stopped { padding-top: 11px; }
+  [data-lies='side'] .lower.stopped .keys { margin-top: 8px; }
+  [data-lies='side'] .lower.stopped .keys + .grid { margin-top: 6px; row-gap: 6px; }
+  [data-lies='side'] .lower.stopped .primary { min-height: 48px; }
+  [data-lies='side'] .lower.stopped .second { min-height: 44px; padding-inline: 6px; }
+  [data-lies='side'] .lower.stopped .links { margin-top: 0; }
 
   /* ── sheets ── */
   .sheet.sheet { background: var(--canvas); color: var(--ink); border-radius: 28px 28px 0 0; font-size: 16px; line-height: 23px; }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { lastPart, setLevel, settle } from '@/engine/plan'
+import { lastPart, piecesOf, setLevel, settle, wayOf } from '@/engine/plan'
 import { simulate } from '@/engine/simulate'
-import { TRACKS } from '@/engine/program'
+import { GOALS, TRACKS } from '@/engine/program'
 import { fresh, parse } from '@/engine/store'
 import type { Low } from '@/engine/types'
 import { addDays } from '@/lib/day'
@@ -48,6 +48,15 @@ describe('where one stands', () => {
     // progress saved by a version with more heights than there are now stays at the last one
     expect(standOf(at(99), 'front')).toBe(standOf(at(top + 15), 'front'))
     expect(standOf(at(99), 'front')).toMatch(/^40.cm under each leg$/)
+  })
+  it('several ladders side by side: what is done is counted, and the pieces show the same', () => {
+    expect(standOf(fresh(), 'knot')).toBe(`${wayOf(fresh(), 'knot')[1]} steps`)
+    for (const { state: s } of simulate({ count: 200, yes: () => true }).plans.filter((_, i) => i % 20 === 5)) for (const g of GOALS) {
+      const all = piecesOf(s, g.id), n = (x: string) => all.filter((y) => y === x).length
+      expect(all.length, g.id).toBe(wayOf(s, g.id)[1])
+      if (g.way.length > 1) { expect(standOf(s, g.id)).toBe(n('ok') ? `${n('ok')} of ${all.length} steps done` : `${all.length} steps`); expect(n('now')).toBeLessThanOrEqual(g.way.length) }
+      else expect([n('ok') + 1, n('now')], g.id).toEqual([Math.max(wayOf(s, g.id)[0], 1), 1])
+    }
   })
   it('the last piece is only full when the last height is reached', () => {
     const marks = TRACKS.front.levels[top].higher!.marks.length

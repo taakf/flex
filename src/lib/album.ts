@@ -58,7 +58,8 @@ export function markPhoto(id: string, marks: Marks) {
   if (!p) return
   const x = { ...p, marks }
   tell(all!.map((o) => (o.id === id ? x : o)))
-  void shelf('readwrite', (a) => { a.put(x) }).catch(() => {})
+  // no room for them: then they are not shown either, or they would be gone after the next start
+  void shelf('readwrite', (a) => { a.put(x) }).catch(() => { tell((all ?? []).map((o) => (o === x ? p : o))) })
 }
 export async function dropPhoto(id: string) {
   await shelf('readwrite', (a, b) => { a.delete(id); b.delete(id) })

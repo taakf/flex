@@ -11,7 +11,7 @@ import type { LogEntry, State } from '@/engine/types'
 import { asking } from '@/engine/view'
 import { addDays, dayKey } from '@/lib/day'
 import { briefOf, goalsOf, insightOf, stiffFor } from './brief'
-import { agoOf, allOf, calendarOf, lengthOf, marksOf, monthFrom, restNoted, stepTitle, streakOf, sumOf, weekOf } from './journal'
+import { agoOf, allOf, calendarOf, lengthOf, marksOf, monthFrom, restNoted, stepTitle, streakOf, sumOf, weekOf, begunOn } from './journal'
 
 const day = (d: string, more: Partial<LogEntry> = {}): LogEntry => ({ d, s: 'A', m: 20, ...more })
 const on = (log: LogEntry[], more: Partial<State> = {}): State => ({ ...fresh(), log, ...more })
@@ -72,6 +72,14 @@ describe('milestones', () => {
   })
 })
 
+it('a wrong date on the very first day breaks no row of days', () => {
+  const days = Array.from({ length: 12 }, (_, i) => ({ d: addDays('2027-01-04', i), s: 'A' as const, m: 20 }))
+  expect(streakOf({ ...fresh(), log: days }, '2027-01-15')).toBe(12)
+  expect(streakOf({ ...fresh(), log: [{ d: '2027-06-01', s: 'A', m: 20 }, ...days] }, '2027-01-15')).toBe(12)
+  expect(begunOn({ ...fresh(), log: [{ d: '2027-06-01', s: 'A', m: 20 }, ...days] })).toBe('2027-01-04')
+  expect(begunOn(fresh())).toBeUndefined()
+})
+
 describe('the day a step was reached', () => {
   const at = (lv: number): State => ({ ...fresh(), tracks: { ...fresh().tracks, front: { ...fresh().tracks.front, lv } } })
   it('is noted once, taken back on the same day, and stays afterwards', () => {
@@ -80,6 +88,15 @@ describe('the day a step was reached', () => {
     expect(noted({ ...at(1), steps: one.steps }, { ...at(0), steps: one.steps }, '2027-01-10').steps).toEqual([])
     expect(noted({ ...at(1), steps: one.steps }, { ...at(0), steps: one.steps }, '2027-01-12').steps).toEqual(one.steps)
     expect(noted({ ...at(0), steps: one.steps }, { ...at(1), steps: one.steps }, '2027-01-20').steps).toEqual(one.steps)
+  })
+  it('belongs to the day of its session, also when it is answered after four in the morning', () => {
+    const on = (lv: number, since: string): State => { const s = at(lv); return { ...s, tracks: { ...s.tracks, front: { ...s.tracks.front, since } } } }
+    const was = on(0, '2026-12-20'), one = noted(was, on(1, '2027-01-10'), '2027-01-11')
+    expect(one.steps).toEqual([{ t: 'front', ex: stepAt('front', 1), d: '2027-01-10' }])
+    // taken back after four: the ladder is as old as it was
+    expect(noted(one, { ...was, steps: one.steps }, '2027-01-11').steps).toEqual([])
+    // one step back by hand, weeks later: what was reached stays
+    expect(noted(one, { ...on(0, '2027-02-01'), steps: one.steps }, '2027-02-01').steps).toEqual(one.steps)
   })
   it('every step of every ladder has a name, also past the last picture', () => { for (const [t, x] of Object.entries(TRACKS)) for (let lv = 0; lv < x.levels.length + (x.levels.at(-1)!.higher ? 6 : 0); lv++) expect(stepTitle(t, stepAt(t, lv)), `${t} ${lv}`).toMatch(/^[A-Z0-9].+/) })
 })

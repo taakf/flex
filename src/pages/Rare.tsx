@@ -35,7 +35,7 @@ export function Intro({ onStart, onBack }: { onStart: (speak: boolean) => void; 
       <div data-screen="intro" className={s.land ? 'grid grid-cols-2 items-start gap-x-8' : 'pb-16'}>
         <div className="relative overflow-hidden rounded-[24px] bg-tint" style={{ height: s.land ? Math.max(s.H - 170, 150) : Math.min(s.H * (s.H < 740 ? 0.29 : 0.38), 330) }}><Stage scene={{ id: LIGHT, lit: 1 }} /></div>
         <div>
-          <h1 className={cn('t-display', !s.land && 'mt-5')}>The colour shows where to feel it.</h1>
+          <h1 className={cn('t-display', !s.land && 'mt-5')}>The color shows where to feel it.</h1>
           <p className="t-section mt-3 font-medium!">A medium pull is enough.<br />Sharp pain or tingling? Stop.</p>
           <p className="mt-2 text-muted">Tap her to pause.</p>
         </div>

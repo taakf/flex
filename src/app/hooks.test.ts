@@ -549,3 +549,53 @@ it('AG. "Start with sounds only" is never silent', async () => {
     expect(a.store.getState()).toMatchObject({ sound, voice: false })
   }
 })
+
+it('AH. two places, one of them a slip: the session is as it is with only the other one', async () => {
+  const list = (a: any) => { const l = a.f.now.live!; return l.run.items.slice(l.run.n).map((i: any) => i.ex.id + (i.side ?? '')).join(' ') }
+  const say = (a: any, spot: any) => { a.act(() => a.f.now.goOn()); const p = a.play(); a.act(() => p.now.now()); pass(8); a.act(() => { p.now.hurts(spot, false) }); a.act(() => p.now.rested('on')); a.act(() => p.now.leave()); p.off() }
+  for (const [when, more] of [['rests for days already', { hurt: { spot: 'wrist', from: '2027-02-27', until: '2027-03-06' } }], ['was said in the same session', {}]] as const) {
+    const a = await app(nights('2027-03-01', 20), { log: Array.from({ length: 12 }, (_, k) => ({ d: `2027-02-${String(16 + k).padStart(2, '0')}`, s: k % 2 ? 'B' : 'A', m: 25 })), tracks: { round: { lv: 0, n: 5 }, instep: { lv: 0, n: 5 }, hips: { lv: 1, n: 1 }, front: { lv: 2, n: 1 }, middle: { lv: 2, n: 1 } }, ...more })
+    a.act(() => a.f.now.start(false)); const p = a.play(); a.act(() => p.now.now()); pass(20); a.act(() => p.now.leave()); p.off()
+    if (!('hurt' in more)) say(a, 'shoulder')
+    const whole = list(a), asks = a.f.now.live!.plan.asks.length, said = !!a.f.now.live!.hurt
+    say(a, 'knee')
+    expect(list(a), when).not.toBe(whole)
+    a.act(() => a.f.now.notHurt('knee'))
+    expect(list(a), when).toBe(whole)
+    // what was said in this session and still hurts keeps it a session in which something hurt
+    expect([a.f.now.live!.plan.asks.length, !!a.f.now.live!.hurt], when).toEqual([asks, said])
+  }
+})
+
+it('AI. a session in bed that goes on past four in the morning stays one in bed', async () => {
+  const x = await import('@/lib/sound'), set = vi.spyOn(x, 'setSound'), a = await app(nights('2027-03-02', 3), { bed: '2027-03-01', place: 'home' })
+  a.act(() => a.f.now.start(false)); expect(a.f.now.live!.plan.place).toBe('bed')
+  vi.setSystemTime(new Date('2027-03-02T04:02:00')); see('visible')
+  expect(a.f.now.today).toBe('2027-03-02')
+  a.act(() => a.f.now.setMusic(false))
+  expect(set.mock.calls.every(([, bed]) => bed === true)).toBe(true)
+  set.mockRestore()
+})
+
+it('AJ. "sore" and "not here", said after four in the morning, count for the session that waits', async () => {
+  const start = async () => { const a = await app(nights('2027-03-02', 3), { log: Array.from({ length: 12 }, (_, k) => ({ d: `2027-02-${String(16 + k).padStart(2, '0')}`, s: k % 2 ? 'B' : 'A', m: 25 })), tracks: { front: { lv: 5, n: 3 }, middle: { lv: 4, n: 3 } } }); a.act(() => a.f.now.start(false)); const p = a.play(); a.act(() => p.now.now()); pass(20); a.act(() => p.now.leave()); p.off(); return a }
+  const list = (a: any) => { const l = a.f.now.live!; return l.run.items.slice(l.run.n) }
+  const a = await start(), need = list(a).find((i: any) => i.ex.need)?.ex.need
+  vi.setSystemTime(new Date('2027-03-02T04:06:00')); see('visible')
+  expect(a.f.now.today).toBe('2027-03-02')
+  a.act(() => a.f.now.sore(true)); expect(a.f.now.live!.plan.sore).toBe(true)
+  a.act(() => a.f.now.goOn()); expect(a.f.now.live!.plan.sore).toBe(true)
+  if (need) { const b = await start(); vi.setSystemTime(new Date('2027-03-02T04:06:00')); see('visible'); b.act(() => b.f.now.notHere(need)); b.act(() => b.f.now.goOn()); expect(list(b).filter((i: any) => i.ex.need === need)).toEqual([]) }
+})
+
+it('AK. a slip that left nothing to train: the day is no day of rest', async () => {
+  const a = await app(nights('2027-03-01', 20), { log: [{ d: '2027-02-28', s: 'A', m: 25 }] })
+  for (const spot of ['thigh', 'knee', 'hip', 'back', 'groin', 'quad', 'sitbone', 'neck', 'calf', 'foot', 'shoulder', 'wrist'] as const) {
+    a.act(() => a.f.now.hurts(spot, 'tingles'))
+    if (a.f.now.plan.items.length) continue
+    a.act(() => {}); expect(a.store.getState().rested).toContain('2027-03-01')
+    a.act(() => a.f.now.notHurt(spot)); expect(a.f.now.plan.items.length).toBeGreaterThan(0)
+    expect(a.store.getState().rested ?? []).not.toContain('2027-03-01')
+    return
+  }
+})

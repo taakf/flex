@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { cn } from 'cn'
 import { helpFor, MOREFOR, SPLIT, STOPS, type What } from '@/app/help'
-import { agoOf, allOf, marksOf, stepTitle, streakOf, titleOf, weekOf } from '@/app/journal'
+import { allOf, marksOf, stepTitle, streakOf, titleOf, weekOf } from '@/app/journal'
 import { shareCopy, type Flex } from '@/app/useFlex'
 import { capital, QUIET, restOf, SURE } from '@/app/words'
 import { depthName, depths, depthSaid, reaches, type Depth as Reading } from '@/engine/depth'
 import { EX } from '@/engine/exercises'
+import { liftOn, TRACKS } from '@/engine/program'
 import { exerciseOf, pains, rungOf, type Question as Q } from '@/engine/plan'
 import { dayOf, onceLine, sank, type Ended, type Small } from '@/engine/session'
 import { stepAt } from '@/engine/steps'
@@ -34,8 +35,8 @@ const ROOM: Partial<Record<Depth, number>> = { forearm: 1.16, fingers: 1.06, han
 const NEAR = HOW.map(([id, text, high]): typeof HOW[number] => [id, id === 'higher' ? 'More' : id === 'flat' ? 'Touch' : text, high])
 const UNDER: Record<string, string> = { front: 'Your stiffer side, hips square: what still fits under your pelvis?', middle: 'What still fits under your pelvis?' }
 
-/** Those that ask something. */
-const ASKS = ['low', 'ask', 'reach', 'small']
+/** Those that ask something after that: how many come is known once it was said how low one got. */
+const ASKS = ['ask', 'reach', 'small']
 type Card = { kind: 'low' } | { kind: 'ask'; q: Q } | { kind: 'step'; track: string } | { kind: 'reach' } | { kind: 'small'; small: Small } | { kind: 'stops'; track: string } | { kind: 'sum' }
 
 /** One after the other. */
@@ -49,8 +50,10 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
     return { ended: e, hint: e.asks.length || e.hero || e.reach || x ? undefined : onceLine(e.state), /* on the day of the reach only what is about pain comes on top of it: the rest is there tomorrow, too */ small: e.asks.length < 2 && (!e.reach || x?.kind === 'quiet' || x?.kind === 'sit') ? x : undefined }
   })
   /** Everything there is; `step`: the split went on by itself. */
-  const cardsOf = (e: Ended, step?: string): Card[] => [...(ended.hero ? [{ kind: 'low' } as Card] : []), ...(step ? [{ kind: 'step', track: step } as Card] : []), ...e.asks.map((q): Card => ({ kind: 'ask', q })), ...(ended.reach ? [{ kind: 'reach' } as Card] : []), ...(small ? [{ kind: 'small', small } as Card] : []), { kind: 'sum' }]
+  const cardsOf = (e: Ended, step?: string): Card[] => [...(ended.hero ? [{ kind: 'low' } as Card] : []), ...(step ? [{ kind: 'step', track: step } as Card] : []), ...e.asks.map((q): Card => ({ kind: 'ask', q })), ...(ended.reach ? [{ kind: 'reach' } as Card] : []), ...(small && !(small.kind === 'stall' && small.track === step) ? [{ kind: 'small', small } as Card] : []), { kind: 'sum' }]
   const [cards, setCards] = useState(() => cardsOf(ended)), [at, setAt] = useState(0), n = Math.min(at, cards.length - 1), c = cards[n]
+  /** a split that goes on after all needs no help any more */
+  const goesOn = (track: string) => setCards((l) => l.filter((x) => !(x.kind === 'small' && x.small.kind === 'stall' && x.small.track === track)))
   const more = (x: Card) => setCards((l) => [...l.slice(0, n + 1), x, ...l.slice(n + 1)])
   /** a new step can be heard: right after a tap, and then the speaker is given back */
   const rises = () => { wakeSound(); play('step'); sleepSound(1600) }
@@ -78,16 +81,16 @@ export function Done({ flex, onClose, onPhoto }: { flex: Flex; onClose: (read?: 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={`${n}${c.kind}`} className="absolute inset-0" {...card}><Awake>
           {c.kind === 'sum' ? <Sum flex={flex} ended={ended} hint={hint?.say} onClose={() => onClose(hint?.id)} />
-            : c.kind === 'low' ? <HowLow flex={flex} hero={ended.hero!} pic={pic} onPick={sink} onNext={on} />
+            : c.kind === 'low' ? <HowLow flex={flex} before={ended.before} hero={ended.hero!} pic={pic} onPick={sink} onNext={on} />
               : c.kind === 'step' ? <NewStep flex={flex} track={c.track} moved={moved} pic={pic} onNext={on} onUndo={() => { flex.takeBack(c.track); next(0.9) }} />
-                : c.kind === 'ask' ? <Step flex={flex} before={ended.before} q={c.q} moved={moved} pic={pic} onNext={on} onSay={(yes) => { flex.say(c.q, yes); if (yes && c.q.kind !== 'back') rises(); next(yes ? 2.6 : 1.5) }} onUndo={() => { flex.takeBack(c.q.track); next(0.9) }} />
+                : c.kind === 'ask' ? <Step flex={flex} before={ended.before} q={c.q} moved={moved} pic={pic} onNext={on} onSay={(yes) => { flex.say(c.q, yes); if (yes && c.q.kind !== 'back') { rises(); goesOn(c.q.track) } next(yes ? 2.6 : 1.5) }} onUndo={() => { flex.takeBack(c.q.track); next(0.9) }} />
                   : c.kind === 'reach' ? <Reach flex={flex} pic={pic} onPick={flex.near} onNext={on} />
                     : c.kind === 'small' && c.small.kind === 'side' ? <Behind pic={pic} onPick={(side) => { flex.stiffer(side); next(side === undefined ? 1.8 : 3) }} />
                       : c.kind === 'small' ? <Little flex={flex} small={c.small} pic={pic} onPhoto={onPhoto} onSaid={(track, seconds = 1) => { if (track) more({ kind: 'stops', track }); next(track ? 0.4 : seconds) }} />
                         : <Stops track={c.track} pic={pic} onPick={(w) => { flex.stalled(w); next(3) }} />}
         </Awake></motion.div>
       </AnimatePresence>
-      <header className="top bg-transparent!">
+      <header className={cn('top', c.kind !== 'sum' && 'bg-transparent!')}>
         {c.kind === 'sum' ? <span className="flex-1" /> : <p className={cn('flex min-w-0 flex-1 items-center gap-[10px]', s.land && 'justify-end')} data-asks={asked.join('/')}><Checked /><b className="t-strong">{part ? 'Practice saved' : 'Practice complete'}</b>{asked[1] > 1 && ASKS.includes(c.kind) && <span className={cn('t-label tn text-muted', !s.land && 'ml-auto')}>{asked[0]} of {asked[1]}</span>}</p>}
         <Round label={c.kind === 'sum' ? 'Close' : 'Skip the questions'} data-do="cross" onClick={end}><Close /></Round></header>
     </div>
@@ -102,7 +105,7 @@ export function Just({ onClose }: { onClose: () => void }) {
 
 /** What the day was. */
 function Sum({ flex: { state, today }, ended: e, hint, onClose }: { flex: Flex; ended: Ended; hint?: string; onClose: () => void }) {
-  const s = useSize(), part = e.share !== undefined, bad = unsaved(), all = allOf(state).sessions, low = s.H < 700, last = state.log.at(-1), now = marksOf(state).all.filter((x) => x.d === today), m = now.find((x) => x.id !== 'first') ?? now[0], streak = streakOf(state, today)
+  const s = useSize(), part = e.share !== undefined, bad = unsaved(), all = allOf(state).sessions, low = s.H < 700, last = state.log.at(-1), now = marksOf(state).all.filter((x) => x.d === today), steps = now.filter((x) => x.ex), marks = [...steps, ...now.filter((x) => !x.ex && (x.id !== 'first' || now.length === 1))].slice(0, 3), streak = streakOf(state, today)
   // the answers may have changed what comes tomorrow
   return (
     <><div className="scroll pointer-events-auto"><div className="sheet-of" data-foot>
@@ -115,7 +118,7 @@ function Sum({ flex: { state, today }, ended: e, hint, onClose }: { flex: Flex; 
         </div>
         <div className={s.land ? 'pt-1' : low ? 'pt-4' : 'pt-6'}>
           <Week days={weekOf(state, today, today)} today={today} />
-          {m && <div className="card tint mt-4 flex items-center gap-4" data-mark={m.id}>{m.ex ? <Pic id={m.ex} className="h-[56px] w-[80px] bg-canvas!" /> : <Badge tone="accent"><Tick /></Badge>}<span className="min-w-0"><span className="t-label block text-muted">{m.ex ? 'New step' : 'Milestone'}, {agoOf(m.d!, today)}</span><b className="t-strong block">{m.title}</b></span></div>}
+          {marks.length > 0 && <ul className="card tint mt-4 grid gap-3">{marks.map((m) => <li key={m.id} className="flex items-center gap-4" data-mark={m.id}>{m.ex ? <Pic id={m.ex} className="h-[56px] w-[80px] bg-canvas!" /> : <span className="grid w-[80px] flex-none place-items-center"><Badge tone="accent"><Tick /></Badge></span>}<span className="min-w-0"><span className="t-label block text-muted">{m.ex ? 'New step, from now on' : 'Milestone'}</span><b className="t-strong block">{m.title}</b></span></li>)}</ul>}
           {hint && <p className="mt-5 text-pretty text-muted" data-hint>{hint}</p>}
           <Fact className="mt-3" pic={<Pic id={pictureOf(e.picture.id)} className="h-[60px] w-[88px]" />} title={part ? 'Still today' : 'Tomorrow'} sub={part ? `${e.next.title}, or finish it later` : e.next.title} />
         </div>
@@ -127,7 +130,7 @@ function Sum({ flex: { state, today }, ended: e, hint, onClose }: { flex: Flex; 
 
 /** Seven heights that stand on one floor, as far apart as they are. After the tap the day falls to its place on the way there, and it stays until one goes on: all of it in the same room, so that nothing jumps. */
 function Heights({ of, low, all, today, reach, turn, onPick, onNext }: { of: typeof HOW; low?: Depth; /** every reading, with the one just made */ all: Reading[]; today: string; reach?: boolean; /** what else can be said about it */ turn?: ReactNode; onPick: (l: Depth) => void; onNext: () => void }) {
-  const s = useSize(), /* on its side the question gives up its room for it */ high = s.land ? (low ? 188 : 160) : s.H < 700 ? 212 : 240, left = high - (low ? 64 : 0), k = (left - 48) / 92
+  const s = useSize(), /* on its side the question gives up its room for it */ high = s.land ? (low ? 188 : 160) : s.H < 700 ? 212 : 240, left = high - (low ? 64 : 0), k = (left - 52) / 92
   return (
     <div className="flex flex-col justify-between" style={{ height: high }}>
     <AnimatePresence mode="wait" initial={false}>
@@ -136,7 +139,7 @@ function Heights({ of, low, all, today, reach, turn, onPick, onNext }: { of: typ
           <button key={id} type="button" data-low={id} aria-label={text} aria-pressed={low === id} disabled={!!low} className="press flex min-w-0 flex-col justify-end opacity-100!" style={{ flex: `${(s.W > 340 && ROOM[id]) || 1} 1 0`, height: left }} onClick={() => onPick(id)}>
             <i className={cn('mx-[2px] block rounded-t-[8px] transition-[height,background-color] duration-200', low === id ? 'bg-focus' : 'bg-accent', low && low !== id && 'opacity-45')} style={{ height: Math.round(tall * k), ...(id === 'higher' ? { maskImage: 'linear-gradient(transparent, #000 70%)', WebkitMaskImage: 'linear-gradient(transparent, #000 70%)' } : {}) }} />
             <i className="block h-[2px] bg-ink" />
-            <span className={cn('name mt-2 block h-[32px] text-center font-semibold whitespace-pre', low && low !== id && 'text-muted')}>{text.replace(/ (?=\+|fingers)/, '\n')}</span>
+            <span className={cn('name mt-2 block h-[36px] text-center font-semibold whitespace-pre', low && low !== id && 'text-muted')}>{text.replace(/ (?=\+|fingers)/, '\n')}</span>
           </button>
         ))}</motion.div>}
     </AnimatePresence>
@@ -145,16 +148,19 @@ function Heights({ of, low, all, today, reach, turn, onPick, onNext }: { of: typ
   )
 }
 
-/** What that means, in words: "A hand to go." On the day it is flat the title says so. */
-const leftOf = (all: Reading[], reach = false) => { const x = capital(depthName(all.at(-1)!.cm, reach)); return depthSaid(all, reach).startsWith(x) ? undefined : `${x}.` }
+/** What that means, in words: "A hand to go." On the day it is flat the title says so. With something under the feet that is said first: the same fist then means another depth. */
+const leftOf = (all: Reading[], reach = false, up = '') => { const x = depthName(all.at(-1)!.cm, reach); return up ? `${up}: ${x}.` : depthSaid(all, reach).startsWith(capital(x)) ? undefined : `${capital(x)}.` }
+/** What lies under the feet on the step that was trained. */
+const upOf = (s: State, hero: string) => { const lv = rungOf(s, hero), up = liftOn(hero, lv), { levels } = TRACKS[hero], high = levels.at(-1)!.higher; return !up ? '' : lv < levels.length - 1 ? 'One foot is up' : `Your feet are ${high!.marks[lv - levels.length + 1]} up` }
+const FLOOR = HOW.map((x): typeof HOW[number] => (x[0] === 'flat' ? ['flat', 'Floor', x[2]] : x))
 
 /** "How low did you get?" In a front split turned hips make it look lower than it is: one tap says so, and then the day does not count for the line. */
-function HowLow({ flex, hero, pic, onPick, onNext }: { flex: Flex; hero: string; pic: string; onPick: (l: Depth, turned: boolean) => void; onNext: () => void }) {
-  const [low, setLow] = useState<Depth>(), [turned, setTurned] = useState(false), all = low ? depths(flex.state, hero) : [], said = !!low && !!all.length
+function HowLow({ flex, before, hero, pic, onPick, onNext }: { flex: Flex; before: State; hero: string; pic: string; onPick: (l: Depth, turned: boolean) => void; onNext: () => void }) {
+  const [low, setLow] = useState<Depth>(), [turned, setTurned] = useState(false), all = low ? depths(flex.state, hero) : [], said = !!low && !!all.length, up = upOf(before, hero)
   const say = (l: Depth, t: boolean) => { setLow(l); setTurned(t); onPick(l, t) }
   return (
-    <Poster pic={pic} head={capital(SPLIT[hero] ?? '')} title={said ? depthSaid(all) : 'How low did you get?'} sub={said ? leftOf(all) : UNDER[hero]} keep={{ title: 'How low did you get?', sub: UNDER[hero] }} key="low"
-      foot={<Heights of={HOW} low={low} all={all} today={flex.today} onPick={(l) => say(l, false)} onNext={onNext} turn={hero === 'front' && said && <Cap data-do="turned" className="min-h-[56px]!" onClick={() => say(low, !turned)}>{turned ? 'No, my hips were square' : 'My hips were turned'}</Cap>} />} />
+    <Poster pic={pic} head={capital(SPLIT[hero] ?? '')} title={said ? depthSaid(all) : 'How low did you get?'} sub={said ? leftOf(all, false, turned ? '' : up) : UNDER[hero]} keep={{ title: 'How low did you get?', sub: UNDER[hero] }} key="low"
+      foot={<Heights of={up ? FLOOR : HOW} low={low} all={all} today={flex.today} onPick={(l) => say(l, false)} onNext={onNext} turn={hero === 'front' && said && <Cap data-do="turned" className="min-h-[56px]!" onClick={() => say(low, !turned)}>{turned ? 'No, my hips were square' : 'My hips were turned'}</Cap>} />} />
   )
 }
 
@@ -162,13 +168,13 @@ function HowLow({ flex, hero, pic, onPick, onNext }: { flex: Flex; hero: string;
 const CLOSE = { title: 'How close did you get?', sub: 'What still fits between your mouth and your pelvis?' }
 function Reach({ flex, pic, onPick, onNext }: { flex: Flex; pic: string; onPick: (l: Depth) => void; onNext: () => void }) {
   const [low, setLow] = useState<Depth>(), all = low ? reaches(flex.state) : [], said = !!low && !!all.length
-  return <Poster pic={pic} title={said ? depthSaid(all, true) : CLOSE.title} sub={said ? leftOf(all, true) : CLOSE.sub} keep={CLOSE} foot={<Heights of={NEAR} low={low} all={all} today={flex.today} reach onPick={(l) => { setLow(l); onPick(l) }} onNext={onNext} />} />
+  return <Poster pic={pic} head="The reach" title={said ? depthSaid(all, true) : CLOSE.title} sub={said ? leftOf(all, true) : CLOSE.sub} keep={CLOSE} foot={<Heights of={NEAR} low={low} all={all} today={flex.today} reach onPick={(l) => { setLow(l); onPick(l) }} onNext={onNext} />} />
 }
 
 /** She takes the new position, and its name is the title. */
 function NewStep({ flex, track, moved, pic, onNext, onUndo }: { flex: Flex; track: string; moved: boolean; pic: string; onNext: () => void; onUndo: () => void }) {
   return <Poster pic={pic} head={moved ? 'New step' : 'It stays'} title={<span data-moved={track}>{stepTitle(track, stepAt(track, rungOf(flex.state, track)))}</span>} sub={moved ? 'From next time on.' : undefined}
-    foot={<Awake time={0.9} flow><Main data-do="next" onClick={onNext}>Continue</Main>{moved && <Word data-do="takeback" className="mt-1" onClick={onUndo}>Undo</Word>}</Awake>} />
+    foot={<Awake time={0.9} flow><Main data-do="next" onClick={onNext}>Continue</Main>{moved && <div className="mt-1 flex justify-center"><Word data-do="takeback" className="justify-center px-4" onClick={onUndo}>Undo</Word></div>}</Awake>} />
 }
 
 /** The question about the next step; with a yes she takes the new position, and its name is the title. */
@@ -200,7 +206,7 @@ function Little({ flex, small: q, pic, onPhoto, onSaid }: { flex: Flex; small: S
         : q.kind === 'photo' ? [q.goal === 'feet' ? 'A photo of your feet, to see later what changed?' : 'A photo of your round back, to see later what changed?', ['Take it', () => onPhoto(q.goal)], ['Not now', () => flex.photo(q.goal, 'later')]] as const
           : q.kind === 'copy' ? ['Save a copy of your progress?', ['Save', () => void shareCopy().then((ok) => { if (ok) flex.copied() })], ['Not now', flex.copied]] as const
             : ['Eight weeks on this step is still normal. More help?', ['Yes', () => {}], ['No', () => flex.stalled(undefined)]] as const
-  return <div data-small={q.kind}><Poster pic={pic} head={q.kind === 'stall' ? capital(SPLIT[q.track] ?? '') : undefined} title={text} foot={<Two yes={yes[0]} no={no[0]} said={said} reply={rest ? `${restOf(rest, flex.today)}.` : sure ? SURE : undefined} onAnswer={(x) => { setSaid(x); (x ? yes : no)[1](); if (q.kind === 'photo' && x) return; onSaid(q.kind === 'stall' && x ? q.track : undefined, x && (q.kind === 'sit' || (q.kind === 'quiet' && q.spot === 'sitbone')) ? 3 : undefined) }} />} /></div>
+  return <div data-small={q.kind}><Poster pic={q.kind === 'sit' ? 'airpoint' : pic} head={q.kind === 'stall' ? capital(SPLIT[q.track] ?? '') : undefined} title={text} foot={<Two yes={yes[0]} no={no[0]} said={said} reply={rest ? `${restOf(rest, flex.today)}.` : sure ? SURE : undefined} onAnswer={(x) => { setSaid(x); (x ? yes : no)[1](); if (q.kind === 'photo' && x) return; onSaid(q.kind === 'stall' && x ? q.track : undefined, x && (q.kind === 'sit' || (q.kind === 'quiet' && q.spot === 'sitbone')) ? 3 : undefined) }} />} /></div>
 }
 
 const Choose = ({ all, onPick }: { all: { id: string; text: string; data: Record<`data-${string}`, unknown> }[]; onPick: (i: number) => void }): ReactNode => <div className="grid gap-2">{all.map((x, i) => <Cap key={x.id} className="min-h-[54px]!" {...x.data} onClick={() => onPick(i)}>{x.text}</Cap>)}</div>

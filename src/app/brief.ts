@@ -43,8 +43,8 @@ export function briefOf({ state: s, plan, live, done, today, now }: Day): Brief 
   const { session, items } = plan, then = `Tomorrow: ${small(nextOf({ state: s, done, today, now }).title)}.`
   if (unread && !s.log.length) return { kind: 'unread', text: 'Your progress could not be read. Do you have a copy?', why: [], act: 'settings' }
   // of the session that waits: it may be the short one, or have been made shorter
-  if (live) { const did = Math.round(live.run.total / 60), left = Math.max(1, Math.round(toGo(live.run) / 60)); return { kind: 'left', text: did ? `${did} of ${did + left} minutes are done.` : 'You have only just begun.', why: [] } }
-  const over = askQuiet(s, today), all = pains(s), hurt = all[0], rests = hurt && `${restOf(hurt, today)}${all.length > 1 ? `, ${all.length - 1} more ${all.length > 2 ? 'places' : 'place'} too` : ''}.`
+  if (live) { const did = Math.round(live.run.total / 60), left = Math.max(1, Math.round(toGo(live.run) / 60)); return { kind: 'left', text: did ? `${did} of ${did + left} minutes are done.` : 'You stopped near the start.', why: [] } }
+  const over = askQuiet(s, today), all = pains(s), hurt = all[0], rests = hurt && (all.length > 2 ? `${all.length} places rest now.` : `${restOf(hurt, today)}${all.length > 1 ? ', 1 more place too' : ''}.`)
   if (over) return { kind: 'quiet', text: QUIET[over.spot], why: [], act: 'hurts' }
   if (!items.length) return { kind: 'none', text: rests ?? 'Too much hurts to stretch today.', why: [], act: 'hurts' }
   if (done) return { kind: 'done', text: then, why: [] }
@@ -54,7 +54,7 @@ export function briefOf({ state: s, plan, live, done, today, now }: Day): Brief 
   if (plan.early) return { kind: 'early', text: 'Just up: easy on your back.', why: ['Right after sleep the discs of your spine are fuller. What rounds your back far has something softer in its place.'] }
   // a step that has not been trained yet, and that is new: not one she was brought back to
   const fresh = items.find((i) => { const t = s.tracks[i.track]; return !!t && t.lv > 0 && !t.n && s.steps?.some((x) => x.t === i.track && x.ex === stepAt(i.track, t.lv) && x.d === t.since) && !i.standIn && !i.prep })
-  if (fresh) return { kind: 'step', text: `New step today: ${small(stepTitle(fresh.track, stepAt(fresh.track, s.tracks[fresh.track].lv)))}.`, why: ['You reached it with what you said after your last sessions.'] }
+  if (fresh) return { kind: 'step', text: `New step today: ${small(stepTitle(fresh.track, stepAt(fresh.track, s.tracks[fresh.track].lv)))}.`, why: ['It takes the place of the step before it.'] }
   const extra = items.find((i) => i.stiff), stiff = stiffFor(s, today)
   if (extra && stiff) return { kind: 'stiff', text: `${LEG[stiff.side]} gets ${extra.seconds} seconds more.`, why: [stiffWhy(stiff, today)] }
   const stall = stallFor(s, today)

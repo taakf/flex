@@ -52,6 +52,7 @@ export const EVERY = 28
 const FIRST: Record<Goal, number> = { front: 1, middle: 1, feet: 3, knot: 4 }
 const kind: Partial<Record<Goal, string>> = { front: 'A', middle: 'B' }
 
+const without = (x: Partial<Record<Goal, string>>, g: Goal): Partial<Record<Goal, string>> => Object.fromEntries(Object.entries(x).filter(([k]) => k !== g))
 /** Days until the next one after this day; 0: now. */
 export const nextIn = (last: string, day: string) => Math.max(0, EVERY - daysBetween(last, day))
 export function photoIn(s: State, g: Goal, day: string): number {
@@ -61,10 +62,12 @@ export function photoIn(s: State, g: Goal, day: string): number {
 /** `now` was asked for by hand: then the first days count, too. */
 export const photoDue = (s: State, g: Goal, day: string) => photoIn(s, g, day) === 0 && (s.photo?.[g] === 'now' || s.log.filter((e) => !kind[g] || e.s === kind[g]).length >= FIRST[g])
 /** Taken, or not wanted this time: in four weeks again. */
-export const photoDone = (s: State, g: Goal, day: string): State => ({ ...s, photo: { ...s.photo, [g]: day } })
+export const photoDone = (s: State, g: Goal, day: string): State => ({ ...s, photo: { ...s.photo, [g]: day }, ...(s.photoWas?.[g] ? { photoWas: without(s.photoWas, g) } : {}) })
 /** Nobody tapped on it: in a week it is there again. */
 export const photoSoon = (s: State, g: Goal, day: string): State => photoDone(s, g, addDays(day, 7 - EVERY))
-export const photoNow = (s: State, g: Goal): State => ({ ...s, photo: { ...s.photo, [g]: 'now' } })
+export const photoNow = (s: State, g: Goal): State => { const was = s.photo?.[g]; return { ...s, photo: { ...s.photo, [g]: 'now' }, ...(was && was !== 'now' ? { photoWas: { ...s.photoWas, [g]: was } } : {}) } }
+/** Asked for, and then not wanted: it is due when it was before. */
+export const photoOff = (s: State, g: Goal): State => { const was = s.photoWas?.[g], photo = without(s.photo ?? {}, g); return { ...s, photo: was ? { ...photo, [g]: was } : photo, photoWas: without(s.photoWas ?? {}, g) } }
 
 const floor = (g: 'front' | 'middle') => new Set(TRACKS[g].levels.map((l) => l.ex))
 const FLOOR = { front: floor('front'), middle: floor('middle') }

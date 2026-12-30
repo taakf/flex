@@ -31,7 +31,7 @@ const turnOf = (): Foot => (firstOf('point-left') || !firstOf('point-right') ? '
 export function Camera({ goal, onClose }: { goal: Goal; /** `kept`: there are new ones */ onClose: (kept: boolean) => void }) {
   const s = useSize(), parts = SERIES[goal], feet = goal === 'feet'
   const [part, setPart] = useState(0), [step, setStep] = useState<Step>({ is: 'set' }), [taken, setTaken] = useState<Taken[]>([]), [seen, setSeen] = useState<Pose>()
-  const [facing, setFacing] = useState<Facing>('user'), [ready, setReady] = useState(false), [trouble, setTrouble] = useState<Trouble>(), [full, setFull] = useState(false), [busy, setBusy] = useState(false)
+  const [facing, setFacing] = useState<Facing>('user'), [ready, setReady] = useState(false), [trouble, setTrouble] = useState<Trouble>(), [full, setFull] = useState<'part' | 'all'>(), [odd, setOdd] = useState(false), [busy, setBusy] = useState(false)
   const [foot, setFoot] = useState<Foot>(turnOf), picked = useRef(false), kept = useRef(false), eye = useRef<Eye>(null), file = useRef<HTMLInputElement>(null)
   const poses = parts[part], pose = step.is === 'count' ? poses[step.at] : step.is === 'look' ? (seen ?? poses[0]) : poses[0], info = POSES[pose]
   const [ghosts, setGhosts] = useState<Record<string, Photo | undefined>>({}), ghost = ghosts[feet ? `${pose}-${foot}` : pose]
@@ -60,12 +60,11 @@ export function Camera({ goal, onClose }: { goal: Goal; /** `kept`: there are ne
 
   const keep = async () => {
     setBusy(true)
+    let n = 0
     try {
-      for (const t of taken) { const { data, thumb } = await packed(t.canvas); await keepPhoto({ pose: t.pose, ...(isFoot(t.pose) ? { foot } : {}), d: dayKey(new Date(t.t ?? Date.now())), t: t.t ?? Date.now(), thumb }, data) }
-      kept.current = true
-      update((x) => photoDone(x, goal, dayKey()))
+      for (const t of taken) { const { data, thumb } = await packed(t.canvas); await keepPhoto({ pose: t.pose, ...(isFoot(t.pose) ? { foot } : {}), d: dayKey(new Date(t.t ?? Date.now())), t: t.t ?? Date.now(), thumb }, data); if (!n++) { kept.current = true; update((x) => photoDone(x, goal, dayKey())) } }
       if (part + 1 < parts.length) { setTaken([]); setPart(part + 1); setStep({ is: 'set' }); setReady(false) } else onClose(true)
-    } catch { setFull(true) }
+    } catch { setFull(n ? 'part' : 'all') }
     setBusy(false)
   }
   // from outside one sees the right foot with its toes to the right, from inside to the left; and the front camera shows everything the other way round
@@ -76,8 +75,8 @@ export function Camera({ goal, onClose }: { goal: Goal; /** `kept`: there are ne
       {step.is === 'look' && picture && <motion.img key={pose} src={picture.url} alt={info.name} className="frame object-cover" style={place} {...fresh(0, 0.3)} />}
 
       <AnimatePresence mode="wait" initial={false}>
-        {trouble || (step.is === 'set' && !full) ? <SetUp key={`set${part}${trouble}`} pose={pose} trouble={trouble} first={part === 0 && !ghost}>{trouble && 'You can also pick a photo you already have.'}</SetUp> : <motion.div key={`${part}${step.is}${full}`} className="absolute" style={word} {...fresh(0.1)}>
-          {full ? <><h1 className="t-title">Not saved</h1><p className="mt-2 text-muted">Is the storage of your phone full?</p></>
+        {trouble || (step.is === 'set' && !full) ? <SetUp key={`set${part}${trouble}`} pose={pose} trouble={trouble} first={part === 0 && !ghost}>{trouble && (odd ? 'This photo cannot be read. Pick another one.' : 'You can also pick a photo you already have.')}</SetUp> : <motion.div key={`${part}${step.is}${full}`} className="absolute" style={word} {...fresh(0.1)}>
+          {full ? <><h1 className="t-title">{full === 'part' ? 'Only one is saved' : 'Not saved'}</h1><p className="mt-2 text-muted">Is the storage of your phone full?</p></>
             : step.is === 'look' ? <><h1 className="t-title">{there.length > 1 ? 'Are they good?' : 'Is it good?'}</h1>{there.length > 1 && <Seg name="Photo" className="mt-4" all={there.map((p): [Pose, string] => [p, POSES[p].name])} on={pose} onPick={setSeen} />}</>
             : <div className="text-center"><p className="shoot tn" role="timer">{step.is === 'count' && step.left > 0 ? step.left : ''}</p></div>}
         </motion.div>}
@@ -91,7 +90,7 @@ export function Camera({ goal, onClose }: { goal: Goal; /** `kept`: there are ne
           : step.is === 'set' ? <>{feet && part === 0 && <Seg name="Foot" className="mb-2" all={[['left', 'Left foot'], ['right', 'Right foot']]} on={foot} onPick={(f) => { picked.current = true; setFoot(f) }} />}<Main data-do="shoot" disabled={!ready} right={`${FIRST} s`} onClick={() => { wakeSound(); touch(); say(POSES[poses[0]].act); setTaken([]); setStep({ is: 'count', at: 0, left: FIRST }) }}>Start</Main></>
           : step.is === 'look' ? <><Main data-do="keep" disabled={busy} onClick={() => void keep()}>Keep</Main><Main data-do="again" quiet disabled={busy} onClick={() => { setTaken([]); setReady(false); setTrouble(undefined); setStep({ is: 'set' }) }}>Once more</Main></> : null}
       </div>
-      <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void fromFile(f).then(async (c) => { await add(poses[0], c, f.lastModified > 0 && f.lastModified < Date.now() ? f.lastModified : undefined); setTrouble(undefined); setSeen(poses[0]); setStep({ is: 'look' }) }, () => {}) }} />
+      <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void fromFile(f).then(async (c) => { await add(poses[0], c, f.lastModified > 0 && f.lastModified < Date.now() ? f.lastModified : undefined); setTrouble(undefined); setSeen(poses[0]); setOdd(false); setStep({ is: 'look' }) }, () => setOdd(true)) }} />
       <div className="at-top">
         <Round label="Close" data-do="camera-shut" className="-ml-[11px]" onClick={() => onClose(kept.current)}><Close /></Round>
         {step.is === 'set' && !trouble && <Round label="Other camera" data-do="turn" className="-mr-[11px]" onClick={() => { setReady(false); setFacing(facing === 'user' ? 'environment' : 'user') }}><Turn /></Round>}

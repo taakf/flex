@@ -986,3 +986,10 @@ export function wayOf(s: State, goal: string): [number, number] {
   const sum = (f: (k: string) => number) => mine.reduce((n, k) => n + f(k), 0)
   return [sum((k) => (s.tracks[k] && (levelOf(s, k) || s.tracks[k].n) ? levelOf(s, k) + 1 : 0)), sum((k) => TRACKS[k].levels.length)]
 }
+
+export type Piece = 'ok' | 'now' | 'far'
+/** The same, piece by piece, one ladder after the other: what is behind one, where one is, and what is still to come. A ladder that is over is all behind one. */
+export function piecesOf(s: State, goal: string): Piece[] {
+  const { way } = GOALS.find((g) => g.id === goal)!, begun = (k: string) => !!s.tracks[k] && (levelOf(s, k) > 0 || s.tracks[k].n > 0), none = !way.some(begun)
+  return way.flatMap((k, i) => { const at = begun(k) ? levelOf(s, k) + (trains(s, k) ? 0 : 1) : none && !i ? 0 : -1; return TRACKS[k].levels.map((_, n): Piece => (n < at ? 'ok' : n === at ? 'now' : 'far')) })
+}

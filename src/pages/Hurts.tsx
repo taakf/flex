@@ -56,8 +56,9 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore:
   const pick = (id: Spot) => { setFloor('ask'); setSpot(id) }
   const title = (x: ReactNode, sub?: ReactNode, head?: ReactNode) => <>{head && <p className="t-label mb-1 text-muted">{head}</p>}<h1 className="t-display">{x}</h1>{sub && <p className="mt-2 text-pretty text-muted">{sub}</p>}</>
   const other = <div className="mt-4 grid gap-2"><Cap data-do="other" onClick={() => setAsks(true)}>{all.length ? 'Something else hurts' : 'Something hurts'}</Cap>{!sore && onSore && <Cap data-do="sore" onClick={() => setSoft(true)}>I’m only sore</Cap>}</div>
+  const names: Partial<Record<typeof says, string>> = { where: 'Where does it hurt?', how: 'What kind of pain?', known: 'Resting now', sore: 'Sore where?' }
   return (
-    <Page name="Something hurts" place={`hurts ${says}${spot ?? ''}`} onBack={back} inner={!!rest || kneel === 'yes' || !!spot || (asks && !first)} wide={s.land && says === 'where'}>
+    <Page name="Something hurts" title={names[says]} place={`hurts ${says}${spot ?? ''}`} onBack={back} inner={!!rest || kneel === 'yes' || !!spot || (asks && !first)} wide={s.land && says === 'where'}>
       <div data-screen="hurts" data-chosen={spot}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={`${says}${spot ?? ''}`} data-says={says} {...(rest ? { 'data-rest': rest.hurt.spot, 'data-days': rest.hurt.until } : {})} {...fresh(0.04, 0.24)}>
@@ -67,12 +68,12 @@ export function Hurts({ onBack, onPick, onRested, onKneel, hurt: all = [], sore:
                 <div className="card tint mt-5 flex items-center gap-4">{rest.next ? <Pic id={pictureOf(rest.next.id)} className="h-[66px] w-[96px] bg-canvas!" /> : <Badge tone="accent"><Tick /></Badge>}<span className="min-w-0"><span className="t-label block text-muted">{rest.next ? 'Comes now instead' : 'Nothing is left today'}</span><b className="t-strong block">{rest.next ? rest.next.name : 'That’s it for today'}</b></span></div>
                 <div className="mt-5 grid gap-2">{rest.next && <Main data-do="rest-on" onClick={() => onRested!('on')}>Go on</Main>}<Main quiet={!!rest.next} data-do="rest-stop" onClick={() => onRested!('stop')}>Stop here</Main></div>
               </>
-            ) : kneel === 'ask' ? <>{title('Only when you kneel on it?', undefined, name('knee'))}<div className="mt-5 grid grid-cols-2 gap-2"><Main data-do="floor-yes" onClick={() => setFloor('yes')}>Yes</Main><Main quiet data-do="floor-no" onClick={() => setFloor('no')}>No</Main></div></>
+            ) : kneel === 'ask' ? <>{title('Does it hurt only when you kneel on it?', undefined, name('knee'))}<div className="mt-5 grid grid-cols-2 gap-2"><Main quiet data-do="floor-yes" onClick={() => setFloor('yes')}>Yes</Main><Main quiet data-do="floor-no" onClick={() => setFloor('no')}>No</Main></div></>
               : kneel === 'yes' ? <>{title('Put something soft under it.', 'A folded towel or T-shirt. Still hurts then? Tap “It hurts” again.')}<Main data-do="floor-on" className="mt-5" onClick={onKneel}>Go on</Main></>
                 : spot ? <>{title('What kind of pain?', undefined, name(spot))}<div className="mt-5 grid gap-2">{KINDS.map(([kind, id, t, sub]) => <button key={id} type="button" data-do={id} className="press feel" onClick={() => settle(kind)}><span className="min-w-0 flex-1"><b className="t-strong block">{t}</b><span className="t-label block text-muted">{sub}</span></span><span className="text-[18px] text-muted"><Go /></span></button>)}</div></>
                   : says === 'known' ? (
                     <>
-                      {title(all.some((x) => today >= x.until) ? 'How is it now?' : all.length > 1 ? 'What rests now' : 'It rests now')}
+                      {title(all.some((x) => today >= x.until) ? 'How is it now?' : 'Resting now')}
                       <div className="mt-5 grid gap-2">{all.map((x) => { const over = today >= x.until, long = x.again || (over && daysBetween(x.from, today) >= 14); return (
                         <section key={x.spot} className="card tint" data-says={`${over ? 'quiet' : 'rests'}-${x.spot}`}>
                           <h2 className="t-section">{over ? QUIET[x.spot] : `${restOf(x, today)}.`}</h2>

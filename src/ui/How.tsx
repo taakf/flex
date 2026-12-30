@@ -94,7 +94,7 @@ function Tuck() {
         <Lunge x={168} good />
         <g fontSize="17" textAnchor="middle"><text x="80" y="200" fill="var(--muted)">Hollow</text><text x="248" y="200" fill="var(--ink)" fontWeight="600">Flat</text></g>
       </svg>
-      <figcaption className="t-cap mt-1 text-center text-muted">From the side. It pulls where the colour is.</figcaption>
+      <figcaption className="t-cap mt-1 text-center text-muted">From the side. It pulls where the color is.</figcaption>
     </figure>
   )
 }

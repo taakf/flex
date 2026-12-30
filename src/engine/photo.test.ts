@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, dateName } from '@/lib/day'
-import { changeOf, EVERY, fits, marksOf, measureOf, photoDone, photoDue, photoHold, photoIn, photoLater, photoNow, photoSoon, POSES, posesOf, SERIES, titleOf, type Marks, type Pose } from './photo'
+import { changeOf, EVERY, fits, marksOf, measureOf, photoDone, photoDue, photoHold, photoIn, photoLater, photoNow, photoOff, photoSoon, POSES, posesOf, SERIES, titleOf, type Marks, type Pose } from './photo'
 import { plan, setLevel } from './plan'
 import { GOALS, TRACKS } from './program'
 import { begin, go, room } from './run'
@@ -30,6 +30,15 @@ describe('when a photo is due', () => {
     expect(photoIn(s, 'front', day(2))).toBe(7)
     expect(photoDue(s, 'front', day(9))).toBe(true)
     expect(photoDue(photoNow(fresh(), 'middle'), 'middle', START)).toBe(true)
+  })
+  it('asked for by hand, and then not wanted: it is due when it was before', () => {
+    for (const s of [log('A', 'B'), photoDone(log('A', 'B'), 'front', day(1)), photoSoon(log('A', 'B'), 'front', day(1))]) {
+      const off = photoOff(photoNow(photoNow(s, 'front'), 'front'), 'front')
+      for (const n of [2, 9, 30]) expect(photoIn(off, 'front', day(n))).toBe(photoIn(s, 'front', day(n)))
+      expect(parse(JSON.stringify(off))).toEqual(parse(JSON.stringify({ ...s, photo: off.photo })))
+    }
+    // it was taken after all: the old day is forgotten
+    expect(photoOff(photoNow(photoDone(photoNow(photoDone(log('A'), 'front', day(1)), 'front'), 'front', day(5)), 'front'), 'front').photo).toEqual({ front: day(5) })
   })
   it('feet and round back are asked about after a session, one on a day, and not before a few of them', () => {
     const quiet = (s: State): State => ({ ...s, told: ['up'], kit: ['machine'] })

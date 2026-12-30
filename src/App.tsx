@@ -68,7 +68,7 @@ export default function App() {
   /** true: to say where one is sore. false: to say that something hurts. Nothing: what is known already */
   const hurts = (sore?: boolean) => { setSheet(false); push('hurts', sore === undefined ? undefined : sore ? 'sore' : 'pain') }
   /** taking a photo: a split has its hold in a session, everything else is taken right here */
-  const photo = (id: Aim, off?: boolean) => { if (id === 'front' || id === 'middle') flex.photo(id, off ? 'later' : 'now'); else push('camera', id) }
+  const photo = (id: Aim, off?: boolean) => { if (id === 'front' || id === 'middle') flex.photo(id, off ? 'off' : 'now'); else push('camera', id) }
   const ways = { onPlan: () => push('plan'), onChange: () => setSheet(true), onHurts: () => hurts(), onHistory: () => push('history'), onSettings: () => setTab('settings'), onMarks: () => push('marks') }
 
   const plays = !!solo || (screen === 'play' && !!live)

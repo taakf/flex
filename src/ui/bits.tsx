@@ -1,6 +1,7 @@
 import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { cn } from 'cn'
+import type { Piece } from '@/engine/plan'
 import { SOFT } from './ease'
 import { Go, Tick } from './icons'
 import { cutFile, cutSmall, drawn } from './photos'
@@ -59,8 +60,8 @@ export const Badge = ({ tone, className, children }: { tone?: 'accent' | 'invers
 export const Tile = ({ n, text, tone, className, children, ...p }: { n: ReactNode; text: ReactNode; tone?: 'inverse' | 'accent'; className?: string; children?: ReactNode; [k: `data-${string}`]: unknown }) => <div className={cn('tile', tone, className)} {...p}><span className="t-metric">{n}</span><span className="t-cap">{text}</span>{children}</div>
 
 /** The way to a goal: one piece for every step. What is behind one is full, the one one is on is paler; on the last one of a split it fills up as its height grows. */
-export const Steps = ({ step, all, part = 0, className }: { step: number; all: number; part?: number; className?: string }) => (
-  <span aria-hidden className={cn('steps', className)}>{Array.from({ length: all }, (_, i) => { const now = i === step - 1, share = i < step - 1 ? 1 : now && step === all ? Math.min(part, 1) : 0; return <i key={i} data-is={now ? 'now' : undefined}>{share > 0 && <b style={share < 1 ? { width: `${share * 100}%` } : undefined} />}</i> })}</span>
+export const Steps = ({ all, part = 0, className }: { all: Piece[]; part?: number; className?: string }) => (
+  <span aria-hidden className={cn('steps', className)}>{all.map((is, i) => { const share = is === 'ok' ? 1 : is === 'now' && i === all.length - 1 ? Math.min(part, 1) : 0; return <i key={i} data-is={is === 'now' ? 'now' : undefined}>{share > 0 && <b style={share < 1 ? { width: `${share * 100}%` } : undefined} />}</i> })}</span>
 )
 
 /** Done. */

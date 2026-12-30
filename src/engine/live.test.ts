@@ -128,3 +128,14 @@ it('saved data that cannot be read is put aside, not overwritten', async () => {
   update((s) => ({ ...s, voice: true }))
   expect(box.get('flex.v1.unread')).toBe('{"v":1,"log":[{"d":"2027-01-0')
 })
+
+it('cold again after a long break: of the round that comes once more only what does not hurt', async () => {
+  const { warmed } = await import('./live'), { start } = await import('./session'), { simulate } = await import('./simulate'), { state } = simulate({ count: 60 })
+  for (const h of [0, 1]) {
+    const { live } = start(state, new Date(new Date('2027-05-10T19:00').getTime() + h * 86400_000), false), { items } = live.run, first = items[0], round = items.filter((i) => i.slot === first.slot && i.set === first.set), n = items.findIndex((i) => i.slot > first.slot + 1)
+    const at = { ...live, run: { ...live.run, n } }, all = warmed(at), bad = round.at(-1)!.ex.id
+    expect(all.run.items.length).toBe(items.length + round.length)
+    if (bad === first.ex.id) continue
+    expect(warmed(at, (i) => i.ex.id !== bad).run.items.slice(n, n + round.length).some((i) => i.ex.id === bad && i.prep && i.slot % 1)).toBe(false)
+  }
+})

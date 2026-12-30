@@ -121,3 +121,22 @@ it('a second session of one day that was left early takes nothing from the first
   expect(end(until(start(trained, next(1, 20), false), (r) => r.n > 3)).share).toBeGreaterThan(0)
   expect(at(0).getHours()).toBe(20)
 })
+
+it('a damaged copy: what cannot be read goes, and nothing breaks', async () => {
+  const { restOf, standOf } = await import('@/app/words'), { marksOf, tagsOf, stepTitle } = await import('@/app/journal'), { plan, pains } = await import('./plan'), { smallQuestion } = await import('./session')
+  const today = '2027-03-10', good = { ...fresh(), told: ['intro'], log: [{ d: '2027-03-08', s: 'A', m: 25 }, { d: '2027-03-09', s: 'B', m: 26 }], tracks: { front: { lv: 1, n: 2, since: '2027-02-01' } } }
+  const knee = { spot: 'knee', from: '2027-03-09', until: '2027-03-16' }
+  for (const [what, more] of Object.entries<object>({
+    'no first day': { hurt: { spot: 'knee', until: '2027-03-15' } }, 'nor of the other': { hurt: knee, others: [{ spot: 'wrist', until: '2027-03-15' }] }, 'no list': { hurt: { ...knee, not: 'frog' } },
+    'quiet without a day': { healed: [{ spot: 'knee' }, null] }, 'stands still since never': { stall: { track: 'front', what: 'front' } }, 'calm without an end': { calm: { tracks: ['front'] } }, 'missing without a day': { missing: { needs: ['bed'] } },
+    'no minutes': { log: [{ d: '2027-03-09', s: 'A', eased: 'front' }] }, 'heights where there are none': { steps: [{ t: 'fold', ex: 'pikefold+2', d: today }, { t: 'front', ex: 'splitlow+9', d: today }, { t: 'front', ex: 'oversplitboth+99', d: today }] }, 'a break that is no day': { back: 5 },
+  })) {
+    const s = parse(JSON.stringify({ ...good, ...more }))!
+    expect(s, what).not.toBeNull()
+    const seen = [plan(s, new Date(`${today}T19:00`)).minutes, pains(s).map((h) => restOf(h, today)), ['front', 'middle', 'knot', 'feet'].map((g) => standOf(s, g)), marksOf(s).all, s.log.map(tagsOf), (s.steps ?? []).map((x) => stepTitle(x.t, x.ex)), smallQuestion(s, today)]
+    expect(JSON.stringify(seen), what).not.toMatch(/NaN|undefined|null,/)
+    expect(() => hurts(s, 'knee', today, false), what).not.toThrow()
+  }
+  // one whose first day is missing keeps its rest
+  expect(parse(JSON.stringify({ ...good, hurt: { spot: 'knee', until: '2027-03-15' } }))!.hurt).toMatchObject({ spot: 'knee', until: '2027-03-15' })
+})

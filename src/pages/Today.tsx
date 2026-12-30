@@ -103,7 +103,7 @@ function Own({ flex: { state, today }, onHistory, onMarks }: { flex: Flex } & Wa
   }
   if (state.card === 'history') {
     const all = state.log.slice(-3).reverse()
-    return <section data-own="history">{head('Last sessions', 'History', onHistory)}{all.length ? all.map((e, i) => <Fact key={`${e.d}${i}`} pic={<Badge tone="accent"><Tick /></Badge>} title={titleOf(e)} sub={`${dateName(e.d, today)}, ${tagsOf(e).join(', ')}`} />) : <p className="text-muted">Your sessions stand here once you have trained.</p>}</section>
+    return <section data-own="history">{head('Last sessions', 'History', onHistory)}{all.length ? all.map((e, i) => <Fact key={`${e.d}${i}`} pic={<Badge tone="accent"><Tick /></Badge>} title={titleOf(e)} sub={`${dateName(e.d, today)}, ${tagsOf(e).join(', ')}`} />) : <p className="text-muted">Your sessions will appear here.</p>}</section>
   }
   return <section data-own="week">{head('This week', 'History', onHistory)}<Week days={weekOf(state, today, today)} today={today} /></section>
 }
@@ -118,7 +118,7 @@ export function PlanPage({ flex, onBack, onStretch, onStart }: { flex: Flex; onB
       <section className="card tint mt-5" data-why>
         <h2 className="t-strong">Why this session?</h2>
         {!done && brief.why.map((x) => <p key={x} className="t-label mt-1 text-pretty">{x}</p>)}
-        <dl className="mt-1">{goals.map((g) => <div key={g.goal} className="pt-2" data-goal={g.goal}><dt className="t-label tn flex justify-between gap-3 font-semibold"><span>{g.text}</span>{!live && <span>{g.minutes} min</span>}</dt><dd className="t-label text-pretty text-muted">{g.names.join(', ')}</dd></div>)}</dl>
+        <dl className="mt-1">{goals.map((g) => <div key={g.goal} className="pt-2" data-goal={g.goal}><dt className="t-label tn flex justify-between gap-3 font-semibold"><span>{g.text}</span>{!live && <span>{g.minutes} min</span>}</dt><dd className="t-label text-pretty text-muted">{g.names.join(' · ')}</dd></div>)}</dl>
         {!pains(state).length && <p className="t-label mt-3 text-pretty text-muted">Front split and middle split take turns, day by day.</p>}
       </section>
       <h2 className="t-section mt-7 mb-1">{live ? 'Still to come' : 'In this order'}</h2>

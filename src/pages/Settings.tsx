@@ -9,7 +9,7 @@ import { say } from '@/lib/voice'
 import { Switch } from '@/components/ui/switch'
 import { Seg } from '@/ui/bits'
 import { Go, Load, Pause, Play, Tick, Up } from '@/ui/icons'
-import { Page } from '@/ui/Page'
+import { Cols, Page } from '@/ui/Page'
 import { cutFile, pictureOf } from '@/ui/photos'
 import { useSize } from '@/ui/size'
 import { Line } from './Change'
@@ -31,13 +31,13 @@ export function Settings({ flex, onInstall }: { flex: Flex; onInstall?: () => vo
   return (
     <Page root name="Settings" wide={s.land}>
       <h1 className="t-display">Make it yours.</h1>
-      <div className={s.land ? 'mt-4 grid grid-cols-2 items-start gap-x-8' : 'mt-4'}>
+      <Cols className="mt-4">
         <div>
           {/* it stays in sight while one chooses */}
           <div className={s.land ? undefined : 'stays'}><Sample flex={flex} /></div>
           <Part title="Look">
             <Seg name="Light or dark" all={THEMES} on={state.theme ?? 'phone'} onPick={(x) => flex.set({ theme: x === 'phone' ? undefined : x })} />
-            <div role="radiogroup" aria-label="Colour" className="swatches mt-3 grid grid-cols-4 gap-x-2 gap-y-3">
+            <div role="radiogroup" aria-label="Color" className="swatches mt-3 grid grid-cols-4 gap-x-2 gap-y-3">
               {COLOURS.map((c) => { const on = c.id === (state.colour ?? 'mint'); return <button key={c.id} type="button" role="radio" aria-checked={on} aria-label={c.name} data-colour={c.id} className="press grid justify-items-center gap-[6px]" onClick={() => flex.set({ colour: c.id === 'mint' ? undefined : c.id })}><i className={cn('swatch', on && 'on')} style={{ background: c.dot }}>{on && <Tick />}</i><span className={cn('t-cap text-center', !on && 'text-muted')}>{c.name}</span></button> })}
             </div>
           </Part>
@@ -63,8 +63,8 @@ export function Settings({ flex, onInstall }: { flex: Flex; onInstall?: () => vo
             </div>
             {sounds && hears && <div className="grid grid-cols-2 gap-2 pb-2">{momentsOfSound.map(([id, text]) => <button key={id} type="button" data-hear={id} className="press second justify-start!" onClick={() => { wakeSound(); play(id) }}><span className="text-[15px]"><Play /></span>{text}</button>)}</div>}
           </Part>
-          <Part title="Card on Today">
-            <div role="radiogroup" aria-label="Card on Today" className="flex flex-wrap gap-2">{CARDS.map(([id, text]) => <button key={id} type="button" role="radio" aria-checked={id === (state.card ?? 'week')} data-card={id} className="press second" onClick={() => flex.set({ card: id === 'week' ? undefined : id })}>{text}</button>)}</div>
+          <Part title="Show on Today">
+            <div role="radiogroup" aria-label="Show on Today" className="flex flex-wrap gap-2">{CARDS.map(([id, text]) => <button key={id} type="button" role="radio" aria-checked={id === (state.card ?? 'week')} data-card={id} className="press second" onClick={() => flex.set({ card: id === 'week' ? undefined : id })}>{text}</button>)}</div>
           </Part>
           <Part title="My progress">
             <div className="set -mt-2">
@@ -76,7 +76,7 @@ export function Settings({ flex, onInstall }: { flex: Flex; onInstall?: () => vo
             <input ref={input} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void f.text().then((t) => { setSaid(''); setFile(t) }) }} />
           </Part>
         </div>
-      </div>
+      </Cols>
     </Page>
   )
 }
@@ -105,7 +105,7 @@ export function Display({ flex }: { flex: Flex }) {
 function Rooms({ at, onPick }: { at?: Wall; onPick: (w?: Wall) => void }) {
   return (
     <div role="radiogroup" aria-label="Room" className="swatches grid grid-cols-5 gap-2">
-      {[undefined, ...WALLS].map((w) => { const on = w?.id === at; return <button key={w?.id ?? 'colour'} type="button" role="radio" aria-checked={on} aria-label={w?.name ?? 'Like my colour'} data-wall={w?.id ?? 'colour'} className="press grid justify-items-center gap-[6px]" onClick={() => onPick(w?.id)}><i className={cn('swatch wall', on && 'on', w?.dark && 'text-white')} style={{ background: w?.dot ?? 'var(--room)' }}>{on && <Tick />}</i><span className={cn('t-cap text-center text-balance', !on && 'text-muted')}>{w?.name ?? 'My colour'}</span></button> })}
+      {[undefined, ...WALLS].map((w) => { const on = w?.id === at; return <button key={w?.id ?? 'colour'} type="button" role="radio" aria-checked={on} aria-label={w?.name ?? 'Like my color'} data-wall={w?.id ?? 'colour'} className="press grid justify-items-center gap-[6px]" onClick={() => onPick(w?.id)}><i className={cn('swatch wall', on && 'on', w?.dark && 'text-white')} style={{ background: w?.dot ?? 'var(--room)' }}>{on && <Tick />}</i><span className={cn('t-cap text-center text-balance', !on && 'text-muted')}>{w?.name ?? 'My color'}</span></button> })}
     </div>
   )
 }

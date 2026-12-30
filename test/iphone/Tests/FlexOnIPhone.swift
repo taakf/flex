@@ -307,7 +307,7 @@ final class FlexOnIPhone: XCTestCase {
       XCTAssert(page.buttons["Keep"].waitForExistence(timeout: 70), "\(what): it is taken"); sleep(1); shot("\(what)-look"); tree(safari, "\(what)-look")
       XCTAssert(tap([page.buttons["Keep"]], "keep", wait: 12), "\(what): and kept"); sleep(4)
     }
-    feet(); shot("none"); let first = page.buttons["Take the first ones"]; reach(first)
+    feet(); shot("none"); let first = page.buttons["Take the first photos"]; reach(first)
     XCTAssert(tap([first], "take the first ones", wait: 12), "the camera page opens"); sleep(5); shot("set"); tree(safari, "set")
     take("point"); shot("standing"); take("standing")
     let pair = begins(safari, "Right foot"); XCTAssert(pair.waitForExistence(timeout: 20), "they are on the page"); shot("album"); tree(safari, "album"); reach(pair)

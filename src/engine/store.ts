@@ -3,7 +3,7 @@ import { EX } from './exercises'
 import { OUT, PARTS } from './hurt'
 import { LOWS, TRACKS } from './program'
 import { noted, stepAt as nameOf } from './steps'
-import type { Card, Colour, Goal, Kit, LogEntry, Look, Part, State, StepOn, TrackState, Wall } from './types'
+import type { Card, Colour, Goal, Hurt, Kit, LogEntry, Look, Part, State, StepOn, TrackState, Wall } from './types'
 import { dayKey } from '@/lib/day'
 
 const KEY = 'flex.v1'
@@ -31,6 +31,9 @@ function rungAt(track: string, name: string | undefined, lv: number) {
 /** Every ladder remembers its picture by name, so that a new picture in between moves nobody. */
 const named = (s: State): State => ({ ...s, tracks: Object.fromEntries(Object.entries(s.tracks).map(([k, t]): [string, TrackState] => [k, TRACKS[k] ? { ...t, at: nameOf(k, t.lv), ...(t.best === undefined ? {} : { bestAt: nameOf(k, t.best) }) } : t])) })
 
+/** Past the last picture there are only heights where that ladder has some. */
+const high = ({ t, ex }: StepOn) => { const [id, more] = ex.split('+'), last = TRACKS[t].levels.at(-1)!; return more === undefined || (/^[1-9]\d?$/.test(more) && last.ex === id && !!last.higher) }
+
 /** Accept only what looks like our own data; anything else becomes a fresh start instead of a crash. */
 export function parse(text: string | null): State | null {
   if (!text) return null
@@ -39,7 +42,7 @@ export function parse(text: string | null): State | null {
     if ((x.v ?? 1) !== 1 || (!Array.isArray(x.log) && !x.tracks)) return null
     const log = (Array.isArray(x.log) ? x.log : []).filter((e) => e && DAY.test(e.d) && typeof e.s === 'string')
       // how low a split got, as far as it can be read; what an earlier version asked instead is gone
-      .map(({ low, up, turned, reach, felt: _, ...e }: LogEntry & { felt?: unknown }): LogEntry => ({ ...e, ...(low && LOWS.includes(low) ? { low, ...(typeof up === 'number' && up > 0 && up < 100 ? { up } : {}), ...(turned === true ? { turned } : {}) } : {}), ...(reach && LOWS.includes(reach) ? { reach } : {}) }))
+      .map(({ low, up, turned, reach, eased, felt: _, ...e }: LogEntry & { felt?: unknown }): LogEntry => ({ ...e, m: Math.max(0, Math.round(Number(e.m) || 0)), ...(eased === undefined ? {} : { eased: (Array.isArray(eased) ? eased : []).filter((k) => typeof k === 'string') }), ...(low && LOWS.includes(low) ? { low, ...(typeof up === 'number' && up > 0 && up < 100 ? { up } : {}), ...(turned === true ? { turned } : {}) } : {}), ...(reach && LOWS.includes(reach) ? { reach } : {}) }))
     const whole = (n: unknown) => Math.max(0, Math.floor(Number(n) || 0))
     const texts = (l: unknown) => (Array.isArray(l) ? l.filter((v): v is string => typeof v === 'string') : [])
     const day = (v: unknown) => (typeof v === 'string' && DAY.test(v) ? v : undefined)
@@ -54,14 +57,16 @@ export function parse(text: string | null): State | null {
       place: x.place === 'home' || !same ? 'home' : 'anywhere',
       sound: x.sound === 'off' || x.sound === 'music' ? x.sound : 'on',
     }
-    if (s.hurt && (!OUT[s.hurt.spot] || !DAY.test(s.hurt.until))) delete s.hurt
+    // a place whose first day is missing keeps its rest
+    const rests = (h: unknown): Hurt[] => { const x = h as Hurt | undefined; return x && typeof x === 'object' && OUT[x.spot] && DAY.test(x.until) ? [{ ...x, from: day(x.from) ?? x.until, ...(x.not === undefined ? {} : { not: texts(x.not) }) }] : [] }
+    if (s.hurt) { const [h] = rests(s.hurt); if (h) s.hurt = h; else delete s.hurt }
     for (const h of [s.hurt, ...(Array.isArray(s.others) ? s.others : [])]) if (h?.before && (h.before.spot !== h.spot || !DAY.test(h.before.from) || !DAY.test(h.before.until))) delete h.before
     if (s.sound === 'music') s.music = true
     if (s.music !== true) delete s.music
     // the colours of the rooms there were before are gone
     delete (s as { room?: unknown }).room
     for (const k of Object.keys(LOOKS) as (keyof typeof LOOKS)[]) if (s[k] !== undefined && !(LOOKS[k] as string[]).includes(s[k])) delete s[k]
-    if (s.steps) s.steps = (Array.isArray(s.steps) ? s.steps : []).filter((x): x is StepOn => !!x && !!TRACKS[x.t] && typeof x.ex === 'string' && !!EX[x.ex.split('+')[0]] && DAY.test(x.d))
+    if (s.steps) s.steps = (Array.isArray(s.steps) ? s.steps : []).filter((x): x is StepOn => !!x && !!TRACKS[x.t] && typeof x.ex === 'string' && !!EX[x.ex.split('+')[0]] && DAY.test(x.d) && high(x))
     if (s.rested) s.rested = texts(s.rested).filter((x) => DAY.test(x))
     if (s.woke && !day(s.woke)) delete s.woke
     if (s.brief !== true) delete s.brief
@@ -70,13 +75,17 @@ export function parse(text: string | null): State | null {
     if (s.photo) s.photo = typeof s.photo === 'object' ? Object.fromEntries(Object.entries(s.photo).filter(([k, d]) => GOALS.has(k as Goal) && (d === 'now' || DAY.test(d)))) : undefined
     if (!s.photo) delete s.photo
     if (s.was && (typeof s.was !== 'object' || !['on', 'off', 'music'].includes(s.was.sound))) delete s.was
-    if (s.others) s.others = Array.isArray(s.others) && s.hurt ? s.others.filter((x) => x && OUT[x.spot] && DAY.test(x.until)) : []
+    if (s.others) s.others = Array.isArray(s.others) && s.hurt ? s.others.flatMap(rests) : []
     if (!s.others?.length) delete s.others
-    if (s.healed && !Array.isArray(s.healed)) delete s.healed
+    if (s.healed) s.healed = (Array.isArray(s.healed) ? s.healed : []).filter((x) => x && OUT[x.spot] && DAY.test(x.d))
+    if (!s.healed?.length) delete s.healed
     if (s.soreAt) s.soreAt = texts(s.soreAt).filter((x): x is Part => PARTS.some((p) => p.id === x))
-    if (s.missing && !Array.isArray(s.missing.needs)) delete s.missing
-    if (s.calm && !Array.isArray(s.calm.tracks)) delete s.calm
-    if (s.stall && !TRACKS[s.stall.track]) delete s.stall
+    if (s.missing && (!Array.isArray(s.missing.needs) || !day(s.missing.d))) delete s.missing
+    if (s.calm && (!Array.isArray(s.calm.tracks) || !day(s.calm.until))) delete s.calm
+    if (s.stall && (!TRACKS[s.stall.track] || !day(s.stall.from))) delete s.stall
+    if (s.back && !day(s.back)) delete s.back
+    if (s.photoWas) s.photoWas = typeof s.photoWas === 'object' ? Object.fromEntries(Object.entries(s.photoWas).filter(([k, d]) => GOALS.has(k as Goal) && DAY.test(d))) : undefined
+    if (!s.photoWas || !Object.keys(s.photoWas).length) delete s.photoWas
     if (s.stiff && (!DAY.test(s.stiff.from) || ![0, 1, undefined].includes(s.stiff.side))) delete s.stiff
     return s
   } catch { return null }

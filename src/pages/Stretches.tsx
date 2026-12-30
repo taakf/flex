@@ -11,7 +11,7 @@ import { Cap, Main, Pic, Row } from '@/ui/bits'
 import { glide } from '@/ui/ease'
 import { How } from '@/ui/How'
 import { Ask } from '@/ui/icons'
-import { Page } from '@/ui/Page'
+import { Cols, Page } from '@/ui/Page'
 import { drawn } from '@/ui/photos'
 import { soon, Stage } from '@/ui/Stage'
 import { useSize } from '@/ui/size'
@@ -33,7 +33,7 @@ const last = SECTIONS.find((g) => g.id === ALSO.id)
 function Parts({ at, onGo }: { at: string; onGo: (id: string) => void }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => { const e = box.current, b = e?.querySelector<HTMLElement>(`[data-part='${at}']`); if (e && b) e.scrollTo({ left: e.scrollLeft + b.getBoundingClientRect().left - e.getBoundingClientRect().left - 20, behavior: glide() }) }, [at])
-  return <div ref={box} className="slide flex gap-2 px-(--gut)">{SECTIONS.map((g) => <button key={g.id} type="button" data-part={g.id} aria-current={g.id === at || undefined} className={cn('press t-label h-11 flex-none rounded-[14px] px-4 whitespace-nowrap', g.id === at ? 'bg-inverse font-semibold text-on-inverse' : 'bg-surface')} onClick={() => onGo(g.id)}>{g.title}</button>)}</div>
+  return <div ref={box} className="slide flex gap-2 px-(--gut)">{SECTIONS.map((g) => <button key={g.id} type="button" data-part={g.id} aria-current={g.id === at || undefined} className={cn('press t-label h-11 flex-none rounded-[14px] px-4 whitespace-nowrap', g.id === at ? 'bg-action font-semibold text-on-action' : 'bg-surface')} onClick={() => onGo(g.id)}>{g.title}</button>)}</div>
 }
 
 export function Stretches({ state, onStretch, onSteps }: { state: State; onStretch: (id: string) => void; onSteps: (goal: string) => void }) {
@@ -56,7 +56,7 @@ export function Stretches({ state, onStretch, onSteps }: { state: State; onStret
           <section key={goal} data-goal={goal} className={n ? 'pt-9' : 'pt-2'}>
             {/* the first one stands right above, in the line that stays */}
             {n > 0 && <h2 className="t-section mb-3">{title}</h2>}
-            {goal === last?.id && <p className="-mt-2 mb-4 text-pretty text-muted">{last.way.concat(last.help).some((t) => state.tracks[t]) ? 'For none of your goals. Open one to add it, or to take it out.' : 'Not in your sessions. Open one to add it.'}</p>}
+            {goal === last?.id && <p className="-mt-2 mb-4 text-pretty text-muted">{last.way.concat(last.help).some((t) => state.tracks[t]) ? 'Not part of your four goals. Open one to add it, or to take it out.' : 'Not part of your four goals. Open one to add it.'}</p>}
             {steps > 0 && <button type="button" data-steps={goal} className="press card tint mb-4 flex w-full items-center gap-4 p-[10px]! pr-4! text-left" onClick={() => onSteps(goal)}><Pic id={cover} className="h-[76px] w-[118px] bg-canvas!" /><span className="min-w-0"><b className="t-strong block">{title}</b><span className="t-label block text-muted">{steps} steps, one after the other</span></span></button>}
             <div className={cn('grid items-start gap-x-3 gap-y-5', s.land ? 'grid-cols-4' : 'grid-cols-2')}>
               {ids.map((id) => (
@@ -104,7 +104,7 @@ export function Stretch({ id, state, onBack, onDo, onLevel, onOut }: { id: strin
   const step = home?.lv !== undefined && Object.values(EX).some((e) => e.id !== id && e.name === ex.name) ? stepName(home.track, ex) : undefined
   return (
     <Page name={ex.name} place={`stretch ${id}`} onBack={onBack} wide={s.land} foot={may ? <Main data-do="alone" right={doseOf({ items: single(id, state.pace), ex })} onClick={onDo}>Start</Main> : undefined}>
-      <div data-ex={id} className={s.land ? 'grid grid-cols-2 items-start gap-x-8' : ''}>
+      <Cols data-ex={id}>
         <div className="relative h-[300px] overflow-hidden rounded-[24px] bg-tint" style={s.land ? { height: Math.min(s.H - s.st - 90, 300) } : undefined}><Stage scene={{ id, run, lit: 0.85, bed: !!state.linen }} /></div>
         <div className={s.land ? '' : 'mt-5'}>
           <h1 className="t-display">{ex.name}</h1>
@@ -117,7 +117,7 @@ export function Stretch({ id, state, onBack, onDo, onLevel, onOut }: { id: strin
           {later && <p className="mt-3 text-pretty text-muted" data-later>{later}</p>}
           {home?.lv !== undefined && <Place state={state} track={home.track} lv={home.lv} onLevel={onLevel} onOut={onOut} />}
         </div>
-      </div>
+      </Cols>
       {/* the drawing shows the same leg in front as the photo above it */}
       <How ex={ex} side={ex.sides?.flip ? 'right' : undefined} open={reads} onOpen={setReads} />
     </Page>
@@ -137,7 +137,7 @@ function Place({ state, track, lv, onLevel, onOut }: { state: State; track: stri
   if (TRACKS[track].extra && !on) return (
     <div className="card tint mt-8 p-5!" data-place="out">
       <h2 className="t-section">Not in your sessions</h2>
-      <p className="mt-1 text-pretty text-muted">It is for none of your four goals, and makes the day longer.{lv > 0 && ` You begin with: ${small(stepName(track, EX[levels[0].ex]))}.`}</p>
+      <p className="mt-1 text-pretty text-muted">Not part of your four goals. It makes each session longer.{lv > 0 && ` Your first step: ${small(stepName(track, EX[levels[0].ex]))}.`}</p>
       <div className="mt-4 flex *:flex-1 *:bg-canvas!"><Cap data-do="add" onClick={() => onLevel(track, 0)}>Add it</Cap></div>
     </div>
   )

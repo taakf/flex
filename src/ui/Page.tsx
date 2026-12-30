@@ -58,9 +58,27 @@ export function Layer({ covered, onBack, z, children }: { covered: number; onBac
 const places: Record<string, number> = {}
 export const forget = (place: string) => { delete places[place] }
 
+/** On its side a page has two columns. The shorter one stays in sight while the longer one goes on: half a page is never empty. */
+export function Cols({ children, className, ...p }: { children: [ReactNode, ReactNode]; className?: string; [k: `data-${string}`]: string | undefined }) {
+  const s = useSize(), box = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const all = [...box.current!.children] as HTMLElement[]
+    // one that is higher than the page stops where its end is seen
+    const set = () => { const page = box.current!.closest('.scroll')!, foot = Number.parseFloat(getComputedStyle(page.firstElementChild!).paddingBottom); for (const e of all) { e.style.position = s.land ? 'sticky' : ''; e.style.top = s.land ? `${Math.min(s.st + 60, page.clientHeight - foot - e.offsetHeight)}px` : '' } }
+    set()
+    if (!s.land) return
+    const o = new ResizeObserver(set)
+    for (const e of all) o.observe(e)
+    return () => o.disconnect()
+  }, [s.land, s.st, s.H])
+  return <div ref={box} className={cn(className, s.land && 'grid grid-cols-2 items-start gap-x-8')} {...p}>{children}</div>
+}
+
 interface Props {
   /** what it is called, for whoever hears the page, and small at its top once the large title is gone */
   name: string
+  /** small at the top once the large title is gone, where that is another word */
+  title?: string
   /** where one scrolled to is kept under this */
   place?: string
   onBack?: () => void
@@ -81,7 +99,7 @@ interface Props {
   children: ReactNode
 }
 
-export function Page({ name, place = name, onBack, inner = false, left, right, foot, root, top, wide, className, children }: Props) {
+export function Page({ name, title = name, place = name, onBack, inner = false, left, right, foot, root, top, wide, className, children }: Props) {
   const box = useRef<HTMLDivElement>(null), [past, setPast] = useState(false)
   useLayoutEffect(() => { const y = places[place] ?? 0; box.current!.scrollTop = y; setPast(y > 34) }, [place])
   const own = use(Way), back = onBack && (() => { delete places[place]; onBack() })
@@ -93,7 +111,7 @@ export function Page({ name, place = name, onBack, inner = false, left, right, f
       </div>
       <header className="top" data-past={past || undefined}>
         {back && <Round label="Back" data-do="back" className="-ml-[11px]" onClick={back}><Back /></Round>}
-        {left ?? <p className={cn('t-strong min-w-0 flex-1 truncate', onBack && 'text-center transition-opacity duration-200', onBack && !past && 'opacity-0')}>{name}</p>}
+        {left ?? <p className={cn('t-strong min-w-0 flex-1 truncate', onBack && 'text-center transition-opacity duration-200', onBack && !past && 'opacity-0')}>{title}</p>}
         {right ?? (onBack && <i className="w-[33px]" />)}
       </header>
       {foot && <div className="foot"><div className="wrap narrow">{foot}</div></div>}

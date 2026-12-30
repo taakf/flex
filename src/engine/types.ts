@@ -389,4 +389,6 @@ export interface State {
   pace?: Pace
   /** the day of the last photos for a goal, or on which they were not wanted; now: the next hold that fits */
   photo?: Partial<Record<Goal, string>>
+  /** what stood there before one was asked for by hand */
+  photoWas?: Partial<Record<Goal, string>>
 }

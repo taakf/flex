@@ -2,7 +2,7 @@ import { EX } from '@/engine/exercises'
 import { ALSO, GOALS, TRACKS } from '@/engine/program'
 import type { Exercise, Hurt, Muscle, Need, PlayItem, Session, Spot, State } from '@/engine/types'
 import { depthName, depths, settled } from '@/engine/depth'
-import { lastDay, levelOf, regrows, rungOf, settle, wayOf } from '@/engine/plan'
+import { lastDay, levelOf, piecesOf, regrows, rungOf, settle, wayOf } from '@/engine/plan'
 import { homeOf } from '@/engine/single'
 import { NEEDS } from '@/engine/view'
 import { daysBetween } from '@/lib/day'
@@ -64,6 +64,8 @@ export const QUIET = Object.fromEntries(Object.entries(PLACE).map(([k, x]) => [k
 /** Where one stands on the way to a goal: the step, and how much of a split is left to the floor. Past flat there is only one step left, on which the height grows: then it is the height that is said. */
 export function standOf(s: State, goal: string, brief = false): string {
   const [n, all] = wayOf(s, goal), now = settled(depths(s, goal)).at(-1), step = `Step ${Math.max(n, 1)} of ${all}`, high = TRACKS[goal]?.levels.at(-1)?.higher
+  // several ladders side by side have no one step one is on
+  if (GOALS.find((g) => g.id === goal)!.way.length > 1) { const done = piecesOf(s, goal).filter((x) => x === 'ok').length; return done ? `${done} of ${all} steps done` : `${all} steps` }
   if (n < all || !high) return now && !brief ? `${step} · ${depthName(now.cm)}` : step
   return now ? capital(depthName(now.cm)) : `${high.marks[rungOf(s, goal) - TRACKS[goal].levels.length + 1]} under each leg`
 }

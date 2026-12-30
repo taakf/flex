@@ -24,13 +24,13 @@ function Shot({ p, className }: { p: Photo; className?: string }) { return <img 
 export function Shots({ state, today, onBack, ...go }: { state: State; today: string; onBack: () => void; onLook: (of: string) => void; onPhoto: (g: Goal, off?: boolean) => void }) {
   const album = useAlbum(), when = (g: string) => (state.photo?.[g as Goal] === 'now' ? `Comes at your next ${g} split` : g === 'front' || g === 'middle' ? `In your next ${g} split` : g === 'feet' ? 'Point, flex and standing, any time' : 'Sitting, any time')
   return (
-    <Page name="Progress photos" onBack={onBack}>
+    <Page name="Progress photos" title="Then and now" onBack={onBack}>
       <div data-screen="photos">
         <h1 className="t-display">Then and now.</h1>
         <p className="mt-2 text-pretty text-muted">The same position every four weeks. Your photos stay on this phone.</p>
         {album && !album.length ? <section className="mt-5">
           <Pic id="splitlow" large eager className="h-[190px] rounded-[24px]!" />
-          <h2 className="t-section mt-5 mb-1">Take the first one</h2>
+          <h2 className="t-section mt-5 mb-1">Take the first photos</h2>
           {GOALS.map((g) => { const asked = state.photo?.[g.id as Goal] === 'now'; return <Row key={g.id} data-do={asked ? 'photo-off' : 'new-photo'} data-album={g.id} go={!asked} pic={<Pic id={pictureFor(g)} className="h-[60px] w-[88px]" />} title={g.title} sub={when(g.id)} right={asked ? <span className="t-label font-semibold text-muted">Cancel</span> : undefined} onClick={() => go.onPhoto(g.id as Goal, asked)} /> })}
         </section> : GOALS.map((g) => <Album key={g.id} at="all" title={g.title} goal={g.id} today={today} asked={state.photo?.[g.id as Goal] === 'now'} {...go} />)}
       </div>
@@ -44,7 +44,7 @@ export function Album({ at, goal, title = 'Your photos', today, asked, onLook, o
   if (!all || !poses.length || (at !== 'all' && (at === 'top') !== !!mine.length)) return null
   const g = goal as Goal, split = g === 'front' || g === 'middle', pose = on && there.includes(on) ? on : there[0], keys = [...new Set(mine.filter((p) => p.pose === pose).map(keyOf))].toSorted()
   const button = asked ? <div data-asked className="card tint flex items-center justify-between gap-3 py-1!"><p className="t-label">Comes at your next {g} split</p><Word data-do="photo-off" onClick={() => onPhoto(g, true)}>Cancel</Word></div>
-    : <Main quiet data-do="new-photo" onClick={() => onPhoto(g)}>{mine.length ? 'New photo' : split ? 'Take one next time' : 'Take the first ones'}</Main>
+    : <Main quiet data-do="new-photo" onClick={() => onPhoto(g)}>{split ? `Photo in your next ${g} split` : mine.length ? 'New photo' : poses.length > 1 ? 'Take the first photos' : 'Take the first photo'}</Main>
   return (
     <section data-album={goal} className="mt-9">
       <h2 className="t-section">{title}</h2>

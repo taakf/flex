@@ -3,7 +3,7 @@ import { EX } from './exercises'
 import type { Plan, Question } from './plan'
 import { SESSIONS, TRACKS } from './program'
 import { again, didOf, type Run } from './run'
-import type { LogEntry, PlayItem } from './types'
+import type { LogEntry, PlayItem, Spot } from './types'
 
 /* A session that was left in the middle, so that a phone call or a closed app loses nothing. */
 
@@ -20,6 +20,9 @@ export interface Live {
   chose?: string[]
   /** something hurt during it */
   hurt?: boolean
+  /** the places that rested when its list was made, and those of them that were said while it was open */
+  around?: Spot[]
+  said?: Spot[]
   /** "Only five more minutes": whatever changes after that, it stays that short. So many seconds of work the whole one had */
   cut?: number
   /** one stretch from its own page: nothing of the program */
@@ -67,7 +70,7 @@ export function warmed(l: Live, may: (i: PlayItem) => boolean = () => true): Liv
   const { items, n } = l.run, here = items[n], [first] = items
   // one is in it already, or in the one that was put in after the last break: that one begins again
   if (here.slot === first.slot || (here.prep && here.ex.id === first.ex.id) || !may(first)) return { ...l, run: again(l.run) }
-  const warm = items.filter((i) => i.slot === first.slot && i.set === first.set).map((i) => ({ ...i, slot: here.slot - 0.5, prep: true, fresh: undefined })), all = [...items.slice(0, n), ...warm, ...items.slice(n)]
+  const warm = items.filter((i) => i.slot === first.slot && i.set === first.set && may(i)).map((i) => ({ ...i, slot: here.slot - 0.5, prep: true, fresh: undefined })), all = [...items.slice(0, n), ...warm, ...items.slice(n)]
   return { ...l, plan: { ...l.plan, items: all }, run: { ...again(l.run), items: all } }
 }
 

@@ -25,9 +25,14 @@ export function restNoted(s: State, today: string): State {
   return more.length ? { ...s, rested: [...(s.rested ?? []), ...more].sort().slice(-KEEP) } : s
 }
 
+/** What was said to hurt was a slip: today is no day of rest any more, if there is something to train after all. */
+export const restUndone = (s: State, today: string): State => (s.rested?.includes(today) && plan(s, evening(today)).items.length ? { ...s, rested: s.rested.filter((d) => d !== today) } : s)
+/** The first day that was trained. With a wrong date on the phone it need not stand first. */
+export const begunOn = (s: State): string | undefined => s.log.reduce<string | undefined>((a, e) => (a && a <= e.d ? a : e.d), undefined)
+
 /** Days in a row with a session, however short. Today counts as soon as it is done, and is not missing before. A day without anything to train is stepped over. */
 export function streakOf(s: State, today: string): number {
-  const days = new Set(s.log.map((e) => e.d)), rests = new Set(s.rested), first = s.log[0]?.d
+  const days = new Set(s.log.map((e) => e.d)), rests = new Set(s.rested), first = begunOn(s)
   let n = 0
   for (let d = days.has(today) ? today : addDays(today, -1); first && d >= first; d = addDays(d, -1)) { if (days.has(d)) n++; else if (!rests.has(d)) break }
   return n

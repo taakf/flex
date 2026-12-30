@@ -5,7 +5,7 @@ import { single } from '@/engine/single'
 import { type Live, readLive, saveLive } from '@/engine/live'
 import { copied, countLeft, dayOf, end, type Ended, isDone, near, type Now, resume, sank, say, sits, type Small, smallQuestion, start, stop, takeBack, tell, unasked, chosen, unchosen } from '@/engine/session'
 import { repaced } from '@/engine/ready'
-import { photoDone, photoNow } from '@/engine/photo'
+import { photoDone, photoNow, photoOff } from '@/engine/photo'
 import { exportText, getState, keepData, parse, update, useStore } from '@/engine/store'
 import type { Goal, Kit, Low, Need, Pace, Pain, Part, Place, SoundMode, Spot, State } from '@/engine/types'
 import { dayKey } from '@/lib/day'
@@ -15,7 +15,7 @@ import { albumEmpty } from '@/lib/album'
 import { fetchFilms } from '@/lib/films'
 import { warmUp } from '@/lib/offline'
 import { mayUpdate } from '@/lib/update'
-import { restNoted } from './journal'
+import { restNoted, restUndone } from './journal'
 
 /* Everything the app knows and everything one can do in it, without a word about how it looks. */
 
@@ -69,7 +69,7 @@ export interface Flex {
   stiffer: (side?: 0 | 1) => void
   copied: () => void
   /** a photo for this goal: in the next hold that fits, or not in the next weeks */
-  photo: (g: Goal, when: 'now' | 'later') => void
+  photo: (g: Goal, when: 'now' | 'later' | 'off') => void
   /** in the player: keep where we are */
   keep: (n: Now) => void
   /** in the player: over, or left with the cross */
@@ -132,9 +132,11 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
   const missing = missingOf(state, today)
   const needs = useMemo(() => (missingOf(state, today).length ? plan({ ...state, missing: undefined }, now).needs : full.needs), [state, now, today, full])
   const place = placeOf(state, today)
+  // a session in bed stays one after four in the morning, when the bed of yesterday counts no more
+  const quietly = (live?.plan.place ?? place) === 'bed'
 
   // in bed the sounds follow the silent switch of the phone
-  useEffect(() => { setSound(state.sound, place === 'bed', !!state.music) }, [state.sound, state.music, place])
+  useEffect(() => { setSound(state.sound, quietly, !!state.music) }, [state.sound, state.music, quietly])
   useEffect(() => { setVoice(!!state.voice) }, [state.voice])
   useEffect(() => { setBrief(!!state.brief) }, [state.brief])
   useEffect(() => { mayUpdate(screen === 'today' && calm && !intro && !solo) }, [screen, calm, intro, solo])
@@ -178,7 +180,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     if (screen === 'play') { update(say); return }
     const w = waited.current, ended = !live && w?.was && w.then?.log === state.log && dayKey(new Date(w.live.start)) === dayKey(new Date())
     const from = w && live && w.made === live ? w.live : ended ? w.live : live
-    const s = say(ended ? undo(state, w.was!, w.then!) : state), l = from && resume({ state: s, live: from }, from.at)
+    const s = say(ended ? undo(state, w.was!, w.then!) : state), l = from && resume({ state: s, live: from }, from.at, dayKey(new Date()))
     if (from && l?.run.over) {
       const then = stop({ state: s, live: from })
       waited.current = { live: from, made: null, was: s, then }
@@ -237,7 +239,7 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     introduced: (speak) => {
       // sounds only, although they were switched off before: then they are wanted
       const mute = !speak && state.sound === 'off', s = { ...tell(state, 'intro'), voice: speak, ...(mute ? { sound: (state.music ? 'music' : 'on') as SoundMode } : {}) }
-      if (mute) setSound(s.sound, place === 'bed', !!state.music)
+      if (mute) setSound(s.sound, quietly, !!state.music)
       setVoice(speak)
       wakeSound()
       wakeVoice()
@@ -267,13 +269,13 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     notHere: (n, gone = true) => update((s) => (gone ? without(s, n, today) : found(s, n, today))),
     sore: (yes, where) => told((s) => ({ ...s, sore: yes ? today : undefined, soreAt: yes && where?.length ? where : undefined })),
     hurts: (spot, kind) => told((s) => hurts(s, spot, today, kind)),
-    notHurt: (spot) => told((s) => notHurt(s, spot)),
+    notHurt: (spot) => told((s) => restUndone(notHurt(s, spot), today)),
     quiet: (yes, spot) => told((s) => quiet(s, yes, today, spot)),
     sits: () => update(sits),
     stalled: (what) => { if (small?.kind === 'stall') update((s) => stalled(s, small.track, what, today)) },
     stiffer: (side) => update((s) => stiffer(s, side, today)),
     copied: () => update((s) => copied(s, today)),
-    photo: (g, when) => update((s) => (when === 'now' ? photoNow(s, g) : photoDone(s, g, today))),
+    photo: (g, when) => update((s) => (when === 'now' ? photoNow(s, g) : when === 'off' ? photoOff(s, g) : photoDone(s, g, today))),
     keep: (n) => {
       if (!readLive()) return // already counted: the player that fades out must not write it back
       // the same one comes every few seconds: it is written once, and again only when somebody else has written since
@@ -322,8 +324,8 @@ export function useFlex(ready: boolean, calm: boolean): Flex {
     // the session that waits knows nothing of it: it does not ask about the step that was there before
     choose: (track, lv, was) => { both((l) => (was ? unchosen : chosen)(l, track)); update((s) => (was ? { ...s, tracks: { ...s.tracks, [track]: was } } : setLevel(settle(s, today), track, lv, today))) },
     takeOut: (track) => { both((l) => unasked(l, track)); update((s) => takeOut(s, track)) },
-    setSound: (on) => { const m: SoundMode = !on ? 'off' : state.music ? 'music' : 'on'; update((s) => ({ ...s, sound: m, was: undefined })); setSound(m, place === 'bed', !!state.music); if (on) wakeSound() },
-    setMusic: (yes) => { const m: SoundMode = state.sound === 'off' ? 'off' : yes ? 'music' : 'on'; update((s) => ({ ...s, sound: m, music: yes || undefined })); setSound(m, place === 'bed', yes); wakeSound() },
+    setSound: (on) => { const m: SoundMode = !on ? 'off' : state.music ? 'music' : 'on'; update((s) => ({ ...s, sound: m, was: undefined })); setSound(m, quietly, !!state.music); if (on) wakeSound() },
+    setMusic: (yes) => { const m: SoundMode = state.sound === 'off' ? 'off' : yes ? 'music' : 'on'; update((s) => ({ ...s, sound: m, music: yes || undefined })); setSound(m, quietly, yes); wakeSound() },
     setVoice: (on) => { update((s) => ({ ...s, voice: on, was: undefined })); setVoice(on); if (on) wakeVoice() },
     mute: (yes) => {
       // what was on before is kept with the progress: it comes back after the app was closed, too
